@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>1.9 — Definitions, Propositions, and Counterexamples · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 01</a><a href="1.08-logic-assumptions-and-implications.html" rel="prev">← 1.8</a><a href="1.10-units-dimensions-and-financial-conventions.html" rel="next">1.10 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#191-learning-objectives">1.9.1 Learning Objectives</a><a href="#192-definitions-establish-meaning">1.9.2 Definitions Establish Meaning</a><a href="#193-assumptions-and-propositions-do-different-jobs">1.9.3 Assumptions and Propositions Do Different Jobs</a><a href="#194-quantifiers-make-the-claim-testable">1.9.4 Quantifiers Make the Claim Testable</a><a href="#195-a-direct-proof-from-the-definitions">1.9.5 A Direct Proof from the Definitions</a><a href="#196-a-counterexample-disproves-a-universal-claim">1.9.6 A Counterexample Disproves a Universal Claim</a><a href="#197-total-fees-and-effective-rates">1.9.7 Total Fees and Effective Rates</a><a href="#198-repairing-an-overbroad-statement">1.9.8 Repairing an Overbroad Statement</a><a href="#199-examples-proofs-and-search-results">1.9.9 Examples, Proofs, and Search Results</a><a href="#1910-exact-arithmetic-and-executable-claims">1.9.10 Exact Arithmetic and Executable Claims</a><a href="#1911-worked-python-lab--preserve-the-witness">1.9.11 Worked Python Lab — Preserve the Witness</a><a href="#1912-practice-problems">1.9.12 Practice Problems</a><a href="#1913-worked-answers">1.9.13 Worked Answers</a><a href="#1914-common-mistakes-summary-and-sources">1.9.14 Common Mistakes, Summary, and Sources</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 01   /   Section 1.9</div><h1 id="19--definitions-propositions-and-counterexamples">1.9 — Definitions, Propositions, and Counterexamples</h1>
+<p><strong>Book:</strong> Mathematical Foundations for Finance with Python<br />
+<strong>Chapter 1:</strong> Mathematical Language, Notation, and Reasoning<br />
+<strong>Prerequisites:</strong> Sections 1.7–1.8 and the rational arithmetic in Section 1.2.<br />
+<strong>Status:</strong> Draft — executable examples validated; canonical editorial review pending.</p>
+<p><a href="index.html">Chapter 01</a> · <a href="1.08-logic-assumptions-and-implications.html">Previous: 1.8 — Logic, Assumptions, and Implications</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<h2 id="191-learning-objectives">1.9.1 Learning Objectives</h2>
+<p>After this section, you should be able to write a definition with an explicit domain, distinguish definitions from assumptions and propositions, prove a simple financial claim, and disprove an overbroad claim with a valid counterexample. You should also be able to explain what a finite Python search establishes and what it leaves unresolved.</p>
+<p>Section 1.8 introduced the structure of conditional reasoning. Here we use that structure to decide what a mathematical statement actually requires as evidence. The central distinction is between naming an object, assuming a condition, and establishing a conclusion.</p>
+<p>Our running model is a hypothetical affine fee schedule. It is small enough to analyze exactly but rich enough to expose a common error: confusing a higher total fee with a higher fee per unit of transaction amount.</p>
+<h2 id="192-definitions-establish-meaning">1.9.2 Definitions Establish Meaning</h2>
+<p>A <strong>definition</strong> specifies how a term or symbol will be used. For a transaction amount <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x&gt;0</annotation></semantics></math></span>, fixed fee <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F\geq0</annotation></semantics></math></span>, and proportional fee rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k\geq0</annotation></semantics></math></span>, define total fee and effective fee rate by</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>:=</mo><mi>F</mi><mo>+</mo><mi>k</mi><mi>x</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>:=</mo><mfrac><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>x</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">f(x):=F+kx,\qquad e(x):=\frac{f(x)}x.</annotation></semantics></math></span></p>
+<p>The symbol <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>:=</mo><annotation encoding="application/x-tex">:=</annotation></semantics></math></span> signals a definition. Once these definitions are adopted, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>F</mi><mi>/</mi><mi>x</mi><mo>+</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">e(x)=F/x+k</annotation></semantics></math></span> follows by algebra. The restriction <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x&gt;0</annotation></semantics></math></span> is essential to the definition of the effective rate. Section 1.7 allows <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x=0</annotation></semantics></math></span> when evaluating the total fee <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">f(0)=F</annotation></semantics></math></span>. Here the ratio requires a positive denominator, even when <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F=0</annotation></semantics></math></span>. Both <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span> use the same currency units. The ratios <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">e(x)</annotation></semantics></math></span> are dimensionless.</p>
+<p>A definition should identify the objects, the domain, and the rule. “A small fee” is not yet a usable definition because “small” lacks a reference. “An effective fee rate below 1%” is precise once the rate and denominator are defined.</p>
+<p>Definitions can vary between models. An effective fee rate here means fee divided by transaction amount; it is not an annualized interest rate or a percentage of the post-fee balance. The label alone cannot determine the denominator. A useful definition removes that ambiguity rather than relying on a familiar-sounding name.</p>
+<h2 id="193-assumptions-and-propositions-do-different-jobs">1.9.3 Assumptions and Propositions Do Different Jobs</h2>
+<p>An <strong>assumption</strong> is a condition accepted for the argument. In our model, nonnegative fees and a positive transaction amount are assumptions. A <strong>proposition</strong> is a statement that can be true or false; in mathematical writing the label also commonly introduces a claim followed by a proof.</p>
+<p>Consider this proposition:</p>
+<blockquote>
+<p>For fixed <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F\geq0</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k\geq0</annotation></semantics></math></span>, the effective fee rate is nonincreasing as the positive transaction amount increases.</p>
+</blockquote>
+<p>The assumptions identify the permitted inputs and keep the fee schedule fixed while comparing amounts. The conclusion is something to establish. It is not part of the definition of effective rate.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Role</th>
+<th scope="col">Example</th>
+<th scope="col">What supports it?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Definition</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>:=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">e(x):=f(x)/x</annotation></semantics></math></span> for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x&gt;0</annotation></semantics></math></span></td>
+<td>Explicit convention</td>
+</tr>
+<tr class="even">
+<td>Model assumption</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>F</mi><mo>+</mo><mi>k</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">f(x)=F+kx</annotation></semantics></math></span>, with fixed nonnegative parameters</td>
+<td>Stated model scope</td>
+</tr>
+<tr class="odd">
+<td>Proposition</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">e(b)\leq e(a)</annotation></semantics></math></span> when <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>a</mi><mo>&lt;</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">0&lt;a&lt;b</annotation></semantics></math></span></td>
+<td>Deduction from the model</td>
+</tr>
+<tr class="even">
+<td>Observed instance</td>
+<td>A quoted transaction has amount 200</td>
+<td>Data and its interpretation</td>
+</tr>
+</tbody>
+</table></div>
+<p>A proof establishes the proposition under its assumptions. It does not establish that a particular provider actually uses the assumed fee schedule. Conversely, a provider's fee table can support a model choice without proving a theorem about every possible fee function.</p>
+<h2 id="194-quantifiers-make-the-claim-testable">1.9.4 Quantifiers Make the Claim Testable</h2>
+<p>“Bigger transactions have lower effective fees” is ambiguous. Does “lower” mean strictly lower or no greater? Are the two transactions subject to the same fee parameters? Are all positive amounts allowed?</p>
+<p>A precise non-strict claim is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∀</mo><mi>F</mi><mo>,</mo><mi>k</mi><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>∞</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="1.0em"></mspace><mo>∀</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>∞</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>a</mi><mo>&lt;</mo><mi>b</mi><mo>⇒</mo><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">\forall F,k\in[0,\infty),\quad\forall a,b\in(0,\infty),
+\quad a&lt;b\Rightarrow e(b)\leq e(a),</annotation></semantics></math></span></p>
+<p>where both rates use the same <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>. For fixed parameters, this is the definition of a nonincreasing function on positive amounts.</p>
+<p>A strict claim replaces <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≤</mo><annotation encoding="application/x-tex">\leq</annotation></semantics></math></span> with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>&lt;</mo><annotation encoding="application/x-tex">&lt;</annotation></semantics></math></span>. That small change strengthens the proposition. It demands strict improvement for every pair, which cannot hold when <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F=0</annotation></semantics></math></span>: then <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">e(x)=k</annotation></semantics></math></span> for every positive amount.</p>
+<p>To see why quantifier order matters, restrict attention to schedules with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F&gt;0</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k=0</annotation></semantics></math></span>. For each <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x&gt;0</annotation></semantics></math></span>, choosing <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>x</mi><mi>/</mi><mn>200</mn></mrow><annotation encoding="application/x-tex">F=x/200</annotation></semantics></math></span> gives an effective rate of 0.5%, below 1%. Could one fixed positive fee keep the effective rate below 1% for every positive amount? No. For any proposed <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F&gt;0</annotation></semantics></math></span>, choose <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>100</mn><mi>F</mi></mrow><annotation encoding="application/x-tex">x=100F</annotation></semantics></math></span>. Then <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">e(x)=1\%</annotation></semantics></math></span>, which fails the strict limit. Choosing a fee after seeing the amount changes the claim.</p>
+<h2 id="195-a-direct-proof-from-the-definitions">1.9.5 A Direct Proof from the Definitions</h2>
+<p>Fix <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F\geq0</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k\geq0</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>a</mi><mo>&lt;</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">0&lt;a&lt;b</annotation></semantics></math></span>. Using the definition,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>F</mi><mi>a</mi></mfrac><mo>+</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>F</mi><mi>b</mi></mfrac><mo>+</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mn>1</mn><mi>a</mi></mfrac><mo>−</mo><mfrac><mn>1</mn><mi>b</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mfrac><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo>−</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>a</mi><mi>b</mi></mrow></mfrac><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+e(a)-e(b)
+&amp;=\left(\frac Fa+k\right)-\left(\frac Fb+k\right)\\
+&amp;=F\left(\frac1a-\frac1b\right)\\
+&amp;=\frac{F(b-a)}{ab}.
+\end{aligned}</annotation></semantics></math></span></p>
+<p>The denominator is positive because both amounts are positive. The factor <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>−</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">b-a</annotation></semantics></math></span> is strictly positive. Therefore the difference is nonnegative when <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F\geq0</annotation></semantics></math></span>, proving <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">e(b)\leq e(a)</annotation></semantics></math></span>.</p>
+<p>If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F&gt;0</annotation></semantics></math></span>, the numerator is strictly positive, so the inequality is strict. If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F=0</annotation></semantics></math></span>, the difference is zero, so the effective rates are equal. These cases establish both the original non-strict proposition and the exact condition that supports strictness within the assumed domain.</p>
+<p>Notice that <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span> cancels. Its nonnegativity is part of the fee model, but the comparison itself only needs the same <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span> on both sides. Identifying which assumptions a proof actually uses helps when generalizing a result. We retain the original nonnegative fee model here to keep the interpretation consistent.</p>
+<h2 id="196-a-counterexample-disproves-a-universal-claim">1.9.6 A Counterexample Disproves a Universal Claim</h2>
+<p>To disprove a statement of the form “for every admissible input, the conclusion holds,” supply one admissible input for which the conclusion fails. That input is a <strong>counterexample</strong>.</p>
+<p>Claim: for every <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>,</mo><mi>k</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F,k\geq0</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>a</mi><mo>&lt;</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">0&lt;a&lt;b</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>&lt;</mo><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">e(b)&lt;e(a)</annotation></semantics></math></span>.</p>
+<p>Choose <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F=0</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">k=0.01</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">a=100</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">b=200</annotation></semantics></math></span>. Then</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>100</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.01</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>200</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.01</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">e(100)=0.01,\qquad e(200)=0.01.</annotation></semantics></math></span></p>
+<p>The assumptions hold, but the strict conclusion does not. This disproves the universal claim. It does not disprove the non-strict proposition, which permits equality.</p>
+<p>A proposed counterexample must meet every assumption. Choosing <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a=0</annotation></semantics></math></span> is invalid because the effective rate is undefined there. Choosing <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">F=-1</annotation></semantics></math></span> falls outside the nonnegative fixed-fee model. Such examples can reveal why assumptions matter, but they do not refute a proposition that explicitly excludes them.</p>
+<p>A counterexample is especially useful when it is simple enough to verify by hand. The zero fixed-fee boundary isolates the reason strictness fails without relying on a complicated numerical calculation.</p>
+<h2 id="197-total-fees-and-effective-rates">1.9.7 Total Fees and Effective Rates</h2>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">F=5</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">k=0.01</annotation></semantics></math></span>, compare amounts 100 and 200:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col" style="text-align: right;">Amount</th>
+<th scope="col" style="text-align: right;">Total fee</th>
+<th scope="col" style="text-align: right;">Effective fee rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.06 = 6%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0.035 = 3.5%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The larger transaction pays a higher total fee and a lower effective rate. Thus the claim “if total fees rise, effective fee rates must rise” is false in this model.</p>
+<p>The two comparisons can be proved independently:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>k</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo>−</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo>−</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>a</mi><mi>b</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">f(b)-f(a)=k(b-a),
+\qquad
+e(a)-e(b)=\frac{F(b-a)}{ab}.</annotation></semantics></math></span></p>
+<p>Total fees strictly increase when <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k&gt;0</annotation></semantics></math></span>; effective rates strictly decrease when <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F&gt;0</annotation></semantics></math></span>. When both parameters are positive, both behaviors occur simultaneously. Neither comparison contradicts the other because they concern different quantities.</p>
+<p>This example illustrates a useful review question: what exactly is the proposition comparing? Absolute costs, costs per unit, percentages of different bases, and annualized measures need separate definitions before their directions can be compared.</p>
+<h2 id="198-repairing-an-overbroad-statement">1.9.8 Repairing an Overbroad Statement</h2>
+<p>Finding a counterexample should lead to a corrected claim. For the failed strict-decrease statement, there are two natural repairs:</p>
+<ol type="1">
+<li>Keep <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F\geq0</annotation></semantics></math></span>, but weaken the conclusion to nonincreasing effective rates.</li>
+<li>Keep strict decrease, but strengthen the assumption to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F&gt;0</annotation></semantics></math></span>.</li>
+</ol>
+<p>The proof in Section 1.9.5 establishes both repairs. Merely excluding the single tested value <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">a=100</annotation></semantics></math></span> would miss the issue: for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F=0</annotation></semantics></math></span>, equality holds for every pair of positive amounts.</p>
+<p>Do not repair a theorem by silently changing the model. If different transactions have different fixed fees or proportional rates, the comparison now concerns two schedules. For example, amount 100 at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>0</mn><mo>,</mo><mi>k</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">F=0,k=0.01</annotation></semantics></math></span> has rate 1%, while amount 200 at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>0</mn><mo>,</mo><mi>k</mi><mo>=</mo><mn>0.02</mn></mrow><annotation encoding="application/x-tex">F=0,k=0.02</annotation></semantics></math></span> has rate 2%. This is outside the fixed-schedule proposition.</p>
+<p>A corrected statement should say what changed and why the proof now works. In software, the corresponding repair may be a clearer docstring, a stronger input precondition, or a corrected expected result. Altering code until one example passes is not enough to establish the intended rule.</p>
+<h2 id="199-examples-proofs-and-search-results">1.9.9 Examples, Proofs, and Search Results</h2>
+<p>Ten successful examples do not prove a universal claim over all positive real amounts. They establish the claim for those ten inputs. A symbolic proof can cover the whole domain because its steps apply to arbitrary admissible inputs.</p>
+<p>A finite search has three useful outcomes. It can find a counterexample, exhaust a genuinely finite declared domain, or report that no counterexample was found among the tested candidates. The third outcome must not be relabeled as a proof over a larger domain.</p>
+<p>An exact rational counterexample can also refute a claim over real numbers because rational inputs are real inputs. Conversely, searching rational candidates without finding a failure does not establish the claim for every real input.</p>
+<p>The lab below searches an explicitly listed finite set. It reports the number of pairs examined and preserves any witness. It raises errors for invalid input instead of counting unsupported cases as successful evaluations. This makes the scope of the evidence visible.</p>
+<h2 id="1910-exact-arithmetic-and-executable-claims">1.9.10 Exact Arithmetic and Executable Claims</h2>
+<p>Binary floating-point rounding can complicate a comparison that should be exact under a small rational model. The lab uses <code>fractions.Fraction</code> with integer and string inputs, so the quoted decimal <code>"0.01"</code> becomes exactly <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>100</mn></mrow><annotation encoding="application/x-tex">1/100</annotation></semantics></math></span>.</p>
+<p>Constructing a fraction from a float preserves that float's value; it does not recover an intended decimal quotation. Our interface therefore rejects floats, Boolean values, and unsupported objects rather than guessing a conversion convention. This is an input design choice, not a claim that all finance computations should use rational arithmetic.</p>
+<p>Supply a small finite list, tuple or iterator of strictly increasing positive amounts. A single text value such as <code>"12"</code> represents one number when parsed by <code>rational</code>. Passing it as the entire collection would accidentally compare its digits. The search rejects that input, binary buffers, mappings and sets. A list such as <code>["12", "24"]</code> is valid.</p>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> candidates, <code>combinations</code> visits <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">n(n-1)/2</annotation></semantics></math></span> pairs in index order. The search retains the first violating pair and continues counting through the last pair. The report includes the exact candidate amounts, fee parameters and claim, so a reader can reproduce the comparison. The number of comparisons grows quadratically. Returning <code>None</code> for a witness means no failure occurred in that finite search; the report says nothing about untested amounts.</p>
+<p>For runtime input validation, the example uses explicit exceptions. The companion check script uses assertions to detect violated expectations during testing. Python can remove assertion statements under optimization, so run that script without <code>-O</code>. An assertion is executable evidence for the cases actually run; it is not a universal mathematical proof.</p>
+<h2 id="1911-worked-python-lab--preserve-the-witness">1.9.11 Worked Python Lab — Preserve the Witness</h2>
+<p>Save this program as <a href="code/section_1_09.py">code/section_1_09.py</a>. Use Python 3.10 or later. The program first compares two amounts with a fixed fee of 5. The searches then deliberately set the fixed fee to zero to test the strict and non-strict claims under the same boundary case.</p>
+<pre class="python"><code>&quot;&quot;&quot;Exact affine-fee comparisons and finite counterexample searches.&quot;&quot;&quot;
+
+from collections.abc import Iterable, Mapping, Set
+from fractions import Fraction
+from typing import TypedDict
+from itertools import combinations
+
+
+class SearchReport(TypedDict):
+    claim: str
+    amounts: tuple[Fraction, ...]
+    fixed_fee: Fraction
+    fee_rate: Fraction
+    pairs_checked: int
+    counterexample: dict[str, Fraction] | None
+    scope: str
+
+
+def rational(value: object) -&gt; Fraction:
+    if (
+        type(value) is not int
+        and type(value) is not str
+        and type(value) is not Fraction
+    ):
+        raise TypeError(&quot;use an integer, rational string, or Fraction&quot;)
+    return Fraction(value)
+
+
+def fee_metrics(
+    *, amount: object, fixed_fee: object, fee_rate: object
+) -&gt; dict[str, Fraction]:
+    x, fixed, rate = map(rational, (amount, fixed_fee, fee_rate))
+    if x &lt;= 0 or fixed &lt; 0 or rate &lt; 0:
+        raise ValueError(&quot;require amount &gt; 0 and nonnegative fee parameters&quot;)
+    total = fixed + rate * x
+    return {&quot;total&quot;: total, &quot;effective&quot;: total / x}
+
+
+def search_pairs(
+    *, amounts: Iterable[object], fixed_fee: object, fee_rate: object, claim: str
+) -&gt; SearchReport:
+    &quot;&quot;&quot;Check every pair in a small ordered input and keep the first failure.&quot;&quot;&quot;
+    if isinstance(amounts, (str, bytes, bytearray, memoryview, Mapping, Set)):
+        raise TypeError(&quot;provide an ordered collection or iterator of amounts&quot;)
+    claims = (&quot;effective_nonincreasing&quot;, &quot;effective_strictly_decreasing&quot;)
+    if type(claim) is not str or claim not in claims:
+        raise ValueError(&quot;unknown claim&quot;)
+    xs = tuple(rational(x) for x in amounts)
+    if len(xs) &lt; 2 or any(x &lt;= 0 for x in xs):
+        raise ValueError(&quot;provide at least two positive amounts&quot;)
+    if any(a &gt;= b for a, b in zip(xs, xs[1:])):
+        raise ValueError(&quot;amounts must be strictly increasing&quot;)
+    fixed, rate = rational(fixed_fee), rational(fee_rate)
+    metrics = [fee_metrics(amount=x, fixed_fee=fixed, fee_rate=rate) for x in xs]
+    checked = 0
+    witness = None
+    for i, j in combinations(range(len(xs)), 2):
+        left, right = metrics[i][&quot;effective&quot;], metrics[j][&quot;effective&quot;]
+        holds = right &lt;= left if claim == claims[0] else right &lt; left
+        checked += 1
+        if not holds and witness is None:
+            witness = {
+                &quot;a&quot;: xs[i],
+                &quot;b&quot;: xs[j],
+                &quot;effective_a&quot;: left,
+                &quot;effective_b&quot;: right,
+            }
+    return {
+        &quot;claim&quot;: claim,
+        &quot;amounts&quot;: xs,
+        &quot;fixed_fee&quot;: fixed,
+        &quot;fee_rate&quot;: rate,
+        &quot;pairs_checked&quot;: checked,
+        &quot;counterexample&quot;: witness,
+        &quot;scope&quot;: &quot;supplied finite candidate pairs only&quot;,
+    }
+
+
+def main() -&gt; None:
+    for x in (100, 200):
+        m = fee_metrics(amount=x, fixed_fee=5, fee_rate=&quot;0.01&quot;)
+        print(f&quot;Amount {x}: total={m[&#39;total&#39;]}, effective={m[&#39;effective&#39;]}&quot;)
+    strict = search_pairs(
+        amounts=(100, 200, 400),
+        fixed_fee=0,
+        fee_rate=&quot;0.01&quot;,
+        claim=&quot;effective_strictly_decreasing&quot;,
+    )
+    weak = search_pairs(
+        amounts=(100, 200, 400),
+        fixed_fee=0,
+        fee_rate=&quot;0.01&quot;,
+        claim=&quot;effective_nonincreasing&quot;,
+    )
+    print(f&quot;Strict claim witness: {strict[&#39;counterexample&#39;]}&quot;)
+    print(f&quot;Non-strict claim witness: {weak[&#39;counterexample&#39;]}&quot;)
+    print(f&quot;Pairs checked per search: {weak[&#39;pairs_checked&#39;]}&quot;)
+    print(f&quot;Scope: {weak[&#39;scope&#39;]}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()</code></pre>
+<p>Expected output:</p>
+<pre class="text"><code>Amount 100: total=6, effective=3/50
+Amount 200: total=7, effective=7/200
+Strict claim witness: {&#39;a&#39;: Fraction(100, 1), &#39;b&#39;: Fraction(200, 1), &#39;effective_a&#39;: Fraction(1, 100), &#39;effective_b&#39;: Fraction(1, 100)}
+Non-strict claim witness: None
+Pairs checked per search: 3
+Scope: supplied finite candidate pairs only</code></pre>
+<p>Run <code>python code/section_1_09.py</code>, then <code>python code/check_section_1_09.py</code> from the chapter directory. The <a href="validation/section-1.09.json">runtime record</a> includes output, environment, check counts, and hashes. The companion checks compare exact values with the independently derived difference formulas, verify witnesses, and exercise invalid inputs. The mathematical proof remains the argument in Section 1.9.5.</p>
+<h2 id="1912-practice-problems">1.9.12 Practice Problems</h2>
+<ol type="1">
+<li>Define the effective fee rate for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>F</mi><mo>+</mo><mi>k</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">f(x)=F+kx</annotation></semantics></math></span>. State its domain and explain why evaluating total fee at zero does not define an effective rate there.</li>
+<li>With <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">F=3</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0.02</mn></mrow><annotation encoding="application/x-tex">k=0.02</annotation></semantics></math></span>, calculate total and effective fees for amounts 100 and 300. Which quantities increase or decrease?</li>
+<li>Disprove “effective fee rates strictly decrease for every nonnegative fixed fee.” Give all parameters and verify the assumptions.</li>
+<li>Prove that total fees are nondecreasing for a fixed schedule with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k\geq0</annotation></semantics></math></span>. What extra condition gives strict increase?</li>
+<li>An exhaustive pair search finds no violation among amounts 1, 2, and 3. What conclusion is justified? How many distinct increasing pairs were tested?</li>
+<li>A proposed counterexample uses <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">F=-2</annotation></semantics></math></span> to challenge a proposition assuming <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F\geq0</annotation></semantics></math></span>. Is it valid? Give two valid repairs to the strict-decrease claim instead.</li>
+</ol>
+<h2 id="1913-worked-answers">1.9.13 Worked Answers</h2>
+<ol type="1">
+<li>Define <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>:=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">e(x):=f(x)/x</annotation></semantics></math></span> for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x&gt;0</annotation></semantics></math></span> in this transaction model. At zero, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">f(0)=F</annotation></semantics></math></span> is defined, but the quotient divides by zero. When <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F=0</annotation></semantics></math></span>, the quotient remains undefined at zero unless a separate extension is explicitly defined.</li>
+<li>At 100 the fee is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">3+2=5</annotation></semantics></math></span>, so the effective rate is 5%. At 300 the fee is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>6</mn><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">3+6=9</annotation></semantics></math></span>, so the effective rate is 3%. Total fee increases by 4; effective rate decreases by 2 percentage points.</li>
+<li>Set <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>0</mn><mo>,</mo><mi>k</mi><mo>=</mo><mn>0.01</mn><mo>,</mo><mi>a</mi><mo>=</mo><mn>100</mn><mo>,</mo><mi>b</mi><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">F=0,k=0.01,a=100,b=200</annotation></semantics></math></span>. All assumptions hold. Both rates equal 1%, contradicting strict decrease. Equality is enough to refute a strict inequality.</li>
+<li>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>a</mi><mo>&lt;</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">0&lt;a&lt;b</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>k</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo>−</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f(b)-f(a)=k(b-a)\geq0</annotation></semantics></math></span>. If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k&gt;0</annotation></semantics></math></span>, the difference is positive and total fee strictly increases. If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k=0</annotation></semantics></math></span>, total fee is constant.</li>
+<li>The claim held for the three supplied pairs: (1,2), (1,3), and (2,3). That is exhaustive for the declared candidate list, not for all positive real amounts. A proof or an explicitly restricted finite claim is needed for a broader conclusion.</li>
+<li>It is not a counterexample to that proposition because it violates an assumption. Keep nonnegative fixed fees and use a non-strict conclusion, or require strictly positive fixed fees and retain strict decrease. Both repairs follow from <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo>−</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F(b-a)/(ab)</annotation></semantics></math></span>.</li>
+</ol>
+<h2 id="1914-common-mistakes-summary-and-sources">1.9.14 Common Mistakes, Summary, and Sources</h2>
+<p>A definition fixes meaning; it does not prove that a real system follows the chosen model. A proposition requires support. A universal claim can be disproved by one admissible counterexample, while a finite list of successful examples generally cannot prove a statement over an infinite domain.</p>
+<p>Common mistakes are omitting domains, switching between strict and non-strict inequalities, varying a parameter that was supposed to remain fixed, and confusing total amounts with ratios. A failed program execution is not automatically a mathematical counterexample: first establish that the inputs satisfy the assumptions and that the calculation evaluates the intended expression correctly.</p>
+<p>Use this review sequence: state the definition, list assumptions, write the quantified claim, attempt a derivation, inspect boundary cases, and preserve any counterexample with its exact inputs. If a search finds no failure, report its finite scope. Keep the distinction between a proof, a test, and an observation visible in both prose and code.</p>
+<p>Sources and further reading:</p>
+<ul>
+<li><a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/pages/readings/">MIT OpenCourseWare — Mathematics for Computer Science, readings</a>, Unit 1: proofs and logical reasoning.</li>
+<li><a href="https://docs.python.org/3/library/fractions.html">Python documentation — fractions</a>, exact rational arithmetic and conversion behavior.</li>
+<li><a href="https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement">Python language reference — assert</a>, assertion semantics and optimization behavior.</li>
+<li><a href="https://docs.python.org/3/library/itertools.html#itertools.combinations">Python documentation — itertools.combinations</a> explains pair ordering and counts.</li>
+</ul>
+<p><strong>Next:</strong> <a href="1.10-units-dimensions-and-financial-conventions.html">1.10 — Units, Dimensions, and Financial Conventions</a>.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 01</a><a href="1.08-logic-assumptions-and-implications.html" rel="prev">← 1.8</a><a href="1.10-units-dimensions-and-financial-conventions.html" rel="next">1.10 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

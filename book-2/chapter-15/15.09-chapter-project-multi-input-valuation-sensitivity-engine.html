@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>15.9 — Chapter Project — Multi-Input Valuation Sensitivity Engine · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 15</a><a href="15.08-level-sets-and-sensitivity-interpretation.html" rel="prev">← 15.8</a><a href="15.10-exercises-and-applied-problems.html" rel="next">15.10 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#project-mission">Project mission</a><a href="#1-financial-model-and-units">1. Financial model and units</a><a href="#2-analytical-gradient-and-jacobian">2. Analytical gradient and Jacobian</a><a href="#3-analytical-hessians">3. Analytical Hessians</a><a href="#4-scenario-approximation">4. Scenario approximation</a><a href="#5-reference-scenario">5. Reference scenario</a><a href="#6-architecture-and-data-contracts">6. Architecture and data contracts</a><a href="#7-hands-on-lab--twelve-steps">7. Hands-on lab — twelve steps</a><a href="#8-production-engineering-interpretation">8. Production-engineering interpretation</a><a href="#9-twenty-worked-exercises">9. Twenty worked exercises</a><a href="#10-acceptance-criteria-and-deferred-qa">10. Acceptance criteria and deferred QA</a><a href="#11-completion-checklist">11. Completion checklist</a><a href="#references">References</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 15   /   Section 15.9</div><h1 id="159--chapter-project--multi-input-valuation-sensitivity-engine">15.9 — Chapter Project — Multi-Input Valuation Sensitivity Engine</h1>
+<p><strong>Status:</strong> Draft — <a href="validation/section-15.09.json">Linux checks passed</a>. Windows testing, independent review and approval remain pending.</p>
+<p><a href="index.html">Chapter 15</a> · <a href="15.08-level-sets-and-sensitivity-interpretation.html">Previous: Level Sets and Sensitivity Interpretation</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<h2 id="project-mission">Project mission</h2>
+<p>Build a reproducible <strong>multi-input, multi-output valuation sensitivity engine</strong> using Python's standard library. The engine calculates exact revaluation, gradients, a Jacobian, output-specific Hessians, first- and second-order Taylor changes, and scenario errors. The project integrates Sections 15.1–15.8 without claiming to be a production pricing or risk-management system.</p>
+<h2 id="1-financial-model-and-units">1. Financial model and units</h2>
+<p>Consider a hypothetical two-instrument portfolio driven by the same three inputs:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>r</mi><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>P</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mspace width="1.0em"></mspace><mi>t</mi><mo>≥</mo><mn>0</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">
+x=(P,r,t)^\mathsf T,\qquad P&gt;0,\quad t\ge0,
+</annotation></semantics></math></span></p>
+<p>where <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span> is a currency principal, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> is an annual continuously compounded decimal rate, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></span> is years. Define</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>r</mi><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>V</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>r</mi><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>V</mi><mn>2</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>r</mi><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>P</mi><msup><mi>e</mi><mrow><mi>r</mi><mi>t</mi></mrow></msup></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0.5</mn><mi>P</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\boxed{F(P,r,t)=\begin{bmatrix}
+V_1(P,r,t)\\V_2(P,r,t)
+\end{bmatrix}
+=\begin{bmatrix}
+Pe^{rt}\\0.5Pe^{-rt}
+\end{bmatrix}}.
+</annotation></semantics></math></span></p>
+<p>The first output is a future-value model and the second is a discounted-value model of half the principal. These are deliberately simplified teaching instruments, not arbitrage-free prices of a real portfolio. The lab defines the sum <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><msub><mi>V</mi><mn>1</mn></msub><mo>+</mo><msub><mi>V</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">S=V_1+V_2</annotation></semantics></math></span> to illustrate sensitivity aggregation. The outputs refer to different dates. To measure economic portfolio value, first express all cash flows at a common valuation date using consistent discounting. Rate shocks are <strong>decimal rate changes</strong>: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.01</mn><annotation encoding="application/x-tex">0.01</annotation></semantics></math></span> means one percentage point, not one percent of the current rate.</p>
+<h2 id="2-analytical-gradient-and-jacobian">2. Analytical gradient and Jacobian</h2>
+<p>Let <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><msup><mi>e</mi><mrow><mi>r</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">a=e^{rt}</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">b=e^{-rt}</annotation></semantics></math></span>. The output gradients, with coordinates ordered <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>r</mi><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(P,r,t)</annotation></semantics></math></span>, are</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><msub><mi>V</mi><mn>1</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>a</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>P</mi><mi>t</mi><mi>a</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>P</mi><mi>r</mi><mi>a</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>∇</mi><msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0.5</mn><mi>b</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>0.5</mn><mi>P</mi><mi>t</mi><mi>b</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>0.5</mn><mi>P</mi><mi>r</mi><mi>b</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\nabla V_1=\begin{bmatrix}a\\Pta\\Pra\end{bmatrix},
+\qquad
+\nabla V_2=\begin{bmatrix}0.5b\\-0.5Ptb\\-0.5Prb\end{bmatrix}.
+</annotation></semantics></math></span></p>
+<p>Stacking their transposes gives the <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">2\times3</annotation></semantics></math></span> Jacobian:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><msub><mi>J</mi><mi>F</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>a</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>P</mi><mi>t</mi><mi>a</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>P</mi><mi>r</mi><mi>a</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0.5</mn><mi>b</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>0.5</mn><mi>P</mi><mi>t</mi><mi>b</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>0.5</mn><mi>P</mi><mi>r</mi><mi>b</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\boxed{J_F=\begin{bmatrix}
+a&amp;Pta&amp;Pra\\
+0.5b&amp;-0.5Ptb&amp;-0.5Prb
+\end{bmatrix}}.
+</annotation></semantics></math></span></p>
+<p>The total-value gradient is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>S</mi><mo>=</mo><mi>∇</mi><msub><mi>V</mi><mn>1</mn></msub><mo>+</mo><mi>∇</mi><msub><mi>V</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\nabla S=\nabla V_1+\nabla V_2</annotation></semantics></math></span>. A scenario displacement <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>Δ</mi><mi>P</mi><mo>,</mo><mi>Δ</mi><mi>r</mi><mo>,</mo><mi>Δ</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup></mrow><annotation encoding="application/x-tex">h=(\Delta P,\Delta r,\Delta t)^\mathsf T</annotation></semantics></math></span> produces first-order output changes <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mi>F</mi></msub><mi>h</mi></mrow><annotation encoding="application/x-tex">J_Fh</annotation></semantics></math></span>.</p>
+<h2 id="3-analytical-hessians">3. Analytical Hessians</h2>
+<p>The Hessian of the first output is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><msub><mi>H</mi><mn>1</mn></msub><mo>=</mo><mi>a</mi><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>t</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>r</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>t</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>P</mi><msup><mi>t</mi><mn>2</mn></msup></mtd><mtd columnalign="center" style="text-align: center"><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>r</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="center" style="text-align: center"><mi>P</mi><msup><mi>r</mi><mn>2</mn></msup></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\boxed{H_1=
+a\begin{bmatrix}
+0&amp;t&amp;r\\
+t&amp;Pt^2&amp;P(1+rt)\\
+r&amp;P(1+rt)&amp;Pr^2
+\end{bmatrix}}.
+</annotation></semantics></math></span></p>
+<p>For the second output,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><msub><mi>H</mi><mn>2</mn></msub><mo>=</mo><mn>0.5</mn><mi>b</mi><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mi>t</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mi>r</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mi>t</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>P</mi><msup><mi>t</mi><mn>2</mn></msup></mtd><mtd columnalign="center" style="text-align: center"><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mi>t</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mi>r</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mi>t</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="center" style="text-align: center"><mi>P</mi><msup><mi>r</mi><mn>2</mn></msup></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\boxed{H_2=
+0.5b\begin{bmatrix}
+0&amp;-t&amp;-r\\
+-t&amp;Pt^2&amp;P(rt-1)\\
+-r&amp;P(rt-1)&amp;Pr^2
+\end{bmatrix}}.
+</annotation></semantics></math></span></p>
+<p>Both matrices are symmetric, including the principal-rate and principal-time cross partials. The total-value Hessian is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>S</mi></msub><mo>=</mo><msub><mi>H</mi><mn>1</mn></msub><mo>+</mo><msub><mi>H</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">H_S=H_1+H_2</annotation></semantics></math></span>.</p>
+<h2 id="4-scenario-approximation">4. Scenario approximation</h2>
+<p>For each instrument <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msubsup><mi>V</mi><mi>i</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>=</mo><mi>∇</mi><msub><mi>V</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup><mi>h</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\Delta V_i^{(1)}=\nabla V_i(x)^\mathsf Th,
+</annotation></semantics></math></span></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>Δ</mi><msubsup><mi>V</mi><mi>i</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>=</mo><mi>∇</mi><msub><mi>V</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup><mi>h</mi><mo>+</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><msup><mi>h</mi><mi>𝖳</mi></msup><msub><mi>H</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>h</mi></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\boxed{\Delta V_i^{(2)}=\nabla V_i(x)^\mathsf Th+\tfrac12h^\mathsf TH_i(x)h}.
+</annotation></semantics></math></span></p>
+<p>The exact change is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>Δ</mi><msubsup><mi>V</mi><mi>i</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msubsup><mo>=</mo><msub><mi>V</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>V</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\boxed{\Delta V_i^{\mathrm{exact}}=V_i(x+h)-V_i(x)}.
+</annotation></semantics></math></span></p>
+<p>Define <strong>signed approximation errors</strong> as estimate minus exact:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>E</mi><mi>i</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>=</mo><mi>Δ</mi><msubsup><mi>V</mi><mi>i</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>−</mo><mi>Δ</mi><msubsup><mi>V</mi><mi>i</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msubsup><mo>,</mo><mspace width="2.0em"></mspace><mi>k</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+E_i^{(k)}=\Delta V_i^{(k)}-\Delta V_i^{\mathrm{exact}},
+\qquad k\in\{1,2\}.
+</annotation></semantics></math></span></p>
+<p>Report absolute errors as <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><msubsup><mi>E</mi><mi>i</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|E_i^{(k)}|</annotation></semantics></math></span>. Sum signed instrument errors to obtain the portfolio signed error; the portfolio absolute error is the absolute value of that sum, not the sum of absolute instrument errors. Avoid computing relative error when the exact change is near zero without an explicit denominator convention.</p>
+<p>The scenario report exposes <code>portfolio_first_order_error</code>, <code>portfolio_second_order_error</code>, <code>absolute_portfolio_first_order_error</code> and <code>absolute_portfolio_second_order_error</code> for these totals.</p>
+<h2 id="5-reference-scenario">5. Reference scenario</h2>
+<p>Use the base inputs</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>r</mi><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1000</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.05</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+(P,r,t)=(1000,\ 0.05,\ 2)
+</annotation></semantics></math></span></p>
+<p>and scenario shocks</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>Δ</mi><mi>P</mi><mo>,</mo><mi>Δ</mi><mi>r</mi><mo>,</mo><mi>Δ</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>100</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.01</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+(\Delta P,\Delta r,\Delta t)=(100,\ 0.01,\ 0.5).
+</annotation></semantics></math></span></p>
+<p>The shocked inputs are <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1100</mn><mo>,</mo><mn>0.06</mn><mo>,</mo><mn>2.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1100,0.06,2.5)</annotation></semantics></math></span>. Base and shocked output levels are</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1000</mn><msup><mi>e</mi><mn>0.1</mn></msup></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>500</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.1</mn></mrow></msup></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1100</mn><msup><mi>e</mi><mn>0.15</mn></msup></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>550</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.15</mn></mrow></msup></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F(x)=\begin{bmatrix}1000e^{0.1}\\500e^{-0.1}\end{bmatrix},
+\qquad
+F(x+h)=\begin{bmatrix}1100e^{0.15}\\550e^{-0.15}\end{bmatrix}.
+</annotation></semantics></math></span></p>
+<p>The exact changes are</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>V</mi><mn>1</mn></msub><mo>=</mo><mn>1100</mn><msup><mi>e</mi><mn>0.15</mn></msup><mo>−</mo><mn>1000</mn><msup><mi>e</mi><mn>0.1</mn></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>Δ</mi><msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><mn>550</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.15</mn></mrow></msup><mo>−</mo><mn>500</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.1</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Delta V_1=1100e^{0.15}-1000e^{0.1},
+\qquad
+\Delta V_2=550e^{-0.15}-500e^{-0.1}.
+</annotation></semantics></math></span></p>
+<p>The first-order changes are</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>Δ</mi><msubsup><mi>V</mi><mn>1</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>=</mo><mn>145</mn><msup><mi>e</mi><mn>0.1</mn></msup></mrow></menclose><mo>,</mo><mspace width="2.0em"></mspace><menclose notation="box"><mrow><mi>Δ</mi><msubsup><mi>V</mi><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>=</mo><mn>27.5</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.1</mn></mrow></msup></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\boxed{\Delta V_1^{(1)}=145e^{0.1}},
+\qquad
+\boxed{\Delta V_2^{(1)}=27.5e^{-0.1}}.
+</annotation></semantics></math></span></p>
+<p>The first-order term for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mn>2</mn></msub><annotation encoding="application/x-tex">V_2</annotation></semantics></math></span> is positive because the principal increase outweighs the rate and maturity effects locally.</p>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mn>1</mn></msub><annotation encoding="application/x-tex">V_1</annotation></semantics></math></span>, the quadratic correction can be organized as</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mn>0.1</mn></msup><mrow><mo stretchy="true" form="prefix">[</mo><mi>Δ</mi><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mi>Δ</mi><mi>r</mi><mo>+</mo><mi>r</mi><mi>Δ</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mfrac><mi>P</mi><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>t</mi><mn>2</mn></msup><mi>Δ</mi><msup><mi>r</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>Δ</mi><mi>r</mi><mi>Δ</mi><mi>t</mi><mo>+</mo><msup><mi>r</mi><mn>2</mn></msup><mi>Δ</mi><msup><mi>t</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+e^{0.1}\left[
+\Delta P(t\Delta r+r\Delta t)
++\frac P2\left(t^2\Delta r^2+2(1+rt)\Delta r\Delta t+r^2\Delta t^2\right)
+\right].
+</annotation></semantics></math></span></p>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mn>2</mn></msub><annotation encoding="application/x-tex">V_2</annotation></semantics></math></span>, it is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><msup><mi>e</mi><mrow><mi>−</mi><mn>0.1</mn></mrow></msup><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mi>Δ</mi><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mi>Δ</mi><mi>r</mi><mo>+</mo><mi>r</mi><mi>Δ</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mfrac><mi>P</mi><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>t</mi><mn>2</mn></msup><mi>Δ</mi><msup><mi>r</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mi>t</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>Δ</mi><mi>r</mi><mi>Δ</mi><mi>t</mi><mo>+</mo><msup><mi>r</mi><mn>2</mn></msup><mi>Δ</mi><msup><mi>t</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{e^{-0.1}}2\left[
+-\Delta P(t\Delta r+r\Delta t)
++\frac P2\left(t^2\Delta r^2+2(rt-1)\Delta r\Delta t+r^2\Delta t^2\right)
+\right].
+</annotation></semantics></math></span></p>
+<p>For this reference shock, the second-order changes simplify to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>155.5125</mn><msup><mi>e</mi><mn>0.1</mn></msup></mrow><annotation encoding="application/x-tex">155.5125e^{0.1}</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>23.25625</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">23.25625e^{-0.1}</annotation></semantics></math></span>. The checker also derives expected changes by expanding the one-dimensional shocked-input path, without calling the engine's derivative or quadratic-form helpers.</p>
+<p>These are second-order Taylor corrections about the <strong>base</strong> inputs; no derivatives are recomputed at the shocked point when forming the local estimate.</p>
+<h2 id="6-architecture-and-data-contracts">6. Architecture and data contracts</h2>
+<p>The companion module provides:</p>
+<ul>
+<li><code>valuation(principal, rate, years)</code>: two modeled output levels.</li>
+<li><code>jacobian(principal, rate, years)</code>: a <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">2\times3</annotation></semantics></math></span> sensitivity matrix.</li>
+<li><code>hessians(principal, rate, years)</code>: two symmetric <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3\times3</annotation></semantics></math></span> matrices.</li>
+<li><code>scenario(base, shock)</code>: exact and Taylor changes, errors, and portfolio totals.</li>
+<li><code>centered_jacobian_column(base, index, step)</code>: numerical check of one Jacobian column.</li>
+<li><code>assessment()</code>: deterministic educational reference scenario.</li>
+</ul>
+<p>The lab accepts finite built-in Python integers and floats, excluding booleans. Both base and shocked principal must be positive, and both maturities must be nonnegative. Invalid dimensions, nonfinite calculations, and exponential overflow must fail clearly. Use no external packages and do not log credentials or production customer data.</p>
+<p>The engine retains each input and increment separately when calculating changes. For output sign <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">s=1</annotation></semantics></math></span> or <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></span>, let <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>s</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mi>Δ</mi><mi>r</mi><mo>+</mo><mi>r</mi><mi>Δ</mi><mi>t</mi><mo>+</mo><mi>Δ</mi><mi>r</mi><mi>Δ</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">z=s(t\Delta r+r\Delta t+\Delta r\Delta t)</annotation></semantics></math></span>. With base scale <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><msup><mi>e</mi><mrow><mi>r</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">A=e^{rt}</annotation></semantics></math></span> or <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">0.5e^{-rt}</annotation></semantics></math></span>, the exact change is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>Δ</mi><mi>P</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mo>+</mo><mi>Δ</mi><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>e</mi><mi>z</mi></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A[\Delta P+(P+\Delta P)(e^z-1)].
+</annotation></semantics></math></span></p>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>z</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">|z|\le0.01</annotation></semantics></math></span> the lab evaluates the exponential increment through degree 24 to avoid cancellation. This numerical step is separate from the first- and second-order scenario estimates. Levels, changes and errors are rounded separately for reporting. Subtracting two displayed levels can lose a small change.</p>
+<h2 id="7-hands-on-lab--twelve-steps">7. Hands-on lab — twelve steps</h2>
+<ol type="1">
+<li>Create a clean Python 3 environment and locate the chapter's <code>code</code> directory.</li>
+<li>Read the financial model and identify all input/output units.</li>
+<li>Evaluate the two base instrument values and their portfolio sum.</li>
+<li>Derive the three partial derivatives of each output by hand.</li>
+<li>Construct and inspect the <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">2\times3</annotation></semantics></math></span> Jacobian.</li>
+<li>Derive the two <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3\times3</annotation></semantics></math></span> Hessians and verify symmetry algebraically.</li>
+<li>Evaluate the reference shock and its exact revaluation.</li>
+<li>Compute the first-order scenario estimate with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mi>F</mi></msub><mi>h</mi></mrow><annotation encoding="application/x-tex">J_Fh</annotation></semantics></math></span>.</li>
+<li>Compute each second-order correction with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><msup><mi>h</mi><mi>𝖳</mi></msup><msub><mi>H</mi><mi>i</mi></msub><mi>h</mi></mrow><annotation encoding="application/x-tex">\tfrac12h^\mathsf TH_ih</annotation></semantics></math></span>.</li>
+<li>Report signed and absolute approximation errors for both outputs and their total.</li>
+<li>Compare the analytical Jacobian columns against centered finite differences using input-specific steps.</li>
+<li>Run the independent reference-check source, document any failures, and retain <strong>Draft</strong> status until the separate runtime and editorial QA phase.</li>
+</ol>
+<p>From <code>chapter-15/code</code>:</p>
+<pre class="bash"><code>python section_15_09.py
+python check_section_15_09.py</code></pre>
+<p>For step 10, signed error means estimate minus exact change. Add the two signed instrument errors before taking the absolute portfolio error; the instrument errors can offset. For the reference shock the signed portfolio errors are approximately −8.684615 (first order) and −0.906409 (second order).</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Currency units</th>
+<th scope="col" style="text-align: right;">Exact change</th>
+<th scope="col" style="text-align: right;">First order</th>
+<th scope="col" style="text-align: right;">Second order</th>
+<th scope="col" style="text-align: right;">First-order error</th>
+<th scope="col" style="text-align: right;">Second-order error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Future value</td>
+<td style="text-align: right;">172.846749</td>
+<td style="text-align: right;">160.249783</td>
+<td style="text-align: right;">171.867892</td>
+<td style="text-align: right;">−12.596966</td>
+<td style="text-align: right;">−0.978857</td>
+</tr>
+<tr class="even">
+<td>Discounted value</td>
+<td style="text-align: right;">20.970774</td>
+<td style="text-align: right;">24.883029</td>
+<td style="text-align: right;">21.043125</td>
+<td style="text-align: right;">+3.912351</td>
+<td style="text-align: right;">+0.072447</td>
+</tr>
+<tr class="odd">
+<td>Teaching sum</td>
+<td style="text-align: right;">193.817427</td>
+<td style="text-align: right;">185.132812</td>
+<td style="text-align: right;">192.911018</td>
+<td style="text-align: right;">−8.684615</td>
+<td style="text-align: right;">−0.906409</td>
+</tr>
+</tbody>
+</table></div>
+<p>Compute totals before rounding. For step 11 use 0.01 currency units, 0.00001 in decimal rate and 0.0001 years. Compare each component with the unrounded analytical derivative using relative tolerance 1e−9 and absolute tolerance 1e−11 for this example.</p>
+<p>Source files: <a href="code/section_15_09.py">valuation sensitivity engine</a> and <a href="code/check_section_15_09.py">independent reference checks</a>.</p>
+<h2 id="8-production-engineering-interpretation">8. Production-engineering interpretation</h2>
+<p>This project deliberately does <strong>not</strong> model yield curves, credit spreads, stochastic volatility, transaction costs, or calibrated market instruments. A financial implementation should establish the economic meaning of each input, instrument pricing conventions, numerical precision policy, reproducible calibration, sensitivity unit conventions, audit trails, and scenario governance.</p>
+<p>Do not interpret the raw Euclidean magnitude of a gradient with heterogeneous units as a meaningful risk ranking. Scale inputs or use clearly defined shock vectors. If several outputs must remain constant to first order, examine the null space of the Jacobian, then verify proposed finite moves with exact revaluation and feasibility checks.</p>
+<h2 id="9-twenty-worked-exercises">9. Twenty worked exercises</h2>
+<p><strong>1.</strong> How many inputs does the model have?<br />
+<em>Answer:</em> Three: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>,</mo><mi>r</mi><mo>,</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">P,r,t</annotation></semantics></math></span>.</p>
+<p><strong>2.</strong> How many outputs?<br />
+<em>Answer:</em> Two.</p>
+<p><strong>3.</strong> What is the Jacobian shape?<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">2\times3</annotation></semantics></math></span>.</p>
+<p><strong>4.</strong> What is the Hessian shape for each output?<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3\times3</annotation></semantics></math></span>.</p>
+<p><strong>5.</strong> Find <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∂</mi><msub><mi>V</mi><mn>1</mn></msub><mi>/</mi><mi>∂</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">\partial V_1/\partial P</annotation></semantics></math></span>.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><mi>r</mi><mi>t</mi></mrow></msup><annotation encoding="application/x-tex">e^{rt}</annotation></semantics></math></span>.</p>
+<p><strong>6.</strong> Find <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∂</mi><msub><mi>V</mi><mn>1</mn></msub><mi>/</mi><mi>∂</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">\partial V_1/\partial r</annotation></semantics></math></span>.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>t</mi><msup><mi>e</mi><mrow><mi>r</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">Pte^{rt}</annotation></semantics></math></span>.</p>
+<p><strong>7.</strong> Find <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∂</mi><msub><mi>V</mi><mn>1</mn></msub><mi>/</mi><mi>∂</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\partial V_1/\partial t</annotation></semantics></math></span>.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>r</mi><msup><mi>e</mi><mrow><mi>r</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">Pre^{rt}</annotation></semantics></math></span>.</p>
+<p><strong>8.</strong> Find <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∂</mi><msub><mi>V</mi><mn>2</mn></msub><mi>/</mi><mi>∂</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">\partial V_2/\partial P</annotation></semantics></math></span>.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">0.5e^{-rt}</annotation></semantics></math></span>.</p>
+<p><strong>9.</strong> Find <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∂</mi><msub><mi>V</mi><mn>2</mn></msub><mi>/</mi><mi>∂</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">\partial V_2/\partial r</annotation></semantics></math></span>.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.5</mn><mi>P</mi><mi>t</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">-0.5Pte^{-rt}</annotation></semantics></math></span>.</p>
+<p><strong>10.</strong> Find <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∂</mi><msub><mi>V</mi><mn>2</mn></msub><mi>/</mi><mi>∂</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\partial V_2/\partial t</annotation></semantics></math></span>.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.5</mn><mi>P</mi><mi>r</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">-0.5Pre^{-rt}</annotation></semantics></math></span>.</p>
+<p><strong>11.</strong> Find <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mrow><mn>1</mn><mo>,</mo><mi>P</mi><mi>r</mi></mrow></msub><annotation encoding="application/x-tex">V_{1,Pr}</annotation></semantics></math></span>.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><msup><mi>e</mi><mrow><mi>r</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">te^{rt}</annotation></semantics></math></span>.</p>
+<p><strong>12.</strong> Find <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mrow><mn>1</mn><mo>,</mo><mi>r</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">V_{1,rt}</annotation></semantics></math></span>.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msup><mi>e</mi><mrow><mi>r</mi><mi>t</mi></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Pe^{rt}(1+rt)</annotation></semantics></math></span>.</p>
+<p><strong>13.</strong> Find <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mrow><mn>2</mn><mo>,</mo><mi>P</mi><mi>r</mi></mrow></msub><annotation encoding="application/x-tex">V_{2,Pr}</annotation></semantics></math></span>.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.5</mn><mi>t</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">-0.5te^{-rt}</annotation></semantics></math></span>.</p>
+<p><strong>14.</strong> Find <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mrow><mn>2</mn><mo>,</mo><mi>r</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">V_{2,rt}</annotation></semantics></math></span>.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mi>P</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mi>t</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">0.5Pe^{-rt}(rt-1)</annotation></semantics></math></span>.</p>
+<p><strong>15.</strong> What is the shocked principal?<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1100</mn><annotation encoding="application/x-tex">1100</annotation></semantics></math></span>.</p>
+<p><strong>16.</strong> What is the shocked rate?<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.06</mn><annotation encoding="application/x-tex">0.06</annotation></semantics></math></span>.</p>
+<p><strong>17.</strong> What is the shocked maturity?<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2.5</mn><annotation encoding="application/x-tex">2.5</annotation></semantics></math></span> years.</p>
+<p><strong>18.</strong> Give the exact first-output change.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1100</mn><msup><mi>e</mi><mn>0.15</mn></msup><mo>−</mo><mn>1000</mn><msup><mi>e</mi><mn>0.1</mn></msup></mrow><annotation encoding="application/x-tex">1100e^{0.15}-1000e^{0.1}</annotation></semantics></math></span>.</p>
+<p><strong>19.</strong> Define signed first-order approximation error.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msup><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo>−</mo><mi>Δ</mi><msup><mi>V</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\Delta V^{(1)}-\Delta V^{\mathrm{exact}}</annotation></semantics></math></span>.</p>
+<p><strong>20.</strong> What comes next?<br />
+<em>Answer:</em> 15.10 — Exercises and Applied Problems.</p>
+<h2 id="10-acceptance-criteria-and-deferred-qa">10. Acceptance criteria and deferred QA</h2>
+<p>The Linux checks cover the reference scenario, invalid inputs, analytical derivatives, finite differences and error aggregation. The future-value change matches Section 15.3. Both discounted changes are half the corresponding Section 15.3 amounts because this project discounts half the principal. Independent review and publication approval remain open.</p>
+<h2 id="11-completion-checklist">11. Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Multi-input, multi-output model and financial units</span></li>
+<li><span><strong>Checked</strong> · Jacobian and Hessian derivations</span></li>
+<li><span><strong>Checked</strong> · Exact, first-order, and second-order scenario definitions</span></li>
+<li><span><strong>Checked</strong> · Twelve-step hands-on lab</span></li>
+<li><span><strong>Checked</strong> · Twenty worked exercises</span></li>
+<li><span><strong>Checked</strong> · Python engine and independent reference-check source</span></li>
+<li><span><strong>Checked</strong> · <a href="validation/section-15.09.json">Linux runtime evidence</a></span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical/editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next:</strong> 15.10 — Exercises and Applied Problems.</p>
+<h2 id="references">References</h2>
+<p><a href="https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/">MIT OpenCourseWare — Multivariable Calculus</a> · <a href="https://ocw.mit.edu/courses/18-s096-matrix-calculus-for-machine-learning-and-beyond-january-iap-2023/mit18_s096iap23_lec12.pdf">MIT second derivatives and Hessian matrices</a> · <a href="https://docs.python.org/3/library/math.html">Python math module</a>.</p>
+<h3 id="finite-difference-accuracy-limits">Finite-difference accuracy limits</h3>
+<p>Distinct finite perturbations are a prerequisite, not an accuracy guarantee. The centered-column helper divides by the actual distance between the two represented inputs. This corrects for rounding of the requested step, but does not recover differences already lost when the valuations were rounded. At principal 1 and rate and time both 1/16, a one-ulp step gives zero for both output slopes in each column; a step of 0.0001 recovers the analytical slopes to relative tolerance 1e-9. <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/cancellation159.py">Reproduce the comparison</a>. Tiny steps can also lose most of the function difference to rounding. Selected rate/time step ladders exhibit second-order truncation convergence, while principal dependence is linear; very small accepted steps produce materially worse results. Compare multiple sensible steps with analytic or independent references and respect input domains. <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-15-jacobian-accuracy-followup.md">Selected production-float checks and limits</a>.</p>
+<p><a href="15.10-exercises-and-applied-problems.html">Next: Section 15.10</a></p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 15</a><a href="15.08-level-sets-and-sensitivity-interpretation.html" rel="prev">← 15.8</a><a href="15.10-exercises-and-applied-problems.html" rel="next">15.10 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

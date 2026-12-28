@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>4.5 — Solving for Time and Growth Rate · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 04</a><a href="4.04-discrete-and-continuous-compounding.html" rel="prev">← 4.4</a><a href="4.06-products-and-additive-log-changes.html" rel="next">4.6 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#451-learning-outcomes">4.5.1 Learning outcomes</a><a href="#452-inverting-a-periodic-accumulation-model">4.5.2 Inverting a periodic accumulation model</a><a href="#453-solving-for-a-nominal-annual-rate">4.5.3 Solving for a nominal annual rate</a><a href="#454-continuous-time-inversion">4.5.4 Continuous-time inversion</a><a href="#455-reachability-and-identifiability">4.5.5 Reachability and identifiability</a><a href="#456-threshold-crossing-versus-exact-equality">4.5.6 Threshold crossing versus exact equality</a><a href="#457-stable-logarithmic-evaluation">4.5.7 Stable logarithmic evaluation</a><a href="#458-python-lab">4.5.8 Python lab</a><a href="#459-exercises">4.5.9 Exercises</a><a href="#4510-acceptance-gates">4.5.10 Acceptance gates</a><a href="#references">References</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 04   /   Section 4.5</div><h1 id="45--solving-for-time-and-growth-rate">4.5 — Solving for Time and Growth Rate</h1>
+<p><strong>Status:</strong> Draft — examples validated. Independent review and canonical approval remain pending.</p>
+<p><a href="index.html">Chapter index</a> · <a href="4.04-discrete-and-continuous-compounding.html">Previous section</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<h2 id="451-learning-outcomes">4.5.1 Learning outcomes</h2>
+<p>Solve exponential accumulation models for elapsed time, growth rate, and required completed compounding periods. Apply logarithms with valid domains; distinguish exact target times from first attainable whole-period times; recognize impossible or nonunique cases; and implement numerical checks with explicit tolerances.</p>
+<h2 id="452-inverting-a-periodic-accumulation-model">4.5.2 Inverting a periodic accumulation model</h2>
+<p>Assume a constant rate with reinvestment, no deposits, withdrawals, fees or posting-level rounding. A deposit changes the balance without being investment growth. With such cash flows, the endpoints alone generally cannot identify the return.</p>
+<p>Let <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P&gt;0</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F&gt;0</annotation></semantics></math></span>, periodic growth factor <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g=1+i&gt;0</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n\ge0</annotation></semantics></math></span> periods:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>P</mi><msup><mi>g</mi><mi>n</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F=Pg^n.
+</annotation></semantics></math></span></p>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>≠</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">g\ne1</annotation></semantics></math></span>, divide by <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span> and use the power rule to get <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>/</mi><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>n</mi><mo>ln</mo><mi>g</mi></mrow><annotation encoding="application/x-tex">\ln(F/P)=n\ln g</annotation></semantics></math></span>. Since <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mi>g</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\ln g\ne0</annotation></semantics></math></span>, division gives</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>n</mi><mo>=</mo><mfrac><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>/</mi><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo>ln</mo><mi>g</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>/</mi><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\boxed{n=\frac{\ln(F/P)}{\ln g}
+=\frac{\ln(F/P)}{\ln(1+i)}}.
+</annotation></semantics></math></span></p>
+<p>This is a <strong>real-valued</strong> number of periods. In a contract with interest credited only at whole periods, it does not necessarily correspond to an attainable posting date.</p>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n&gt;0</annotation></semantics></math></span>, the implied periodic rate is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>i</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>/</mi><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>=</mo><mo>exp</mo><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>/</mi><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>n</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>1</mn></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\boxed{i=(F/P)^{1/n}-1
+=\exp\!\left(\frac{\ln(F/P)}n\right)-1}.
+</annotation></semantics></math></span></p>
+<p>When <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n=0</annotation></semantics></math></span>, the observed ratio must be one and the rate is not identifiable from that observation.</p>
+<h3 id="example-exact-doubling-time">Example: exact doubling time</h3>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">P=1000</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">i=0.05</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mfrac><mrow><mo>ln</mo><mn>2</mn></mrow><mrow><mo>ln</mo><mn>1.05</mn></mrow></mfrac><mo>≈</mo><mn>14.2067</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+n=\frac{\ln2}{\ln1.05}\approx14.2067.
+</annotation></semantics></math></span></p>
+<p>If interest is posted only at whole periods and the goal is <strong>at least</strong> twice the initial amount, the first qualifying period is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">n=15</annotation></semantics></math></span>. The balance is about 1979.93 after 14 postings and 2078.93 after 15. Neither balance equals 2000.</p>
+<h2 id="453-solving-for-a-nominal-annual-rate">4.5.3 Solving for a nominal annual rate</h2>
+<p>With <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>∈</mo><msub><mi>ℤ</mi><mrow><mo>&gt;</mo><mn>0</mn></mrow></msub></mrow><annotation encoding="application/x-tex">m\in\mathbb Z_{&gt;0}</annotation></semantics></math></span> compounding events per year and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n&gt;0</annotation></semantics></math></span> completed periods,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>j</mi><mi>/</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F=P(1+j/m)^n.
+</annotation></semantics></math></span></p>
+<p>Therefore</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>j</mi><mo>=</mo><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>/</mi><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\boxed{j=m\left((F/P)^{1/n}-1\right)}.
+</annotation></semantics></math></span></p>
+<p>The number of elapsed years is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mi>n</mi><mi>/</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">t=n/m</annotation></semantics></math></span>. Always distinguish the nominal annual rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></span>, the per-period rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mi>/</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">j/m</annotation></semantics></math></span>, and the effective annual rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>j</mi><mi>/</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>m</mi></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">(1+j/m)^m-1</annotation></semantics></math></span>.</p>
+<h3 id="example-recovering-a-nominal-annual-rate-from-monthly-postings">Example: recovering a nominal annual rate from monthly postings</h3>
+<p>A balance increases from 1000 to 1126.82503013 over twelve completed monthly periods. The implied monthly rate is approximately 1%; the corresponding nominal annual rate is approximately 12%, and the effective annual rate is approximately 12.6825%. The ending balance is rounded. Substitution gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mrow><mo stretchy="true" form="prefix">[</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1126.82503013</mn><mi>/</mi><mn>1000</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mn>12</mn></mrow></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>≈</mo><mn>0.11999999999823</mn></mrow><annotation encoding="application/x-tex">12[(1126.82503013/1000)^{1/12}-1]\approx0.11999999999823</annotation></semantics></math></span>. Exercise 7 uses the unrounded balance.</p>
+<h2 id="454-continuous-time-inversion">4.5.4 Continuous-time inversion</h2>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>,</mo><mi>F</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P,F&gt;0</annotation></semantics></math></span>, a continuous rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>, and elapsed time <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t\ge0</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>P</mi><msup><mi>e</mi><mrow><mi>r</mi><mi>t</mi></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F=Pe^{rt}.
+</annotation></semantics></math></span></p>
+<p>Dividing by <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span> and taking the natural logarithm gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>/</mi><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>r</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\ln(F/P)=rt</annotation></semantics></math></span>. For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r\ne0</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>/</mi><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>r</mi></mfrac></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\boxed{t=\frac{\ln(F/P)}r}.
+</annotation></semantics></math></span></p>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t&gt;0</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>r</mi><mo>=</mo><mfrac><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>/</mi><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>t</mi></mfrac></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\boxed{r=\frac{\ln(F/P)}t}.
+</annotation></semantics></math></span></p>
+<p>If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">P=100</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>150</mn></mrow><annotation encoding="application/x-tex">F=150</annotation></semantics></math></span> after five years, the implied continuous rate is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mfrac><mrow><mo>ln</mo><mn>1.5</mn></mrow><mn>5</mn></mfrac><mo>≈</mo><mn>0.0810930</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">
+r=\frac{\ln1.5}{5}\approx0.0810930,
+</annotation></semantics></math></span></p>
+<p>or about 8.1093% per year.</p>
+<h2 id="455-reachability-and-identifiability">4.5.5 Reachability and identifiability</h2>
+<p>The table describes real times. Exact equality at a posting date also requires an integer period count. At time zero, equal endpoints permit every admissible rate and unequal endpoints are impossible.</p>
+<p>An algebraically computed negative time is not feasible when the model only permits future dates.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Rate / factor</th>
+<th scope="col">Target</th>
+<th scope="col">Nonnegative-time interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Positive rate, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>&gt;</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">F&gt;P</annotation></semantics></math></span></td>
+<td>Growth</td>
+<td>Reachable at positive time</td>
+</tr>
+<tr class="even">
+<td>Positive rate, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>&lt;</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">F&lt;P</annotation></semantics></math></span></td>
+<td>Decline</td>
+<td>Not reachable</td>
+</tr>
+<tr class="odd">
+<td>Negative rate, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>&lt;</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">F&lt;P</annotation></semantics></math></span></td>
+<td>Decline</td>
+<td>Reachable at positive time</td>
+</tr>
+<tr class="even">
+<td>Negative rate, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>&gt;</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">F&gt;P</annotation></semantics></math></span></td>
+<td>Growth</td>
+<td>Not reachable</td>
+</tr>
+<tr class="odd">
+<td>Any nonzero rate, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">F=P</annotation></semantics></math></span></td>
+<td>No change</td>
+<td>Time zero</td>
+</tr>
+<tr class="even">
+<td>Zero rate, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">F=P</annotation></semantics></math></span></td>
+<td>No change</td>
+<td>Every time works; not unique</td>
+</tr>
+<tr class="odd">
+<td>Zero rate, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>≠</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">F\ne P</annotation></semantics></math></span></td>
+<td>Change</td>
+<td>Not reachable</td>
+</tr>
+</tbody>
+</table></div>
+<p>If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P=0</annotation></semantics></math></span>, the simple multiplicative model remains at zero regardless of rate. An observed zero-to-zero path therefore does not identify a growth rate. For log-based inversion we require strictly positive <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span>.</p>
+<h2 id="456-threshold-crossing-versus-exact-equality">4.5.6 Threshold crossing versus exact equality</h2>
+<p>For an increasing periodic balance, the first whole number of completed periods to <strong>reach or exceed</strong> target <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>≥</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">F\ge P</annotation></semantics></math></span> is the smallest integer <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n\ge0</annotation></semantics></math></span> satisfying <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msup><mi>g</mi><mi>n</mi></msup><mo>≥</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">Pg^n\ge F</annotation></semantics></math></span>. Algebraically this is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>/</mi><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mo>ln</mo><mi>g</mi><mo stretchy="false" form="postfix">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil\ln(F/P)/\ln g\rceil</annotation></semantics></math></span>, but direct floating-point rounding near an integer can give the wrong answer.</p>
+<p>For example, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10000</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.03</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>10609</mn></mrow><annotation encoding="application/x-tex">10000(1.03)^2=10609</annotation></semantics></math></span>. Rounding the logarithms separately can make the second posting appear just short. The lab estimates a period from logs, then uses the balance inequality to find consecutive periods with the earlier balance below the goal and the later one at or above it. It expands the search interval if necessary and halves it until the periods are adjacent.</p>
+<p>The threshold function interprets integers exactly and floats by their Python <code>str</code> decimal spelling. It bounds the compounded balance by rounding positive multiplications down and up at 400 decimal digits. An unresolved comparison raises <code>ArithmeticError</code>. The search supports at most <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>12</mn></msup><annotation encoding="application/x-tex">10^{12}</annotation></semantics></math></span> periods. This convention cannot restore digits lost before input.</p>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>g</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0&lt;g&lt;1</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>F</mi><mo>&lt;</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">0&lt;F&lt;P</annotation></semantics></math></span>, the first period with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msup><mi>g</mi><mi>n</mi></msup><mo>≤</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">Pg^n\le F</annotation></semantics></math></span> also uses a ceiling because division by <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mi>g</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\ln g&lt;0</annotation></semantics></math></span> reverses the inequality. The lab implements only the increasing case.</p>
+<p>An exact equality at a whole period is more restrictive than reaching a threshold. For example, with factor 1.1, a target ratio 1.15 is crossed at period 2 but is never exactly 1.15 at any integer period.</p>
+<h2 id="457-stable-logarithmic-evaluation">4.5.7 Stable logarithmic evaluation</h2>
+<p>For values close to each other, the log ratio can be evaluated as</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>/</mi><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mfrac><mrow><mi>F</mi><mo>−</mo><mi>P</mi></mrow><mi>P</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\ln(F/P)=\ln\left(1+\frac{F-P}{P}\right),
+</annotation></semantics></math></span></p>
+<p>using <code>math.log1p</code> when the smaller endpoint is at least half the larger. For more distant values use <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mi>F</mi><mo>−</mo><mo>ln</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">\ln F-\ln P</annotation></semantics></math></span> to avoid losing precision as the relative change approaches −1. For small implied rates, <code>math.expm1</code> avoids subtracting nearly equal floating-point numbers. The reference implementation checks finite inputs, domain restrictions, and numerical overflow. Results are floating-point approximations, not exact financial settlement amounts.</p>
+<h2 id="458-python-lab">4.5.8 Python lab</h2>
+<p>The <a href="code/section_4_05.py">implementation</a> provides:</p>
+<ul>
+<li><code>periods_to_target</code>: real-valued period count for a periodic rate;</li>
+<li><code>first_period_at_least</code>: first completed period crossing an increasing threshold;</li>
+<li><code>periodic_rate_from_values</code>: implied per-period rate;</li>
+<li><code>nominal_rate_from_values</code>: implied nominal annual rate given compounding frequency;</li>
+<li><code>continuous_time_to_target</code> and <code>continuous_rate_from_values</code>: continuous-time inversions.</li>
+</ul>
+<p>The <a href="code/check_section_4_05.py">reference checks</a> verify forward/inverse round trips, threshold crossing, negative-rate decay, zero-rate cases, and selected domain validations. They also compare four tiny signed changes against 100-digit decimal calculations. An implied rate rounding to −1 or a nonzero growth result rounding to zero raises <code>OverflowError</code>.</p>
+<p>Keep the modules from Sections 4.2–4.4 alongside this lab. Use a positive integer count for completed postings in the nominal rate function. The periodic rate function also accepts a positive fractional duration under the real-power extension. Supply time in years for annual continuous rates.</p>
+<p>Try both target questions in <code>chapter-04/code</code>.</p>
+<pre class="python"><code>from section_4_05 import periods_to_target, first_period_at_least
+
+assert round(periods_to_target(1000, 2000, .05), 4) == 14.2067
+assert first_period_at_least(1000, 2000, .05) == 15
+assert first_period_at_least(10000, 10609, .03) == 2</code></pre>
+<p>From <code>chapter-04/code</code>:</p>
+<pre class="bash"><code>python section_4_05.py
+python check_section_4_05.py</code></pre>
+<p><a href="validation/section-4.05.json">Execution evidence</a> · <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/coverage-sections-04-01-06.md">Historical coverage map</a></p>
+<h2 id="459-exercises">4.5.9 Exercises</h2>
+<p><strong>1.</strong> Derive the real period count from <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">F=P(1+i)^n</annotation></semantics></math></span>.</p>
+<p><strong>2.</strong> At 5% growth per period, how many real periods are required to double? What is the first whole completed period that reaches at least double?</p>
+<p><strong>3.</strong> A value changes from 200 to 242 over two periods. Find the implied periodic rate.</p>
+<p><strong>4.</strong> A value grows from 100 to 150 in five years under continuous compounding. Derive the rate.</p>
+<p><strong>5.</strong> Explain why <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">P=100</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>80</mn></mrow><annotation encoding="application/x-tex">F=80</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">i=0.05</annotation></semantics></math></span> yield no nonnegative period count.</p>
+<p><strong>6.</strong> For a zero rate and unchanged target, is the elapsed time uniquely determined?</p>
+<p><strong>7.</strong> A monthly compounded balance grows from 1000 to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.01</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>12</mn></msup></mrow><annotation encoding="application/x-tex">1000(1.01)^{12}</annotation></semantics></math></span> over twelve months. Find the nominal annual and effective annual rates.</p>
+<p><strong>8.</strong> Explain why the first completed period that reaches or exceeds a target is not necessarily a period of exact equality.</p>
+<h3 id="worked-solutions">Worked solutions</h3>
+<ol type="1">
+<li>Divide by <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span>, then take logs to obtain <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>/</mi><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>n</mi><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\ln(F/P)=n\ln(1+i)</annotation></semantics></math></span>. Thus <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>/</mi><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">n=\ln(F/P)/\ln(1+i)</annotation></semantics></math></span> for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>,</mo><mi>F</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P,F&gt;0</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">i&gt;-1</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">i\ne0</annotation></semantics></math></span>.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mn>2</mn><mi>/</mi><mo>ln</mo><mn>1.05</mn><mo>≈</mo><mn>14.2067</mn></mrow><annotation encoding="application/x-tex">\ln2/\ln1.05\approx14.2067</annotation></semantics></math></span>; first qualifying whole period is 15.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>242</mn><mi>/</mi><mn>200</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><mo>−</mo><mn>1</mn><mo>=</mo><msqrt><mn>1.21</mn></msqrt><mo>−</mo><mn>1</mn><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">i=(242/200)^{1/2}-1=\sqrt{1.21}-1=0.10</annotation></semantics></math></span>.</li>
+<li>From <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.5</mn><mo>=</mo><msup><mi>e</mi><mrow><mn>5</mn><mi>r</mi></mrow></msup></mrow><annotation encoding="application/x-tex">1.5=e^{5r}</annotation></semantics></math></span> we get <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi>r</mi><mo>=</mo><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.5</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">5r=\ln(1.5)</annotation></semantics></math></span>, so <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>5</mn><mo>≈</mo><mn>0.0810930</mn></mrow><annotation encoding="application/x-tex">r=\ln(1.5)/5\approx0.0810930</annotation></semantics></math></span>.</li>
+<li>The balance increases with nonnegative time, so it cannot decline to 80.</li>
+<li>No; every nonnegative time is consistent with an unchanged value at zero rate.</li>
+<li>Monthly rate 1%; nominal annual 12%; EAR <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.01</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>12</mn></msup><mo>−</mo><mn>1</mn><mo>≈</mo><mn>12.6825</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">(1.01)^{12}-1\approx12.6825\%</annotation></semantics></math></span>.</li>
+<li>At 10% per period, 100 grows to 110 and then 121. A target of 115 is crossed at period 2 without equality. The threshold inequality may first hold at an integer even when the target lies strictly between two consecutive balances.</li>
+</ol>
+<h2 id="4510-acceptance-gates">4.5.10 Acceptance gates</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Periodic and continuous inverse formulas derived</span></li>
+<li><span><strong>Checked</strong> · Reachability and nonuniqueness cases documented</span></li>
+<li><span><strong>Checked</strong> · Whole-period threshold interpretation distinguished from exact equality</span></li>
+<li><span><strong>Checked</strong> · Python reference implementation and tests supplied</span></li>
+<li><span><strong>Checked</strong> · Exercises and worked solutions supplied</span></li>
+<li><span><strong>Checked</strong> · Scoped runtime evidence recorded</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical and editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><a href="4.06-products-and-additive-log-changes.html">Next — Section 4.6, Products and Additive Log Changes</a></p>
+<h2 id="references">References</h2>
+<ul>
+<li>OpenStax, <a href="https://openstax.org/books/precalculus-2e/pages/4-6-exponential-and-logarithmic-equations">Precalculus 2e §4.6, Exponential and Logarithmic Equations</a>.</li>
+<li>Python 3.12, <a href="https://docs.python.org/3.12/library/math.html#math.log1p">math.log1p and math.expm1</a> and <a href="https://docs.python.org/3.12/library/decimal.html#rounding-modes">decimal rounding modes</a>.</li>
+</ul>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 04</a><a href="4.04-discrete-and-continuous-compounding.html" rel="prev">← 4.4</a><a href="4.06-products-and-additive-log-changes.html" rel="next">4.6 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>9.9 — Chapter Project: Valuation Sensitivity and Approximation Report · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 09</a><a href="9.08-sensitivity-reports-and-scenario-revaluation.html" rel="prev">← 9.8</a><a href="9.10-exercises-and-applied-problems.html" rel="next">9.10 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#project-mission">Project mission</a><a href="#1-acceptance-requirements">1. Acceptance requirements</a><a href="#2-valuation-model">2. Valuation model</a><a href="#3-shock-scenarios-and-exact-revaluation">3. Shock scenarios and exact revaluation</a><a href="#4-rigorous-remainder-bounds">4. Rigorous remainder bounds</a><a href="#5-worked-project-dataset">5. Worked project dataset</a><a href="#6-implementation-architecture">6. Implementation architecture</a><a href="#7-report-contract">7. Report contract</a><a href="#8-validation-matrix">8. Validation matrix</a><a href="#9-runbook">9. Runbook</a><a href="#10-exercises-and-worked-solutions">10. Exercises and worked solutions</a><a href="#11-extension-challenges">11. Extension challenges</a><a href="#12-acceptance-checklist">12. Acceptance checklist</a><a href="#references">References</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 09   /   Section 9.9</div><h1 id="99--chapter-project-valuation-sensitivity-and-approximation-report">9.9 — Chapter Project: Valuation Sensitivity and Approximation Report</h1>
+<p><strong>Status:</strong> Draft — Linux examples checked. Independent review and runtime certification pending.</p>
+<p><a href="index.html">Chapter 09 index</a> · <a href="9.08-sensitivity-reports-and-scenario-revaluation.html">Previous section</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<h2 id="project-mission">Project mission</h2>
+<p>Build a transparent, reproducible <strong>fixed-cash-flow valuation sensitivity engine</strong> using only the Python standard library. The deliverable must calculate baseline present value, continuous-rate duration and convexity, exact parallel-shock revaluations, first- and second-order approximations, rigorous Taylor remainder bounds, and a compact machine-readable report.</p>
+<p>This is an educational risk-engineering exercise, <strong>not</strong> a production pricing or risk-management system.</p>
+<h2 id="1-acceptance-requirements">1. Acceptance requirements</h2>
+<p>The engine must:</p>
+<ol type="1">
+<li>Validate positive finite cash flows, nonnegative payment times, and finite rates and shocks.</li>
+<li>Use a single documented convention: decimal annual continuously compounded discount rates.</li>
+<li>Convert basis-point shocks to decimal rate units explicitly.</li>
+<li>Compute <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>,</mo><mi>V</mi><mi>′</mi><mo>,</mo><mi>V</mi><mi>″</mi></mrow><annotation encoding="application/x-tex">V,V&#39;,V&#39;&#39;</annotation></semantics></math></span>, normalized duration <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math></span>, and convexity <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></span>.</li>
+<li>Calculate complete exact-model changes before final float conversion. The <code>expm1</code> identity is a useful independent reference; this implementation uses high-precision discounted endpoints and their difference.</li>
+<li>Produce linear and quadratic approximations, signed errors, and absolute errors.</li>
+<li>Construct mathematically valid first- and second-order Taylor error bounds over each entire shock interval.</li>
+<li>Check each computed error against its respective bound with an explicit numerical allowance.</li>
+<li>Include upward, downward, and zero-shock scenarios.</li>
+<li>Produce a JSON-compatible report with clear metadata and deterministic output.</li>
+<li>Run independent reference checks for analytic identities, negative shocks, zero shocks, and invalid inputs.</li>
+<li>Distinguish code execution, mathematical checks, and independent editorial approval.</li>
+</ol>
+<h2 id="2-valuation-model">2. Valuation model</h2>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> fixed positive payments <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>i</mi></msub><annotation encoding="application/x-tex">C_i</annotation></semantics></math></span> occurring at times <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>i</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t_i\ge0</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+V(r)=\sum_{i=1}^n C_i e^{-rt_i}.
+</annotation></semantics></math></span></p>
+<p>The first three rate derivatives are</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>t</mi><mi>i</mi></msub><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+V&#39;(r)=-\sum_i t_iC_ie^{-rt_i},
+</annotation></semantics></math></span></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>t</mi><mi>i</mi><mn>2</mn></msubsup><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+V&#39;&#39;(r)=\sum_i t_i^2C_ie^{-rt_i},
+</annotation></semantics></math></span></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>‴</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>t</mi><mi>i</mi><mn>3</mn></msubsup><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+V&#39;&#39;&#39;(r)=-\sum_i t_i^3C_ie^{-rt_i}.
+</annotation></semantics></math></span></p>
+<p>The normalized risk measures are</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mfrac><mrow><mi>V</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>K</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>V</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+D(r)=-\frac{V&#39;(r)}{V(r)},\qquad K(r)=\frac{V&#39;&#39;(r)}{V(r)}.
+</annotation></semantics></math></span></p>
+<p>For positive cash flows, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">D\ge0</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">K\ge0</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>≥</mo><msup><mi>D</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">K\ge D^2</annotation></semantics></math></span>, because <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>−</mo><msup><mi>D</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">K-D^2</annotation></semantics></math></span> is the present-value-weighted variance of payment time.</p>
+<h2 id="3-shock-scenarios-and-exact-revaluation">3. Shock scenarios and exact revaluation</h2>
+<p>For a signed shock of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></span> basis points, set <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mi>b</mi><mi>/</mi><mn>10000</mn></mrow><annotation encoding="application/x-tex">h=b/10000</annotation></semantics></math></span>. For this parallel decimal rate shock <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></span>, define</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>V</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mo>expm1</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><msub><mi>t</mi><mi>i</mi></msub><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Delta V_{\mathrm{exact}}
+=\sum_i C_i e^{-rt_i}\operatorname{expm1}(-t_i h).
+</annotation></semantics></math></span></p>
+<p>First- and second-order changes are</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>V</mi><mn>1</mn></msub><mo>=</mo><mi>V</mi><mi>′</mi><mi>h</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>Δ</mi><msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><mi>V</mi><mi>′</mi><mi>h</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>V</mi><mi>″</mi><msup><mi>h</mi><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Delta V_1=V&#39;h,\qquad
+\Delta V_2=V&#39;h+\frac12V&#39;&#39;h^2.
+</annotation></semantics></math></span></p>
+<p>Define signed approximation errors consistently:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>1</mn></msub><mo>=</mo><mi>Δ</mi><msub><mi>V</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mn>1</mn></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>E</mi><mn>2</mn></msub><mo>=</mo><mi>Δ</mi><msub><mi>V</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mn>2</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+E_1=\Delta V_{\mathrm{exact}}-\Delta V_1,\qquad
+E_2=\Delta V_{\mathrm{exact}}-\Delta V_2.
+</annotation></semantics></math></span></p>
+<p>For positive future fixed cash flows, an upward rate shock cannot increase exact present value. A zero shock must produce zero exact and approximate changes.</p>
+<h2 id="4-rigorous-remainder-bounds">4. Rigorous remainder bounds</h2>
+<p>Let <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mo>min</mo></msub><mo>=</mo><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>r</mi><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">r_{\min}=\min(r,r+h)</annotation></semantics></math></span>. Since all <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">C_i&gt;0</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>i</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t_i\ge0</annotation></semantics></math></span>, the derivative magnitudes are bounded on the entire interval by</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mn>2</mn></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>t</mi><mi>i</mi><mn>2</mn></msubsup><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>r</mi><mo>min</mo></msub><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>M</mi><mn>3</mn></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>t</mi><mi>i</mi><mn>3</mn></msubsup><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>r</mi><mo>min</mo></msub><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+M_2=\sum_i t_i^2C_i e^{-r_{\min}t_i},\qquad
+M_3=\sum_i t_i^3C_i e^{-r_{\min}t_i}.
+</annotation></semantics></math></span></p>
+<p>Taylor's theorem then gives</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>E</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">|</mo><mo>≤</mo><msub><mi>B</mi><mn>1</mn></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>M</mi><mn>2</mn></msub><msup><mi>h</mi><mn>2</mn></msup></mrow></menclose><mo>,</mo><mspace width="2.0em"></mspace><menclose notation="box"><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>E</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">|</mo><mo>≤</mo><msub><mi>B</mi><mn>2</mn></msub><mo>=</mo><mfrac><mn>1</mn><mn>6</mn></mfrac><msub><mi>M</mi><mn>3</mn></msub><msup><mrow><mo stretchy="true" form="prefix">|</mo><mi>h</mi><mo stretchy="true" form="postfix">|</mo></mrow><mn>3</mn></msup></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\boxed{\lvert E_1\rvert\le B_1=\frac12M_2h^2},\qquad
+\boxed{\lvert E_2\rvert\le B_2=\frac16M_3|h|^3}.
+</annotation></semantics></math></span></p>
+<p>These bounds apply to the specified fixed-cash-flow function, not to uncertain cash flows, credit losses, curve calibration, or floating-point rounding error. The lab compares each reported absolute error with its reported bound plus <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mrow><mi>−</mi><mn>12</mn></mrow></msup><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>V</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">10^{-12}\max(1,|V_0|)</annotation></semantics></math></span> in currency units. This allowance is a diagnostic convention. It cannot certify floating-point accuracy or determine whether the approximation meets a user’s tolerance.</p>
+<p>For a nonzero shock, Taylor’s theorem gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>1</mn></msub><mo>=</mo><mi>V</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ξ</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>h</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">E_1=V&#39;&#39;(\xi_1)h^2/2</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>2</mn></msub><mo>=</mo><msup><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ξ</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>h</mi><mn>3</mn></msup><mi>/</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">E_2=V^{(3)}(\xi_2)h^3/6</annotation></semantics></math></span> at possibly different points between the two rates. Thus <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>1</mn></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">E_1\ge0</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>2</mn></msub><mi>h</mi><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">E_2h\le0</annotation></semantics></math></span>. Each discounted payment is largest at the lower rate. For a downward shock, using only the baseline derivative magnitudes can underestimate both bounds. See <a href="9.05-remainder-and-error-bounds.html">Section 9.5</a>.</p>
+<h2 id="5-worked-project-dataset">5. Worked project dataset</h2>
+<p>Use the following illustrative cash-flow schedule:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Payment</th>
+<th scope="col" style="text-align: right;">Time (years)</th>
+<th scope="col" style="text-align: right;">Cash flow</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">120</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">120</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">2.0</td>
+<td style="text-align: right;">120</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td style="text-align: right;">3.0</td>
+<td style="text-align: right;">1,120</td>
+</tr>
+</tbody>
+</table></div>
+<p>Baseline continuous rate: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.04</mn></mrow><annotation encoding="application/x-tex">r=0.04</annotation></semantics></math></span>.</p>
+<p>Shock ladder (basis points): <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>100</mn><mo>,</mo><mi>−</mi><mn>50</mn><mo>,</mo><mi>−</mi><mn>25</mn><mo>,</mo><mi>−</mi><mn>10</mn><mo>,</mo><mn>0</mn><mo>,</mo><mi>+</mi><mn>10</mn><mo>,</mo><mi>+</mi><mn>25</mn><mo>,</mo><mi>+</mi><mn>50</mn><mo>,</mo><mi>+</mi><mn>100</mn></mrow><annotation encoding="application/x-tex">-100,-50,-25,-10,0,+10,+25,+50,+100</annotation></semantics></math></span>.</p>
+<p>The exact baseline is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>0</mn></msub><mo>=</mo><mn>120</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.02</mn></mrow></msup><mo>+</mo><mn>120</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.04</mn></mrow></msup><mo>+</mo><mn>120</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.08</mn></mrow></msup><mo>+</mo><mn>1120</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.12</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+V_0=120e^{-0.02}+120e^{-0.04}+120e^{-0.08}+1120e^{-0.12}.
+</annotation></semantics></math></span></p>
+<p>The <a href="validation/section-9.09.json">Linux results</a> give <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>0</mn></msub><mo>≈</mo><mn>1337.043424</mn></mrow><annotation encoding="application/x-tex">V_0\approx1337.043424</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>′</mi><mo>≈</mo><mi>−</mi><mn>3375.707244</mn></mrow><annotation encoding="application/x-tex">V&#39;\approx-3375.707244</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>″</mi><mo>≈</mo><mn>9527.954541</mn></mrow><annotation encoding="application/x-tex">V&#39;&#39;\approx9527.954541</annotation></semantics></math></span>. Dividing by the unrounded value gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>≈</mo><mn>2.524755</mn></mrow><annotation encoding="application/x-tex">D\approx2.524755</annotation></semantics></math></span> years and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>≈</mo><mn>7.126137</mn></mrow><annotation encoding="application/x-tex">K\approx7.126137</annotation></semantics></math></span> years squared.</p>
+<p>All changes and bounds below are in currency units. Errors were calculated before display rounding.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col" style="text-align: right;">Shock (bp)</th>
+<th scope="col" style="text-align: right;">Full change</th>
+<th scope="col" style="text-align: right;">Linear</th>
+<th scope="col" style="text-align: right;">Quadratic</th>
+<th scope="col" style="text-align: right;">Linear error</th>
+<th scope="col" style="text-align: right;">Linear bound</th>
+<th scope="col" style="text-align: right;">Quadratic error</th>
+<th scope="col" style="text-align: right;">Quadratic bound</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">−100</td>
+<td style="text-align: right;">34.2381441</td>
+<td style="text-align: right;">33.7570724</td>
+<td style="text-align: right;">34.2334702</td>
+<td style="text-align: right;">0.4810717</td>
+<td style="text-align: right;">0.4905240</td>
+<td style="text-align: right;">0.0046740</td>
+<td style="text-align: right;">0.0047788</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">−50</td>
+<td style="text-align: right;">16.9982177</td>
+<td style="text-align: right;">16.8785362</td>
+<td style="text-align: right;">16.9976356</td>
+<td style="text-align: right;">0.1196815</td>
+<td style="text-align: right;">0.1208522</td>
+<td style="text-align: right;">0.0005821</td>
+<td style="text-align: right;">0.0005886</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">−25</td>
+<td style="text-align: right;">8.4691156</td>
+<td style="text-align: right;">8.4392681</td>
+<td style="text-align: right;">8.4690430</td>
+<td style="text-align: right;">0.0298475</td>
+<td style="text-align: right;">0.0299931</td>
+<td style="text-align: right;">0.0000726</td>
+<td style="text-align: right;">0.0000730</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">−10</td>
+<td style="text-align: right;">3.3804759</td>
+<td style="text-align: right;">3.3757072</td>
+<td style="text-align: right;">3.3804712</td>
+<td style="text-align: right;">0.0047686</td>
+<td style="text-align: right;">0.0047779</td>
+<td style="text-align: right;">0.0000046</td>
+<td style="text-align: right;">0.0000047</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">−3.3709479</td>
+<td style="text-align: right;">−3.3757072</td>
+<td style="text-align: right;">−3.3709433</td>
+<td style="text-align: right;">0.0047593</td>
+<td style="text-align: right;">0.0047640</td>
+<td style="text-align: right;">−0.0000046</td>
+<td style="text-align: right;">0.0000046</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">−8.4095656</td>
+<td style="text-align: right;">−8.4392681</td>
+<td style="text-align: right;">−8.4094933</td>
+<td style="text-align: right;">0.0297025</td>
+<td style="text-align: right;">0.0297749</td>
+<td style="text-align: right;">−0.0000724</td>
+<td style="text-align: right;">0.0000725</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">−16.7600146</td>
+<td style="text-align: right;">−16.8785362</td>
+<td style="text-align: right;">−16.7594368</td>
+<td style="text-align: right;">0.1185216</td>
+<td style="text-align: right;">0.1190994</td>
+<td style="text-align: right;">−0.0005778</td>
+<td style="text-align: right;">0.0005799</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">−33.2852800</td>
+<td style="text-align: right;">−33.7570724</td>
+<td style="text-align: right;">−33.2806747</td>
+<td style="text-align: right;">0.4717924</td>
+<td style="text-align: right;">0.4763977</td>
+<td style="text-align: right;">−0.0046053</td>
+<td style="text-align: right;">0.0046394</td>
+</tr>
+</tbody>
+</table></div>
+<p>For −100 bp the lowest rate is 3%. Using 4% instead would give the bounds in the +100 bp row. Both would be too small for the observed errors on the rate decrease. For the nine scenarios, the largest absolute quadratic error is about 0.004674. That meets a hypothetical 0.01 currency-unit tolerance on this grid. The linear estimate exceeds that tolerance at both ±25 bp and beyond.</p>
+<h2 id="6-implementation-architecture">6. Implementation architecture</h2>
+<p>The <a href="code/section_9_09.py">project implementation</a> is deliberately small and auditable:</p>
+<ul>
+<li><strong>Input validation:</strong> reject empty portfolios, nonpositive cash flows, negative payment times, booleans masquerading as numbers, nonfinite rates, and nonfinite shocks.</li>
+<li><strong>Baseline valuation:</strong> compute complete discounted value, first and second derivatives, duration and convexity; retain reported per-payment terms. Third-derivative magnitudes are constructed separately by the scenario bound engine.</li>
+<li><strong>Scenario engine:</strong> convert basis points and form complete endpoint values, changes, Taylor approximations and errors from original inputs before final float conversion.</li>
+<li><strong>Bound engine:</strong> use the lowest rate on each shock interval to bound derivative magnitudes.</li>
+<li><strong>Report builder:</strong> return a deterministic dictionary suitable for JSON serialization, with assumptions and scenario details.</li>
+<li><strong>Acceptance tests:</strong> compare formulas against independently constructed reference values.</li>
+</ul>
+<p>The <a href="code/check_section_09_baseline_contracts.py">baseline checks</a> and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-09-project-baseline-followup-r22.md">earlier evidence</a> cover all baseline fields. The reported value must be positive and every numeric field finite. The lab computes duration and convexity before rounding. Reconstructing either ratio from rounded derivatives can lose precision.</p>
+<p>The <a href="code/check_section_09_scenario_contracts.py">scenario checks</a> and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-09-project-scenario-followup-r23.md">earlier results</a> cover endpoint values, errors and bounds. The shifted rate must fit a finite float. The calculation then adds the represented rate and converted shock exactly before evaluating the exponent in decimal arithmetic.</p>
+<p>A nonzero shock can round to zero when divided by 10,000. The single-scenario helper exposes the converted shock, including this edge case. The project report rejects a grid containing any such conversion so that an apparent upward or downward scenario cannot silently become another zero control.</p>
+<h2 id="7-report-contract">7. Report contract</h2>
+<p>The JSON output must include:</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Key</th>
+<th scope="col">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>model</code></td>
+<td>Fixed positive cash flows and continuous compounding</td>
+</tr>
+<tr class="even">
+<td><code>rate_convention</code></td>
+<td>Decimal annual continuously compounded</td>
+</tr>
+<tr class="odd">
+<td><code>baseline_rate</code></td>
+<td>Baseline rate in decimal units</td>
+</tr>
+<tr class="even">
+<td><code>cash_flows</code></td>
+<td>Validated time/cash schedule</td>
+</tr>
+<tr class="odd">
+<td><code>baseline_value</code></td>
+<td>Present value in currency units</td>
+</tr>
+<tr class="even">
+<td><code>first_derivative</code>, <code>second_derivative</code></td>
+<td>Rate sensitivities</td>
+</tr>
+<tr class="odd">
+<td><code>duration</code>, <code>convexity</code></td>
+<td>Normalized sensitivity measures</td>
+</tr>
+<tr class="even">
+<td><code>scenarios</code></td>
+<td>Shock, exact and approximated changes, errors, and bounds</td>
+</tr>
+<tr class="odd">
+<td><code>validation</code></td>
+<td>Deterministic in-model acceptance results</td>
+</tr>
+<tr class="even">
+<td><code>limitations</code></td>
+<td>Explicit model and numerical caveats</td>
+</tr>
+</tbody>
+</table></div>
+<p>The output must never label itself <strong>certified</strong> unless the runtime checks and independent review have actually occurred.</p>
+<h2 id="8-validation-matrix">8. Validation matrix</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Test</th>
+<th scope="col">Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Single payment</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">D=t</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><msup><mi>t</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">K=t^2</annotation></semantics></math></span></td>
+</tr>
+<tr class="even">
+<td>Multi-payment portfolio</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>≥</mo><msup><mi>D</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">K\ge D^2</annotation></semantics></math></span></td>
+</tr>
+<tr class="odd">
+<td>Zero shock</td>
+<td>All changes and errors equal zero</td>
+</tr>
+<tr class="even">
+<td>Positive parallel shock</td>
+<td>Exact value change nonpositive</td>
+</tr>
+<tr class="odd">
+<td>Negative parallel shock</td>
+<td>Exact value change nonnegative</td>
+</tr>
+<tr class="even">
+<td>First-order error</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>E</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">|</mo><mo>≤</mo><msub><mi>B</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\lvert E_1\rvert\le B_1</annotation></semantics></math></span>, with numerical allowance</td>
+</tr>
+<tr class="odd">
+<td>Second-order error</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>E</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">|</mo><mo>≤</mo><msub><mi>B</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\lvert E_2\rvert\le B_2</annotation></semantics></math></span>, with numerical allowance</td>
+</tr>
+<tr class="even">
+<td>Rate units</td>
+<td>1 bp = 0.0001</td>
+</tr>
+<tr class="odd">
+<td>Invalid inputs</td>
+<td>Raise clear exceptions</td>
+</tr>
+<tr class="even">
+<td>JSON output</td>
+<td>Serializable and deterministic</td>
+</tr>
+</tbody>
+</table></div>
+<p>A failed acceptance gate is an investigation item; do not silently discard a scenario or claim that all checks passed.</p>
+<h2 id="9-runbook">9. Runbook</h2>
+<p>From the <code>chapter-09/code</code> directory:</p>
+<pre class="bash"><code>python section_9_09.py
+python check_section_9_09.py</code></pre>
+<p>The first command prints a JSON project report. The second runs independent reference checks. A successful local run establishes only the checks actually executed; it does not replace independent mathematical, financial, or editorial review.</p>
+<h2 id="10-exercises-and-worked-solutions">10. Exercises and worked solutions</h2>
+<p><strong>1.</strong> Derive the first and second derivatives of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup></mrow><annotation encoding="application/x-tex">V(r)=\sum_i C_ie^{-rt_i}</annotation></semantics></math></span>.</p>
+<p><em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>′</mi><mo>=</mo><mi>−</mi><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>t</mi><mi>i</mi></msub><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup></mrow><annotation encoding="application/x-tex">V&#39;=-\sum_i t_iC_ie^{-rt_i}</annotation></semantics></math></span>; <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>″</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>t</mi><mi>i</mi><mn>2</mn></msubsup><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup></mrow><annotation encoding="application/x-tex">V&#39;&#39;=\sum_i t_i^2C_ie^{-rt_i}</annotation></semantics></math></span>.</p>
+<p><strong>2.</strong> Derive the third derivative and explain its role.</p>
+<p><em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>‴</mi><mo>=</mo><mi>−</mi><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>t</mi><mi>i</mi><mn>3</mn></msubsup><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup></mrow><annotation encoding="application/x-tex">V&#39;&#39;&#39;=-\sum_i t_i^3C_ie^{-rt_i}</annotation></semantics></math></span>. The maximum of its magnitude over the interval, multiplied by <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">|</mo><mi>h</mi><mo stretchy="true" form="postfix">|</mo></mrow><mn>3</mn></msup><mi>/</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">|h|^3/6</annotation></semantics></math></span>, bounds the quadratic error.</p>
+<p><strong>3.</strong> Convert <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>75</mn></mrow><annotation encoding="application/x-tex">-75</annotation></semantics></math></span> bp to a decimal rate shock.</p>
+<p><em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>75</mn><mi>/</mi><mn>10000</mn><mo>=</mo><mi>−</mi><mn>0.0075</mn></mrow><annotation encoding="application/x-tex">-75/10000=-0.0075</annotation></semantics></math></span>.</p>
+<p><strong>4.</strong> For one cash flow at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">t=3</annotation></semantics></math></span>, calculate duration and convexity.</p>
+<p><em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">D=3</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">K=9</annotation></semantics></math></span>.</p>
+<p><strong>5.</strong> Explain why <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>≥</mo><msup><mi>D</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">K\ge D^2</annotation></semantics></math></span> for positive fixed cash flows.</p>
+<p><em>Solution:</em> With present-value weights <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">w_i&gt;0</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>−</mo><msup><mi>D</mi><mn>2</mn></msup><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>i</mi></msub><mo>−</mo><mi>D</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">K-D^2=\sum_i w_i(t_i-D)^2\ge0</annotation></semantics></math></span>.</p>
+<p><strong>6.</strong> Write the exact change formula for a 25 bp parallel rise.</p>
+<p><em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mo>expm1</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>0.0025</mn><msub><mi>t</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\sum_i C_ie^{-rt_i}\operatorname{expm1}(-0.0025t_i)</annotation></semantics></math></span>.</p>
+<p><strong>7.</strong> Write the quadratic approximation for a <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>50</mn></mrow><annotation encoding="application/x-tex">-50</annotation></semantics></math></span> bp shock.</p>
+<p><em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><mi>V</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>0.005</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mi>V</mi><mi>″</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.005</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\Delta V_2=V&#39;(-0.005)+\tfrac12V&#39;&#39;(0.005)^2</annotation></semantics></math></span>.</p>
+<p><strong>8.</strong> Derive the maximum second derivative magnitude over a shock interval.</p>
+<p><em>Solution:</em> Each term of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>″</mi></mrow><annotation encoding="application/x-tex">V&#39;&#39;</annotation></semantics></math></span> is nonincreasing in the rate because its derivative is nonpositive. Hence <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mn>2</mn></msub><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>t</mi><mi>i</mi><mn>2</mn></msubsup><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>r</mi><mo>min</mo></msub><msub><mi>t</mi><mi>i</mi></msub></mrow></msup></mrow><annotation encoding="application/x-tex">M_2=\sum_i t_i^2C_ie^{-r_{\min}t_i}</annotation></semantics></math></span>, with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mo>min</mo></msub><mo>=</mo><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>r</mi><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">r_{\min}=\min(r,r+h)</annotation></semantics></math></span>.</p>
+<p><strong>9.</strong> Why must a remainder bound cover the entire interval?</p>
+<p><em>Solution:</em> The unknown Taylor remainder evaluation point lies somewhere between the baseline and shocked rate, not necessarily at either endpoint.</p>
+<p><strong>10.</strong> Why is a zero-shock scenario mandatory?</p>
+<p><em>Solution:</em> It checks that unchanged inputs leave the value unchanged. Zero alone cannot detect a wrong conversion factor. Check a nonzero case too, such as <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> bp</mtext></mrow><mo>=</mo><mn>0.0001</mn></mrow><annotation encoding="application/x-tex">1\text{ bp}=0.0001</annotation></semantics></math></span>.</p>
+<p><strong>11.</strong> Why is an observed small approximation error not proof of model accuracy?</p>
+<p><em>Solution:</em> It only compares an approximation with the chosen mathematical model; the model's cash-flow and discount assumptions can still be wrong.</p>
+<p><strong>12.</strong> What evidence is required before declaring the project independently certified?</p>
+<p><em>Solution:</em> Recorded runtime test evidence, mathematical/financial review, and an explicit approval decision under a defined acceptance process.</p>
+<h2 id="11-extension-challenges">11. Extension challenges</h2>
+<ol type="1">
+<li>Add a nonparallel spot-rate scenario engine, documenting the difference between cash-flow-level spot shocks and market key-rate duration.</li>
+<li>Add a threshold-sensitive payoff and explain why smooth Taylor estimates fail at its kink.</li>
+<li>Export a CSV scenario table without changing the JSON report contract.</li>
+<li>Introduce a user-defined currency-error tolerance and flag scenarios whose observed approximation error exceeds it.</li>
+<li>Add a separate test harness that records Python version, execution timestamp, and reproducible test output.</li>
+</ol>
+<h2 id="12-acceptance-checklist">12. Acceptance checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Project specification and financial assumptions defined</span></li>
+<li><span><strong>Checked</strong> · Baseline valuation and sensitivity formulas derived</span></li>
+<li><span><strong>Checked</strong> · Exact scenario engine and Taylor bounds specified</span></li>
+<li><span><strong>Checked</strong> · Standard-library Python implementation supplied</span></li>
+<li><span><strong>Checked</strong> · Independent reference-check source supplied</span></li>
+<li><span><strong>Checked</strong> · Twelve exercises and worked solutions supplied</span></li>
+<li><span><strong>Checked</strong> · <a href="validation/section-9.09.json">Linux runtime evidence captured</a>. Windows testing remains pending.</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical/editorial review completed</span></li>
+<li><span><strong>Unchecked</strong> · Canonical project approval</span></li>
+</ul>
+<p><strong>Next:</strong> <a href="9.10-exercises-and-applied-problems.html">Section 9.10 — Exercises and Applied Problems</a>.</p>
+<h2 id="references">References</h2>
+<p>OpenStax, <a href="https://math.libretexts.org/Bookshelves/Calculus/Calculus_%28OpenStax%29/10%3A_Power_Series/10.03%3A_Taylor_and_Maclaurin_Series">Taylor’s theorem with remainder</a>, and Python’s <a href="https://docs.python.org/3/library/math.html#math.expm1">math.expm1</a> support the bound and small-change checks.</p>
+<h3 id="report-validation">Report validation</h3>
+<p>The <a href="code/check_section_09_report_contracts.py">report checks</a> and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-09-project-report-followup-r24.md">earlier evidence</a> cover metadata, input order, duplicate shocks, strict JSON, caller ownership and aggregation of bound flags. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch09-scenario-default-context-2026-11-29/README.md">decimal context checks</a> cover arithmetic settings. Finite precision and exponent limits do not guarantee correct rounding for all inputs.</p>
+<p>The report keeps both certification and independent review flags false. It does not authenticate data provenance. The five extensions are optional exercises outside the reference implementation.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 09</a><a href="9.08-sensitivity-reports-and-scenario-revaluation.html" rel="prev">← 9.8</a><a href="9.10-exercises-and-applied-problems.html" rel="next">9.10 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

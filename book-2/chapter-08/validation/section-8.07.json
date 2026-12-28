@@ -1,0 +1,59 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "8.7",
+  "title": "Implicit Differentiation",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_8_07.py",
+      "stdout": "Circle slope at (3,4): -0.75\nBreak-even quantity: 40.0\nBreak-even sensitivity: -1.3333333333333333\nOne-period bond price: 100.0\nBond yield sensitivity: -0.0105\nExposure slope: -0.75",
+      "stderr": "",
+      "return_code": 0
+    },
+    {
+      "command": "python -B code/check_section_8_07.py",
+      "stdout": "PASS: Section 8.7 reference checks",
+      "stderr": "",
+      "return_code": 0
+    }
+  ],
+  "checks": {
+    "bond_price_comparisons": 20,
+    "yield_sensitivity_comparisons": 20,
+    "decimal_bisection_solves": 40,
+    "break_even_comparisons": 200,
+    "exposure_branch_checks": 18,
+    "range_checks": [
+      {
+        "command": "python -B code/check_section_07_circle_break_even.py",
+        "return_code": 0,
+        "passed": 142
+      },
+      {
+        "command": "python -B code/check_section_07_bond_range.py",
+        "return_code": 0,
+        "passed": 177
+      },
+      {
+        "command": "python -B code/check_section_07_slopes_centered.py",
+        "return_code": 0,
+        "passed": 151
+      }
+    ],
+    "optimized_modes_rejected": [
+      "-O",
+      "-OO"
+    ]
+  },
+  "sha256": {
+    "8.07-implicit-differentiation.md": "5eec11260adf9c1a11f8b358e008ce6f30f31c45b3ec4b0e6f7d3202ea2adc90",
+    "code/section_8_07.py": "39c8816824f22abef2b7953c595ba59a50e197be0af4e0c7a27b3156c44c4fc0",
+    "code/check_section_8_07.py": "2aac29459f5f08f5964714ceebeea3b289bb5abd7eac0e1e7de68091fdbda3d0",
+    "code/check_section_07_circle_break_even.py": "a5777a8feee7f450ee5e8acae58dfaaba8750a193fed2c50a9f28965606018fa",
+    "code/check_section_07_bond_range.py": "17aa7ecaf6fa5bb74c2dabb9108a0b85e63379c60a9a30a5d890c1ed1dc05811",
+    "code/check_section_07_slopes_centered.py": "996e234db27cdabef7a35c5488e1f925079d49be141db668697f187f4bc89b83"
+  }
+}

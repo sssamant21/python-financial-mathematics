@@ -1,0 +1,139 @@
+{
+  "base": "01f2a46b0c29c56a4cb29f8f3ee4a77d57e84a07",
+  "section": "20.9",
+  "model": "Constant continuous rate, synthetic signed payments in one currency, times in years",
+  "runtime": "../../validation/publication-review/runtime-ch20.json",
+  "source_identity": "Base is the pre-edit review commit. Reproduce from the revision containing this record and match the hashes below.",
+  "working_tree_dirty": null,
+  "workspace": "Selected review files in a scratch workspace without a Git checkout",
+  "sha256": {
+    "check_section_20_09.py": "035e22f3e7ff57a4035e59c5ce1a37f34526c6738882f81478f25323fb890f17",
+    "section_20_09.py": "f238a265cd1b6b2f7be65e2bdbd90ed6bed97517c1798adc3048812f1b7a19ea",
+    "_valuation_math.py": "9c1623f8a806db873f7d41c223b8dbce4756fb16fd082d115ddf4cb11fae8759",
+    "check_project_valuation_range.py": "1921f5c8334b77dab08dd55cef0ade57941f1d4eb991f87a49a5acddc8fb420b",
+    "check_section_20_10.py": "57fcb44592434c23fa82867a4ae2e48fa43f94d08bbfc7919ba2d68fce7189dd"
+  },
+  "python": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "command": [
+    "python",
+    "-B",
+    "chapter-20/code/check_section_20_09.py"
+  ],
+  "working_directory": "Book 2 root",
+  "exit_code": 0,
+  "duration_ns": 3729408575,
+  "stdout": "",
+  "stderr": "..................\n----------------------------------------------------------------------\nRan 18 tests in 3.659s\n\nOK\n",
+  "examples": [
+    {
+      "flows": [
+        [
+          100,
+          1
+        ],
+        [
+          200,
+          2
+        ]
+      ],
+      "continuous_annual_rate": 0,
+      "expected": 300,
+      "actual": 300.0
+    },
+    {
+      "flows": [
+        [
+          100,
+          1
+        ]
+      ],
+      "continuous_annual_rate": 0.6931471805599453,
+      "expected": 50,
+      "actual": 50.0
+    },
+    {
+      "flows": [
+        [
+          100,
+          1
+        ],
+        [
+          -40,
+          2
+        ],
+        [
+          80,
+          3
+        ]
+      ],
+      "continuous_annual_rate": 0.6931471805599453,
+      "expected": 50,
+      "actual": 50.0
+    },
+    {
+      "flows": [],
+      "continuous_annual_rate": 0.05,
+      "expected": 0,
+      "actual": 0.0
+    },
+    {
+      "flows": [
+        [
+          75,
+          0
+        ]
+      ],
+      "continuous_annual_rate": 0.2,
+      "expected": 75,
+      "actual": 75.0
+    },
+    {
+      "flows": [
+        [
+          100,
+          1
+        ],
+        [
+          -40,
+          2
+        ]
+      ],
+      "continuous_annual_rate": 0,
+      "expected": 60,
+      "actual": 60.0
+    }
+  ],
+  "example_comparison": "math.isclose rel_tol=1e-12 abs_tol=1e-9",
+  "strict_command": "mypy --strict --no-incremental --python-version 3.12 chapter-20/code/check_section_20_09.py chapter-20/code/section_20_09.py",
+  "strict_result": "Success: no issues found in 2 source files\n",
+  "mypy": "mypy 2.5.0 (compiled: yes)",
+  "chapter_command": "mypy --strict --no-incremental --python-version 3.12 chapter-20/code/*section_20_*.py",
+  "chapter_result": "Found 12 errors in 1 file (checked 19 source files)",
+  "baseline_errors": 54,
+  "optimized_unittest_modes_passed": [
+    "-O",
+    "-OO"
+  ],
+  "unit_tests": 18,
+  "grid": "144 three-payment portfolios, forward and reversed, 100-digit Taylor term references summed with math.fsum",
+  "audit": {
+    "command": "python -B chapter-20/code/check_project_valuation_range.py",
+    "passed": 48
+  },
+  "findings": [
+    {
+      "id": "20.9-F1",
+      "impact": "A negative time of -2**-1075 evaluated as time zero. Amounts and rates could also disappear.",
+      "severity": "High for the input contract because an invalid horizon was accepted",
+      "expected": "Reject conversion loss",
+      "status": "Corrected and regression tested, independent verification pending",
+      "owner": "Unassigned"
+    }
+  ],
+  "recommendation": "Hold release",
+  "independent_review": "pending",
+  "business_review": "pending",
+  "approval": "pending",
+  "windows": "pending"
+}

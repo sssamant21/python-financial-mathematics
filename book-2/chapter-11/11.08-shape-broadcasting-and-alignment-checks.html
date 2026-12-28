@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>11.8 — Shape, Broadcasting, and Alignment Checks · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 11</a><a href="11.07-portfolio-weights-and-exposure-constraints.html" rel="prev">← 11.7</a><a href="11.09-chapter-project-vectorized-portfolio-exposure-calculator.html" rel="next">11.9 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#learning-objectives">Learning objectives</a><a href="#1-shape-is-part-of-the-contract">1. Shape is part of the contract</a><a href="#2-numpy-broadcasting">2. NumPy broadcasting</a><a href="#3-axis-meaning-and-matrix-orientation">3. Axis meaning and matrix orientation</a><a href="#4-label-unit-and-timestamp-alignment">4. Label, unit, and timestamp alignment</a><a href="#5-worked-portfolio-example">5. Worked portfolio example</a><a href="#6-safe-vectorized-return-example">6. Safe vectorized return example</a><a href="#7-python-lab">7. Python lab</a><a href="#8-exercises-with-worked-answers">8. Exercises with worked answers</a><a href="#9-applied-assessment">9. Applied assessment</a><a href="#10-completion-checklist">10. Completion checklist</a><a href="#references">References</a><a href="#numerical-range-follow-up">Numerical-range follow-up</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 11   /   Section 11.8</div><h1 id="118--shape-broadcasting-and-alignment-checks">11.8 — Shape, Broadcasting, and Alignment Checks</h1>
+<p><strong>Draft</strong> — <a href="validation/section-11.08.json">Linux results and NumPy comparisons</a>. Windows testing, independent review and canonical approval remain pending.</p>
+<p><a href="index.html">Chapter 11 index</a> · <a href="11.07-portfolio-weights-and-exposure-constraints.html">Previous section</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Distinguish scalar, vector, and matrix shapes; understand NumPy broadcasting; recognize valid and invalid financial alignment; implement fail-closed label, unit, and shape contracts; and test numerical pipelines against silent mismatches.</p>
+<h2 id="1-shape-is-part-of-the-contract">1. Shape is part of the contract</h2>
+<p>A scalar has shape <code>()</code>, a one-dimensional vector of three assets has shape <code>(3,)</code>, and a matrix of four dates by three assets has shape <code>(4,3)</code>. A shape describes array structure, <strong>not</strong> the identity or meaning of an axis.</p>
+<p>For example, prices <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>100</mn><mo>,</mo><mn>50</mn><mo>,</mo><mn>25</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(100,50,25)</annotation></semantics></math></span> USD/share and holdings <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>10</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2,4,10)</annotation></semantics></math></span> shares yield market value <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>650</mn><annotation encoding="application/x-tex">650</annotation></semantics></math></span> USD. If holdings arrive in GAMMA/ALPHA/BETA order as <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>10</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(10,2,4)</annotation></semantics></math></span>, positional multiplication yields <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1200</mn><annotation encoding="application/x-tex">1200</annotation></semantics></math></span> USD, even though both vectors have shape <code>(3,)</code>. Correctly realigning by asset produces <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>650</mn><annotation encoding="application/x-tex">650</annotation></semantics></math></span> USD.</p>
+<h2 id="2-numpy-broadcasting">2. NumPy broadcasting</h2>
+<p>NumPy compares array shapes from the trailing dimensions. Two dimensions are compatible if they are equal or either is 1. Missing leading dimensions are treated as 1. If one dimension is 1, use the other size, including zero. For example, (0, 3) and (1, 3) broadcast to (0, 3). This is a valid empty array shape. The financial lab requires nonempty labeled inputs.</p>
+<p>Examples:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Left shape</th>
+<th scope="col">Right shape</th>
+<th scope="col">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>(3,)</code></td>
+<td><code>(3,)</code></td>
+<td><code>(3,)</code></td>
+</tr>
+<tr class="even">
+<td><code>(4,3)</code></td>
+<td><code>(3,)</code></td>
+<td><code>(4,3)</code></td>
+</tr>
+<tr class="odd">
+<td><code>(4,1)</code></td>
+<td><code>(1,3)</code></td>
+<td><code>(4,3)</code></td>
+</tr>
+<tr class="even">
+<td><code>(4,3)</code></td>
+<td><code>(4,)</code></td>
+<td>Error: trailing dimensions 3 and 4 disagree</td>
+</tr>
+<tr class="odd">
+<td><code>(3,1)</code></td>
+<td><code>(3,)</code></td>
+<td><code>(3,3)</code>, potentially unintended</td>
+</tr>
+</tbody>
+</table></div>
+<p>Broadcasting is a computational rule, <strong>not</strong> proof of financial correctness. The dangerous <code>(3,1) * (3,)</code> case can silently produce a 3×3 outer product instead of three matched position values.</p>
+<h2 id="3-axis-meaning-and-matrix-orientation">3. Axis meaning and matrix orientation</h2>
+<p>Let <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐑</mi><annotation encoding="application/x-tex">\mathbf R</annotation></semantics></math></span> be a return matrix with shape <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(T,N)</annotation></semantics></math></span>, where rows represent dates and columns represent assets. For portfolio weights <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐰</mi><annotation encoding="application/x-tex">\mathbf w</annotation></semantics></math></span> with shape <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo>,</mo><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(N,)</annotation></semantics></math></span>, the portfolio return series is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐫</mi><mi>p</mi></msub><mo>=</mo><mi>𝐑</mi><mi>𝐰</mi></mrow><annotation encoding="application/x-tex">
+\mathbf r_p=\mathbf R\mathbf w
+</annotation></semantics></math></span></p>
+<p>with shape <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo>,</mo><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(T,)</annotation></semantics></math></span>. This assumes all columns are aligned to weight labels and returns use compatible periods and conventions.</p>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>2</mn><mo>,</mo><mi>N</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">T=2,N=3</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐑</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0.01</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>0.02</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0.03</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0.02</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0.01</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>0.01</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>𝐰</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0.5</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0.3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0.2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf R=\begin{bmatrix}0.01&amp;-0.02&amp;0.03\\0.02&amp;0.01&amp;-0.01\end{bmatrix},
+\quad
+\mathbf w=\begin{bmatrix}0.5\\0.3\\0.2\end{bmatrix}.
+</annotation></semantics></math></span></p>
+<p>The column notation for the weights shows the mathematics. In NumPy, a one-dimensional weight array has shape <code>(3,)</code>. With that shape, <code>R @ w</code> gives a two-element return series, while <code>R * w</code> gives a <code>(2, 3)</code> matrix of individual contributions. Summing those contributions across assets with <code>(R * w).sum(axis=1)</code> gives the same mathematical result as <code>R @ w</code>. A weight array of shape <code>(3, 1)</code> instead gives <code>(2, 1)</code> under matrix multiplication.</p>
+<p>The resulting series is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐫</mi><mi>p</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.005</mn><mo>,</mo><mn>0.011</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf r_p=(0.005,0.011)</annotation></semantics></math></span>. A transposed matrix may produce a dimension error—or, if square, silently calculate the wrong thing.</p>
+<h2 id="4-label-unit-and-timestamp-alignment">4. Label, unit, and timestamp alignment</h2>
+<p>A reliable pipeline verifies:</p>
+<ol type="1">
+<li><strong>Unique labels:</strong> reject duplicates, blanks, and missing/extra assets.</li>
+<li><strong>Axis semantics:</strong> distinguish asset, date, factor, and scenario dimensions.</li>
+<li><strong>Unit contracts:</strong> USD/share × shares yields USD; dimensionless weights × simple returns yields simple return.</li>
+<li><strong>Temporal consistency:</strong> match valuation timestamps and return periods.</li>
+<li><strong>Finite values:</strong> reject NaN, positive/negative infinity, and booleans treated as numbers.</li>
+<li><strong>Explicit broadcasting:</strong> permit only documented expansions, such as applying one weight vector to all dates.</li>
+</ol>
+<p>Labels are identifiers. Reindex one operand to match the other and preserve the requested date order. The lab checks declared axes and identifiers. The caller must verify that the declarations reflect the original feed, that dates cover the intended intervals and that valuations share a currency basis. A transpose with falsely declared metadata can still pass.</p>
+<h2 id="5-worked-portfolio-example">5. Worked portfolio example</h2>
+<p>Price labels: ALPHA/BETA/GAMMA, values <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>100</mn><mo>,</mo><mn>50</mn><mo>,</mo><mn>25</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(100,50,25)</annotation></semantics></math></span> USD/share.</p>
+<p>Holdings labels: GAMMA/ALPHA/BETA, values <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>10</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(10,2,4)</annotation></semantics></math></span> shares.</p>
+<p>An unsafe positional dot product gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>10</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>50</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>25</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1200</mn></mrow><annotation encoding="application/x-tex">100(10)+50(2)+25(4)=1200</annotation></semantics></math></span> USD. After aligning holdings to ALPHA/BETA/GAMMA, values become <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>10</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2,4,10)</annotation></semantics></math></span> shares and the correct market value is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>50</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>25</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>10</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>650</mn></mrow><annotation encoding="application/x-tex">100(2)+50(4)+25(10)=650</annotation></semantics></math></span> USD.</p>
+<p><strong>Difference: 550 USD</strong>, caused entirely by misalignment, not market movement.</p>
+<h2 id="6-safe-vectorized-return-example">6. Safe vectorized return example</h2>
+<p>The lab receives columns in GAMMA, ALPHA, BETA order. It keeps the return matrix in that order and reorders the weights from ALPHA, BETA, GAMMA to match.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Input</th>
+<th scope="col" style="text-align: right;">GAMMA</th>
+<th scope="col" style="text-align: right;">ALPHA</th>
+<th scope="col" style="text-align: right;">BETA</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Aligned weights</td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">0.30</td>
+</tr>
+<tr class="even">
+<td>DAY1</td>
+<td style="text-align: right;">0.03</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">−0.02</td>
+</tr>
+<tr class="odd">
+<td>DAY2</td>
+<td style="text-align: right;">−0.01</td>
+<td style="text-align: right;">0.02</td>
+<td style="text-align: right;">0.01</td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>R</mi><mrow><mi>p</mi><mo>,</mo><mn>1</mn></mrow></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mn>0.20</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.03</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.50</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.01</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.30</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>0.02</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.005</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>R</mi><mrow><mi>p</mi><mo>,</mo><mn>2</mn></mrow></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mn>0.20</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>0.01</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.50</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.02</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.30</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.01</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.011</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+R_{p,1}&amp;=0.20(0.03)+0.50(0.01)+0.30(-0.02)=0.005,\\
+R_{p,2}&amp;=0.20(-0.01)+0.50(0.02)+0.30(0.01)=0.011.
+\end{aligned}
+</annotation></semantics></math></span></p>
+<p>Applying the same weights on both days assumes the same beginning-of-period allocations, as with rebalancing between periods before costs. For a buy-and-hold portfolio, weights generally drift. Use each period’s starting weights in that case. These weights are a separate example from the share holdings in Part 5.</p>
+<h2 id="7-python-lab">7. Python lab</h2>
+<p>The <a href="code/section_11_08.py">lab</a> implements label-safe price/holdings valuation and a date-by-asset portfolio-return calculation without requiring third-party packages. It also exposes a small, explicit broadcasting-shape validator following NumPy's trailing-dimension rules. The <a href="code/check_section_11_08.py">independent checks</a> cover reference results, label permutations, duplicate labels, invalid shapes, and nonfinite inputs.</p>
+<p>Supply ordered lists or tuples for axes, values and matrix rows. Vectors default to an asset axis. Matrices default to date rows and asset columns. The return function rejects other declared orientations even when the matrix is square. It also rejects duplicate dates, ragged rows and invalid weight sums. The shape helper accepts nonnegative Python integer dimensions and implements the compatibility rule without allocating arrays or modeling NumPy’s platform limits.</p>
+<p>Run from the chapter’s code directory</p>
+<pre class="bash"><code>python section_11_08.py
+python check_section_11_08.py</code></pre>
+<h2 id="8-exercises-with-worked-answers">8. Exercises with worked answers</h2>
+<p><strong>1.</strong> What is the shape of a scalar? <em>Answer:</em> <code>()</code>.</p>
+<p><strong>2.</strong> What is the shape of a three-asset vector? <em>Answer:</em> <code>(3,)</code>.</p>
+<p><strong>3.</strong> What is the shape of four dates by three assets? <em>Answer:</em> <code>(4,3)</code>.</p>
+<p><strong>4.</strong> Broadcast <code>(4,3)</code> with <code>(3,)</code>. <em>Answer:</em> <code>(4,3)</code>.</p>
+<p><strong>5.</strong> Broadcast <code>(4,1)</code> with <code>(1,3)</code>. <em>Answer:</em> <code>(4,3)</code>.</p>
+<p><strong>6.</strong> Can <code>(4,3)</code> and <code>(4,)</code> broadcast? <em>Answer:</em> No.</p>
+<p><strong>7.</strong> What shape results from <code>(3,1)</code> and <code>(3,)</code>? <em>Answer:</em> <code>(3,3)</code>.</p>
+<p><strong>8.</strong> Does equal shape imply equal asset ordering? <em>Answer:</em> No.</p>
+<p><strong>9.</strong> Compute the correctly aligned example portfolio value. <em>Answer:</em> 650 USD.</p>
+<p><strong>10.</strong> Compute its unsafe positional value. <em>Answer:</em> 1200 USD.</p>
+<p><strong>11.</strong> Compute the error caused by misalignment. <em>Answer:</em> 550 USD.</p>
+<p><strong>12.</strong> Take the dot product of return row <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.01</mn><mo>,</mo><mi>−</mi><mn>0.02</mn><mo>,</mo><mn>0.03</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.01,-0.02,0.03)</annotation></semantics></math></span> by weights <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.5</mn><mo>,</mo><mn>0.3</mn><mo>,</mo><mn>0.2</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.5,0.3,0.2)</annotation></semantics></math></span>. <em>Answer:</em> 0.005.</p>
+<p><strong>13.</strong> Take the dot product of return row <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.02</mn><mo>,</mo><mn>0.01</mn><mo>,</mo><mi>−</mi><mn>0.01</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.02,0.01,-0.01)</annotation></semantics></math></span> by those weights. <em>Answer:</em> 0.011.</p>
+<p><strong>14.</strong> Why should a square return matrix still carry axis metadata? <em>Answer:</em> Shape alone cannot distinguish dates from assets.</p>
+<h2 id="9-applied-assessment">9. Applied assessment</h2>
+<p>Accept a price vector, a shuffled holdings vector, and a date-by-asset return matrix with shuffled columns. Validate labels, shape, units, and finite values; realign by asset; compute market value and portfolio returns; and reject missing or duplicate labels. Demonstrate that broadcasting compatibility alone is not a sufficient financial validation.</p>
+<p><strong>Worked assessment.</strong> The aligned portfolio value is 650 USD. The two simple returns are 0.5% and 1.1%. As a negative control, multiply the DAY1 source row by the unaligned weights. The dimensions still match, but the result is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.03</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.01</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>0.02</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.014</mn></mrow><annotation encoding="application/x-tex">0.03(0.5)+0.01(0.3)-0.02(0.2)=0.014</annotation></semantics></math></span>, or 1.4%. That is 0.9 percentage points above the correct DAY1 return. An array-shape check alone would miss this error.</p>
+<p><strong>Acceptance:</strong> reference value 650 USD; returns 0.005 and 0.011; wrong-axis and wrong-label rejection; explicit broadcasting rules; reproducible source and checks.</p>
+<h2 id="10-completion-checklist">10. Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Shape and broadcasting rules documented</span></li>
+<li><span><strong>Checked</strong> · Financial alignment failure demonstrated</span></li>
+<li><span><strong>Checked</strong> · Matrix axis semantics and return calculation</span></li>
+<li><span><strong>Checked</strong> · Python lab and reference checks included</span></li>
+<li><span><strong>Checked</strong> · Fourteen exercises with answers</span></li>
+<li><span><strong>Checked</strong> · Scoped runtime execution evidence (<a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch11-shape-arithmetic-2026-11-28/README.md">V299</a>), with <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/publication-review/runtime-ch11.json">current chapter results</a></span></li>
+<li><span><strong>Unchecked</strong> · Independent review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next:</strong> <a href="11.09-chapter-project-vectorized-portfolio-exposure-calculator.html">11.9 — Chapter Project — Vectorized Portfolio Exposure Calculator</a>.</p>
+<h2 id="references">References</h2>
+<p><a href="https://numpy.org/doc/stable/user/basics.broadcasting.html">NumPy broadcasting documentation</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.matmul.html">NumPy matrix multiplication</a> · <a href="https://docs.python.org/3/library/math.html">Python math documentation</a>.</p>
+<h2 id="numerical-range-follow-up">Numerical-range follow-up</h2>
+<p>Market value and row-wise portfolio return accumulate exact represented-float products before reporting. A representable total survives intermediate overflow or product underflow; nonzero totals rounded to zero and nonfinite totals raise ValueError. Budget acceptance compares the exact represented weight sum with the existing absolute/relative 1e-12 tolerance. Financial identity and data provenance remain caller obligations.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 11</a><a href="11.07-portfolio-weights-and-exposure-constraints.html" rel="prev">← 11.7</a><a href="11.09-chapter-project-vectorized-portfolio-exposure-calculator.html" rel="next">11.9 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

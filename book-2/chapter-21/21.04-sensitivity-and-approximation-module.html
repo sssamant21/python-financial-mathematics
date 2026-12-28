@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>21.4 — Sensitivity and Approximation Module · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 21</a><a href="21.03-cash-flow-and-rate-module.html" rel="prev">← 21.3</a><a href="21.05-linear-algebra-and-replication-module.html" rel="next">21.5 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#learning-objectives">Learning objectives</a><a href="#1-sensitivity-of-present-value">1. Sensitivity of present value</a><a href="#2-basis-points-and-units">2. Basis points and units</a><a href="#3-taylor-approximations">3. Taylor approximations</a><a href="#4-numerical-differentiation">4. Numerical differentiation</a><a href="#5-interface-and-assumptions">5. Interface and assumptions</a><a href="#6-worked-example">6. Worked example</a><a href="#7-twenty-worked-exercises">7. Twenty worked exercises</a><a href="#8-twelve-step-lab">8. Twelve-step lab</a><a href="#9-applied-problems">9. Applied problems</a><a href="#completion-checklist">Completion checklist</a><a href="#references">References</a><a href="#complete-sensitivity-and-taylor-scaling">Complete sensitivity and Taylor scaling</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 21   /   Section 21.4</div><h1 id="214--sensitivity-and-approximation-module">21.4 — Sensitivity and Approximation Module</h1>
+<p><strong>Status:</strong> Draft — <a href="validation/section-21.04.json">Linux checks recorded</a>. Windows testing, independent review and approval remain pending.</p>
+<p><a href="index.html">Chapter 21</a> · <a href="21.03-cash-flow-and-rate-module.html">Previous: Cash-Flow and Rate Module</a></p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Derive a financial sensitivity, express its units, compare analytic and numerical derivatives, construct a Taylor approximation, and report numerical and model limitations.</p>
+<h2 id="1-sensitivity-of-present-value">1. Sensitivity of present value</h2>
+<p>For a signed amount <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span>, time <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T\ge0</annotation></semantics></math></span> in years and constant continuously compounded annual rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>, define</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>F</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>T</mi></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+P(r)=Fe^{-rT}.
+</annotation></semantics></math></span></p>
+<p>Holding amount and time fixed, differentiating the exponential multiplies it by <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">-T</annotation></semantics></math></span> each time. The first two rate derivatives are</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mi>T</mi><mi>F</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>T</mi></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>P</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>T</mi><mn>2</mn></msup><mi>F</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>T</mi></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+P&#39;(r)=-TF e^{-rT},\qquad P&#39;&#39;(r)=T^2F e^{-rT}.
+</annotation></semantics></math></span></p>
+<p>Rates are decimal annual rates. The first derivative is currency per unit change in that decimal rate. For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mi>T</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F&gt;0,T&gt;0</annotation></semantics></math></span>, PV decreases as the rate rises and the second derivative is positive. The second derivative has units of currency per squared decimal-rate unit. A negative cash flow reverses both signs at positive time. At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T=0</annotation></semantics></math></span> or <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F=0</annotation></semantics></math></span>, both derivatives are zero.</p>
+<h2 id="2-basis-points-and-units">2. Basis points and units</h2>
+<p>One basis point (bp) is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.0001</mn><annotation encoding="application/x-tex">0.0001</annotation></semantics></math></span> in decimal rate units. For a one-bp increase, the first-order predicted change is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>×</mo><mn>0.0001</mn></mrow><annotation encoding="application/x-tex">P&#39;(r)\times0.0001</annotation></semantics></math></span>. For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>100</mn><mo>,</mo><mi>T</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F=100,T=1,r=0</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">P=100</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>′</mi><mo>=</mo><mi>−</mi><mn>100</mn></mrow><annotation encoding="application/x-tex">P&#39;=-100</annotation></semantics></math></span>, so a one-bp increase predicts approximately -0.01 currency units. This is a local approximation; exact revaluation differs by a higher-order amount.</p>
+<h2 id="3-taylor-approximations">3. Taylor approximations</h2>
+<p>For rate change <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></span>, a first-order approximation is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>P</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>h</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+P(r+h)\approx P(r)+P&#39;(r)h.
+</annotation></semantics></math></span></p>
+<p>A second-order approximation adds <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mi>P</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>h</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\tfrac12P&#39;&#39;(r)h^2</annotation></semantics></math></span>. For a sufficiently smooth function, the remainder depends on a third derivative at an intermediate point. Neither approximation guarantees a chosen error threshold for arbitrary changes. Compare with exact revaluation for the stated model and report absolute and relative errors where meaningful.</p>
+<p>For this model <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>‴</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><msup><mi>T</mi><mn>3</mn></msup><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P&#39;&#39;&#39;(r)=-T^3P(r)</annotation></semantics></math></span>. The absolute error of the quadratic approximation is therefore bounded by</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><msup><mi>e</mi><mrow><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>−</mi><mi>T</mi><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msup><msup><mrow><mo stretchy="true" form="prefix">|</mo><mi>T</mi><mi>h</mi><mo stretchy="true" form="postfix">|</mo></mrow><mn>3</mn></msup></mrow><mn>6</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{|P(r)|e^{\max(0,-Th)}|Th|^3}{6}.
+</annotation></semantics></math></span></p>
+<p>This follows by bounding the third derivative between <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>+</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">r+h</annotation></semantics></math></span>. The dimensionless product <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">Th</annotation></semantics></math></span> determines how large the shock is for this approximation. A one-percentage-point move matters more for a long horizon.</p>
+<h2 id="4-numerical-differentiation">4. Numerical differentiation</h2>
+<p>The central difference</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>−</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>2</mn><mi>h</mi></mrow></mfrac><annotation encoding="application/x-tex">
+\frac{P(r+h)-P(r-h)}{2h}
+</annotation></semantics></math></span></p>
+<p>approximates <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P&#39;(r)</annotation></semantics></math></span> for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h&gt;0</annotation></semantics></math></span>. Under smoothness, its truncation error is of order <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>h</mi><mn>2</mn></msup><annotation encoding="application/x-tex">h^2</annotation></semantics></math></span> as <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h\to0</annotation></semantics></math></span>, while floating-point subtraction and rounding can dominate when <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></span> is too small. Use a step appropriate to scale, verify that <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>+</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">r+h</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>−</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">r-h</annotation></semantics></math></span> are distinct representable floats, and check numerical range.</p>
+<p>A step sweep can reveal a stable region but does not prove correctness. Compare numerical results to an independently derived analytic derivative, and document the step and tolerance. The accompanying code rejects nonpositive or unrepresentable perturbations and reports non-finite outputs.</p>
+<p>For exactly symmetric sample points and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T&gt;0</annotation></semantics></math></span>, substitution gives</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>h</mi></msub><mo>=</mo><mi>P</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mfrac><mrow><mo>sinh</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>T</mi><mi>h</mi></mrow></mfrac><mo>=</mo><mi>P</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mn>6</mn></mfrac><mo>+</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>4</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+D_h=P&#39;(r)\frac{\sinh(Th)}{Th}
+=P&#39;(r)\left(1+\frac{(Th)^2}{6}+O((Th)^4)\right).
+</annotation></semantics></math></span></p>
+<p>The factor tends to one as the step shrinks. For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>100</mn><mo>,</mo><mi>T</mi><mo>=</mo><mn>2</mn><mo>,</mo><mi>r</mi><mo>=</mo><mn>0</mn><mo>,</mo><mi>h</mi><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">F=100,T=2,r=0,h=10^{-5}</annotation></semantics></math></span>, the leading absolute error is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>200</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>/</mi><mn>6</mn><mo>≈</mo><mn>1.3333</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup></mrow><annotation encoding="application/x-tex">200(2h)^2/6\approx1.3333\times10^{-8}</annotation></semantics></math></span>. The reference test allows <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.4</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup></mrow><annotation encoding="application/x-tex">1.4\times10^{-8}</annotation></semantics></math></span> currency units per decimal-rate unit. This bound is specific to the example. Away from zero the rounded sample rates can be asymmetric.</p>
+<h2 id="5-interface-and-assumptions">5. Interface and assumptions</h2>
+<p>The lab provides PV, analytic first and second derivatives, central difference, and first/second-order approximations for one cash flow. The central-difference step must be positive. The Taylor rate change can have either sign or be zero. Inputs must be real numbers excluding booleans. Invalid types raise TypeError. Negative time, nonfinite inputs, input overflow and nonzero inputs converted to zero raise ValueError. Final overflow raises OverflowError. It uses floating-point arithmetic; underflow can still yield zero. It does not model changing curves, credit, taxes, market impact or transaction costs.</p>
+<p>A production interface would additionally specify error budgets, currency and rate convention, input precision, and observability. A passing numerical check does not validate the financial model.</p>
+<h2 id="6-worked-example">6. Worked example</h2>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>100</mn><mo>,</mo><mi>T</mi><mo>=</mo><mn>2</mn><mo>,</mo><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F=100,T=2,r=0</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">P=100</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>′</mi><mo>=</mo><mi>−</mi><mn>200</mn></mrow><annotation encoding="application/x-tex">P&#39;=-200</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>″</mi><mo>=</mo><mn>400</mn></mrow><annotation encoding="application/x-tex">P&#39;&#39;=400</annotation></semantics></math></span>. For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">h=0.01</annotation></semantics></math></span>, the first-order estimate is 98 and the second-order estimate is 98.02. Exact model value is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.02</mn></mrow></msup><mo>≈</mo><mn>98.01986733</mn></mrow><annotation encoding="application/x-tex">100e^{-0.02}\approx98.01986733</annotation></semantics></math></span>. The second-order result is close here; it is not always closer for every function or finite-precision input.</p>
+<h2 id="7-twenty-worked-exercises">7. Twenty worked exercises</h2>
+<ol type="1">
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">P(0)=F</annotation></semantics></math></span>.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mi>T</mi><mi>F</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">P&#39;(r)=-TF e^{-rT}</annotation></semantics></math></span>.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>T</mi><mn>2</mn></msup><mi>F</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">P&#39;&#39;(r)=T^2F e^{-rT}</annotation></semantics></math></span>.</li>
+<li>If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>100</mn><mo>,</mo><mi>T</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F=100,T=1,r=0</annotation></semantics></math></span>, then <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>′</mi><mo>=</mo><mi>−</mi><mn>100</mn></mrow><annotation encoding="application/x-tex">P&#39;= -100</annotation></semantics></math></span>.</li>
+<li>Under exercise 4, a one-bp increase predicts a change of -0.01.</li>
+<li>A basis point is 0.0001 in decimal rate units.</li>
+<li>At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T=0</annotation></semantics></math></span>, the rate derivative is zero.</li>
+<li>For positive <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>,</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">F,T</annotation></semantics></math></span>, increasing <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> reduces PV.</li>
+<li>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>&lt;</mo><mn>0</mn><mo>,</mo><mi>T</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F&lt;0,T&gt;0</annotation></semantics></math></span>, increasing <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> increases PV.</li>
+<li>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>100</mn><mo>,</mo><mi>T</mi><mo>=</mo><mn>2</mn><mo>,</mo><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F=100,T=2,r=0</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>″</mi><mo>=</mo><mn>400</mn></mrow><annotation encoding="application/x-tex">P&#39;&#39;=400</annotation></semantics></math></span>.</li>
+<li>With exercise 10 and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">h=0.01</annotation></semantics></math></span>, first-order PV is 98.</li>
+<li>Under the same conditions, second-order PV is 98.02.</li>
+<li>Exact PV is approximately 98.01986733.</li>
+<li>Central differences use evaluations on both sides of the rate.</li>
+<li>The finite-difference step must be positive.</li>
+<li>A step too small may suffer cancellation.</li>
+<li>A step too large may have substantial truncation error.</li>
+<li>An invalid perturbation should be reported, not silently adjusted.</li>
+<li>Relative error is undefined for a zero reference.</li>
+<li>Agreement with a derivative does not prove the economic assumptions are appropriate.</li>
+</ol>
+<h2 id="8-twelve-step-lab">8. Twelve-step lab</h2>
+<ol type="1">
+<li>Record the model and units.</li>
+<li>Implement continuous-rate PV.</li>
+<li>Derive the first derivative.</li>
+<li>Derive the second derivative.</li>
+<li>Calculate a basis-point change.</li>
+<li>Implement central differences.</li>
+<li>Choose a positive, representable step.</li>
+<li>Compare numerical and analytic derivatives.</li>
+<li>Implement first-order approximation.</li>
+<li>Implement second-order approximation.</li>
+<li>Compare both with exact revaluation and document error.</li>
+<li>Record code version, inputs, tolerance, execution and review status.</li>
+</ol>
+<p>Companion files: <a href="code/section_21_04.py">Sensitivity module lab</a> · <a href="code/check_section_21_04.py">Independent reference checks</a>.</p>
+<p>From chapter-21/code:</p>
+<pre><code>python section_21_04.py
+python check_section_21_04.py</code></pre>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/publication-review/runtime-ch21.json">Linux log</a> records the step sweep and revaluations. The checker compares five outputs per scenario against a 100-digit reference built from the exponential series through degree 60. The 48 cases cover both payment signs and changes of ±0.01 with absolute rate-time product at most 0.5. Each output must agree within one local binary64 spacing.</p>
+<h2 id="9-applied-problems">9. Applied problems</h2>
+<ol type="1">
+<li>Derive derivatives for a portfolio of fixed cash flows.</li>
+<li>Compare first- and second-order approximations for several rate changes.</li>
+<li>Investigate a step sweep and explain cancellation at small steps.</li>
+<li>Explain how signs change for a liability.</li>
+<li>Design a report with derivative units, step, approximation error and assumptions.</li>
+</ol>
+<h3 id="worked-responses">Worked responses</h3>
+<p><strong>1. Portfolio derivatives.</strong> With fixed signed amounts and dates and a common parallel change in the continuous rate, differentiate the finite sum term by term.</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>t</mi><mi>i</mi></msub><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>V</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>t</mi><mi>i</mi><mn>2</mn></msubsup><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+V&#39;(r)=-\sum_i t_i C_i e^{-rt_i},\qquad
+V&#39;&#39;(r)=\sum_i t_i^2 C_i e^{-rt_i}.
+</annotation></semantics></math></span></p>
+<p>Mixed signs can offset each other. A single receipt's sign rules need not apply to the whole portfolio.</p>
+<p><strong>2. Revaluation.</strong> For the example in part 6, each row uses the same base rate of zero. Errors are absolute differences in currency units. The last row is a stress example.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col" style="text-align: right;">Rate change</th>
+<th scope="col" style="text-align: right;">Exact model PV, rounded</th>
+<th scope="col" style="text-align: right;">Linear error</th>
+<th scope="col" style="text-align: right;">Quadratic error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">−0.05</td>
+<td style="text-align: right;">110.517092</td>
+<td style="text-align: right;">0.517092</td>
+<td style="text-align: right;">0.017092</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">98.019867</td>
+<td style="text-align: right;">0.019867</td>
+<td style="text-align: right;">0.000133</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">90.483742</td>
+<td style="text-align: right;">0.483742</td>
+<td style="text-align: right;">0.016258</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">36.787944</td>
+<td style="text-align: right;">36.787944</td>
+<td style="text-align: right;">13.212056</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2.00</td>
+<td style="text-align: right;">1.831564</td>
+<td style="text-align: right;">301.831564</td>
+<td style="text-align: right;">498.168436</td>
+</tr>
+</tbody>
+</table></div>
+<p>At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">h=2</annotation></semantics></math></span>, the linear estimate is −300 and the quadratic estimate is 500. The quadratic error is larger. Revalue directly for this shock.</p>
+<p><strong>3. Step sweep.</strong> The exact derivative is −200. The direct calculation rounds both PV samples separately. The module evaluates their difference at higher precision before rounding. Selected Linux results follow.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col" style="text-align: right;">Step</th>
+<th scope="col" style="text-align: right;">Direct estimate</th>
+<th scope="col" style="text-align: right;">Module estimate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1e−2</td>
+<td style="text-align: right;">−200.0133336</td>
+<td style="text-align: right;">−200.0133336</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1e−6</td>
+<td style="text-align: right;">−199.9999999995</td>
+<td style="text-align: right;">−200.0000000001</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1e−12</td>
+<td style="text-align: right;">−199.9893584</td>
+<td style="text-align: right;">−200</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1e−16</td>
+<td style="text-align: right;">−284.2170943</td>
+<td style="text-align: right;">−200</td>
+</tr>
+</tbody>
+</table></div>
+<p>For tiny steps the direct subtraction loses most of the significant digits of the change. The module's displayed −200 is a rounded result. It does not imply that the mathematical truncation error vanishes for positive steps.</p>
+<p><strong>4. Liability.</strong> From the payer's perspective <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>−</mi><mn>100</mn><mo>,</mo><mi>T</mi><mo>=</mo><mn>2</mn><mo>,</mo><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F=-100,T=2,r=0</annotation></semantics></math></span> gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mi>−</mi><mn>100</mn><mo>,</mo><mi>P</mi><mi>′</mi><mo>=</mo><mn>200</mn><mo>,</mo><mi>P</mi><mi>″</mi><mo>=</mo><mi>−</mi><mn>400</mn></mrow><annotation encoding="application/x-tex">P=-100,P&#39;=200,P&#39;&#39;=-400</annotation></semantics></math></span>. A one-bp increase raises signed PV by approximately 0.02. The magnitude of the liability falls.</p>
+<p><strong>5. Report.</strong> Record the signed amount, currency, horizon, continuous base rate and shock. Include analytic sensitivities with units, the centered estimate, step, signed discrepancy and tolerance. For each approximation report its value, revalued PV, absolute error and absolute error divided by the magnitude of revalued PV when nonzero. Record an undefined relative error for a zero reference. Attach source, environment, execution results, exclusions and review status.</p>
+<h2 id="completion-checklist">Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Derivatives, basis points, finite differences and Taylor approximations</span></li>
+<li><span><strong>Checked</strong> · Twenty worked exercises, twelve-step lab, and companion source</span></li>
+<li><span><strong>Checked</strong> · Linux lab, independent series checks and range audits</span></li>
+<li><span><strong>Unchecked</strong> · Windows testing</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical/editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next</strong> — <a href="21.05-linear-algebra-and-replication-module.html">21.5 — Linear Algebra and Replication Module</a>.</p>
+<h2 id="references">References</h2>
+<p><a href="https://docs.python.org/3/library/math.html">Python math functions</a> · <a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python floating-point tutorial</a> · <a href="https://docs.python.org/3/library/unittest.html">Python unittest</a>.</p>
+<h2 id="complete-sensitivity-and-taylor-scaling">Complete sensitivity and Taylor scaling</h2>
+<p>The analytic routines scale the complete signed derivative or Taylor coefficient before rounding the result. For a rate change h and horizon T, the first- and second-order multipliers are 1−Th and 1−Th+(Th)^2/2. Forming each complete coefficient avoids forcing an unscaled PV, derivative or addition term to fit in a float first. Genuine final overflow still raises OverflowError, and underflow can yield zero.</p>
+<p><a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-21-capstone-sensitivity-range-followup.md">Selected range evidence</a> includes independent high-precision complete expressions and the actual capstone analytic field. The centered finite-difference stencil is evaluated as a complete difference before conversion to float, using the represented rates <code>rate + step</code> and <code>rate - step</code> and the stated denominator <code>2*step</code>. This preserves finite results even when individual PV samples or that denominator would overflow, and avoids subtracting two already-rounded PVs. Nonpositive steps, nonfinite or collapsed perturbations, and invalid horizons remain errors. A true final overflow raises <code>OverflowError</code>; underflow can return signed zero. The rounded perturbations need not be exactly symmetric, so this is not a general derivative-accuracy guarantee. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-21-central-difference-range-followup.md">complete-stencil checks</a>.</p>
+<p>Decimal report calculations use explicit local precision, rounding, exponent range and traps independent of the process DefaultContext template. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch21-default-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 21</a><a href="21.03-cash-flow-and-rate-module.html" rel="prev">← 21.3</a><a href="21.05-linear-algebra-and-replication-module.html" rel="next">21.5 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>18.9 — Chapter Project — Financial Numerical Solver and Diagnostics · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 18</a><a href="18.08-stopping-rules-and-diagnostics.html" rel="prev">← 18.8</a><a href="18.10-exercises-and-applied-problems.html" rel="next">18.10 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#project-brief">Project brief</a><a href="#1-learning-outcomes">1. Learning outcomes</a><a href="#2-requirements-and-acceptance-contract">2. Requirements and acceptance contract</a><a href="#3-numerical-foundation">3. Numerical foundation</a><a href="#4-stopping-rules">4. Stopping rules</a><a href="#5-financial-model-a-zero-coupon-yield">5. Financial model A: zero-coupon yield</a><a href="#6-financial-model-b-one-period-npv">6. Financial model B: one-period NPV</a><a href="#7-multiple-irr-limitation">7. Multiple-IRR limitation</a><a href="#8-diagnostic-data-model">8. Diagnostic data model</a><a href="#9-error-budget-and-reliability-boundaries">9. Error budget and reliability boundaries</a><a href="#10-twelve-step-hands-on-lab">10. Twelve-step hands-on lab</a><a href="#11-twenty-worked-exercises">11. Twenty worked exercises</a><a href="#12-independent-validation-matrix">12. Independent validation matrix</a><a href="#13-project-deliverables-and-assessment">13. Project deliverables and assessment</a><a href="#14-completion-checklist">14. Completion checklist</a><a href="#references">References</a><a href="#selected-project-trace-audit--validation-follow-up">Selected project trace audit — validation follow-up</a><a href="#evaluation-error-and-callback-sequencing-follow-up">Evaluation-error and callback sequencing follow-up</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 18   /   Section 18.9</div><h1 id="189--chapter-project--financial-numerical-solver-and-diagnostics">18.9 — Chapter Project — Financial Numerical Solver and Diagnostics</h1>
+<p><strong>Status:</strong> Draft — scoped candidate Python/Linux runtime evidence available; independent mathematical/editorial review and final release/platform validation pending.</p>
+<p><a href="index.html">Chapter 18</a> · <a href="18.08-stopping-rules-and-diagnostics.html">Previous: Stopping Rules and Diagnostics</a></p>
+<h2 id="project-brief">Project brief</h2>
+<p>Build an auditable Python financial root solver that combines the reliability of a sign-change bracket with Newton proposals when they provide sufficient bracket progress. It must handle financial cash-flow equations, produce explicit convergence diagnostics, and compare results against independent analytical references.</p>
+<p>This is an educational reference implementation, <strong>not</strong> a production-certified pricing engine. Current validation records provide scoped candidate execution. Mathematical/editorial review, supported environments and final reviewed-release acceptance remain separate obligations.</p>
+<h2 id="1-learning-outcomes">1. Learning outcomes</h2>
+<p>After this project, readers should be able to:</p>
+<ol type="1">
+<li>Formulate zero-coupon yield and NPV root equations with explicit rate conventions.</li>
+<li>Validate numerical domains, finite values, and initial brackets.</li>
+<li>Implement a safeguarded Newton–bisection solver.</li>
+<li>Preserve a sign-change bracket and calculate a root-error enclosure.</li>
+<li>Distinguish root residual, bracket width, and actual root error.</li>
+<li>Produce a structured diagnostic report with iteration history.</li>
+<li>Explain why multiple-IRR problems require more than one initial bracket.</li>
+<li>Validate reference cases without using the solver's own derivative or update logic.</li>
+</ol>
+<h2 id="2-requirements-and-acceptance-contract">2. Requirements and acceptance contract</h2>
+<p>The solver takes a continuous scalar function <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math></span>, its derivative <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">f&#39;</annotation></semantics></math></span>, a bracket <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[a,b]</annotation></semantics></math></span>, absolute and relative rate tolerances, and a positive iteration budget.</p>
+<p><strong>Preconditions:</strong> finite inputs, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>&lt;</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a&lt;b</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>x</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a_x&gt;0</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>x</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r_x\ge0</annotation></semantics></math></span>, positive integer iteration limit, and either an exact endpoint root or opposite-sign endpoint values. Use deterministic callbacks. The caller is responsible for continuity and reliable computed signs and zeros. The implementation rejects overflow in the initial width or tolerance for a sign-changing bracket.</p>
+<p><strong>Postconditions:</strong> report a candidate, final interval, residual, width, iteration count, function and derivative evaluation counts, Newton and bisection step counts, and one of the statuses <code>endpoint_root</code>, <code>exact_root</code>, <code>converged</code>, <code>stagnation</code>, or <code>max_iter</code>.</p>
+<p>Do not call an exhausted or stagnated run converged. A numerical report is not evidence of validated cash flows or market data.</p>
+<h2 id="3-numerical-foundation">3. Numerical foundation</h2>
+<p>For a root equation <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f(x)=0</annotation></semantics></math></span>, the Newton proposal is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mi>x</mi><mo>−</mo><mfrac><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+n=x-\frac{f(x)}{f&#39;(x)}.
+</annotation></semantics></math></span></p>
+<p>When the derivative is zero or a finite Newton proposal fails the interior safeguard, use bisection. The reference implementation rejects nonfinite derivative evaluations as explicit evaluation errors. Even with a valid derivative, accept a Newton proposal only if it lies inside the <strong>middle half</strong> of the current bracket:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>+</mo><mfrac><mrow><mi>b</mi><mo>−</mo><mi>a</mi></mrow><mn>4</mn></mfrac><mo>&lt;</mo><mi>n</mi><mo>&lt;</mo><mi>b</mi><mo>−</mo><mfrac><mrow><mi>b</mi><mo>−</mo><mi>a</mi></mrow><mn>4</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+a+\frac{b-a}{4}&lt;n&lt;b-\frac{b-a}{4}.
+</annotation></semantics></math></span></p>
+<p>Otherwise use</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mi>a</mi><mo>+</mo><mfrac><mrow><mi>b</mi><mo>−</mo><mi>a</mi></mrow><mn>2</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+m=a+\frac{b-a}{2}.
+</annotation></semantics></math></span></p>
+<p>This conservative rule prevents tiny Newton steps near the endpoints from undermining bracket progress. The selected point replaces whichever endpoint has the same function sign, retaining a root-containing bracket under the continuity assumption.</p>
+<h2 id="4-stopping-rules">4. Stopping rules</h2>
+<p>For bracket width <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mi>b</mi><mo>−</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">w=b-a</annotation></semantics></math></span>, declare width convergence when</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>≤</mo><msub><mi>a</mi><mi>x</mi></msub><mo>+</mo><msub><mi>r</mi><mi>x</mi></msub><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>a</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>b</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+w\le a_x+r_x\max(|a|,|b|).
+</annotation></semantics></math></span></p>
+<p>The exact midpoint is within <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">w/2</annotation></semantics></math></span> of a bracketed root. For a rounded midpoint <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span>, use <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>−</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>−</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\max(m-a,b-m)</annotation></semantics></math></span>. A rounded midpoint can coincide with an endpoint, making this bound as large as the entire width. The lab uses rational arithmetic on the supplied binary floats for the midpoint, quarter boundaries and width comparison, then rounds the midpoint to a float and the reported bounds upward. A small residual alone does not certify root accuracy.</p>
+<p>At termination, check the final midpoint residual. A computed zero takes priority even after the last permitted update. Otherwise a satisfied width test returns <code>converged</code>. If width still exceeds tolerance, return <code>stagnation</code> for an endpoint midpoint or <code>max_iter</code> for an exhausted budget. Preserve the bracket in either failure case. The final diagnostic evaluation adds a function call without another update. A reported zero depends on the callback and can reflect rounding or underflow.</p>
+<h2 id="5-financial-model-a-zero-coupon-yield">5. Financial model A: zero-coupon yield</h2>
+<p>For face value <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">F=1000</annotation></semantics></math></span>, price <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>900</mn></mrow><annotation encoding="application/x-tex">P=900</annotation></semantics></math></span>, and maturity <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">T=2</annotation></semantics></math></span> years, under annual effective compounding:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>F</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mi>T</mi></mrow></msup><mo>−</mo><mi>P</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>r</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">
+f(r)=F(1+r)^{-T}-P,\qquad r&gt;-1,
+</annotation></semantics></math></span></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mi>T</mi><mi>F</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mi>T</mi><mo>−</mo><mn>1</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+f&#39;(r)=-TF(1+r)^{-T-1}.
+</annotation></semantics></math></span></p>
+<p>The analytical reference is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>r</mi><mo>*</mo></msup><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>/</mi><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mi>T</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>=</mo><msqrt><mrow><mn>10</mn><mi>/</mi><mn>9</mn></mrow></msqrt><mo>−</mo><mn>1</mn><mo>≈</mo><mn>0.05409255338946</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+r^*=(F/P)^{1/T}-1=\sqrt{10/9}-1
+\approx0.05409255338946.
+</annotation></semantics></math></span></p>
+<p>The initial bracket <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>0.2</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,0.2]</annotation></semantics></math></span> has opposite-sign endpoint residuals. The objective is strictly decreasing for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">r&gt;-1</annotation></semantics></math></span>, so this financial root is unique.</p>
+<p>For these integer maturities the lab evaluates both financial objectives and their derivatives as fractions of the supplied binary rate before converting to float. This avoids cancellation in the residual and intermediate overflow from squaring a large growth factor. A tiny derivative may still round to zero and trigger bisection.</p>
+<h2 id="6-financial-model-b-one-period-npv">6. Financial model B: one-period NPV</h2>
+<p>For cash flows <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1000</mn><mo>,</mo><mn>1100</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-1000,1100)</annotation></semantics></math></span>, solve</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>P</mi><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>1000</mn><mo>+</mo><mfrac><mn>1100</mn><mrow><mn>1</mn><mo>+</mo><mi>r</mi></mrow></mfrac><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>r</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+NPV(r)=-1000+\frac{1100}{1+r}=0,\qquad r&gt;-1.
+</annotation></semantics></math></span></p>
+<p>Its derivative is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1100</mn><mi>/</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">-1100/(1+r)^2</annotation></semantics></math></span>, and the analytical root is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>r</mi><mo>*</mo></msup><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">r^*=0.10</annotation></semantics></math></span>. The same initial bracket <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>0.2</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,0.2]</annotation></semantics></math></span> works.</p>
+<p><strong>Units:</strong> both residuals are currency amounts, while the unknown is a decimal effective rate per specified period. Report these units separately.</p>
+<h2 id="7-multiple-irr-limitation">7. Multiple-IRR limitation</h2>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>100</mn><mo>,</mo><mn>230</mn><mo>,</mo><mi>−</mi><mn>132</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-100,230,-132)</annotation></semantics></math></span>, the NPV equation has two roots, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">r=0.10</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.20</mn></mrow><annotation encoding="application/x-tex">r=0.20</annotation></semantics></math></span>. Multiplying by <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><annotation encoding="application/x-tex">(1+r)^2</annotation></semantics></math></span> gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>100</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>−</mo><mn>0.10</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>−</mo><mn>0.20</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">-100(r-0.10)(r-0.20)</annotation></semantics></math></span>. Thus <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>0.30</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,0.30]</annotation></semantics></math></span> has equal endpoint signs despite containing both roots. Split at 0.15 to isolate them. One call returns at most one candidate. Finite scanning can miss roots, including roots where the sign never changes.</p>
+<h2 id="8-diagnostic-data-model">8. Diagnostic data model</h2>
+<p>Each result includes:</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Field</th>
+<th scope="col">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>root</code></td>
+<td>Final candidate</td>
+</tr>
+<tr class="even">
+<td><code>bracket</code></td>
+<td>Last root-containing interval</td>
+</tr>
+<tr class="odd">
+<td><code>width</code></td>
+<td>Upward-rounded interval width in rate units</td>
+</tr>
+<tr class="even">
+<td><code>error_bound</code></td>
+<td>Upward-rounded maximum distance from the candidate to either endpoint, conditional on root containment</td>
+</tr>
+<tr class="odd">
+<td><code>residual</code></td>
+<td>Signed objective value in currency</td>
+</tr>
+<tr class="even">
+<td><code>status</code></td>
+<td>Explicit termination reason</td>
+</tr>
+<tr class="odd">
+<td><code>iterations</code></td>
+<td>Completed update count</td>
+</tr>
+<tr class="even">
+<td><code>function_evaluations</code></td>
+<td>Objective evaluation count</td>
+</tr>
+<tr class="odd">
+<td><code>derivative_evaluations</code></td>
+<td>Derivative evaluation count</td>
+</tr>
+<tr class="even">
+<td><code>newton_steps</code></td>
+<td>Accepted Newton proposals</td>
+</tr>
+<tr class="odd">
+<td><code>bisection_steps</code></td>
+<td>Fallback midpoint updates</td>
+</tr>
+<tr class="even">
+<td><code>trace</code></td>
+<td>Iteration records and accepted step types</td>
+</tr>
+<tr class="odd">
+<td><code>tolerances</code></td>
+<td>Requested numerical thresholds</td>
+</tr>
+</tbody>
+</table></div>
+<p>A status of <code>converged</code> indicates satisfaction of the declared width criterion, not enterprise certification.</p>
+<h2 id="9-error-budget-and-reliability-boundaries">9. Error budget and reliability boundaries</h2>
+<p>Distinguish four categories:</p>
+<ul>
+<li><strong>Numerical error:</strong> finite precision, stopping tolerance, derivative evaluation, and iteration limits.</li>
+<li><strong>Input error:</strong> quoted price precision, inaccurate or missing cash flows.</li>
+<li><strong>Model error:</strong> compounding convention, cash-flow timing, assumptions, and omitted risks.</li>
+<li><strong>Implementation risk:</strong> programming defects and untested edge cases.</li>
+</ul>
+<p>A tight numerical tolerance cannot compensate for errors in the other categories.</p>
+<h2 id="10-twelve-step-hands-on-lab">10. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Define the root-solver input and output contract.</li>
+<li>Validate finite bracket endpoints and tolerances.</li>
+<li>Evaluate initial endpoint residuals and verify a sign change.</li>
+<li>Derive and implement the Newton proposal.</li>
+<li>Implement the central-bracket safeguard and midpoint fallback.</li>
+<li>Update the bracket while preserving the sign invariant.</li>
+<li>Record iterations, evaluations, accepted steps, and residuals.</li>
+<li>Implement exact-root, width, stagnation, and exhaustion statuses.</li>
+<li>Apply the solver to the zero-coupon yield equation.</li>
+<li>Apply the solver to the one-period NPV equation.</li>
+<li>Exercise invalid brackets, zero derivatives, nonfinite evaluations, and low iteration limits.</li>
+<li>Compare with independent analytical solutions and retain the report for deferred book-wide validation.</li>
+</ol>
+<p>Companion files: <a href="code/section_18_09.py">Financial numerical solver lab</a> · <a href="code/check_section_18_09.py">Independent reference checks</a>.</p>
+<p>From <code>chapter-18/code</code>:</p>
+<pre class="bash"><code>python section_18_09.py
+python check_section_18_09.py</code></pre>
+<p>Keep <a href="code/section_18_03.py">Section 18.3</a> alongside the lab for shared validation and rounding helpers. The <a href="validation/section-18.09.json">Linux run</a> used the bracket [0, 0.2], absolute and relative tolerances of 1e-12 and a budget of 200 updates.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Model</th>
+<th scope="col">Reference rate</th>
+<th scope="col" style="text-align: right;">Computed rate</th>
+<th scope="col" style="text-align: right;">Signed residual in currency</th>
+<th scope="col" style="text-align: right;">Rate error bound</th>
+<th scope="col" style="text-align: right;">Newton / bisection</th>
+<th scope="col" style="text-align: right;">Objective / derivative calls</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Two-year zero</td>
+<td>√(10/9) − 1</td>
+<td style="text-align: right;">0.05409255338976733</td>
+<td style="text-align: right;">−5.252e−10</td>
+<td style="text-align: right;">3.100e−13</td>
+<td style="text-align: right;">4 / 36</td>
+<td style="text-align: right;">83 / 40</td>
+</tr>
+<tr class="even">
+<td>One-period IRR</td>
+<td>1/10</td>
+<td style="text-align: right;">0.09999999999963621</td>
+<td style="text-align: right;">+3.307e−10</td>
+<td style="text-align: right;">3.639e−13</td>
+<td style="text-align: right;">1 / 37</td>
+<td style="text-align: right;">79 / 38</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both runs stopped on width. Binary 0.1 lies slightly above the exact rational 1/10. The one-period objective therefore has a small negative value at the initial midpoint. The solver continues until the width criterion holds. Each completed step evaluates the current point and proposal separately, even when they coincide. Safeguarding can cost more evaluations than pure bisection.</p>
+<h2 id="11-twenty-worked-exercises">11. Twenty worked exercises</h2>
+<p><strong>1.</strong> Define the root-solving problem.<br />
+<em>Solution:</em> Find <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span> such that <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f(x)=0</annotation></semantics></math></span>.</p>
+<p><strong>2.</strong> State the initial bracket condition.<br />
+<em>Solution:</em> Opposite endpoint signs, assuming continuity, or an exact endpoint root.</p>
+<p><strong>3.</strong> Give Newton's update.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>−</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">x-f(x)/f&#39;(x)</annotation></semantics></math></span>.</p>
+<p><strong>4.</strong> When is Newton's proposal rejected?<br />
+<em>Solution:</em> A zero slope, nonfinite proposal or failed middle-half test triggers bisection. A nonfinite derivative raises an error.</p>
+<p><strong>5.</strong> Give the fallback point.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo>−</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">a+(b-a)/2</annotation></semantics></math></span>.</p>
+<p><strong>6.</strong> What invariant does the solver preserve?<br />
+<em>Solution:</em> A root-containing sign-change bracket.</p>
+<p><strong>7.</strong> State the width tolerance.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>−</mo><mi>a</mi><mo>≤</mo><msub><mi>a</mi><mi>x</mi></msub><mo>+</mo><msub><mi>r</mi><mi>x</mi></msub><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>a</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>b</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">b-a\le a_x+r_x\max(|a|,|b|)</annotation></semantics></math></span>.</p>
+<p><strong>8.</strong> Bound the midpoint error.<br />
+<em>Solution:</em> Half the width for an exact midpoint. Use <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>−</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>−</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\max(m-a,b-m)</annotation></semantics></math></span> for a rounded midpoint.</p>
+<p><strong>9.</strong> What does <code>stagnation</code> mean?<br />
+<em>Solution:</em> The interval cannot be reduced in the current floating-point representation.</p>
+<p><strong>10.</strong> Does <code>max_iter</code> imply success?<br />
+<em>Solution:</em> No.</p>
+<p><strong>11.</strong> What are the zero-coupon financial inputs?<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">F=1000</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>900</mn></mrow><annotation encoding="application/x-tex">P=900</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">T=2</annotation></semantics></math></span> years.</p>
+<p><strong>12.</strong> State the zero-coupon residual.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>2</mn></mrow></msup><mo>−</mo><mn>900</mn></mrow><annotation encoding="application/x-tex">1000(1+r)^{-2}-900</annotation></semantics></math></span>.</p>
+<p><strong>13.</strong> Differentiate it.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2000</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>3</mn></mrow></msup></mrow><annotation encoding="application/x-tex">-2000(1+r)^{-3}</annotation></semantics></math></span>.</p>
+<p><strong>14.</strong> Give its exact yield.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>10</mn><mi>/</mi><mn>9</mn></mrow></msqrt><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sqrt{10/9}-1</annotation></semantics></math></span>.</p>
+<p><strong>15.</strong> Why is this yield unique?<br />
+<em>Solution:</em> Its objective is strictly decreasing for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">r&gt;-1</annotation></semantics></math></span>.</p>
+<p><strong>16.</strong> State the one-period NPV equation.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1000</mn><mo>+</mo><mn>1100</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">-1000+1100/(1+r)=0</annotation></semantics></math></span>.</p>
+<p><strong>17.</strong> Give its exact IRR.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.10</mn><annotation encoding="application/x-tex">0.10</annotation></semantics></math></span>.</p>
+<p><strong>18.</strong> Can one solver call identify every IRR of a nonconventional stream?<br />
+<em>Solution:</em> Not generally.</p>
+<p><strong>19.</strong> Why keep function-evaluation counts?<br />
+<em>Solution:</em> To audit computational cost and investigate unusual solver behavior.</p>
+<p><strong>20.</strong> What comes next?<br />
+<em>Solution:</em> 18.10 — Exercises and Applied Problems.</p>
+<h2 id="12-independent-validation-matrix">12. Independent validation matrix</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Scenario</th>
+<th scope="col">Expected behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Zero-coupon yield</td>
+<td>Root near <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>10</mn><mi>/</mi><mn>9</mn></mrow></msqrt><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sqrt{10/9}-1</annotation></semantics></math></span>, valid bracket</td>
+</tr>
+<tr class="even">
+<td>One-period NPV</td>
+<td>Root near <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.10</mn><annotation encoding="application/x-tex">0.10</annotation></semantics></math></span>, valid bracket</td>
+</tr>
+<tr class="odd">
+<td>Exact endpoint root</td>
+<td><code>endpoint_root</code></td>
+</tr>
+<tr class="even">
+<td>Zero derivative</td>
+<td>Safe midpoint fallback</td>
+</tr>
+<tr class="odd">
+<td>No sign change</td>
+<td>Explicit invalid-bracket error</td>
+</tr>
+<tr class="even">
+<td>Nonfinite objective</td>
+<td>Explicit evaluation error</td>
+</tr>
+<tr class="odd">
+<td>Nonfinite derivative</td>
+<td>Explicit evaluation error; no zero-derivative fallback</td>
+</tr>
+<tr class="even">
+<td>Exhausted budget</td>
+<td><code>max_iter</code>, not convergence</td>
+</tr>
+<tr class="odd">
+<td>Adjacent floating-point endpoints</td>
+<td><code>stagnation</code> if tolerance not met</td>
+</tr>
+<tr class="even">
+<td>Nonpositive absolute or negative relative tolerance</td>
+<td>Input rejection</td>
+</tr>
+<tr class="odd">
+<td>Multiple-IRR stream</td>
+<td>State that a single bracket is not exhaustive</td>
+</tr>
+</tbody>
+</table></div>
+<p>The independent checker should use analytical formulas and separately recomputed objective values, rather than trusting the solver's own trace.</p>
+<h2 id="13-project-deliverables-and-assessment">13. Project deliverables and assessment</h2>
+<p>Submit a documented solver, two financial models, JSON-compatible diagnostics, negative-case evidence, an analytical reference table, and a brief explanation of model and numerical limitations.</p>
+<p><strong>Acceptance:</strong> correct formulas and rate units, preserved sign-change invariant, safe fallback behavior, honest termination statuses, independently recomputed benchmarks, and no unsupported claim of runtime certification.</p>
+<h2 id="14-completion-checklist">14. Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Integrated numerical solver design</span></li>
+<li><span><strong>Checked</strong> · Financial yield and NPV applications</span></li>
+<li><span><strong>Checked</strong> · Structured diagnostics and negative-case specifications</span></li>
+<li><span><strong>Checked</strong> · Twenty worked exercises and twelve-step lab</span></li>
+<li><span><strong>Checked</strong> · Python lab and independent reference-check source</span></li>
+<li><span><strong>Checked</strong> · Scoped candidate Python/Linux runtime evidence</span></li>
+<li><span><strong>Unchecked</strong> · Supported environments and final reviewed-release validation</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical/editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next</strong> — <a href="18.10-exercises-and-applied-problems.html">18.10 — Exercises and Applied Problems</a>.</p>
+<h2 id="references">References</h2>
+<p><a href="https://docs.python.org/3/library/math.html">Python math module</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.root_scalar.html">SciPy root_scalar</a> · <a href="https://dlmf.nist.gov/3.8">NIST Digital Library of Mathematical Functions</a>.</p>
+<h2 id="selected-project-trace-audit--validation-follow-up">Selected project trace audit — validation follow-up</h2>
+<p><a href="code/check_project_trace.py">Runnable trace checks</a> log the actual objective and derivative calls for ten selected pure polynomial cases. They independently recompute bracket signs, proposal residuals, Newton's rounded proposal, strict middle-half acceptance and bracket updates. They also check returned-root residuals, termination conditions and exact reported callback counts, including endpoints, exact roots, initial-width termination, zero-derivative fallback, exhaustion and adjacent-float stagnation. Exact-quarter Newton proposals fall back because the middle-half rule is strict.</p>
+<p>For the two square-root cases, 100-digit Decimal references verify containment and midpoint half-width error. Five altered reports (endpoint, proposal, function count, root residual and step kind) are rejected by the audit. Run <code>python check_project_trace.py</code> from <code>chapter-18/code</code>. <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-18-project-trace-followup.md">Retained baseline and scoped execution</a>.</p>
+<p>The original follow-up tested the then-current solver. Both project checks were rerun for this revision. This is selected numerical evidence, not a proof that arbitrary callbacks are continuous, that all financial evaluation errors are harmless, or that every numerical scale/status path is covered. The stagnation example uses a continuous exact affine function whose root lies between adjacent floats, so stagnation does not imply a representable exact root. Independent mathematical/editorial review, supported platforms and release acceptance remain pending.</p>
+<h2 id="evaluation-error-and-callback-sequencing-follow-up">Evaluation-error and callback sequencing follow-up</h2>
+<p><a href="code/check_project_errors.py">Runnable project error checks</a> directly verify invalid controls, objective/derivative errors and callback ordering. Controls reject before callbacks; nonfinite or non-numeric evaluated derivatives raise, while zero derivatives and nonfinite Newton proposals from finite supplied slopes use midpoint fallback. An unneeded derivative is not evaluated after an endpoint/exact midpoint or initial-width stop. Both initial objective endpoints are evaluated before endpoint-root handling, so an invalid upper evaluation still raises when the lower value is zero. User callback exceptions propagate unchanged; these paths do not return a partial success report. <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-18-project-errors-followup.md">Retained evidence and selected limits</a>.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 18</a><a href="18.08-stopping-rules-and-diagnostics.html" rel="prev">← 18.8</a><a href="18.10-exercises-and-applied-problems.html" rel="next">18.10 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

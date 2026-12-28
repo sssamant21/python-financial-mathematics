@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>1.12 — Translating Mathematical Expressions into Python · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 01</a><a href="1.11-translating-financial-questions-into-mathematics.html" rel="prev">← 1.11</a><a href="1.13-checking-mathematical-and-computational-results.html" rel="next">1.13 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#1121-learning-objectives">1.12.1 Learning Objectives</a><a href="#1122-make-the-symbol-to-name-mapping-explicit">1.12.2 Make the Symbol-to-Name Mapping Explicit</a><a href="#1123-translate-operators-not-typography">1.12.3 Translate Operators, Not Typography</a><a href="#1124-preserve-grouping-and-order-of-operations">1.12.4 Preserve Grouping and Order of Operations</a><a href="#1125-division-depends-on-numeric-representation">1.12.5 Division Depends on Numeric Representation</a><a href="#1126-carry-the-domain-into-the-function">1.12.6 Carry the Domain into the Function</a><a href="#1127-translate-indices-into-positions">1.12.7 Translate Indices into Positions</a><a href="#1128-translate-a-finite-sum-term-by-term">1.12.8 Translate a Finite Sum Term by Term</a><a href="#1129-translate-products-conditions-and-piecewise-rules">1.12.9 Translate Products, Conditions, and Piecewise Rules</a><a href="#11210-prefer-small-functions-to-one-dense-expression">1.12.10 Prefer Small Functions to One Dense Expression</a><a href="#11211-worked-python-lab--growth-and-a-discounted-schedule">1.12.11 Worked Python Lab — Growth and a Discounted Schedule</a><a href="#11212-practice-problems">1.12.12 Practice Problems</a><a href="#11213-worked-answers">1.12.13 Worked Answers</a><a href="#11214-common-mistakes-summary-and-sources">1.12.14 Common Mistakes, Summary, and Sources</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 01   /   Section 1.12</div><h1 id="112--translating-mathematical-expressions-into-python">1.12 — Translating Mathematical Expressions into Python</h1>
+<p><strong>Book:</strong> Mathematical Foundations for Finance with Python<br />
+<strong>Chapter 1:</strong> Mathematical Language, Notation, and Reasoning<br />
+<strong>Prerequisites:</strong> Sections 1.2, 1.5, 1.10 and 1.11, plus basic Python functions and sequences.<br />
+<strong>Status:</strong> Draft — executable examples validated; canonical editorial review pending.</p>
+<p><a href="index.html">Chapter 01</a> · <a href="1.11-translating-financial-questions-into-mathematics.html">Previous: 1.11 — Translating Financial Questions into Mathematics</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<h2 id="1121-learning-objectives">1.12.1 Learning Objectives</h2>
+<p>After this section, you should be able to translate mathematical grouping, powers, fractions, indexed quantities, finite sums, and piecewise definitions into readable Python. You should also be able to preserve a formula's domain, choose an explicit numeric representation, map mathematical time indices to sequence positions, and identify translation mistakes that produce valid Python but the wrong calculation.</p>
+<p>Section 1.11 translated a question into a mathematical specification. This section takes an already stated expression and makes it executable. These are separate steps: selecting a formula is modeling; implementing that formula requires attention to syntax, types, indexing, and evaluation.</p>
+<p>Our main lab evaluates fixed-period compound growth and a small discounted cash-flow schedule. The financial relationships are supplied as hypothetical model definitions. Their wider derivation and applications receive fuller treatment in later chapters; here they provide concrete expressions to translate.</p>
+<h2 id="1122-make-the-symbol-to-name-mapping-explicit">1.12.2 Make the Symbol-to-Name Mapping Explicit</h2>
+<p>Start with a dictionary of meanings before writing a long expression. For the compound-growth model</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">A=P(1+r)^n,</annotation></semantics></math></span></p>
+<p>use this correspondence:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Mathematics</th>
+<th scope="col">Meaning</th>
+<th scope="col">Python name or representation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span></td>
+<td>Nonnegative initial principal</td>
+<td><code>principal</code></td>
+</tr>
+<tr class="even">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span></td>
+<td>Effective decimal rate per period</td>
+<td><code>period_rate</code></td>
+</tr>
+<tr class="odd">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span></td>
+<td>Nonnegative integer period count</td>
+<td><code>periods</code></td>
+</tr>
+<tr class="even">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">1+r</annotation></semantics></math></span></td>
+<td>Growth factor per period</td>
+<td><code>1 + rate</code></td>
+</tr>
+<tr class="odd">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></span></td>
+<td>Modeled final balance</td>
+<td>Function return value</td>
+</tr>
+</tbody>
+</table></div>
+<p>Mathematical symbols are concise because the surrounding text carries their meaning. In a function interface, descriptive names reduce dependence on memory. A parameter named <code>rate</code> still needs its quotation and period specified; a longer identifier cannot replace a domain statement.</p>
+<p>The lab requires <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P\geq0</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">r&gt;-1</annotation></semantics></math></span>, and integer <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n\geq0</annotation></semantics></math></span>. The positivity of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">1+r</annotation></semantics></math></span> also supports the discount denominators used later. Rates are decimal fractions, so 5% is supplied as <code>"0.05"</code>. All periods must match the rate's period. All monetary amounts share one currency and scale, as established in Section 1.10.</p>
+<h2 id="1123-translate-operators-not-typography">1.12.3 Translate Operators, Not Typography</h2>
+<p>Mathematical notation often omits multiplication signs and places exponents or denominators spatially. Python needs explicit operators and grouping:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Mathematical expression</th>
+<th scope="col">Python expression</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">ab</annotation></semantics></math></span></td>
+<td><code>a * b</code></td>
+</tr>
+<tr class="even">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>a</mi><mi>n</mi></msup><annotation encoding="application/x-tex">a^n</annotation></semantics></math></span></td>
+<td><code>a ** n</code></td>
+</tr>
+<tr class="odd">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mrow><mi>c</mi><mo>+</mo><mi>d</mi></mrow></mfrac><annotation encoding="application/x-tex">\frac{a+b}{c+d}</annotation></semantics></math></span></td>
+<td><code>(a + b) / (c + d)</code></td>
+</tr>
+<tr class="even">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo stretchy="false" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">\lvert x\rvert</annotation></semantics></math></span></td>
+<td><code>abs(x)</code></td>
+</tr>
+<tr class="odd">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>T</mi><mo>−</mo><mi>D</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\max(0,T-D)</annotation></semantics></math></span></td>
+<td><code>max(0, target - destination)</code></td>
+</tr>
+<tr class="even">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>≤</mo><mi>x</mi><mo>≤</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a\leq x\leq b</annotation></semantics></math></span></td>
+<td><code>a &lt;= x &lt;= b</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The caret <code>^</code> is bitwise exclusive-or, not exponentiation. For integer operands, <code>2 ^ 3</code> returns 1 while <code>2 ** 3</code> returns 8. A program can therefore run successfully while evaluating a different operation.</p>
+<p>Also distinguish assignment and comparison. <code>balance = expression</code> assigns a result to a name; <code>balance == expression</code> compares values. Neither asks Python to solve an equation for an unknown. Translating a mathematical equation into code may require a separate rearrangement or algorithm before evaluation is possible.</p>
+<p>For ordinary numeric operands, <code>/</code> performs division; <code>//</code> performs floor division. Floor division is not a replacement for a fraction bar when the intended result can be nonintegral. For example, <code>-3 // 2</code> gives −2 because the floor is the greatest integer no larger than −1.5. Truncating toward zero would give −1.</p>
+<h2 id="1124-preserve-grouping-and-order-of-operations">1.12.4 Preserve Grouping and Order of Operations</h2>
+<p>The fraction</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mi>C</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>t</mi></msup></mfrac><annotation encoding="application/x-tex">\frac{C}{(1+r)^t}</annotation></semantics></math></span></p>
+<p>translates as <code>cash_flow / (1 + rate) ** time</code>. The parentheses identify the full growth factor before exponentiation. Writing <code>cash_flow / 1 + rate ** time</code> changes both the denominator and the grouping. For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>121</mn></mrow><annotation encoding="application/x-tex">C=121</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">r=0.10</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t=2</annotation></semantics></math></span>, the intended term is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>121</mn><mi>/</mi><msup><mn>1.1</mn><mn>2</mn></msup><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">121/1.1^2=100</annotation></semantics></math></span>. The ungrouped version gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>121</mn><mi>/</mi><mn>1</mn><mo>+</mo><msup><mn>0.1</mn><mn>2</mn></msup><mo>=</mo><mn>121.01</mn></mrow><annotation encoding="application/x-tex">121/1+0.1^2=121.01</annotation></semantics></math></span>.</p>
+<p>Similarly, compound growth translates as <code>principal * (1 + rate) ** periods</code>, not <code>(principal * (1 + rate)) ** periods</code>. The latter raises the principal to a power too. For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">P=100</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">r=0.10</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n=2</annotation></semantics></math></span>, the correct result is 121; the second expression gives 12,100.</p>
+<p>Powers and signs deserve a check: <code>-2 ** 2</code> evaluates as <code>-(2 ** 2)</code>, giving −4, whereas <code>(-2) ** 2</code> gives 4. Python also groups chained powers from the right: <code>2 ** 3 ** 2</code> means <code>2 ** (3 ** 2)</code>.</p>
+<p>Use parentheses when they reveal the structure you intend, even where precedence would already produce the same result. Named intermediate values can help too: compute <code>growth_factor</code>, then apply the power, then multiply by principal. Read the expression back into mathematical notation before trusting the output.</p>
+<h2 id="1125-division-depends-on-numeric-representation">1.12.5 Division Depends on Numeric Representation</h2>
+<p>With built-in integers, <code>1 / 3</code> produces a floating-point approximation. If a lab needs exact rational arithmetic, use <code>Fraction(1, 3)</code> or a rational string accepted by a deliberately defined interface.</p>
+<p>This section uses <code>Fraction</code> to keep small rational calculations exact. Integer powers and arithmetic on rational inputs remain rational under the operations used here. Constructing from the decimal string <code>"0.05"</code> preserves exactly <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>20</mn></mrow><annotation encoding="application/x-tex">1/20</annotation></semantics></math></span>; constructing from the float <code>0.05</code> preserves that float's binary value instead.</p>
+<p>Our input helper therefore accepts only built-in integers, strings understood by <code>Fraction</code>, and <code>Fraction</code> objects. It rejects floats and Boolean values. This is an explicit teaching interface rather than a general recommendation to reject floats in every application.</p>
+<p>Exact arithmetic does not establish economic correctness, and fractions can grow large under repeated powers. The lab uses small inputs on a CPU. Later numerical sections address approximation, stability, and performance. For now, choose the number system deliberately rather than switching types accidentally halfway through a formula.</p>
+<h2 id="1126-carry-the-domain-into-the-function">1.12.6 Carry the Domain into the Function</h2>
+<p>A mathematical formula is often written beside assumptions. Those assumptions must travel with the implementation. The function should reject unsupported inputs before evaluating an expression whose meaning depends on them.</p>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">A=P(1+r)^n</annotation></semantics></math></span>, zero periods are allowed, so <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">A=P</annotation></semantics></math></span>. A zero principal is allowed. A zero rate is allowed. Negative rates greater than −1 are also allowed: for example, −10% per period gives a positive factor of 0.9.</p>
+<p>The lab excludes <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≤</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">r\leq-1</annotation></semantics></math></span>. This shared interface keeps the discount factor strictly positive and avoids a zero denominator in present-value calculations. Some growth expressions can be defined at rates outside this domain for particular integer powers, but that does not enlarge the declared domain of these functions automatically.</p>
+<p>A period count must be a built-in integer, and Boolean values are excluded even though Python treats <code>bool</code> as a subclass of <code>int</code>. The function rejects <code>2.0</code> rather than silently rounding or truncating it. An input policy should be visible in the interface and prose, not inferred from whichever operations happen to succeed.</p>
+<h2 id="1127-translate-indices-into-positions">1.12.7 Translate Indices into Positions</h2>
+<p>Suppose cash flows are specified as</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>0</mn></msub><mo>,</mo><msub><mi>C</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>C</mi><mi>n</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">C_0,C_1,\ldots,C_n,</annotation></semantics></math></span></p>
+<p>with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>t</mi></msub><annotation encoding="application/x-tex">C_t</annotation></semantics></math></span> paid at time <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></span>, measured in matching periods. The lab stores them in a sequence whose position is the time index: position 0 is time zero, position 1 is one period later, and so on.</p>
+<p>For <code>cash_flows = (-100, 55, "60.5")</code>, the initial outflow is −100 at time zero, followed by receipts 55 and 60.5 at times one and two. Negative means an outflow from the chosen perspective; positive means an inflow. The sequence contains three cash flows but spans two future periods.</p>
+<p>Using <code>enumerate(cash_flows)</code> exposes both position and value. Starting the count at one would move every payment one period later, including the initial outflow. Conversely, if a separate specification lists only <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>C</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">C_1,\ldots,C_n</annotation></semantics></math></span>, a start index of one may be correct. The mapping depends on the stated schedule.</p>
+<p>For a period known to have no payment, retain a zero placeholder when position defines time. An unknown payment requires a separate data decision. The lab rejects <code>None</code> so that an absent observation cannot silently become a known zero. Removing a zero entry changes the timing of every later entry. A sparse schedule with explicit date or time labels needs a different interface; it cannot be reconstructed from positions alone.</p>
+<h2 id="1128-translate-a-finite-sum-term-by-term">1.12.8 Translate a Finite Sum Term by Term</h2>
+<p>For a fixed effective interest rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">r&gt;-1</annotation></semantics></math></span> per period, define the modeled time-zero value</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>0</mn></msub><mo>:=</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><mi>n</mi></munderover><mfrac><msub><mi>C</mi><mi>t</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>t</mi></msup></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">V_0:=\sum_{t=0}^{n}\frac{C_t}{(1+r)^t}.</annotation></semantics></math></span></p>
+<p>First translate one term, then the indexing, then the reduction. A readable implementation builds terms using <code>cash_flow / (1 + rate) ** time</code> and sums them. Keeping the terms available helps inspect timing and signs.</p>
+<p>For the example schedule and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">r=0.10</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>0</mn></msub><mo>=</mo><mi>−</mi><mn>100</mn><mo>+</mo><mfrac><mn>55</mn><mn>1.1</mn></mfrac><mo>+</mo><mfrac><mn>60.5</mn><msup><mn>1.1</mn><mn>2</mn></msup></mfrac><mo>=</mo><mi>−</mi><mn>100</mn><mo>+</mo><mn>50</mn><mo>+</mo><mn>50</mn><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">V_0=-100+\frac{55}{1.1}+\frac{60.5}{1.1^2}
+=-100+50+50=0.</annotation></semantics></math></span></p>
+<p>The time-zero term is unchanged because <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>0</mn></msup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">(1+r)^0=1</annotation></semantics></math></span>. This is a useful translation check. Zero here is the value of this supplied schedule under the declared rate; it is not a general statement that the transaction is risk-free or economically suitable.</p>
+<p>A zero total can hide a timing error. If every payment is shifted one period later, each term is divided by <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">1+r</annotation></semantics></math></span>. The total is still zero, yet the first outflow now contributes <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>100</mn><mi>/</mi><mn>1.1</mn></mrow><annotation encoding="application/x-tex">-100/1.1</annotation></semantics></math></span> instead of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>100</mn></mrow><annotation encoding="application/x-tex">-100</annotation></semantics></math></span>. Check the individual terms and their dates as well as the total.</p>
+<p>The lab supplies an explicit zero <code>Fraction</code> as the start value for <code>sum</code>. It rejects an empty schedule because the interface requires a time-zero entry. Section 1.5 accepts an empty list of explicitly dated payments and returns zero. Here a missing time-zero position violates the sequence contract. Both examples use the mathematical convention that an empty sum is zero.</p>
+<h2 id="1129-translate-products-conditions-and-piecewise-rules">1.12.9 Translate Products, Conditions, and Piecewise Rules</h2>
+<p>A finite product <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>r</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\prod_{j=1}^{n}(1+r_j)</annotation></semantics></math></span> requires multiplying the factors over exactly the stated indices. A loop with initial accumulator 1 expresses that structure. The empty product is 1. If varying rates are stored by period, document which rate applies before each payment; a product is not interchangeable with adding rates.</p>
+<p>Piecewise expressions become branches. In Section 1.11, a fee is zero when the transfer is zero and equals <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>+</mo><mi>k</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">F+kx</annotation></semantics></math></span> when the transfer is positive. An explicit <code>if</code> statement or conditional expression preserves that distinction. Evaluating the positive-transfer formula at zero would change the model.</p>
+<p>Use <code>and</code>, <code>or</code>, and <code>not</code> for scalar logical combinations of well-defined Boolean conditions. A chained comparison such as <code>0 &lt;= weight &lt;= 1</code> represents the conjunction of its two bounds. As Section 1.8 explained, Python truth testing can accept objects other than Boolean values; input validation remains necessary.</p>
+<p>This lab implements a constant-rate sum and a growth power. Variable-rate products and piecewise fee rules are translation patterns discussed here, not additional features claimed for the functions below.</p>
+<h2 id="11210-prefer-small-functions-to-one-dense-expression">1.12.10 Prefer Small Functions to One Dense Expression</h2>
+<p>A useful mathematical function has a clear input contract and a return value with a stated meaning. Separate conversion, domain validation, and calculation so that a reader can inspect each step.</p>
+<p>The lab uses <code>periodic_rate</code> to normalize and validate one rate, <code>compound_balance</code> for the growth expression, and <code>present_value</code> for the supplied schedule. Named arguments reduce the chance of confusing principal with rate or periods. A returned report includes discounted terms as well as the total.</p>
+<p>Avoid constructing a formula as text and passing it to <code>eval</code>. These formulas can be expressed directly with ordinary operators and functions. Direct code makes names, types, and validation visible without introducing a separate expression-language problem.</p>
+<p>Do not round intermediate terms merely to make them look like currency. A contractual rounding policy might require that, but it would be an additional model rule. The lab preserves exact terms and prints them directly. Section 1.13 will examine result checking more systematically; this section establishes a readable translation that can be checked.</p>
+<h2 id="11211-worked-python-lab--growth-and-a-discounted-schedule">1.12.11 Worked Python Lab — Growth and a Discounted Schedule</h2>
+<p>Use Python 3.10 or later. Save as <a href="code/section_1_12.py">code/section_1_12.py</a>. Cash-flow position zero always represents time zero. Rates are effective decimal rates per matching period. The schedule must be a nonempty list or tuple, and signed cash flows are allowed.</p>
+<pre class="python"><code>&quot;&quot;&quot;Exact translation of a growth power and an indexed discounted sum.&quot;&quot;&quot;
+
+from fractions import Fraction
+from typing import TypedDict
+
+
+class PresentValueReport(TypedDict):
+    period_rate: Fraction
+    cash_flows: tuple[Fraction, ...]
+    discounted_terms: tuple[Fraction, ...]
+    total: Fraction
+
+
+def rational(value: object) -&gt; Fraction:
+    if (
+        type(value) is not int
+        and type(value) is not str
+        and type(value) is not Fraction
+    ):
+        raise TypeError(&quot;use an integer, rational string, or Fraction&quot;)
+    return Fraction(value)
+
+
+def periodic_rate(value: object) -&gt; Fraction:
+    rate = rational(value)
+    if rate &lt;= -1:
+        raise ValueError(&quot;period rate must exceed -1&quot;)
+    return rate
+
+
+def compound_balance(
+    *, principal: object, period_rate: object, periods: object
+) -&gt; Fraction:
+    p = rational(principal)
+    rate = periodic_rate(period_rate)
+    if p &lt; 0:
+        raise ValueError(&quot;principal must be nonnegative&quot;)
+    if type(periods) is not int:
+        raise TypeError(&quot;periods must be an integer, excluding bool&quot;)
+    if periods &lt; 0:
+        raise ValueError(&quot;periods must be nonnegative&quot;)
+    if p == 0 or rate == 0 or periods == 0:
+        return p
+    growth_factor = 1 + rate
+    return p * growth_factor**periods
+
+
+def present_value(*, cash_flows: object, period_rate: object) -&gt; PresentValueReport:
+    rate = periodic_rate(period_rate)
+    if type(cash_flows) is not list and type(cash_flows) is not tuple:
+        raise TypeError(&quot;cash flows must be a list or tuple&quot;)
+    if not cash_flows:
+        raise ValueError(&quot;include at least the time-zero cash flow&quot;)
+    flows = tuple(rational(value) for value in cash_flows)
+    terms = tuple(
+        cash_flow / (1 + rate) ** time if cash_flow else Fraction(0)
+        for time, cash_flow in enumerate(flows)
+    )
+    return {
+        &quot;period_rate&quot;: rate,
+        &quot;cash_flows&quot;: flows,
+        &quot;discounted_terms&quot;: terms,
+        &quot;total&quot;: sum(terms, Fraction(0)),
+    }
+
+
+def main() -&gt; None:
+    balance = compound_balance(principal=100, period_rate=&quot;0.10&quot;, periods=2)
+    print(f&quot;Compound balance: {balance}&quot;)
+    report = present_value(cash_flows=(-100, 55, &quot;60.5&quot;), period_rate=&quot;0.10&quot;)
+    for time, term in enumerate(report[&quot;discounted_terms&quot;]):
+        print(f&quot;t={time}: discounted cash flow={term}&quot;)
+    print(f&quot;Time-zero value: {report[&#39;total&#39;]}&quot;)
+    zero_rate = present_value(cash_flows=(-100, 55, &quot;60.5&quot;), period_rate=0)
+    print(f&quot;At zero rate: {zero_rate[&#39;total&#39;]}&quot;)
+    print(f&quot;Power versus XOR: {2 ** 3} versus {2 ^ 3}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()</code></pre>
+<p>Expected output:</p>
+<pre class="text"><code>Compound balance: 121
+t=0: discounted cash flow=-100
+t=1: discounted cash flow=50
+t=2: discounted cash flow=50
+Time-zero value: 0
+At zero rate: 31/2
+Power versus XOR: 8 versus 1</code></pre>
+<p>From the chapter directory, run <code>python code/section_1_12.py</code> and <code>python code/check_section_1_12.py</code>. On Windows, <code>py</code> may replace <code>python</code> if that is your configured launcher. The <a href="validation/section-1.12.json">validation record</a> identifies the environment actually executed; Windows execution is not claimed. Run reference checks without <code>-O</code> because they use assertions.</p>
+<p>The functions validate inputs before taking shortcuts. A zero principal avoids a potentially expensive power calculation but cannot make an invalid rate acceptable. A zero cash flow contributes an exact zero at its own position.</p>
+<p>For an independent check of the sum, work backward. Begin with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>n</mi></msub><mo>=</mo><msub><mi>C</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">B_n=C_n</annotation></semantics></math></span> and compute <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>t</mi></msub><mo>=</mo><msub><mi>C</mi><mi>t</mi></msub><mo>+</mo><msub><mi>B</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">B_t=C_t+B_{t+1}/(1+r)</annotation></semantics></math></span> down to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t=0</annotation></semantics></math></span>. For the example, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mn>2</mn></msub><mo>=</mo><mn>60.5</mn></mrow><annotation encoding="application/x-tex">B_2=60.5</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mn>1</mn></msub><mo>=</mo><mn>55</mn><mo>+</mo><mn>60.5</mn><mi>/</mi><mn>1.1</mn><mo>=</mo><mn>110</mn></mrow><annotation encoding="application/x-tex">B_1=55+60.5/1.1=110</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mn>0</mn></msub><mo>=</mo><mi>−</mi><mn>100</mn><mo>+</mo><mn>110</mn><mi>/</mi><mn>1.1</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">B_0=-100+110/1.1=0</annotation></semantics></math></span>. Each step discounts the remaining balance by one period.</p>
+<p>The companion checks compare the growth formula with repeated multiplication and the discounted sum with a backward valuation recurrence. They also check zero periods, negative supported rates, time-zero cash flows, preserved zero entries, input immutability, and invalid inputs. These are finite implementation checks, separate from a proof over every possible input or an assessment of a financial discount rate.</p>
+<h2 id="11212-practice-problems">1.12.12 Practice Problems</h2>
+<ol type="1">
+<li>Translate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>+</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(a+b)/(c+d)</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">P(1+r)^n</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo>−</mo><mi>w</mi><mo stretchy="false" form="postfix">|</mo><mo>≤</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">\lvert x-w\rvert\leq\epsilon</annotation></semantics></math></span> into Python. State the denominator restriction for the first expression.</li>
+<li>Evaluate <code>-3 ** 2</code>, <code>(-3) ** 2</code>, and <code>3 ^ 2</code>. Explain why the third is not a power.</li>
+<li>Under the lab's schedule convention, what cash flows does <code>(0, 0, 121)</code> represent? Find its value at rate 10%. What changes if the middle zero is removed?</li>
+<li>Calculate compound balance for principal 200, rate −10% per period, and two periods. Identify an allowed negative rate and the excluded boundary.</li>
+<li>Translate and evaluate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>0</mn></msub><mo>=</mo><mi>−</mi><mn>50</mn><mo>+</mo><mn>55</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">V_0=-50+55/(1+r)</annotation></semantics></math></span> at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">r=0.10</annotation></semantics></math></span>. Which sequence should be passed to <code>present_value</code>?</li>
+<li>Why does the lab reject an empty schedule, a float rate <code>0.1</code>, and period count <code>True</code>? Are all three mathematical impossibilities?</li>
+</ol>
+<h2 id="11213-worked-answers">1.12.13 Worked Answers</h2>
+<ol type="1">
+<li>Use <code>(a + b) / (c + d)</code>, <code>principal * (1 + rate) ** periods</code>, and <code>abs(x - target_weight) &lt;= half_width</code>. Require <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>+</mo><mi>d</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c+d\ne0</annotation></semantics></math></span>. The latter two also need the domains and conventions of their intended models; syntax alone does not establish them.</li>
+<li>The results are −9, 9, and 1. The first applies negation after exponentiation, the second squares the grouped negative number, and the third performs integer bitwise XOR.</li>
+<li>There is no time-zero flow, no time-one flow, and a receipt of 121 at time two. Its value is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>121</mn><mi>/</mi><msup><mn>1.1</mn><mn>2</mn></msup><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">121/1.1^2=100</annotation></semantics></math></span>. Removing the middle zero moves the receipt to time one, giving <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>121</mn><mi>/</mi><mn>1.1</mn><mo>=</mo><mn>110</mn></mrow><annotation encoding="application/x-tex">121/1.1=110</annotation></semantics></math></span>. A zero amount still carries timing information through its position.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>200</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.9</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>162</mn></mrow><annotation encoding="application/x-tex">200(0.9)^2=162</annotation></semantics></math></span>. Rate −0.10 is allowed because it exceeds −1. Rate −1 is excluded by the shared positive-growth-factor domain, as are smaller rates.</li>
+<li>Use <code>cash_flows=(-50, 55)</code> and <code>period_rate="0.10"</code>. The discounted receipt is 50, so the total is zero. The initial outflow is at time zero and must not be discounted by an extra period.</li>
+<li>The empty schedule violates the interface's requirement for a time-zero entry; the float rate violates its exact-input convention; and <code>True</code> violates its explicit integer-count policy. These are declared software contracts. An empty sum has a mathematical definition, floats can support approximate calculations in other interfaces, and Python's Boolean/integer relationship does not determine the intended meaning of a period count.</li>
+</ol>
+<h2 id="11214-common-mistakes-summary-and-sources">1.12.14 Common Mistakes, Summary, and Sources</h2>
+<p>Common translation errors include using <code>^</code> for powers, losing denominator parentheses, using floor division where a ratio is required, shifting an index by one, deleting zero entries from a position-based schedule, and confusing equation solving with assigning a calculated value. Implicit percentage conversion or unplanned numeric-type changes can also alter the result.</p>
+<p>Use a repeatable sequence: map symbols to names, carry domains and conventions into the interface, translate one grouped term, establish the index mapping, and only then combine terms or repeat operations. Keep intermediate values available when they help explain the formula. Check a hand-solvable case before trusting a larger calculation.</p>
+<p>The lab covers constant effective periodic rates, nonnegative integer horizons, nonnegative principal for growth, and a nonempty signed cash-flow sequence indexed from time zero. It does not implement dates, day-count conventions, variable-rate curves, irregular timing, rounding rules, or a production valuation system. Canonical editorial review remains pending.</p>
+<p>Sources and further reading:</p>
+<ul>
+<li><a href="https://docs.python.org/3/reference/expressions.html">Python language reference — Expressions</a>, especially arithmetic operators, comparisons, conditional expressions, and precedence.</li>
+<li><a href="https://docs.python.org/3/library/functions.html#enumerate">Python documentation — enumerate</a> and <a href="https://docs.python.org/3/library/functions.html#sum">sum</a>, indexed iteration and reduction.</li>
+<li><a href="https://docs.python.org/3/library/fractions.html">Python documentation — fractions</a>, exact rational representations and conversions.</li>
+<li><a href="https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement">Python language reference — Assertions</a> explains why the checks require assertions to be enabled.</li>
+<li>Sections <a href="1.05-mathematical-notation-and-indexed-quantities.html">1.5</a>, <a href="1.10-units-dimensions-and-financial-conventions.html">1.10</a>, and <a href="1.11-translating-financial-questions-into-mathematics.html">1.11</a> supply the notation, conventions, and specification prerequisites.</li>
+</ul>
+<p><strong>Next:</strong> <a href="1.13-checking-mathematical-and-computational-results.html">1.13 — Checking Mathematical and Computational Results</a>.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 01</a><a href="1.11-translating-financial-questions-into-mathematics.html" rel="prev">← 1.11</a><a href="1.13-checking-mathematical-and-computational-results.html" rel="next">1.13 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

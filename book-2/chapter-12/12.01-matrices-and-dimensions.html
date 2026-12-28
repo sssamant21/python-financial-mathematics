@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>12.1 — Matrices and Dimensions · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 12</a><a href="../chapter-11/11.10-exercises-and-applied-problems.html" rel="prev">← 11.10</a><a href="12.02-matrix-multiplication-and-transformations.html" rel="next">12.2 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#learning-objectives">Learning objectives</a><a href="#1-matrix-notation">1. Matrix notation</a><a href="#2-financial-exposure-matrix">2. Financial exposure matrix</a><a href="#3-shape-rules">3. Shape rules</a><a href="#4-python-and-numpy-shapes">4. Python and NumPy shapes</a><a href="#5-common-failure-modes">5. Common failure modes</a><a href="#6-worked-exercises">6. Worked exercises</a><a href="#7-hands-on-lab-and-acceptance">7. Hands-on lab and acceptance</a><a href="#8-completion-checklist">8. Completion checklist</a><a href="#references">References</a><a href="#factor-exposure-numerical-contract">Factor-exposure numerical contract</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 12   /   Section 12.1</div><h1 id="121--matrices-and-dimensions">12.1 — Matrices and Dimensions</h1>
+<p><strong>Draft</strong> — <a href="validation/section-12.01.json">Linux execution and numerical checks</a>. Windows testing, independent review and canonical approval remain pending.</p>
+<p><a href="index.html">Chapter 12 index</a> · <a href="../index.html">Book index</a> · <a href="../MASTER-TOC.html">Master TOC</a> · <a href="../chapter-11/11.10-exercises-and-applied-problems.html">Previous section</a></p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Define matrices, rows, columns, shape, and indexing; distinguish vectors from matrices; validate financial axis labels and units; and implement safe portfolio-by-factor exposure aggregation.</p>
+<h2 id="1-matrix-notation">1. Matrix notation</h2>
+<p>A matrix <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>m</mi><mo>×</mo><mi>n</mi></mrow></msup></mrow><annotation encoding="application/x-tex">A\in\mathbb R^{m\times n}</annotation></semantics></math></span> is a rectangular array with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span> rows and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> columns:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>a</mi><mn>11</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mi>⋯</mi></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>a</mi><mrow><mn>1</mn><mi>n</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>⋮</mi></mtd><mtd columnalign="center" style="text-align: center"><mo>⋱</mo></mtd><mtd columnalign="center" style="text-align: center"><mi>⋮</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>a</mi><mrow><mi>m</mi><mn>1</mn></mrow></msub></mtd><mtd columnalign="center" style="text-align: center"><mi>⋯</mi></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>a</mi><mrow><mi>m</mi><mi>n</mi></mrow></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A=\begin{bmatrix}a_{11}&amp;\cdots&amp;a_{1n}\\ \vdots&amp;\ddots&amp;\vdots\\a_{m1}&amp;\cdots&amp;a_{mn}\end{bmatrix}.
+</annotation></semantics></math></span></p>
+<p>The entry <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">a_{ij}</annotation></semantics></math></span> is in row <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></span>, column <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></span> (mathematical indexing begins at 1; Python indexing begins at 0). Its <strong>shape</strong> is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>,</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(m,n)</annotation></semantics></math></span>. A row vector is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">1\times n</annotation></semantics></math></span>, a column vector is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>×</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n\times1</annotation></semantics></math></span>, and a scalar is not automatically a <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1\times1</annotation></semantics></math></span> matrix in NumPy. The shape <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>,</mo><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(n,)</annotation></semantics></math></span> represents a one-dimensional array without a declared row/column orientation.</p>
+<h2 id="2-financial-exposure-matrix">2. Financial exposure matrix</h2>
+<p>Consider a position-by-factor sensitivity matrix, with rows ALPHA, BETA, GAMMA and columns RATE, CREDIT:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mo>shape</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+S=\begin{bmatrix}
+2&amp;1\\
+-1&amp;3\\
+0&amp;4
+\end{bmatrix},\qquad \operatorname{shape}(S)=(3,2).
+</annotation></semantics></math></span></p>
+<p>The coefficients here are <strong>dimensionless standardized sensitivity units</strong> for a teaching example. Production risk factors may have incompatible units (DV01, spread duration, delta); these must be normalized or treated using a documented factor-specific convention.</p>
+<p>Assume each row gives the sensitivity per unit of portfolio weight, measured at the same time. For the column of portfolio weights <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.5</mn><mo>,</mo><mn>0.3</mn><mo>,</mo><mn>0.2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">w=(0.5,0.3,0.2)</annotation></semantics></math></span>, aggregate factor exposures are</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>w</mi><mi>𝖳</mi></msup><mi>S</mi><mo>=</mo><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mn>0.5</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.3</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="0.222em"></mspace><mn>0.5</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.3</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mo>=</mo><menclose notation="box"><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.7</mn><mo>,</mo><mn>2.2</mn><mo stretchy="true" form="postfix">)</mo></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+w^\mathsf T S
+=\bigl(0.5(2)+0.3(-1)+0.2(0),\
+0.5(1)+0.3(3)+0.2(4)\bigr)
+=\boxed{(0.7,2.2)}.
+</annotation></semantics></math></span></p>
+<p>The output is a <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">1\times2</annotation></semantics></math></span> row. Its transpose <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>S</mi><mi>𝖳</mi></msup><mi>w</mi></mrow><annotation encoding="application/x-tex">S^\mathsf T w</annotation></semantics></math></span> is a <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2\times1</annotation></semantics></math></span> column with the same two coordinates. A matrix is not merely a nested list: row and column meanings are part of the data contract.</p>
+<h2 id="3-shape-rules">3. Shape rules</h2>
+<p>Ordinary matrix addition requires equal dimensions. NumPy can also broadcast some different shapes for elementwise addition, which may change the intended calculation. The matrix-vector product <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>S</mi><mi>𝖳</mi></msup><mi>w</mi></mrow><annotation encoding="application/x-tex">S^\mathsf T w</annotation></semantics></math></span> is defined because <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mi>𝖳</mi></msup><annotation encoding="application/x-tex">S^\mathsf T</annotation></semantics></math></span> has shape <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2,3)</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span> has three entries, producing a two-component factor vector.</p>
+<p>In contrast, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">Sw</annotation></semantics></math></span> is undefined for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>3</mn><mo>×</mo><mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">S\in\mathbb R^{3\times2}</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>∈</mo><msup><mi>ℝ</mi><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">w\in\mathbb R^3</annotation></semantics></math></span>: inner dimensions <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math></span> disagree. <strong>Shape compatibility is necessary, not sufficient</strong>: label order, axis meaning, units, and timestamps must also match.</p>
+<h2 id="4-python-and-numpy-shapes">4. Python and NumPy shapes</h2>
+<pre class="python"><code>import numpy as np
+S = np.array([[2.0, 1.0], [-1.0, 3.0], [0.0, 4.0]])
+w = np.array([0.5, 0.3, 0.2])
+assert S.shape == (3, 2)
+assert w.shape == (3,)
+assert (w @ S).shape == (2,)
+assert np.allclose(w @ S, [0.7, 2.2])
+assert np.allclose(S.T @ w, w @ S)
+assert (w[None, :] @ S).shape == (1, 2)
+assert (S.T @ w[:, None]).shape == (2, 1)</code></pre>
+<p>NumPy temporarily treats a one-dimensional left operand as a row or a one-dimensional right operand as a column. It removes the added dimension after multiplication. Use the last two expressions to retain the orientation explicitly.</p>
+<p>The companion lab uses only the Python standard library so that the essential contracts remain transparent. It aligns weights by asset labels before aggregation, validates unique row/column labels, rejects ragged matrices and nonfinite values, and reports factor outputs by label.</p>
+<p>Supply ordered lists or tuples. The lab takes an immutable copy. The defaults assume asset weights, asset rows and factor columns. Pass the actual axis names from the feed, especially when a square matrix has identical labels on both axes. A mislabeled feed can still pass. Check source timestamps, sensitivity conventions and any portfolio weight limits upstream.</p>
+<p>The call <code>aggregate_factors(w, S, expected_factors=("RATE", "CREDIT"))</code> requires exactly those two distinct factors in either order. The output follows the matrix column order. Without an independent list, a matrix containing RATE alone produces a valid one-factor result even if CREDIT was accidentally dropped.</p>
+<h2 id="5-common-failure-modes">5. Common failure modes</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Failure</th>
+<th scope="col">Why it matters</th>
+<th scope="col">Required behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ragged rows</td>
+<td>No consistent rectangular shape</td>
+<td>Reject</td>
+</tr>
+<tr class="even">
+<td>Duplicate asset label</td>
+<td>Ambiguous join</td>
+<td>Reject</td>
+</tr>
+<tr class="odd">
+<td>Missing expected factor label</td>
+<td>Incomplete factor coverage</td>
+<td>Supply the expected factor list independently of the matrix</td>
+</tr>
+<tr class="even">
+<td>Shuffled weights</td>
+<td>Positional aggregation is wrong</td>
+<td>Align by label</td>
+</tr>
+<tr class="odd">
+<td>Transposed matrix</td>
+<td>Axes swapped</td>
+<td>Check declared axis semantics</td>
+</tr>
+<tr class="even">
+<td>Mixed units</td>
+<td>Meaningless sum</td>
+<td>Reject or normalize upstream</td>
+</tr>
+<tr class="odd">
+<td>NaN/Infinity</td>
+<td>Invalid numerical result</td>
+<td>Reject</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6-worked-exercises">6. Worked exercises</h2>
+<p><strong>1.</strong> What is the shape of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>6</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\begin{bmatrix}1&amp;2&amp;3\\4&amp;5&amp;6\end{bmatrix}</annotation></semantics></math></span>?<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2,3)</annotation></semantics></math></span>.</p>
+<p><strong>2.</strong> Identify <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mn>23</mn></msub><annotation encoding="application/x-tex">a_{23}</annotation></semantics></math></span> in Exercise 1.<br />
+<em>Solution:</em> 6.</p>
+<p><strong>3.</strong> How many elements are in a <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">4\times5</annotation></semantics></math></span> matrix?<br />
+<em>Solution:</em> 20.</p>
+<p><strong>4.</strong> What is the shape of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mi>𝖳</mi></msup><annotation encoding="application/x-tex">S^\mathsf T</annotation></semantics></math></span> when <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math></span> is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">3\times2</annotation></semantics></math></span>?<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2,3)</annotation></semantics></math></span>.</p>
+<p><strong>5.</strong> Can <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">3\times2</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">3\times2</annotation></semantics></math></span> matrices be added?<br />
+<em>Solution:</em> Yes.</p>
+<p><strong>6.</strong> Can <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">3\times2</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">2\times3</annotation></semantics></math></span> matrices be added?<br />
+<em>Solution:</em> No.</p>
+<p><strong>7.</strong> Can <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mi>𝖳</mi></msup><annotation encoding="application/x-tex">S^\mathsf T</annotation></semantics></math></span> multiply a three-component vector?<br />
+<em>Solution:</em> Yes; the result has two components.</p>
+<p><strong>8.</strong> Can <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math></span> multiply a three-component column vector?<br />
+<em>Solution:</em> No; the inner dimensions disagree.</p>
+<p><strong>9.</strong> Find the RATE exposure of the example portfolio.<br />
+<em>Solution:</em> 0.7 standardized units.</p>
+<p><strong>10.</strong> Find the CREDIT exposure.<br />
+<em>Solution:</em> 2.2 standardized units.</p>
+<p><strong>11.</strong> Why does a shuffled weight vector require alignment?<br />
+<em>Solution:</em> Equal shape does not guarantee matching asset identities.</p>
+<p><strong>12.</strong> Why reject duplicate labels?<br />
+<em>Solution:</em> They make asset-to-row mapping ambiguous.</p>
+<p><strong>13.</strong> What is a ragged matrix?<br />
+<em>Solution:</em> A nested sequence whose rows have different lengths.</p>
+<p><strong>14.</strong> Does a numerical <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(3,2)</annotation></semantics></math></span> shape identify which axis is assets?<br />
+<em>Solution:</em> No; axis metadata is required.</p>
+<h2 id="7-hands-on-lab-and-acceptance">7. Hands-on lab and acceptance</h2>
+<p>Run from <code>chapter-12/code</code>:</p>
+<pre class="bash"><code>python section_12_01.py
+python check_section_12_01.py</code></pre>
+<p><a href="code/section_12_01.py">Lab</a> · <a href="code/check_section_12_01.py">Independent reference checks</a></p>
+<p><strong>Acceptance criteria:</strong> correct <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(3,2)</annotation></semantics></math></span> shape; factor exposures RATE <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>0.7</mn></mrow><annotation encoding="application/x-tex">=0.7</annotation></semantics></math></span>, CREDIT <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>2.2</mn></mrow><annotation encoding="application/x-tex">=2.2</annotation></semantics></math></span>; permutation-invariant asset alignment; explicit factor labels; rejection of ragged, duplicate, nonfinite, and mismatched asset-label inputs. Reject mismatched declared axes and missing or extra factors when the expected list is supplied.</p>
+<h2 id="8-completion-checklist">8. Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Matrix notation, indexing, dimensions and orientation</span></li>
+<li><span><strong>Checked</strong> · Financial exposure example with worked arithmetic</span></li>
+<li><span><strong>Checked</strong> · Shape and semantic validation principles</span></li>
+<li><span><strong>Checked</strong> · Fourteen worked exercises</span></li>
+<li><span><strong>Checked</strong> · Python lab and reference checks included in the review branch</span></li>
+<li><span><strong>Checked</strong> · Scoped runtime evidence (<a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch12-factor-crosswalk-2026-11-29/README.md">V309</a>)</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical/editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next</strong> — <a href="12.02-matrix-multiplication-and-transformations.html">12.2, Matrix Multiplication and Transformations</a>.</p>
+<h2 id="references">References</h2>
+<p><a href="https://numpy.org/doc/stable/reference/arrays.ndarray.html">NumPy ndarray documentation</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.matmul.html">NumPy matmul documentation</a>.</p>
+<h2 id="factor-exposure-numerical-contract">Factor-exposure numerical contract</h2>
+<p>The teaching implementation accumulates exact rational products of represented float inputs before rounding each final exposure. It rejects nonfinite results and nonzero required exposures that round to zero. This avoids intermediate overflow, underflow and cancellation for selected representable outputs; it does not imply arbitrary-precision input acceptance or calibrated sensitivity estimates. <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch12-factor-arithmetic-2026-11-29/README.md">V308 evidence</a>.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 12</a><a href="../chapter-11/11.10-exercises-and-applied-problems.html" rel="prev">← 11.10</a><a href="12.02-matrix-multiplication-and-transformations.html" rel="next">12.2 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>18.8 — Stopping Rules and Diagnostics · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 18</a><a href="18.07-numerical-differentiation-and-integration.html" rel="prev">← 18.7</a><a href="18.09-chapter-project-financial-numerical-solver-and-diagnostics.html" rel="next">18.9 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#learning-objectives">Learning objectives</a><a href="#1-why-stopping-rules-matter">1. Why stopping rules matter</a><a href="#2-absolute-and-relative-tolerances">2. Absolute and relative tolerances</a><a href="#3-residual-versus-root-error">3. Residual versus root error</a><a href="#4-bracket-based-certification">4. Bracket-based certification</a><a href="#5-stagnation">5. Stagnation</a><a href="#6-divergence-and-iteration-budgets">6. Divergence and iteration budgets</a><a href="#7-financial-example-zero-coupon-yield">7. Financial example: zero-coupon yield</a><a href="#8-diagnostic-report-design">8. Diagnostic report design</a><a href="#9-error-budgets">9. Error budgets</a><a href="#10-independent-checks">10. Independent checks</a><a href="#11-twelve-step-hands-on-lab">11. Twelve-step hands-on lab</a><a href="#12-twenty-worked-exercises">12. Twenty worked exercises</a><a href="#13-applied-assessment">13. Applied assessment</a><a href="#14-completion-checklist">14. Completion checklist</a><a href="#references">References</a><a href="#diagnostic-evidence-follow-up">Diagnostic evidence follow-up</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 18   /   Section 18.8</div><h1 id="188--stopping-rules-and-diagnostics">18.8 — Stopping Rules and Diagnostics</h1>
+<p><strong>Status:</strong> Draft — <a href="validation/section-18.08.json">Linux examples checked</a>. Windows testing, independent review and approval remain pending.</p>
+<p><a href="index.html">Chapter 18</a> · <a href="18.07-numerical-differentiation-and-integration.html">Previous: Numerical Differentiation and Integration</a></p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Distinguish residual, step size, bracket width, and true error; select scale-aware absolute and relative tolerances; detect stagnation and divergence; construct auditable solver diagnostics; and interpret stopping rules in financial yield calculations.</p>
+<h2 id="1-why-stopping-rules-matter">1. Why stopping rules matter</h2>
+<p>A numerical algorithm must decide whether to return an approximation, continue iterating, or report failure. Stopping because a value looks stable is not the same as proving that it is accurate. A robust solver reports both the result and the reason it stopped.</p>
+<p>For a root equation <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f(x)=0</annotation></semantics></math></span>, the <strong>residual</strong> is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|f(x_k)|</annotation></semantics></math></span>; the <strong>step</strong> is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|x_k-x_{k-1}|</annotation></semantics></math></span>; and the <strong>true error</strong> is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><msup><mi>x</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|x_k-x^*|</annotation></semantics></math></span>, where <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mo>*</mo></msup><annotation encoding="application/x-tex">x^*</annotation></semantics></math></span> is an exact root. Usually <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mo>*</mo></msup><annotation encoding="application/x-tex">x^*</annotation></semantics></math></span> is unknown, so true error is unavailable at runtime.</p>
+<h2 id="2-absolute-and-relative-tolerances">2. Absolute and relative tolerances</h2>
+<p>A common step criterion is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><msub><mi>a</mi><mi>x</mi></msub><mo>+</mo><msub><mi>r</mi><mi>x</mi></msub><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+|x_k-x_{k-1}|\le a_x+r_x\max(|x_k|,|x_{k-1}|),
+</annotation></semantics></math></span></p>
+<p>where <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>x</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a_x&gt;0</annotation></semantics></math></span> is an absolute tolerance in the units of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>x</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r_x\ge0</annotation></semantics></math></span> is dimensionless. For rates, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>x</mi></msub><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup></mrow><annotation encoding="application/x-tex">a_x=10^{-8}</annotation></semantics></math></span> corresponds to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><annotation encoding="application/x-tex">10^{-6}</annotation></semantics></math></span> percentage points, or <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.0001</mn><annotation encoding="application/x-tex">0.0001</annotation></semantics></math></span> basis points.</p>
+<p>For a bracket <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[a,b]</annotation></semantics></math></span>, use</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>−</mo><mi>a</mi><mo>≤</mo><msub><mi>a</mi><mi>x</mi></msub><mo>+</mo><msub><mi>r</mi><mi>x</mi></msub><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>a</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>b</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+b-a\le a_x+r_x\max(|a|,|b|).
+</annotation></semantics></math></span></p>
+<p>A small step can indicate convergence, but also stagnation. A bracket-width criterion has a stronger meaning when continuity and a sign-change invariant are maintained.</p>
+<h2 id="3-residual-versus-root-error">3. Residual versus root error</h2>
+<p>A small residual does not always imply a small root error. For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>ϵ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(x)=\epsilon(x-1)</annotation></semantics></math></span> with very small <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math></span>, the residual may be tiny even when <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span> is far from the root.</p>
+<p>Near a simple root, a first-order estimate is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>x</mi><mo>−</mo><msup><mi>x</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">|</mo></mrow><mo>≈</mo><mfrac><mrow><mo stretchy="true" form="prefix">|</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+|x-x^*|\approx \frac{|f(x)|}{|f&#39;(x^*)|}.
+</annotation></semantics></math></span></p>
+<p>This approximation depends on the derivative and local behavior; it is not a universal certified error bound. Residual tolerances must be chosen in the units of the objective, such as currency for NPV.</p>
+<h2 id="4-bracket-based-certification">4. Bracket-based certification</h2>
+<p>If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math></span> is continuous on <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[a,b]</annotation></semantics></math></span> and endpoint values have opposite signs, at least one root lies inside. The exact midpoint <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span> is within <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo>−</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(b-a)/2</annotation></semantics></math></span> of some bracketed root.</p>
+<p>For a rounded midpoint <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span>, use <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>−</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>−</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\max(m-a,b-m)</annotation></semantics></math></span> instead. On an interval between adjacent floats, the rounded midpoint is an endpoint. Its distance to a root may approach the full width. The report rounds the distance bound upward and compares the represented bracket width with the tolerance before rounding.</p>
+<p>This certificate is conditional on continuity and correct evaluations. It does not establish uniqueness or correctness of the financial model.</p>
+<h2 id="5-stagnation">5. Stagnation</h2>
+<p>Floating-point arithmetic can make a proposed new iterate identical to the old iterate. In bisection, if the computed midpoint equals an endpoint, the bracket cannot be reduced using that arithmetic. Report <code>stagnation</code> unless an exact root has already been found or a previously satisfied stopping criterion justifies success.</p>
+<h2 id="6-divergence-and-iteration-budgets">6. Divergence and iteration budgets</h2>
+<p>Monitor finite evaluations, bracket validity, and maximum iteration count. For unrestricted iterative methods, growing steps or residuals may indicate divergence, but a single increase does not prove failure.</p>
+<p>An iteration limit is a resource control, not a convergence guarantee. Return a distinct <code>max_iter</code> status with the best available bracket and diagnostics.</p>
+<h2 id="7-financial-example-zero-coupon-yield">7. Financial example: zero-coupon yield</h2>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">F=1000</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>900</mn></mrow><annotation encoding="application/x-tex">P=900</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">T=2</annotation></semantics></math></span> years, solve</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1000</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>2</mn></mrow></msup><mo>−</mo><mn>900</mn><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>r</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+f(r)=1000(1+r)^{-2}-900=0,\qquad r&gt;-1.
+</annotation></semantics></math></span></p>
+<p>The analytic reference is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>r</mi><mo>*</mo></msup><mo>=</mo><msqrt><mrow><mn>1000</mn><mi>/</mi><mn>900</mn></mrow></msqrt><mo>−</mo><mn>1</mn><mo>≈</mo><mn>0.054092553389</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+r^*=\sqrt{1000/900}-1\approx0.054092553389.
+</annotation></semantics></math></span></p>
+<p>The residual is measured in currency, while the bracket width is measured in decimal yield. The two tolerances cannot be compared numerically without considering their units.</p>
+<h3 id="reading-the-lab-output">Reading the lab output</h3>
+<p>The initial bracket is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>0.2</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,0.2]</annotation></semantics></math></span>. With <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>x</mi></msub><mo>=</mo><msub><mi>r</mi><mi>x</mi></msub><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>10</mn></mrow></msup></mrow><annotation encoding="application/x-tex">a_x=r_x=10^{-10}</annotation></semantics></math></span>, a budget of 100 reductions and an optional price threshold of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup><annotation encoding="application/x-tex">10^{-8}</annotation></semantics></math></span> currency units, the Linux example gives the following results.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Diagnostic</th>
+<th scope="col" style="text-align: right;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bracket reductions</td>
+<td style="text-align: right;">31</td>
+</tr>
+<tr class="even">
+<td>Function evaluations</td>
+<td style="text-align: right;">34</td>
+</tr>
+<tr class="odd">
+<td>Annual effective yield</td>
+<td style="text-align: right;">0.05409255339764059</td>
+</tr>
+<tr class="even">
+<td>Final width in decimal yield</td>
+<td style="text-align: right;"><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9.31323</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>11</mn></mrow></msup></mrow><annotation encoding="application/x-tex">9.31323\times10^{-11}</annotation></semantics></math></span></td>
+</tr>
+<tr class="odd">
+<td>Upper bound on yield error</td>
+<td style="text-align: right;"><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4.65662</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>11</mn></mrow></msup></mrow><annotation encoding="application/x-tex">4.65662\times10^{-11}</annotation></semantics></math></span></td>
+</tr>
+<tr class="even">
+<td>Signed price discrepancy</td>
+<td style="text-align: right;"><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1.39698</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup></mrow><annotation encoding="application/x-tex">-1.39698\times10^{-8}</annotation></semantics></math></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>The solver reports <code>converged</code> because the width test passes. It also reports <code>residual_met=False</code> because the absolute price discrepancy exceeds the optional threshold. The threshold is diagnostic only. A process that requires both tests would continue with a tighter yield tolerance or review the result before accepting it.</p>
+<p>The count includes two endpoint calls, 31 reductions and one final midpoint evaluation. A zero found on that last evaluation consumes no further reduction. When no interior float remains, the solver reuses a cached endpoint and checks width before declaring stagnation.</p>
+<h2 id="8-diagnostic-report-design">8. Diagnostic report design</h2>
+<p>An auditable result should include:</p>
+<ul>
+<li>The candidate root, final bracket, width, and residual.</li>
+<li>Iteration count, function-evaluation count, and stopping status.</li>
+<li>Absolute and relative tolerances and the iteration budget.</li>
+<li>Whether a sign-change bracket was preserved.</li>
+<li>A trace of bracket widths and midpoint residuals, when feasible.</li>
+<li>The model and rate conventions and whether independent validation has occurred.</li>
+</ul>
+<p>Statuses should distinguish <code>converged</code>, <code>exact_root</code>, <code>endpoint_root</code>, <code>stagnation</code>, and <code>max_iter</code>. Invalid inputs should raise explicit errors rather than return misleading numerical results.</p>
+<h2 id="9-error-budgets">9. Error budgets</h2>
+<p>Separate numerical solver error from input error, model error, and market-data uncertainty. A highly precise yield calculation cannot make an incorrect bond price or cash-flow schedule reliable.</p>
+<p>For example, a <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>10</mn></mrow></msup><annotation encoding="application/x-tex">10^{-10}</annotation></semantics></math></span> yield tolerance may be unnecessarily strict if the instrument price is quoted only to cents and its cash flows are uncertain.</p>
+<h2 id="10-independent-checks">10. Independent checks</h2>
+<p>Verify that the final bracket contains the analytic reference when one exists, that successful width-based termination satisfies its declared tolerance, and that iteration counts and evaluation counts are consistent. Deliberately test invalid brackets, nonfinite functions, exact endpoint roots, low iteration budgets, and floating-point stagnation.</p>
+<h2 id="11-twelve-step-hands-on-lab">11. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Define the financial objective and rate domain.</li>
+<li>Declare absolute and relative yield tolerances.</li>
+<li>Declare an optional residual threshold for diagnostics.</li>
+<li>Validate finite endpoint function evaluations.</li>
+<li>Establish the initial sign-change bracket.</li>
+<li>Record midpoint, residual, and bracket width each iteration.</li>
+<li>Preserve the bracket invariant.</li>
+<li>Stop on exact roots or width tolerance.</li>
+<li>Detect midpoint stagnation.</li>
+<li>Enforce and report the maximum iteration budget.</li>
+<li>Compare the result with an independent analytic yield.</li>
+<li>Run negative checks and archive evidence for review.</li>
+</ol>
+<p>Companion files: <a href="code/section_18_08.py">Stopping rules and diagnostics Python lab</a> · <a href="code/check_section_18_08.py">Independent reference checks</a>.</p>
+<p>Keep the Section 18.3 bisection module alongside this lab. Run these commands from the chapter code directory.</p>
+<pre class="bash"><code>python section_18_08.py
+python check_section_18_08.py</code></pre>
+<h2 id="12-twenty-worked-exercises">12. Twenty worked exercises</h2>
+<p><strong>1.</strong> Define residual.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|f(x_k)|</annotation></semantics></math></span>.</p>
+<p><strong>2.</strong> Define step size.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|x_k-x_{k-1}|</annotation></semantics></math></span>.</p>
+<p><strong>3.</strong> Define true error.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><msup><mi>x</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|x_k-x^*|</annotation></semantics></math></span>.</p>
+<p><strong>4.</strong> Why is true error usually unavailable?<br />
+<em>Solution:</em> The exact root is unknown.</p>
+<p><strong>5.</strong> Give a mixed absolute-relative step rule.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>Δ</mi><mi>x</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><msub><mi>a</mi><mi>x</mi></msub><mo>+</mo><msub><mi>r</mi><mi>x</mi></msub><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">|\Delta x|\le a_x+r_x\max(|x_k|,|x_{k-1}|)</annotation></semantics></math></span>.</p>
+<p><strong>6.</strong> What units does absolute rate tolerance have?<br />
+<em>Solution:</em> Decimal rate units.</p>
+<p><strong>7.</strong> What units does NPV residual tolerance have?<br />
+<em>Solution:</em> Currency.</p>
+<p><strong>8.</strong> Can a tiny residual coexist with a large root error?<br />
+<em>Solution:</em> Yes, when the objective is flat.</p>
+<p><strong>9.</strong> State the local residual-to-error estimate.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>x</mi><mo>−</mo><msup><mi>x</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">|</mo></mrow><mo>≈</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">|</mo><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">|x-x^*|\approx |f(x)|/|f&#39;(x^*)|</annotation></semantics></math></span> near a simple root.</p>
+<p><strong>10.</strong> State the bracket-width rule.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>−</mo><mi>a</mi><mo>≤</mo><msub><mi>a</mi><mi>x</mi></msub><mo>+</mo><msub><mi>r</mi><mi>x</mi></msub><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>a</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>b</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">b-a\le a_x+r_x\max(|a|,|b|)</annotation></semantics></math></span>.</p>
+<p><strong>11.</strong> What theorem supports a sign-change bracket?<br />
+<em>Solution:</em> The Intermediate Value Theorem under continuity.</p>
+<p><strong>12.</strong> Bound midpoint error for a valid bracket.<br />
+<em>Solution:</em> At most half the width for the exact midpoint. For a rounded midpoint <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span>, use <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>−</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>−</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\max(m-a,b-m)</annotation></semantics></math></span>.</p>
+<p><strong>13.</strong> What is floating-point stagnation?<br />
+<em>Solution:</em> A computed update fails to change the representable iterate or bracket.</p>
+<p><strong>14.</strong> Does reaching <code>max_iter</code> prove convergence?<br />
+<em>Solution:</em> No.</p>
+<p><strong>15.</strong> What does an exact endpoint root mean?<br />
+<em>Solution:</em> The callback returned zero at an initial endpoint. Verify that rounding or underflow did not create a false zero.</p>
+<p><strong>16.</strong> What is the zero-coupon yield equation?<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>2</mn></mrow></msup><mo>−</mo><mn>900</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1000(1+r)^{-2}-900=0</annotation></semantics></math></span>.</p>
+<p><strong>17.</strong> Give its analytic yield.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>1000</mn><mi>/</mi><mn>900</mn></mrow></msqrt><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sqrt{1000/900}-1</annotation></semantics></math></span>.</p>
+<p><strong>18.</strong> Why record function evaluations?<br />
+<em>Solution:</em> To audit computational cost and solver behavior.</p>
+<p><strong>19.</strong> Does numerical precision eliminate model error?<br />
+<em>Solution:</em> No.</p>
+<p><strong>20.</strong> What comes next?<br />
+<em>Solution:</em> 18.9 — Chapter Project — Financial Numerical Solver and Diagnostics.</p>
+<h2 id="13-applied-assessment">13. Applied assessment</h2>
+<p>Produce an auditable root-solver report for the zero-coupon example. Include rate units, objective residual units, declared tolerances, bracket invariant, evaluation counts, trace, status, and independent analytic comparison. Explain at least four failure or uncertainty modes.</p>
+<p><strong>Acceptance:</strong> correct distinction among error measures, preserved bracket invariant, accurate stopping statuses, finite-value handling, independent checks, and no unsupported runtime-certification claims.</p>
+<h2 id="14-completion-checklist">14. Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Absolute and relative tolerance definitions</span></li>
+<li><span><strong>Checked</strong> · Residual versus error interpretation</span></li>
+<li><span><strong>Checked</strong> · Stagnation, exhaustion, and diagnostic statuses</span></li>
+<li><span><strong>Checked</strong> · Twenty worked exercises and twelve-step lab</span></li>
+<li><span><strong>Checked</strong> · Python lab and independent reference-check source</span></li>
+<li><span><strong>Unchecked</strong> · Comprehensive runtime validation</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical/editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next</strong> — <a href="18.09-chapter-project-financial-numerical-solver-and-diagnostics.html">18.9 — Chapter Project — Financial Numerical Solver and Diagnostics</a>.</p>
+<h2 id="references">References</h2>
+<p><a href="https://docs.python.org/3/library/math.html">Python math module</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.bisect.html">SciPy bisection and root-distance tolerances</a> · <a href="https://dlmf.nist.gov/3.8">NIST Digital Library of Mathematical Functions</a>.</p>
+<h2 id="diagnostic-evidence-follow-up">Diagnostic evidence follow-up</h2>
+<p>The lab uses the solver from Section 18.3 and replays the recorded half-interval choices. Its <code>residual</code> field retains the sign of the objective and <code>absolute_residual</code> gives its magnitude. Omitting <code>residual_tol</code> leaves <code>residual_met</code> unset. The audited bisection report retains <code>bracket_endpoint_residuals</code>, and each trace row records <code>lower_residual</code> and <code>upper_residual</code>. Its <code>bracket_invariant</code> flag is computed from cached endpoint signs and nested trace intervals, rather than from the termination-status name. A collapsed endpoint/exact-root bracket requires a zero residual. Report construction does not call the function again, preserving evaluation accounting.</p>
+<p>The reference checks independently reevaluate deterministic example functions at reported points, verify sign preservation and the actual half-interval updates, and count observed callbacks across endpoint roots, an exact midpoint root, convergence, budget exhaustion and floating-point stagnation. A preserved sign bracket does not prove continuity, uniqueness or successful convergence; stagnation and exhausted budgets retain their separate failure statuses.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 18</a><a href="18.07-numerical-differentiation-and-integration.html" rel="prev">← 18.7</a><a href="18.09-chapter-project-financial-numerical-solver-and-diagnostics.html" rel="next">18.9 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

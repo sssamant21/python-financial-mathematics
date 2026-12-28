@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>7.9 — Chapter Project: Boundary and Continuity Investigation Lab · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 07</a><a href="7.08-numerical-investigation-versus-proof.html" rel="prev">← 7.8</a><a href="7.10-exercises-and-applied-problems.html" rel="next">7.10 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#project-mission">Project mission</a><a href="#learning-outcomes">Learning outcomes</a><a href="#architecture-and-repository-files">Architecture and repository files</a><a href="#case-a--a-removable-singularity">Case A — A removable singularity</a><a href="#case-b--a-jump-in-a-transaction-fee">Case B — A jump in a transaction fee</a><a href="#case-c--an-infinite-discontinuity">Case C — An infinite discontinuity</a><a href="#case-d--a-zero-rate-financial-boundary">Case D — A zero-rate financial boundary</a><a href="#case-e--a-root-with-a-mathematical-guarantee">Case E — A root with a mathematical guarantee</a><a href="#runbook">Runbook</a><a href="#acceptance-matrix">Acceptance matrix</a><a href="#failure-investigations">Failure investigations</a><a href="#exercises-and-project-review">Exercises and project review</a><a href="#project-status">Project status</a><a href="#references">References</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 07   /   Section 7.9</div><h1 id="79--chapter-project-boundary-and-continuity-investigation-lab">7.9 — Chapter Project: Boundary and Continuity Investigation Lab</h1>
+<p><strong>Status:</strong> Draft — Linux examples checked. Independent review remains pending.</p>
+<p><a href="index.html">Chapter 07 index</a> · <a href="7.08-numerical-investigation-versus-proof.html">Previous section</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<h2 id="project-mission">Project mission</h2>
+<p>Build a small, auditable boundary-analysis toolkit for financial functions. Your toolkit must distinguish a mathematical limit from a function value, test one-sided behavior, identify discontinuities, evaluate stable zero-rate extensions, and locate roots only when the Intermediate Value Theorem's hypotheses are satisfied.</p>
+<p>This capstone integrates Sections 7.1–7.8. It is designed for a local Python environment without third-party dependencies.</p>
+<h2 id="learning-outcomes">Learning outcomes</h2>
+<p>By completing this project you should be able to:</p>
+<ol type="1">
+<li>Formulate mathematical assumptions before running numerical experiments.</li>
+<li>Classify removable, jump, and infinite discontinuities.</li>
+<li>Investigate one-sided limits while recognizing the limitations of finite sampling.</li>
+<li>Implement and test continuous extensions of financial formulas at zero interest.</li>
+<li>Apply a bracketed root solver to a continuous financial residual.</li>
+<li>Record test evidence, failure conditions, and reproducibility details.</li>
+</ol>
+<h2 id="architecture-and-repository-files">Architecture and repository files</h2>
+<ul>
+<li><a href="code/section_7_09.py">Project implementation</a> — functions, investigation helpers, and demonstration.</li>
+<li><a href="code/check_section_7_09.py">Independent reference checks</a> — assertions, negative tests, and acceptance checks.</li>
+<li>This manuscript — mathematical specifications, procedures, and acceptance criteria.</li>
+</ul>
+<p>Keep the companion modules from Sections 7.1, 7.2, 7.3 and 7.7 in the same code directory. They supply the annuity calculations, input checks, fee rule, reciprocal and bracketed solver. The lab requires only the Python standard library.</p>
+<h2 id="case-a--a-removable-singularity">Case A — A removable singularity</h2>
+<p>Consider</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mn>9</mn></mrow><mrow><mi>x</mi><mo>−</mo><mn>3</mn></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>x</mi><mo>≠</mo><mn>3</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+f(x)=\frac{x^2-9}{x-3},\qquad x\ne3.
+</annotation></semantics></math></span></p>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≠</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">x\ne3</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>x</mi><mo>+</mo><mn>3</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">
+f(x)=x+3,
+</annotation></semantics></math></span></p>
+<p>so the two-sided limit at 3 equals 6. The original function is undefined at 3. Define the continuous extension <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">F(3)=6</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F(x)=f(x)</annotation></semantics></math></span> otherwise.</p>
+<p><strong>Tasks:</strong> Implement both the original and extended functions. Verify the original rejects <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">x=3</annotation></semantics></math></span>, and that the extension agrees with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">x+3</annotation></semantics></math></span> for representative points on both sides.</p>
+<h2 id="case-b--a-jump-in-a-transaction-fee">Case B — A jump in a transaction fee</h2>
+<p>As in <a href="7.02-one-sided-limits.html">Section 7.2</a>, treat the transaction amount <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></span> as a nonnegative real number of dollars. Define a fee model</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mn>5</mn><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mn>0</mn><mo>≤</mo><mi>A</mi><mo>&lt;</mo><mn>1000</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>10</mn><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>A</mi><mo>≥</mo><mn>1000</mn><mi>.</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+J(A)=\begin{cases}
+5,&amp;0\le A&lt;1000,\\
+10,&amp;A\ge1000.
+\end{cases}
+</annotation></semantics></math></span></p>
+<p>At the threshold <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">A=1000</annotation></semantics></math></span>, the left-hand limit is 5 and the right-hand limit is 10. The function value is 10, so the model has a jump discontinuity.</p>
+<p><strong>Tasks:</strong> Test amounts immediately below, exactly at, and above 1000. Do not use an arbitrary closeness tolerance to decide which fee bracket applies: the contract specifies an exact threshold.</p>
+<h2 id="case-c--an-infinite-discontinuity">Case C — An infinite discontinuity</h2>
+<p>Let</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mi>x</mi><mo>−</mo><mn>2</mn></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+V(x)=\frac{1}{x-2}.
+</annotation></semantics></math></span></p>
+<p>The left-hand values diverge to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>∞</mi></mrow><annotation encoding="application/x-tex">-\infty</annotation></semantics></math></span> and the right-hand values to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mi>∞</mi></mrow><annotation encoding="application/x-tex">+\infty</annotation></semantics></math></span> as <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>→</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x\to2</annotation></semantics></math></span>. The function is undefined at 2. For any <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">M&gt;0</annotation></semantics></math></span>, taking <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>h</mi><mo>&lt;</mo><mn>1</mn><mi>/</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">0&lt;h&lt;1/M</annotation></semantics></math></span> gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>−</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>1</mn><mi>/</mi><mi>h</mi><mo>&lt;</mo><mi>−</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">V(2-h)=-1/h&lt;-M</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mi>/</mi><mi>h</mi><mo>&gt;</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">V(2+h)=1/h&gt;M</annotation></semantics></math></span>. This proves both claims for arbitrarily large magnitudes.</p>
+<p><strong>Tasks:</strong> Generate symmetric samples approaching 2. Confirm signs and increasing magnitudes for the selected offsets. Explain why finite samples alone cannot prove divergence.</p>
+<h2 id="case-d--a-zero-rate-financial-boundary">Case D — A zero-rate financial boundary</h2>
+<p>Let <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> be the effective rate per period. The time-<span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> future-value factor for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> equal end-of-period payments is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>n</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mo>−</mo><mn>1</mn></mrow><mi>r</mi></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>r</mi><mo>≠</mo><mn>0</mn><mo>,</mo><mspace width="1.0em"></mspace><mi>r</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+S_n(r)=\frac{(1+r)^n-1}{r},\qquad r\ne0,\quad r&gt;-1.
+</annotation></semantics></math></span></p>
+<p>For a positive integer <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>n</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></munderover><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>k</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+S_n(r)=\sum_{k=0}^{n-1}(1+r)^k.
+</annotation></semantics></math></span></p>
+<p>This identity implies</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>lim</mo><mrow><mi>r</mi><mo>→</mo><mn>0</mn></mrow></munder><msub><mi>S</mi><mi>n</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>n</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\lim_{r\to0}S_n(r)=n.
+</annotation></semantics></math></span></p>
+<p>Define <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>n</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">S_n(0)=n</annotation></semantics></math></span>. Implement the factor using <code>math.expm1(n*math.log1p(r))/r</code> for nonzero rates, with the exact zero-rate branch. For an empty schedule the factor is zero. The implementation falls back to decimal arithmetic when the intermediate exponential overflows. Check the result independently by accumulating one unit at each period end using <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">B_0=0</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>B</mi><mi>k</mi></msub><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">B_{k+1}=(1+r)B_k+1</annotation></semantics></math></span>. This recurrence adds the same powers without dividing by the rate. The reference uses 60 decimal digits so adding a tiny rate to 1 does not immediately erase it.</p>
+<p><strong>Tasks:</strong> Check negative rates greater than -1, tiny positive rates, exact zero, and ordinary positive rates. State that this is a <em>finite</em> annuity, not a perpetuity.</p>
+<h2 id="case-e--a-root-with-a-mathematical-guarantee">Case E — A root with a mathematical guarantee</h2>
+<p>For a two-period security paying 50 at year 1 and 1050 at year 2, priced at 1000, define</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>50</mn><mrow><mn>1</mn><mo>+</mo><mi>y</mi></mrow></mfrac><mo>+</mo><mfrac><mn>1050</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mfrac><mo>−</mo><mn>1000</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>y</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+R(y)=\frac{50}{1+y}+\frac{1050}{(1+y)^2}-1000,\qquad y&gt;-1.
+</annotation></semantics></math></span></p>
+<p>Here <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math></span> is an effective annual yield, and both positive payments are fixed. The denominators stay positive on the bracket, so the residual is continuous. Since <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">R(0)=100</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mi>−</mi><mn>86.77686</mn></mrow><annotation encoding="application/x-tex">R(0.1)\approx-86.77686</annotation></semantics></math></span>, the IVT guarantees at least one root in <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0.1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0.1)</annotation></semantics></math></span>. Each payment's present value decreases strictly as <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math></span> increases, which proves uniqueness separately. At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>20</mn></mrow><annotation encoding="application/x-tex">y=1/20</annotation></semantics></math></span> the payments have present values <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><mi>/</mi><mn>21</mn></mrow><annotation encoding="application/x-tex">1000/21</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20000</mn><mi>/</mi><mn>21</mn></mrow><annotation encoding="application/x-tex">20000/21</annotation></semantics></math></span>. They sum to 1000, confirming the exact 5% yield.</p>
+<p><strong>Tasks:</strong> Implement bisection with explicit sign-bracket validation, a width-based tolerance, maximum iterations, and an auditable result containing the root estimate, bracket, iteration count, and residual. Accept a root at either endpoint. Reject a bracket whose endpoint values are nonzero and have the same sign. The caller must establish continuity before applying the solver.</p>
+<p>The <a href="7.07-intermediate-values-and-root-existence.html">Section 7.7 solver</a> checks that the larger distance from the rounded estimate to the two endpoints is at most the requested yield tolerance. With an initial bracket of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>0.1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,0.1]</annotation></semantics></math></span> and tolerance <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>10</mn></mrow></msup><annotation encoding="application/x-tex">10^{-10}</annotation></semantics></math></span>, the Linux run took 29 iterations. The final bracket was <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>0.049999999813735485</mn><mo>,</mo><mn>0.05</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0.049999999813735485,0.05]</annotation></semantics></math></span>. The price residual was about <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.73</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>7</mn></mrow></msup></mrow><annotation encoding="application/x-tex">1.73\times10^{-7}</annotation></semantics></math></span> dollars at the estimate. This residual and the yield tolerance use different units.</p>
+<h2 id="runbook">Runbook</h2>
+<p>From <code>chapter-07/code</code>, run:</p>
+<pre class="bash"><code>python section_7_09.py
+python check_section_7_09.py</code></pre>
+<p>The first command prints the raw and extended values, fee decisions, reciprocal samples, both annuity paths and the yield audit record. The second raises an error if a reference check fails and otherwise prints a PASS message. Record the interpreter version, commands, outputs, and commit SHA when collecting formal runtime evidence.</p>
+<h2 id="acceptance-matrix">Acceptance matrix</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Gate</th>
+<th scope="col">Expected evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A1 — Removable hole</td>
+<td>Original rejects 3; extension returns 6</td>
+</tr>
+<tr class="even">
+<td>A2 — Jump threshold</td>
+<td>Fee below 1000 is 5; fee at/above is 10</td>
+</tr>
+<tr class="odd">
+<td>A3 — Vertical asymptote</td>
+<td>Left/right samples have opposite signs and increasing magnitudes</td>
+</tr>
+<tr class="even">
+<td>A4 — Annuity boundary</td>
+<td>At rate zero, factor equals number of payments</td>
+</tr>
+<tr class="odd">
+<td>A5 — Independent annuity check</td>
+<td>Compare both paths with exact fractions at relative tolerance 2 × 10⁻¹⁴ and absolute tolerance zero on the rational grid</td>
+</tr>
+<tr class="even">
+<td>A6 — Bond yield</td>
+<td>Bracketed solver approximates 5% and preserves a valid root bracket</td>
+</tr>
+<tr class="odd">
+<td>A7 — Negative tests</td>
+<td>Invalid domains, brackets, and tolerances fail explicitly</td>
+</tr>
+<tr class="even">
+<td>A8 — Auditability</td>
+<td>Demonstration and checks can be rerun without external services</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="validation/section-7.09.json">Linux execution evidence</a> records the commands, outputs, interpreter and source hashes. The two commands also reproduced their outputs in a clean directory with site packages disabled. To identify the revision containing this evidence, run the following from the chapter code directory.</p>
+<pre class="bash"><code>git log -1 --format=%H -- ../validation/section-7.09.json</code></pre>
+<h2 id="failure-investigations">Failure investigations</h2>
+<p><strong>A false discontinuity from rounding:</strong> The raw expression <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mn>9</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(x^2-9)/(x-3)</annotation></semantics></math></span> can lose precision near 3. At the next binary64 input above 3, the raw quotient returned 8 in this run. The simplified expression rounded to 6. Squaring and then subtracting 9 discards information before the division. The raw function deliberately preserves this failure for study. Use the extension for stable values.</p>
+<p><strong>A missed jump:</strong> Sampling only integer amounts may hide the immediate neighborhood of the fee threshold. Test values just below and above 1000.</p>
+<p><strong>A false root from a sign change:</strong> A discontinuous step function can have opposite endpoint signs without any root. The continuity assumption must be established separately.</p>
+<p><strong>A wrong annuity at zero:</strong> Direct substitution into the quotient yields division by zero. Use the continuous extension derived from the finite sum.</p>
+<p><strong>A misleadingly small residual:</strong> A small function residual is not automatically a tight root error bound. Retain the final bisection bracket.</p>
+<h2 id="exercises-and-project-review">Exercises and project review</h2>
+<ol type="1">
+<li>Explain the difference between <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(3)</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>lim</mo><mrow><mi>x</mi><mo>→</mo><mn>3</mn></mrow></msub><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\lim_{x\to3}f(x)</annotation></semantics></math></span> in Case A.</li>
+<li>Determine the two one-sided limits of the fee model at 1000.</li>
+<li>Explain why <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">V(x)</annotation></semantics></math></span> has a vertical asymptote at 2.</li>
+<li>Derive the zero-rate annuity extension using the finite sum.</li>
+<li>Explain why <code>log1p</code> and <code>expm1</code> improve numerical stability.</li>
+<li>Identify the assumptions needed for the bond-yield IVT argument.</li>
+<li>Explain why the yield is unique in Case E.</li>
+<li>Describe what a successful reference-check run proves and what it does not prove.</li>
+</ol>
+<h3 id="answers">Answers</h3>
+<ol type="1">
+<li>The original <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(3)</annotation></semantics></math></span> is undefined, while the limit is 6.</li>
+<li>Left limit 5; right limit 10.</li>
+<li>One-sided values are unbounded with opposite signs.</li>
+<li>Each of the <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> terms tends to 1, so the sum tends to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span>.</li>
+<li>They reduce cancellation near zero.</li>
+<li>The bracket must lie in <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">y&gt;-1</annotation></semantics></math></span>. Verify continuity throughout the closed bracket and opposite endpoint signs for an interior root.</li>
+<li>Positive discounted payments strictly decrease as yield increases.</li>
+<li>It demonstrates that the listed tests passed in that runtime; it does not establish correctness for all inputs or substitute for mathematical review.</li>
+</ol>
+<h2 id="project-status">Project status</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Mathematical specifications and financial use cases written</span></li>
+<li><span><strong>Checked</strong> · Standard-library implementation supplied</span></li>
+<li><span><strong>Checked</strong> · Reference-check script supplied</span></li>
+<li><span><strong>Checked</strong> · Acceptance matrix and failure investigations supplied</span></li>
+<li><span><strong>Checked</strong> · Linux runtime evidence recorded</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical and editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical acceptance</span></li>
+</ul>
+<p><strong>Next:</strong> <a href="7.10-exercises-and-applied-problems.html">Section 7.10 — Exercises and Applied Problems</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li>OpenStax, <a href="https://openstax.org/books/calculus-volume-1/pages/2-4-continuity">Calculus Volume 1 §2.4</a> for continuity and the Intermediate Value Theorem.</li>
+<li>OpenStax, <a href="https://openstax.org/books/principles-finance/pages/10-2-bond-valuation">Principles of Finance §10.2</a> for bond valuation and periodic yields.</li>
+<li>Python 3.12, <a href="https://docs.python.org/3.12/library/math.html#math.nextafter">math.nextafter</a> for adjacent representable inputs.</li>
+</ul>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 07</a><a href="7.08-numerical-investigation-versus-proof.html" rel="prev">← 7.8</a><a href="7.10-exercises-and-applied-problems.html" rel="next">7.10 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

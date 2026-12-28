@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Section 1.14 — Project Walkthrough and Reference Answers · Book 2</title>
+<link rel="stylesheet" href="../../reader.css"><script defer src="../../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../../index.html">Book 2</a><a href="../../MASTER-TOC.html">Contents</a><a href="../index.html">Chapter 01</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#challenge-1--correct-one-observation">Challenge 1 — Correct One Observation</a><a href="#challenge-2--change-the-accrual-convention">Challenge 2 — Change the Accrual Convention</a><a href="#challenge-3--repair-the-transfer-scenario">Challenge 3 — Repair the Transfer Scenario</a><a href="#challenge-4--do-nothing-without-a-fee">Challenge 4 — Do Nothing Without a Fee</a><a href="#challenge-5--equivalent-rate-quotations">Challenge 5 — Equivalent Rate Quotations</a><a href="#challenge-6--invalid-case-and-malformed-batch">Challenge 6 — Invalid Case and Malformed Batch</a><a href="#reference-design-decisions">Reference Design Decisions</a><a href="#completion-evidence">Completion Evidence</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 01</div><h1 id="section-114--project-walkthrough-and-reference-answers">Section 1.14 — Project Walkthrough and Reference Answers</h1>
+<p><strong>Status:</strong> Draft — companion to the validated reference implementation; canonical editorial review pending.</p>
+<p><a href="../1.14-chapter-project-financial-formula-validation-toolkit.html">Project specification</a> · <a href="../code/section_1_14.py">Reference implementation</a> · <a href="../code/check_section_1_14.py">Acceptance checks</a></p>
+<h2 id="challenge-1--correct-one-observation">Challenge 1 — Correct One Observation</h2>
+<p>Change <code>growth-missing-period</code> observed value from 110 to 121. Its two-period calculation is 100 × 1.1 × 1.1 = 121. Counts become PASS=5, FAIL=1, INVALID=2. The command still exits 1 because three records remain unresolved.</p>
+<p>The original observation was interpretable but wrong, so its original status was FAIL. It was not a schema error.</p>
+<h2 id="challenge-2--change-the-accrual-convention">Challenge 2 — Change the Accrual Convention</h2>
+<p>With <code>ACT/365F</code>, 30 actual days, principal 10,000, and simple annual rate 6%, interest is 10,000 × 0.06 × 30/365 = 3600/73. Supply observed value <code>"3600/73"</code> as a JSON string. That preserves the exact rational amount. A rounded decimal is a different value and does not pass this exact-comparison interface.</p>
+<p>Changing only the convention while leaving observed value 50 makes the record valid but FAIL. The previously unsupported convention produced INVALID. This distinction shows why a schema repair and a formula correction are separate steps.</p>
+<h2 id="challenge-3--repair-the-transfer-scenario">Challenge 3 — Repair the Transfer Scenario</h2>
+<p>Set destination target to 700 and proposed transfer to 500. Keep source 1000, destination 200, reserve 300, fixed fee 5, and decimal fee rate <code>"0.01"</code>. Report fee 10, final source 490, and final destination 700.</p>
+<p>The source reserve and destination target both pass. The combined account total falls from 1200 to 1190, exactly the fee of 10. Changing only the target to 700 while retaining transfer 700 still fails the source reserve: the smaller target does not reverse the source debit.</p>
+<p>The target requires <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mn>700</mn><mo>−</mo><mn>200</mn><mo>=</mo><mn>500</mn></mrow><annotation encoding="application/x-tex">x \ge 700-200=500</annotation></semantics></math></span>. For a positive transfer, the reserve requires <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><mo>−</mo><mn>5</mn><mo>−</mo><mn>1.01</mn><mi>x</mi><mo>≥</mo><mn>300</mn></mrow><annotation encoding="application/x-tex">1000-5-1.01x \ge 300</annotation></semantics></math></span>, or <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≤</mo><mn>69500</mn><mi>/</mi><mn>101</mn></mrow><annotation encoding="application/x-tex">x \le 69500/101</annotation></semantics></math></span>. Thus 500 is the smallest feasible transfer for the revised target. The original target of 900 requires at least 700, which exceeds that upper bound.</p>
+<p>This is a proposed-transfer validator. It does not automatically search for or replace the submitted transfer with 500.</p>
+<h2 id="challenge-4--do-nothing-without-a-fee">Challenge 4 — Do Nothing Without a Fee</h2>
+<p>For example, use source 300, reserve 300, destination 200, target 200, fixed fee 5, decimal fee rate <code>"0.01"</code>, and transfer 0. Observed fee must be 0, source after must be 300, and destination after must be 200. All checks pass.</p>
+<p>A positive fixed-fee parameter does not trigger a fee when no transfer is made under this model. Charging five at zero would change the piecewise fee definition. Changing the data to hide that discrepancy would not be a valid repair of the implementation.</p>
+<h2 id="challenge-5--equivalent-rate-quotations">Challenge 5 — Equivalent Rate Quotations</h2>
+<p>For growth with principal 100 and periods 2, these input pairs all produce reference 121:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col"><code>rate</code></th>
+<th scope="col"><code>representation</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>"0.10"</code></td>
+<td><code>"decimal"</code></td>
+</tr>
+<tr class="even">
+<td><code>10</code></td>
+<td><code>"percent"</code></td>
+</tr>
+<tr class="odd">
+<td><code>1000</code></td>
+<td><code>"basis_points"</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The normalized rate is exactly 1/10. Observed value 121 passes in each case. Decimal numeric literal <code>0.10</code> becomes a Python float under the loader and is rejected by the exact-input interface; use the string shown above.</p>
+<h2 id="challenge-6--invalid-case-and-malformed-batch">Challenge 6 — Invalid Case and Malformed Batch</h2>
+<p>A growth record with <code>periods: true</code> has a stable identifier but violates the project domain. It becomes INVALID, neighboring records still evaluate, and the command exits 1.</p>
+<p>A document with duplicate case identifiers cannot provide unambiguous batch identity. It ends the command with exit code 2 before producing a report. An empty list of cases also receives exit code 2; it cannot produce success through an empty conjunction.</p>
+<p>Duplicate JSON object keys, NaN/Infinity tokens and numeric literals that overflow to infinity are rejected during loading. A finite numeric literal such as <code>121.0</code> in a growth observation reaches the exact arithmetic check and makes only that case INVALID. A missing rate inside an otherwise identifiable record is instead a per-case INVALID result. Preserve the submitted file, command, observed exit code, and error or result details when diagnosing either outcome.</p>
+<h2 id="reference-design-decisions">Reference Design Decisions</h2>
+<p>Exact key matching catches misspellings and unimplemented metadata. The shared currency label is syntactically checked but not converted or validated against a registry. Every record already uses one currency and scale. Rate representation is mandatory for growth and accrual; transfer fee rate is explicitly decimal.</p>
+<p>The exact growth audit includes related checks as well as a repeated-period reference. Their agreement does not constitute an independent economic validation. Accrual uses the Section 1.10 two-convention implementation. Transfers compare every observed accounting field and evaluate both constraints, so a correct accounting observation can still fail feasibility.</p>
+<p>Expected input errors become INVALID. Unexpected programming exceptions remain visible. The CLI uses code 1 for evaluated failures and code 2 for file, JSON, envelope, or argument problems. A successful acceptance run checks those behaviors, rather than expecting every demonstration record to pass.</p>
+<h2 id="completion-evidence">Completion Evidence</h2>
+<p>Run the acceptance script from the chapter directory with assertions enabled. It should exit zero and print its PASS counts. Run the mixed fixture separately and expect exit 1 with four PASS, two FAIL, and two INVALID. Inspect an explicitly written JSON report for named checks, exact rational strings, and retained submitted values.</p>
+<p>A complete project explanation should discuss one arithmetic mismatch, one constraint breach, one missing required field, and one unsupported convention. Keep the original demonstration batch unchanged and store experiment batches under distinct filenames. The recorded runtime evidence is available in <a href="../validation/section-1.14.json">section-1.14.json</a>; Windows execution and canonical review remain pending.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../../index.html">Book 2</a><a href="../../MASTER-TOC.html">Contents</a><a href="../index.html">Chapter 01</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../../index.html">Book 1</a>
+<a href="../../index.html#about-the-author">About the author</a>
+<a href="../../index.html#editorial-credits">Editorial credits</a>
+<a href="../../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

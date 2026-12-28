@@ -1,0 +1,174 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "12.9",
+  "title": "Chapter Project \u2014 Exposure Matching Linear Solver",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_12_09.py",
+      "return_code": 0,
+      "report": {
+        "reference": {
+          "decision": "ACCEPT",
+          "reason": "accepted",
+          "draft": true,
+          "condition_pass": true,
+          "factors": [
+            "RATE",
+            "CREDIT"
+          ],
+          "instruments": [
+            "BOND_A",
+            "BOND_B"
+          ],
+          "sensitivities": [
+            [
+              2.0,
+              1.0
+            ],
+            [
+              1.0,
+              -1.0
+            ]
+          ],
+          "units": {
+            "positions": "quantity",
+            "sensitivities": "standardized_sensitivity",
+            "exposures": "standardized_exposure",
+            "tolerances": "standardized_exposure"
+          },
+          "positions": {
+            "BOND_A": 2.0,
+            "BOND_B": 1.0
+          },
+          "target": {
+            "RATE": 5.0,
+            "CREDIT": 1.0
+          },
+          "achieved": {
+            "RATE": 5.0,
+            "CREDIT": 1.0
+          },
+          "residual_target_minus_actual": {
+            "RATE": 0.0,
+            "CREDIT": 0.0
+          },
+          "factor_pass": {
+            "RATE": true,
+            "CREDIT": true
+          },
+          "factor_tolerances": {
+            "RATE": 0.15,
+            "CREDIT": 0.1
+          },
+          "condition_number_inf": 3.0,
+          "condition_limit": 1000.0,
+          "residual_inf": 0.0,
+          "normwise_backward_error_inf": 0.0,
+          "gross_position": 3.0,
+          "net_position": 3.0,
+          "pivot_tolerance": 1e-12,
+          "runtime_certified": false,
+          "independent_review_completed": false
+        },
+        "near_duplicate": {
+          "decision": "REJECT",
+          "reason": "condition_guardrail_exceeded",
+          "draft": true,
+          "condition_pass": false,
+          "factors": [
+            "RATE",
+            "CREDIT"
+          ],
+          "instruments": [
+            "HEDGE_A",
+            "HEDGE_B"
+          ],
+          "sensitivities": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              1.0,
+              1.0001
+            ]
+          ],
+          "units": {
+            "positions": "quantity",
+            "sensitivities": "standardized_sensitivity",
+            "exposures": "standardized_exposure",
+            "tolerances": "standardized_exposure"
+          },
+          "positions": {
+            "HEDGE_A": 0.9999999999977796,
+            "HEDGE_B": 1.0000000000022204
+          },
+          "target": {
+            "RATE": 2.0,
+            "CREDIT": 2.0001
+          },
+          "achieved": {
+            "RATE": 2.0,
+            "CREDIT": 2.0001
+          },
+          "residual_target_minus_actual": {
+            "RATE": 0.0,
+            "CREDIT": 2.4454688061851366e-29
+          },
+          "factor_pass": {
+            "RATE": true,
+            "CREDIT": true
+          },
+          "factor_tolerances": {
+            "RATE": 0.01,
+            "CREDIT": 0.01
+          },
+          "condition_number_inf": 40004.00010000441,
+          "condition_limit": 1000.0,
+          "residual_inf": 2.4454688061851366e-29,
+          "normwise_backward_error_inf": 6.113366347138697e-30,
+          "gross_position": 2.0,
+          "net_position": 2.0,
+          "pivot_tolerance": 1e-12,
+          "runtime_certified": false,
+          "independent_review_completed": false
+        }
+      }
+    },
+    {
+      "command": "python -B code/check_section_12_09.py",
+      "stdout": "PASS: Section 12.9 independent reference checks",
+      "stderr": "",
+      "return_code": 0
+    }
+  ],
+  "checks": {
+    "worked_solutions_reviewed": 20,
+    "label_order_combinations": 16,
+    "known_solutions": 4464,
+    "singular_rejections": 129,
+    "grid_accepted": 3024,
+    "grid_rejected": 1440,
+    "grid_script": "from itertools import product\nfrom fractions import Fraction as F\nfrom section_12_09 import ExposureSystem,Vector,evaluate,NumericalFailure\neq,ids=(\"R\",\"C\"),(\"X\",\"Y\")\nt=Vector(eq,(0,0),\"standardized_exposure\")\ncounts=dict(singular=0,accepted=0,rejected=0)\nfor a,b,c,d in product(range(-2,3),repeat=4):\n    det=a*d-b*c\n    m=ExposureSystem(eq,ids,((a,b),(c,d)),\"standardized_sensitivity\")\n    if det==0:\n        try:evaluate(m,t,t)\n        except NumericalFailure: counts[\"singular\"]+=1\n        else:raise AssertionError(\"singular\")\n        continue\n    k=F(max(abs(a)+abs(b),abs(c)+abs(d))*max(abs(d)+abs(b),abs(c)+abs(a)),abs(det))\n    for x,y in product((-1,0,1),repeat=2):\n        rhs=Vector(eq[::-1],(c*x+d*y,a*x+b*y),t.unit)\n        r=evaluate(m,rhs,t,condition_limit=5)\n        assert r[\"positions\"]=={\"X\":x,\"Y\":y} and r[\"residual_inf\"]==0\n        assert r[\"condition_number_inf\"]==float(k) and r[\"condition_pass\"]==(k<=5)\n        assert r[\"decision\"]==(\"ACCEPT\" if k<=5 else \"REJECT\")\n        counts[\"accepted\" if k<=5 else \"rejected\"]+=1\nprint(counts)\n",
+    "optimized_modes_rejected": [
+      "-O",
+      "-OO"
+    ],
+    "strict_mypy": "Passed for Sections 12.1 through 12.9 and their checkers",
+    "supplementary_commands": [
+      "python -B validation/ch12-project-crosswalk-2026-11-29/review.txt",
+      "python -B validation/ch12-project-report-2026-11-29/review.txt",
+      "python -B validation/ch12-project-solver-2026-11-29/review.txt"
+    ],
+    "supplementary_results": "source SHA256 dc4205ac011a2b5698a5f371d03be649166f46a3ad8358f4c5abd7a7f6993edb\nexact decimal determinant, allocations, exposure and condition calculations pass\nreference {'decision': 'ACCEPT', 'reason': 'accepted', 'draft': True, 'condition_pass': True, 'factors': ('RATE', 'CREDIT'), 'instruments': ('BOND_A', 'BOND_B'), 'sensitivities': ((2.0, 1.0), (1.0, -1.0)), 'units': {'positions': 'quantity', 'sensitivities': 'standardized_sensitivity', 'exposures': 'standardized_exposure', 'tolerances': 'standardized_exposure'}, 'positions': {'BOND_A': 2.0, 'BOND_B': 1.0}, 'target': {'RATE': 5.0, 'CREDIT': 1.0}, 'achieved': {'RATE': 5.0, 'CREDIT': 1.0}, 'residual_target_minus_actual': {'RATE': 0.0, 'CREDIT': 0.0}, 'factor_pass': {'RATE': True, 'CREDIT': True}, 'factor_tolerances': {'RATE': 0.15, 'CREDIT': 0.1}, 'condition_number_inf': 3.0, 'condition_limit': 1000.0, 'residual_inf': 0.0, 'normwise_backward_error_inf': 0.0, 'gross_position': 3.0, 'net_position': 3.0, 'pivot_tolerance': 1e-12, 'runtime_certified': False, 'independent_review_completed': False}\nnear_duplicate {'decision': 'REJECT', 'reason': 'condition_guardrail_exceeded', 'draft': True, 'condition_pass': False, 'factors': ('RATE', 'CREDIT'), 'instruments': ('HEDGE_A', 'HEDGE_B'), 'sensitivities': ((1.0, 1.0), (1.0, 1.0001)), 'units': {'positions': 'quantity', 'sensitivities': 'standardized_sensitivity', 'exposures': 'standardized_exposure', 'tolerances': 'standardized_exposure'}, 'positions': {'HEDGE_A': 0.9999999999977796, 'HEDGE_B': 1.0000000000022204}, 'target': {'RATE': 2.0, 'CREDIT': 2.0001}, 'achieved': {'RATE': 2.0, 'CREDIT': 2.0001}, 'residual_target_minus_actual': {'RATE': 0.0, 'CREDIT': 2.4454688061851366e-29}, 'factor_pass': {'RATE': True, 'CREDIT': True}, 'factor_tolerances': {'RATE': 0.01, 'CREDIT': 0.01}, 'condition_number_inf': 40004.00010000441, 'condition_limit': 1000.0, 'residual_inf': 2.4454688061851366e-29, 'normwise_backward_error_inf': 6.113366347138697e-30, 'gross_position': 2.0, 'net_position': 2.0, 'pivot_tolerance': 1e-12, 'runtime_certified': False, 'independent_review_completed': False}\nlabel permutation pass\nsource SHA256 dc4205ac011a2b5698a5f371d03be649166f46a3ad8358f4c5abd7a7f6993edb\nPASS ordinary\nPASS rounded solution residual\nPASS large norm\nPASS rounded condition boundary\nPASS zero target\nSUMMARY 5 0\nsource SHA256 dc4205ac011a2b5698a5f371d03be649166f46a3ad8358f4c5abd7a7f6993edb\nPASS ordinary\nPASS large elimination\nPASS tiny condition\nPASS large condition\nPASS nonzero solution underflow\nPASS invalid tolerance\nPASS bool coefficient\nPASS singular\nSUMMARY 8 0\n"
+  },
+  "sha256": {
+    "12.09-chapter-project-exposure-matching-linear-solver.md": "d0be9e2f6bf335867404f8864875d45b8a376f2a1cea5c81b5d6a589d5382d23",
+    "code/section_12_09.py": "dc4205ac011a2b5698a5f371d03be649166f46a3ad8358f4c5abd7a7f6993edb",
+    "code/check_section_12_09.py": "1e6bcbe019ad4ef0737cfc1a6e4c3227fa7e1bdc42b9e64208583bf5f71c3ff9"
+  }
+}

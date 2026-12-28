@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>19.5 — Euler Time Stepping · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 19</a><a href="19.04-equilibria-and-local-stability.html" rel="prev">← 19.4</a><a href="19.06-runge-kutta-and-adaptive-solvers.html" rel="next">19.6 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#learning-objectives">Learning objectives</a><a href="#1-from-derivatives-to-a-discrete-update">1. From derivatives to a discrete update</a><a href="#2-local-and-global-error">2. Local and global error</a><a href="#3-financial-account-model">3. Financial account model</a><a href="#4-pure-growth-example">4. Pure growth example</a><a href="#5-linear-stability">5. Linear stability</a><a href="#6-positivity-and-financial-constraints">6. Positivity and financial constraints</a><a href="#7-step-size-studies">7. Step-size studies</a><a href="#8-time-dependent-rates-and-flows">8. Time-dependent rates and flows</a><a href="#9-floating-point-and-diagnostic-reliability">9. Floating-point and diagnostic reliability</a><a href="#10-twelve-step-hands-on-lab">10. Twelve-step hands-on lab</a><a href="#11-twenty-worked-exercises">11. Twenty worked exercises</a><a href="#12-applied-problems">12. Applied problems</a><a href="#13-acceptance-criteria">13. Acceptance criteria</a><a href="#14-completion-checklist">14. Completion checklist</a><a href="#references">References</a><a href="#selected-time-varying-forcing-evidence">Selected time-varying forcing evidence</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 19   /   Section 19.5</div><h1 id="195--euler-time-stepping">19.5 — Euler Time Stepping</h1>
+<p><strong>Status:</strong> Draft — <a href="validation/section-19.05.json">Linux evidence</a> available. Windows testing, independent review and approval remain pending.</p>
+<p><a href="index.html">Chapter 19</a> · <a href="19.04-equilibria-and-local-stability.html">Previous: Equilibria and Local Stability</a></p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Derive forward Euler from the definition of a derivative; implement an initial-value solver; distinguish local truncation, global discretization, and floating-point error; analyze linear stability; compare simulated account balances against exact benchmarks; and report step sizes, units, and numerical limitations.</p>
+<h2 id="1-from-derivatives-to-a-discrete-update">1. From derivatives to a discrete update</h2>
+<p>For an initial-value problem</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>y</mi><mn>0</mn></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+y&#39;(t)=f(t,y(t)),\qquad y(t_0)=y_0,
+</annotation></semantics></math></span></p>
+<p>assume the exact solution has a bounded second derivative over the step. Taylor expansion then gives</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>h</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>h</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+y(t+h)=y(t)+h f(t,y(t))+O(h^2).
+</annotation></semantics></math></span></p>
+<p>Discarding the higher-order term produces <strong>forward Euler</strong>:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><msub><mi>t</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>t</mi><mi>n</mi></msub><mo>+</mo><mi>h</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>y</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mi>h</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>n</mi></msub><mo>,</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\boxed{t_{n+1}=t_n+h,\qquad y_{n+1}=y_n+h f(t_n,y_n)}.
+</annotation></semantics></math></span></p>
+<p>The method uses the slope at the beginning of each step. For a fixed horizon <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></span>, select a positive integer <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></span> and use <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo>−</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">h=(T-t_0)/N</annotation></semantics></math></span>. The update must preserve consistent units: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mi>f</mi></mrow><annotation encoding="application/x-tex">h f</annotation></semantics></math></span> has the units of the state.</p>
+<h2 id="2-local-and-global-error">2. Local and global error</h2>
+<p>Here <strong>local error</strong> means the unscaled one-step defect from an exact starting value. If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>y</mi><mi>″</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">|y&#39;&#39;|\le M</annotation></semantics></math></span>, the defect has magnitude at most <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><msup><mi>h</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">Mh^2/2</annotation></semantics></math></span>. Texts that divide this defect by <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></span> report a first-order local truncation error.</p>
+<p>For a fixed interval, suppose the slope is Lipschitz in the state with constant <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></span> throughout the region used. With an exact initial value, the global error in exact arithmetic satisfies</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>e</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>h</mi><mi>L</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>e</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>+</mo><mi>M</mi><msup><mi>h</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>e</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+|e_{n+1}|\le(1+hL)|e_n|+Mh^2/2,\qquad e_0=0.
+</annotation></semantics></math></span></p>
+<p>Each defect is amplified by at most <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo>−</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msup><annotation encoding="application/x-tex">e^{L(T-t_0)}</annotation></semantics></math></span>. Summing over <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo>−</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">N=(T-t_0)/h</annotation></semantics></math></span> steps gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>e</mi><mi>N</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mi>M</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo>−</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>e</mi><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo>−</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msup><mi>h</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">|e_N|\le M(T-t_0)e^{L(T-t_0)}h/2</annotation></semantics></math></span>, hence first-order global accuracy.</p>
+<p>If halving <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></span> approximately halves the global error, the numerical evidence is consistent with first-order convergence. This observation is not a universal guarantee: rounding, nonsmooth events, instability, and model misspecification can dominate.</p>
+<h2 id="3-financial-account-model">3. Financial account model</h2>
+<p>Consider a balance <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">A(t)</annotation></semantics></math></span> in currency units with continuously compounded rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> in inverse years and net continuous cash-flow rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math></span> in currency per year:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>′</mi><mo>=</mo><mi>r</mi><mi>A</mi><mo>+</mo><mi>u</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>A</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>A</mi><mn>0</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A&#39;=rA+u,\qquad A(0)=A_0.
+</annotation></semantics></math></span></p>
+<p>Euler gives</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><msub><mi>A</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>A</mi><mi>n</mi></msub><mo>+</mo><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><msub><mi>A</mi><mi>n</mi></msub><mo>+</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\boxed{A_{n+1}=A_n+h(rA_n+u)}.
+</annotation></semantics></math></span></p>
+<p>For constant <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>,</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">r,u</annotation></semantics></math></span>, the exact solution is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>A</mi><mn>0</mn></msub><msup><mi>e</mi><mrow><mi>r</mi><mi>t</mi></mrow></msup><mo>+</mo><mi>u</mi><mfrac><mrow><mo>expm1</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>r</mi></mfrac></mrow><annotation encoding="application/x-tex">
+A(t)=A_0e^{rt}+u\frac{\operatorname{expm1}(rt)}{r}
+</annotation></semantics></math></span></p>
+<p>when <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r\ne0</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>A</mi><mn>0</mn></msub><mo>+</mo><mi>u</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">A(t)=A_0+ut</annotation></semantics></math></span> when <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r=0</annotation></semantics></math></span>. This exact solution is an independent benchmark for the Euler implementation.</p>
+<h2 id="4-pure-growth-example">4. Pure growth example</h2>
+<p>With <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mn>0</mn></msub><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">A_0=1000</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">r=0.05</annotation></semantics></math></span> per year, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">T=2</annotation></semantics></math></span> years, Euler gives</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>N</mi></msub><mo>=</mo><mn>1000</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mfrac><mn>0.1</mn><mi>N</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>N</mi></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+A_N=1000\left(1+\frac{0.1}{N}\right)^N,
+</annotation></semantics></math></span></p>
+<p>while the exact value is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1000</mn><msup><mi>e</mi><mn>0.1</mn></msup><mo>≈</mo><mn>1105.170918</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A(2)=1000e^{0.1}\approx1105.170918.
+</annotation></semantics></math></span></p>
+<p>In exact arithmetic with positive starting balance, rate and horizon, uniform-step Euler underestimates exponential growth because <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>x</mi><mi>/</mi><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>N</mi></msup><mo>&lt;</mo><msup><mi>e</mi><mi>x</mi></msup></mrow><annotation encoding="application/x-tex">(1+x/N)^N&lt;e^x</annotation></semantics></math></span> for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x&gt;0</annotation></semantics></math></span>. The approximation improves as <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></span> increases.</p>
+<h2 id="5-linear-stability">5. Linear stability</h2>
+<p>Consider the test equation</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mi>′</mi><mo>=</mo><mi>λ</mi><mi>y</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>λ</mi><mo>&lt;</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+y&#39;=\lambda y,\qquad \lambda&lt;0.
+</annotation></semantics></math></span></p>
+<p>Its exact solution decays to zero. Euler produces</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>h</mi><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>y</mi><mi>n</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+y_{n+1}=(1+h\lambda)y_n.
+</annotation></semantics></math></span></p>
+<p>Numerical decay requires</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mn>1</mn><mo>+</mo><mi>h</mi><mi>λ</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1</mn></mrow></menclose><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\boxed{|1+h\lambda|&lt;1},
+</annotation></semantics></math></span></p>
+<p>equivalently <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>h</mi><mo>&lt;</mo><mi>−</mi><mn>2</mn><mi>/</mi><mi>λ</mi></mrow><annotation encoding="application/x-tex">0&lt;h&lt;-2/\lambda</annotation></semantics></math></span>. For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>h</mi><mi>λ</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1+h\lambda&lt;0</annotation></semantics></math></span>, numerical iterates alternate signs even though the exact positive solution does not.</p>
+<p><strong>Example:</strong> For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\lambda=-2</annotation></semantics></math></span> per year, Euler is asymptotically stable for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>h</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0&lt;h&lt;1</annotation></semantics></math></span> year. At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">h=1</annotation></semantics></math></span>, its amplification factor is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></span>, so the numerical sequence oscillates without decaying.</p>
+<p>The stability condition is about the numerical method, not the economic stability of a portfolio. The lab classifies stability using the complete factor for the represented rate and step, before rounding it for display. A factor displayed as 1 or −1 can therefore be strictly inside the stability boundary; rounded states may still remain constant or alternate at unit magnitude. If the factor cannot be displayed as a finite float, the display helper raises <code>ValueError</code> but the stability test can still classify it.</p>
+<h2 id="6-positivity-and-financial-constraints">6. Positivity and financial constraints</h2>
+<p>For pure decay <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>′</mi><mo>=</mo><mi>−</mi><mi>k</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">A&#39;=-kA</annotation></semantics></math></span> with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k&gt;0</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mn>0</mn></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">A_0&gt;0</annotation></semantics></math></span>, Euler updates <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>k</mi><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>A</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">A_{n+1}=(1-kh)A_n</annotation></semantics></math></span>. Nonnegative balances require <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mi>h</mi><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">kh\le1</annotation></semantics></math></span>, which is stricter than the stability condition <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mi>h</mi><mo>&lt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">kh&lt;2</annotation></semantics></math></span>.</p>
+<p>Strict positivity requires <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mi>h</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">kh&lt;1</annotation></semantics></math></span>. At equality a positive balance becomes zero in one step. With fixed withdrawals a negative endpoint can signal a crossing inside the step. If negative balances are prohibited, the model requires event detection or a documented boundary rule; silently clamping every negative iterate can hide numerical and modeling errors. Section 19.7 develops these issues.</p>
+<h2 id="7-step-size-studies">7. Step-size studies</h2>
+<p>A useful convergence study compares <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">2N</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">4N</annotation></semantics></math></span> steps on the same horizon. Report the step size, final balance, signed error, absolute error, and error ratio. When both errors are well above rounding noise, a ratio near two is consistent with first-order convergence.</p>
+<p>A step-size study is not a substitute for independent reference solutions or sensitivity analysis of model parameters.</p>
+<h2 id="8-time-dependent-rates-and-flows">8. Time-dependent rates and flows</h2>
+<p>For</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>′</mi><mo>=</mo><mi>r</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>A</mi><mo>+</mo><mi>u</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+A&#39;=r(t)A+u(t),
+</annotation></semantics></math></span></p>
+<p>Euler evaluates the rate and cash-flow functions at the <strong>left endpoint</strong> of each interval:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>A</mi><mi>n</mi></msub><mo>+</mo><mi>h</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>r</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>A</mi><mi>n</mi></msub><mo>+</mo><mi>u</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A_{n+1}=A_n+h[r(t_n)A_n+u(t_n)].
+</annotation></semantics></math></span></p>
+<p>Abrupt changes in cash-flow rates must be aligned with step boundaries or handled explicitly. Lump-sum cash flows are jump events, not ordinary smooth contributions.</p>
+<h2 id="9-floating-point-and-diagnostic-reliability">9. Floating-point and diagnostic reliability</h2>
+<p>The scalar solver starts at time zero. Its <code>completed</code> status confirms that the steps ran. The caller must check application constraints such as overdraft limits. Record the executed step count, final time, nominal step size and the minimum and maximum represented interval widths (reported as floats), final state, and any breached financial constraints. The lab rounds ideal endpoints to float, rejects collapsed grids before calling the derivative, and uses the exact width between adjacent represented endpoints in each complete Euler update. At zero horizon it returns the initial state with no derivative calls. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-19-euler-range-grid-followup.md">Euler range and grid checks</a>. Reject negative horizons, nonpositive or noninteger step counts, and nonfinite inputs. Large step counts can accumulate floating-point error and computational cost.</p>
+<p>Euler is an educational baseline, not a general-purpose production integrator. Higher-order and adaptive methods appear in Section 19.6.</p>
+<h2 id="10-twelve-step-hands-on-lab">10. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Define the ODE and initial condition.</li>
+<li>Derive the Euler update from a Taylor expansion.</li>
+<li>Implement a reusable scalar Euler solver.</li>
+<li>Validate horizon, step count, and finite inputs.</li>
+<li>Implement continuous-growth and account-flow right-hand sides.</li>
+<li>Derive the independent exact account solution.</li>
+<li>Compare results for 10, 20, and 40 steps.</li>
+<li>Calculate signed and absolute global errors.</li>
+<li>Examine a stable decay step size.</li>
+<li>Demonstrate an unstable or sign-oscillating step size.</li>
+<li>Exercise invalid inputs and nonfinite trajectories.</li>
+<li>Preserve machine-readable results for deferred book-wide validation.</li>
+</ol>
+<p>Companion files: <a href="code/section_19_05.py">Euler time stepping Python lab</a> · <a href="code/check_section_19_05.py">Independent reference checks</a>.</p>
+<p>From <code>chapter-19/code</code>:</p>
+<pre class="bash"><code>python section_19_05.py
+python check_section_19_05.py</code></pre>
+<p>Keep the Section 19.2 and 19.8 modules alongside this lab. The <a href="validation/section-19.05.json">Linux results</a> include both commands and three additional audits.</p>
+<h2 id="11-twenty-worked-exercises">11. Twenty worked exercises</h2>
+<p><strong>1.</strong> State the forward Euler formula.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mi>h</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>n</mi></msub><mo>,</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y_{n+1}=y_n+h f(t_n,y_n)</annotation></semantics></math></span>.</p>
+<p><strong>2.</strong> What slope does Euler use?<br />
+<em>Solution:</em> The slope at the beginning of the step.</p>
+<p><strong>3.</strong> How is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></span> chosen for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></span> equal steps over <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>T</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,T]</annotation></semantics></math></span>?<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mi>T</mi><mi>/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">h=T/N</annotation></semantics></math></span>.</p>
+<p><strong>4.</strong> What is Euler's local truncation error order?<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>h</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(h^2)</annotation></semantics></math></span> under sufficient smoothness.</p>
+<p><strong>5.</strong> What is its global discretization error order?<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(h)</annotation></semantics></math></span> under standard regularity and stability assumptions.</p>
+<p><strong>6.</strong> Write Euler for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>′</mi><mo>=</mo><mi>r</mi><mi>A</mi><mo>+</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">A&#39;=rA+u</annotation></semantics></math></span>.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>A</mi><mi>n</mi></msub><mo>+</mo><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><msub><mi>A</mi><mi>n</mi></msub><mo>+</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">A_{n+1}=A_n+h(rA_n+u)</annotation></semantics></math></span>.</p>
+<p><strong>7.</strong> What units does <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">h u</annotation></semantics></math></span> have?<br />
+<em>Solution:</em> Currency units.</p>
+<p><strong>8.</strong> State the exact pure-growth solution.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><msub><mi>A</mi><mn>0</mn></msub><msup><mi>e</mi><mrow><mi>r</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">A=A_0e^{rt}</annotation></semantics></math></span>.</p>
+<p><strong>9.</strong> State the <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></span>-step pure-growth Euler result.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>N</mi></msub><mo>=</mo><msub><mi>A</mi><mn>0</mn></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mi>T</mi><mi>/</mi><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>N</mi></msup></mrow><annotation encoding="application/x-tex">A_N=A_0(1+rT/N)^N</annotation></semantics></math></span>.</p>
+<p><strong>10.</strong> Does Euler overestimate positive exponential growth?<br />
+<em>Solution:</em> With positive balance, rate and horizon, uniform-step Euler underestimates in exact arithmetic.</p>
+<p><strong>11.</strong> Give Euler's amplification factor for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mi>′</mi><mo>=</mo><mi>λ</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">y&#39;=\lambda y</annotation></semantics></math></span>.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>h</mi><mi>λ</mi></mrow><annotation encoding="application/x-tex">1+h\lambda</annotation></semantics></math></span>.</p>
+<p><strong>12.</strong> State the asymptotic numerical stability condition.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mn>1</mn><mo>+</mo><mi>h</mi><mi>λ</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|1+h\lambda|&lt;1</annotation></semantics></math></span>.</p>
+<p><strong>13.</strong> For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\lambda=-2</annotation></semantics></math></span>, what stable step-size range applies?<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>h</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0&lt;h&lt;1</annotation></semantics></math></span>.</p>
+<p><strong>14.</strong> What happens at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">h=1</annotation></semantics></math></span> for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\lambda=-2</annotation></semantics></math></span>?<br />
+<em>Solution:</em> The amplification factor is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></span>, causing undamped alternating iterates.</p>
+<p><strong>15.</strong> What positivity condition applies to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>′</mi><mo>=</mo><mi>−</mi><mi>k</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">A&#39;=-kA</annotation></semantics></math></span>?<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mi>h</mi><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">kh\le1</annotation></semantics></math></span> for nonnegative Euler iterates from nonnegative states.</p>
+<p><strong>16.</strong> What does a global error ratio near two indicate when halving <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></span>?<br />
+<em>Solution:</em> Behavior consistent with first-order convergence.</p>
+<p><strong>17.</strong> How are time-varying inputs sampled by forward Euler?<br />
+<em>Solution:</em> At the left endpoint <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>n</mi></msub><annotation encoding="application/x-tex">t_n</annotation></semantics></math></span>.</p>
+<p><strong>18.</strong> Can Euler handle an instantaneous lump sum as a smooth rate without an event rule?<br />
+<em>Solution:</em> Not faithfully; an explicit jump is needed.</p>
+<p><strong>19.</strong> What status should a nonfinite trajectory produce?<br />
+<em>Solution:</em> An explicit numerical failure, not a valid balance.</p>
+<p><strong>20.</strong> What comes next?<br />
+<em>Solution:</em> 19.6 — Runge-Kutta and Adaptive Solvers.</p>
+<h2 id="12-applied-problems">12. Applied problems</h2>
+<p><strong>A. Growth convergence:</strong> Simulate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>′</mi><mo>=</mo><mn>0.05</mn><mi>A</mi></mrow><annotation encoding="application/x-tex">A&#39;=0.05A</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mn>0</mn></msub><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">A_0=1000</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">T=2</annotation></semantics></math></span> with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>10</mn><mo>,</mo><mn>20</mn><mo>,</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">N=10,20,40</annotation></semantics></math></span>. Compare against <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><msup><mi>e</mi><mn>0.1</mn></msup></mrow><annotation encoding="application/x-tex">1000e^{0.1}</annotation></semantics></math></span>.</p>
+<p><strong>B. Contributions:</strong> Simulate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>′</mi><mo>=</mo><mn>0.04</mn><mi>A</mi><mo>+</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">A&#39;=0.04A+200</annotation></semantics></math></span> from <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mn>0</mn></msub><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">A_0=1000</annotation></semantics></math></span> over five years using 40 steps and compare with the exact integrating-factor solution.</p>
+<p><strong>C. Decay stability:</strong> For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mi>′</mi><mo>=</mo><mi>−</mi><mn>2</mn><mi>y</mi></mrow><annotation encoding="application/x-tex">y&#39;=-2y</annotation></semantics></math></span> starting at 1, compare <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">h=0.25</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.75</mn><annotation encoding="application/x-tex">0.75</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.25</mn><annotation encoding="application/x-tex">1.25</annotation></semantics></math></span>; explain monotone decay, alternating decay, and growth in magnitude.</p>
+<p><strong>D. Positivity:</strong> For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>′</mi><mo>=</mo><mi>−</mi><mn>3</mn><mi>A</mi></mrow><annotation encoding="application/x-tex">A&#39;=-3A</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mn>0</mn></msub><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">A_0=100</annotation></semantics></math></span>, determine step sizes that preserve nonnegative Euler balances and those that create negative iterates.</p>
+<p><strong>E. Model audit:</strong> Explain why smaller step sizes do not correct an incorrect rate convention, omitted deposits, or an unmodeled withdrawal event.</p>
+<h3 id="worked-comparisons">Worked comparisons</h3>
+<p><strong>A. Growth.</strong> Signed error is Euler minus the exact benchmark. Each ratio divides the preceding absolute error by the current one. The benchmark is approximately 1105.170918 currency units.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col" style="text-align: right;">Steps</th>
+<th scope="col" style="text-align: right;">Nominal years per step</th>
+<th scope="col" style="text-align: right;">Balance</th>
+<th scope="col" style="text-align: right;">Signed error</th>
+<th scope="col" style="text-align: right;">Absolute error</th>
+<th scope="col" style="text-align: right;">Ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">1104.622125</td>
+<td style="text-align: right;">−0.548793</td>
+<td style="text-align: right;">0.548793</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">1104.895577</td>
+<td style="text-align: right;">−0.275341</td>
+<td style="text-align: right;">0.275341</td>
+<td style="text-align: right;">1.9931</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">1105.033010</td>
+<td style="text-align: right;">−0.137908</td>
+<td style="text-align: right;">0.137908</td>
+<td style="text-align: right;">1.9966</td>
+</tr>
+</tbody>
+</table></div>
+<p>These ratios use unrounded report values. On a floating-point grid the represented intervals can differ slightly, so the uniform-grid formula is a reference within rounding tolerance.</p>
+<p><strong>B. Contributions.</strong> Adding 5000 to the balance converts the recurrence to pure growth. With <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>0.125</mn></mrow><annotation encoding="application/x-tex">h=0.125</annotation></semantics></math></span> year, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mn>40</mn></msub><mo>=</mo><mn>6000</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.005</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>40</mn></msup><mo>−</mo><mn>5000</mn><mo>≈</mo><mn>2324.765419</mn></mrow><annotation encoding="application/x-tex">A_{40}=6000(1.005)^{40}-5000\approx2324.765419</annotation></semantics></math></span>. The exact five-year value is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6000</mn><msup><mi>e</mi><mn>0.2</mn></msup><mo>−</mo><mn>5000</mn><mo>≈</mo><mn>2328.416549</mn></mrow><annotation encoding="application/x-tex">6000e^{0.2}-5000\approx2328.416549</annotation></semantics></math></span>. The signed error is about −3.651130 currency units.</p>
+<p><strong>C. Decay.</strong> With <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y_0=1</annotation></semantics></math></span>, the state after four steps is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>2</mn><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>4</mn></msup><annotation encoding="application/x-tex">(1-2h)^4</annotation></semantics></math></span>. The runs compare amplification per step. Their final times differ.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col" style="text-align: right;">Step in years</th>
+<th scope="col" style="text-align: right;">Factor</th>
+<th scope="col" style="text-align: right;">First state after start</th>
+<th scope="col" style="text-align: right;">Fourth state</th>
+<th scope="col">Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.0625</td>
+<td>Monotone decay</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td>Zero after one step</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.75</td>
+<td style="text-align: right;">−0.5</td>
+<td style="text-align: right;">−0.5</td>
+<td style="text-align: right;">0.0625</td>
+<td>Alternating decay</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">−1</td>
+<td style="text-align: right;">−1</td>
+<td style="text-align: right;">1</td>
+<td>Undamped oscillation</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1.25</td>
+<td style="text-align: right;">−1.5</td>
+<td style="text-align: right;">−1.5</td>
+<td style="text-align: right;">5.0625</td>
+<td>Growing oscillation</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>D. Positivity.</strong> For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mn>0</mn></msub><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">A_0=100</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">k=3</annotation></semantics></math></span> per year, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mn>1</mn></msub><mo>=</mo><mn>100</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>3</mn><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">A_1=100(1-3h)</annotation></semantics></math></span>. Nonnegative balances require <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>h</mi><mo>≤</mo><mn>1</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">0&lt;h\le1/3</annotation></semantics></math></span> year. For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>3</mn><mo>&lt;</mo><mi>h</mi><mo>&lt;</mo><mn>2</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">1/3&lt;h&lt;2/3</annotation></semantics></math></span>, the sequence decays in magnitude but the first balance is negative. At and beyond <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">2/3</annotation></semantics></math></span>, the magnitude no longer decays.</p>
+<p><strong>E. Model audit.</strong> Refinement reduces discretization error for the specified equation. If an annual effective rate was entered as a continuous rate, the solver converges to a different growth curve. Convert the rate, include all flow terms and apply scheduled jumps on the correct dates before comparing step sizes.</p>
+<h2 id="13-acceptance-criteria">13. Acceptance criteria</h2>
+<p>The analytical benchmark evaluates the complete continuous balance using the shared Section 19.8 arithmetic. It permits signed zero on underflow and raises <code>ValueError</code> for a final balance outside float range. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-19-euler-analytical-boundary-followup.md">analytical boundary checks</a>.</p>
+<p>The manuscript and source must show a correct Euler derivation, clear step units, independent analytical benchmarks, first-order error interpretation, correct linear stability inequalities, finite-value validation, and explicit financial-boundary limitations.</p>
+<p><strong>Validation status:</strong> comprehensive runtime validation and independent mathematical/editorial review remain pending.</p>
+<h2 id="14-completion-checklist">14. Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Euler derivation and financial models</span></li>
+<li><span><strong>Checked</strong> · Local/global error and step-size study</span></li>
+<li><span><strong>Checked</strong> · Stability and positivity analysis</span></li>
+<li><span><strong>Checked</strong> · Twenty worked exercises and twelve-step lab</span></li>
+<li><span><strong>Checked</strong> · Python lab and independent reference-check source</span></li>
+<li><span><strong>Unchecked</strong> · Comprehensive runtime validation</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical/editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next</strong> — <a href="19.06-runge-kutta-and-adaptive-solvers.html">19.6 — Runge-Kutta and Adaptive Solvers</a>.</p>
+<h2 id="references">References</h2>
+<p><a href="https://docs.python.org/3/library/math.html">Python math module</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html">SciPy solve_ivp</a> · <a href="https://mc.stanford.edu/cgi-bin/images/e/e3/Darve_cme102_matlab.pdf#page=26">Stanford CME 102 workbook, Euler stability</a>.</p>
+<h2 id="selected-time-varying-forcing-evidence">Selected time-varying forcing evidence</h2>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-19-time-varying-forcing-followup.md">forcing checks</a> compare actual Euler and RK4 callback times against polynomial power-sum/integral references. A coupled manufactured example also checks RK4 stage states explicitly. These selected checks preserve rounding allowances and do not establish general ODE accuracy or model validity.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 19</a><a href="19.04-equilibria-and-local-stability.html" rel="prev">← 19.4</a><a href="19.06-runge-kutta-and-adaptive-solvers.html" rel="next">19.6 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

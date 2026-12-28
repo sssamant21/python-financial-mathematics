@@ -1,0 +1,880 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "19.10",
+  "title": "Exercises and Applied Problems",
+  "base_revision": "4f7e83f098a273ac83fc061d3c59cc8aa72a9b8a",
+  "runtime_status": "PASS",
+  "editorial_status": "Draft",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_19_10.py",
+      "return_code": 0,
+      "report": {
+        "applied_target_adjustment": {
+          "equilibrium": 5000.0,
+          "classification": "asymptotically_stable",
+          "half_life": 1.1552453009332422,
+          "balance_at_half_life": 4000.0,
+          "balance_at_year_five": 4900.425863264272
+        },
+        "applied_jump_timing": {
+          "deposit": 500.0,
+          "horizon": 5.0,
+          "deposit_year_one": 1894.7267957678264,
+          "deposit_year_three": 1836.6108757255654,
+          "earlier_minus_later": 58.115920042260996
+        },
+        "exact_growth": 1105.1709180756477,
+        "convergence": {
+          "10": {
+            "euler": 1104.6221254112043,
+            "rk4": 1105.1709180665139,
+            "euler_absolute_error": 0.5487926644434538,
+            "rk4_absolute_error": 9.133827916230075e-09
+          },
+          "20": {
+            "euler": 1104.8955771867309,
+            "rk4": 1105.1709180750743,
+            "euler_absolute_error": 0.27534088891684405,
+            "rk4_absolute_error": 5.734364094678313e-10,
+            "euler_ratio": 1.9931390016293407,
+            "rk4_ratio": 15.928231562252181
+          },
+          "40": {
+            "euler": 1105.0330101290704,
+            "rk4": 1105.1709180756118,
+            "euler_absolute_error": 0.13790794657734295,
+            "rk4_absolute_error": 3.5925040720030665e-11,
+            "euler_ratio": 1.9965556427339344,
+            "rk4_ratio": 15.962025316455696
+          }
+        },
+        "contributions": 2328.416548961019,
+        "withdrawal_equilibrium": 2500.0,
+        "withdrawal_equilibrium_classification": "unstable",
+        "mean_reversion_half_life": 1.3862943611198906,
+        "depletion_time": 12.770640594149768,
+        "terminal_simulation": {
+          "inputs": {
+            "initial": 1000.0,
+            "rate": 0.04,
+            "flow": -100.0,
+            "horizon": 20.0,
+            "jumps": []
+          },
+          "depletion_rounded_to_start": false,
+          "model": "constant_rate_continuous_account",
+          "event_policy": {
+            "initial_jump": "before_initial_depletion",
+            "coincident_future_jump": "depletion_first"
+          },
+          "status": "depleted",
+          "final_time": 12.770640594149768,
+          "final_balance": 0.0,
+          "depletion_time": 12.770640594149768,
+          "scheduled_jumps": 0,
+          "applied_jumps": 0,
+          "events": [
+            {
+              "type": "depletion",
+              "time": 12.770640594149768
+            }
+          ],
+          "units": {
+            "time": "years",
+            "balance": "currency",
+            "rate": "inverse_years",
+            "flow": "currency_per_year"
+          },
+          "runtime_certified": false,
+          "independent_review_completed": false
+        },
+        "equivalent_continuous_rate": 0.05985049813246888,
+        "deposit_at_year_two": 1516.3922652333981,
+        "runtime_certified": false,
+        "independent_review_completed": false
+      }
+    },
+    {
+      "command": "python -B code/check_section_19_10.py",
+      "return_code": 0,
+      "stdout": "PASS: Section 19.10 independent analytical reference checks\n",
+      "stderr": ""
+    }
+  ],
+  "optimized_modes_rejected": [
+    "-O",
+    "-OO"
+  ],
+  "strict_mypy": "2.5.0 passed all 20 section files",
+  "worked_answers": 20,
+  "lab_steps": 12,
+  "applied_problems": 5,
+  "deposit_cases": 112,
+  "audits": {
+    "code/check_account_step_range.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_applied_target_and_timing.py": {
+      "return_code": 0,
+      "output": [
+        {
+          "case": "equilibrium",
+          "actual": 5000.0,
+          "expected": 5000.0,
+          "passed": true
+        },
+        {
+          "case": "classification",
+          "actual": "asymptotically_stable",
+          "expected": "asymptotically_stable",
+          "passed": true
+        },
+        {
+          "case": "half life",
+          "actual": 1.1552453009332422,
+          "expected": 1.1552453009332422,
+          "passed": true
+        },
+        {
+          "case": "balance at half life",
+          "actual": 4000.0,
+          "expected": 4000.0,
+          "passed": true
+        },
+        {
+          "case": "balance at year 5",
+          "actual": 4900.425863264272,
+          "expected": 4900.425863264272,
+          "passed": true
+        },
+        {
+          "case": "deposit amount",
+          "actual": 500.0,
+          "expected": 500.0,
+          "passed": true
+        },
+        {
+          "case": "horizon",
+          "actual": 5.0,
+          "expected": 5.0,
+          "passed": true
+        },
+        {
+          "case": "year 1 deposit terminal balance",
+          "actual": 1894.7267957678264,
+          "expected": 1894.7267957678264,
+          "passed": true
+        },
+        {
+          "case": "year 3 deposit terminal balance",
+          "actual": 1836.6108757255654,
+          "expected": 1836.6108757255654,
+          "passed": true
+        },
+        {
+          "case": "timing difference",
+          "actual": 58.115920042260996,
+          "expected": 58.11592004226111,
+          "passed": true
+        },
+        {
+          "case": "earlier is larger",
+          "actual": true,
+          "expected": true,
+          "passed": true
+        }
+      ]
+    },
+    "code/check_contribution_balance_range.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_contribution_frequency.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_cumulative_account_range.py": {
+      "return_code": 0,
+      "output": [
+        {
+          "helper": "exact_account",
+          "inputs": "(1.7976931348623157e+308, 0, -1.7976931348623157e+308, 2)",
+          "expected": "-1.7976931348623157e+308",
+          "actual": "-1.7976931348623157e+308",
+          "passed": true
+        },
+        {
+          "helper": "exact_account",
+          "inputs": "(1, 1000, -1000, 1)",
+          "expected": "1.0",
+          "actual": "1.0",
+          "passed": true
+        },
+        {
+          "helper": "exact_account",
+          "inputs": "(5e-324, 1000, 0, 1)",
+          "expected": "9.733444573000164e+110",
+          "actual": "9.733444573000164e+110",
+          "passed": true
+        },
+        {
+          "helper": "exact_account",
+          "inputs": "(1.7976931348623157e+308, -1000, 0, 1)",
+          "expected": "9.125016462967946e-127",
+          "actual": "9.125016462967946e-127",
+          "passed": true
+        },
+        {
+          "helper": "exact_account",
+          "inputs": "(-5e-324, 1000, 0, 1)",
+          "expected": "-9.733444573000164e+110",
+          "actual": "-9.733444573000164e+110",
+          "passed": true
+        },
+        {
+          "helper": "exact_account",
+          "inputs": "(0, 1.7976931348623157e+308, 0, 1.7976931348623157e+308)",
+          "expected": "0.0",
+          "actual": "0.0",
+          "passed": true
+        },
+        {
+          "helper": "exact_account",
+          "inputs": "(1, 1.7976931348623157e+308, 1.7976931348623157e+308, 0)",
+          "expected": "1.0",
+          "actual": "1.0",
+          "passed": true
+        },
+        {
+          "helper": "exact_account",
+          "inputs": "(1, 0, -1, 1)",
+          "expected": "0.0",
+          "actual": "0.0",
+          "passed": true
+        },
+        {
+          "helper": "exact_account",
+          "inputs": "(1000, 0.04, 200, 5)",
+          "expected": "2328.416548961019",
+          "actual": "2328.416548961019",
+          "passed": true
+        },
+        {
+          "helper": "exact_account",
+          "inputs": "(1.7976931348623157e+308, 1, 0, 1)",
+          "expected": "'ValueError'",
+          "actual": "'ValueError'",
+          "passed": true
+        },
+        {
+          "helper": "exact_account",
+          "inputs": "(1, -1000, 0, 1)",
+          "expected": "'ValueError'",
+          "actual": "'ValueError'",
+          "passed": true
+        },
+        {
+          "helper": "depletion_time",
+          "inputs": "(1.0000000000000002, 0.9999999999999998, 1.0)",
+          "expected": "72.08730677823432",
+          "actual": "72.08730677823432",
+          "passed": true
+        },
+        {
+          "helper": "depletion_time",
+          "inputs": "(1, 1, 1)",
+          "expected": "None",
+          "actual": "None",
+          "passed": true
+        },
+        {
+          "helper": "depletion_time",
+          "inputs": "(1.0000000000000002, 1, 1)",
+          "expected": "None",
+          "actual": "None",
+          "passed": true
+        },
+        {
+          "helper": "depletion_time",
+          "inputs": "(1.7976931348623157e+308, -1.7976931348623157e+308, 5e-324)",
+          "expected": "1.2037680156540672e-305",
+          "actual": "1.2037680156540672e-305",
+          "passed": true
+        },
+        {
+          "helper": "depletion_time",
+          "inputs": "(1, -1.7976931348623157e+308, 5e-324)",
+          "expected": "8.089382757342194e-306",
+          "actual": "8.089382757342194e-306",
+          "passed": true
+        },
+        {
+          "helper": "depletion_time",
+          "inputs": "(5e-324, 0, 2)",
+          "expected": "'ValueError'",
+          "actual": "'ValueError'",
+          "passed": true
+        },
+        {
+          "helper": "depletion_time",
+          "inputs": "(1.7976931348623157e+308, 0, 5e-324)",
+          "expected": "'ValueError'",
+          "actual": "'ValueError'",
+          "passed": true
+        },
+        {
+          "helper": "depletion_time",
+          "inputs": "(1.7976931348623157e+308, 0, 1.7976931348623157e+308)",
+          "expected": "1.0",
+          "actual": "1.0",
+          "passed": true
+        },
+        {
+          "helper": "depletion_time",
+          "inputs": "(0, 1, 0)",
+          "expected": "0.0",
+          "actual": "0.0",
+          "passed": true
+        },
+        {
+          "helper": "depletion_time",
+          "inputs": "(1, -1, 0)",
+          "expected": "None",
+          "actual": "None",
+          "passed": true
+        },
+        {
+          "helper": "depletion_time",
+          "inputs": "(1000, 0.04, 100)",
+          "expected": "12.770640594149768",
+          "actual": "12.770640594149768",
+          "passed": true
+        },
+        {
+          "helper": "depletion_time",
+          "inputs": "(1000, -0.02, 50)",
+          "expected": "16.823611831060646",
+          "actual": "16.823611831060646",
+          "passed": true
+        },
+        {
+          "helper": "deposit_at",
+          "inputs": "(5e-324, 1000, 0, 0, 1)",
+          "expected": "9.733444573000164e+110",
+          "actual": "9.733444573000164e+110",
+          "passed": true
+        },
+        {
+          "helper": "deposit_at",
+          "inputs": "(1.7976931348623157e+308, -1000, 0, 0, 1)",
+          "expected": "9.125016462967946e-127",
+          "actual": "9.125016462967946e-127",
+          "passed": true
+        },
+        {
+          "helper": "deposit_at",
+          "inputs": "(0, 0, -1, 0, 1)",
+          "expected": "-1.0",
+          "actual": "-1.0",
+          "passed": true
+        },
+        {
+          "helper": "deposit_at",
+          "inputs": "(1.7976931348623157e+308, 0, -1.7976931348623157e+308, 0, 2)",
+          "expected": "0.0",
+          "actual": "0.0",
+          "passed": true
+        },
+        {
+          "helper": "deposit_at",
+          "inputs": "(1, 0, -2, 1, 2)",
+          "expected": "-1.0",
+          "actual": "-1.0",
+          "passed": true
+        },
+        {
+          "helper": "deposit_at",
+          "inputs": "(1000, 0.05, 200, 2, 5)",
+          "expected": "1516.3922652333981",
+          "actual": "1516.3922652333981",
+          "passed": true
+        },
+        {
+          "helper": "deposit_at",
+          "inputs": "(1000, 0.05, 500, 1, 5)",
+          "expected": "1894.7267957678264",
+          "actual": "1894.7267957678264",
+          "passed": true
+        },
+        {
+          "helper": "deposit_at",
+          "inputs": "(1000, 0.05, 500, 3, 5)",
+          "expected": "1836.6108757255654",
+          "actual": "1836.6108757255654",
+          "passed": true
+        },
+        {
+          "helper": "deposit_at",
+          "inputs": "(0, 1000, 5e-324, 0, 1)",
+          "expected": "9.733444573000164e+110",
+          "actual": "9.733444573000164e+110",
+          "passed": true
+        },
+        {
+          "helper": "deposit_at",
+          "inputs": "(1.7976931348623157e+308, -1000, 0, 1, 1)",
+          "expected": "9.125016462967946e-127",
+          "actual": "9.125016462967946e-127",
+          "passed": true
+        },
+        {
+          "helper": "deposit_at",
+          "inputs": "(1.7976931348623157e+308, 0, 1.7976931348623157e+308, 0, 1)",
+          "expected": "'ValueError'",
+          "actual": "'ValueError'",
+          "passed": true
+        },
+        {
+          "helper": "deposit_at",
+          "inputs": "(1, -1000, 0, 0.5, 1)",
+          "expected": "'ValueError'",
+          "actual": "'ValueError'",
+          "passed": true
+        },
+        {
+          "helper": "exact_account",
+          "inputs": "(1, 0, 0, -1)",
+          "expected": "'ValueError'",
+          "actual": "'ValueError'",
+          "passed": true
+        },
+        {
+          "helper": "depletion_time",
+          "inputs": "(-1, 0, 1)",
+          "expected": "'ValueError'",
+          "actual": "'ValueError'",
+          "passed": true
+        },
+        {
+          "helper": "depletion_time",
+          "inputs": "(1, 0, -1)",
+          "expected": "'ValueError'",
+          "actual": "'ValueError'",
+          "passed": true
+        },
+        {
+          "helper": "deposit_at",
+          "inputs": "(1, 0, 1, 2, 1)",
+          "expected": "'ValueError'",
+          "actual": "'ValueError'",
+          "passed": true
+        },
+        {
+          "helper": "exact_account",
+          "inputs": "(True, 0, 0, 0)",
+          "expected": "'TypeError'",
+          "actual": "'TypeError'",
+          "passed": true
+        },
+        {
+          "helper": "deposit_at",
+          "inputs": "(1, nan, 0, 0, 1)",
+          "expected": "'ValueError'",
+          "actual": "'ValueError'",
+          "passed": true
+        },
+        {
+          "helper": "assessment.exact_growth",
+          "expected": "1105.1709180756477",
+          "actual": "1105.1709180756477",
+          "passed": true
+        },
+        {
+          "helper": "assessment.contributions",
+          "expected": "2328.416548961019",
+          "actual": "2328.416548961019",
+          "passed": true
+        },
+        {
+          "helper": "assessment.deposit_at_year_two",
+          "expected": "1516.3922652333981",
+          "actual": "1516.3922652333981",
+          "passed": true
+        }
+      ]
+    },
+    "code/check_cumulative_step_range.py": {
+      "return_code": 0,
+      "output": [
+        {
+          "helper": "euler",
+          "inputs": "(2, 1e+308, 0, 1e-308, 1)",
+          "expected": "4.0",
+          "actual": "4.0",
+          "passed": true
+        },
+        {
+          "helper": "euler",
+          "inputs": "(0, 0, 1.7976931348623157e+308, 5e-324, 2)",
+          "expected": "8.881784197001251e-16",
+          "actual": "8.881784197001251e-16",
+          "passed": true
+        },
+        {
+          "helper": "euler",
+          "inputs": "(0, 0, 1.7976931348623157e+308, 1e-308, 1)",
+          "expected": "1.7976931348623155",
+          "actual": "1.7976931348623155",
+          "passed": true
+        },
+        {
+          "helper": "euler",
+          "inputs": "(1.7976931348623157e+308, 1.7976931348623157e+308, 0, 0, 2)",
+          "expected": "1.7976931348623157e+308",
+          "actual": "1.7976931348623157e+308",
+          "passed": true
+        },
+        {
+          "helper": "euler",
+          "inputs": "(1, 1.7976931348623157e+308, -1.7976931348623157e+308, 2, 3)",
+          "expected": "1.0",
+          "actual": "1.0",
+          "passed": true
+        },
+        {
+          "helper": "euler",
+          "inputs": "(5e-324, 0, 5e-324, 5e-324, 3)",
+          "expected": "5e-324",
+          "actual": "5e-324",
+          "passed": true
+        },
+        {
+          "helper": "euler",
+          "inputs": "(0, 0, 5e-324, 5e-324, 2)",
+          "expected": "'ValueError'",
+          "actual": "'ValueError'",
+          "passed": true
+        },
+        {
+          "helper": "euler",
+          "inputs": "(1, 0, -1, 1, 1)",
+          "expected": "0.0",
+          "actual": "0.0",
+          "passed": true
+        },
+        {
+          "helper": "euler",
+          "inputs": "(1000, 0.05, 0, 2, 10)",
+          "expected": "1104.6221254112045",
+          "actual": "1104.6221254112043",
+          "passed": true
+        },
+        {
+          "helper": "euler",
+          "inputs": "(1, 0, 0, 0, 0)",
+          "expected": "ValueError",
+          "actual": "'ValueError'",
+          "passed": true
+        },
+        {
+          "helper": "euler",
+          "inputs": "(1, 0, 0, -1, 1)",
+          "expected": "ValueError",
+          "actual": "'ValueError'",
+          "passed": true
+        },
+        {
+          "helper": "euler",
+          "inputs": "(True, 0, 0, 0, 1)",
+          "expected": "TypeError",
+          "actual": "'TypeError'",
+          "passed": true
+        },
+        {
+          "helper": "rk4",
+          "inputs": "(2, 1e+308, 0, 1e-308, 1)",
+          "expected": "5.416666666666666",
+          "actual": "5.416666666666666",
+          "passed": true
+        },
+        {
+          "helper": "rk4",
+          "inputs": "(0, 0, 1.7976931348623157e+308, 5e-324, 2)",
+          "expected": "8.881784197001251e-16",
+          "actual": "8.881784197001251e-16",
+          "passed": true
+        },
+        {
+          "helper": "rk4",
+          "inputs": "(0, 0, 1.7976931348623157e+308, 1e-308, 1)",
+          "expected": "1.7976931348623155",
+          "actual": "1.7976931348623155",
+          "passed": true
+        },
+        {
+          "helper": "rk4",
+          "inputs": "(1.7976931348623157e+308, 1.7976931348623157e+308, 0, 0, 2)",
+          "expected": "1.7976931348623157e+308",
+          "actual": "1.7976931348623157e+308",
+          "passed": true
+        },
+        {
+          "helper": "rk4",
+          "inputs": "(1, 1.7976931348623157e+308, -1.7976931348623157e+308, 2, 3)",
+          "expected": "1.0",
+          "actual": "1.0",
+          "passed": true
+        },
+        {
+          "helper": "rk4",
+          "inputs": "(5e-324, 0, 5e-324, 5e-324, 3)",
+          "expected": "5e-324",
+          "actual": "5e-324",
+          "passed": true
+        },
+        {
+          "helper": "rk4",
+          "inputs": "(0, 0, 5e-324, 5e-324, 2)",
+          "expected": "'ValueError'",
+          "actual": "'ValueError'",
+          "passed": true
+        },
+        {
+          "helper": "rk4",
+          "inputs": "(1, 0, -1, 1, 1)",
+          "expected": "0.0",
+          "actual": "0.0",
+          "passed": true
+        },
+        {
+          "helper": "rk4",
+          "inputs": "(1000, 0.05, 0, 2, 10)",
+          "expected": "1105.1709180665143",
+          "actual": "1105.1709180665139",
+          "passed": true
+        },
+        {
+          "helper": "rk4",
+          "inputs": "(1, 0, 0, 0, 0)",
+          "expected": "ValueError",
+          "actual": "'ValueError'",
+          "passed": true
+        },
+        {
+          "helper": "rk4",
+          "inputs": "(1, 0, 0, -1, 1)",
+          "expected": "ValueError",
+          "actual": "'ValueError'",
+          "passed": true
+        },
+        {
+          "helper": "rk4",
+          "inputs": "(True, 0, 0, 0, 1)",
+          "expected": "TypeError",
+          "actual": "'TypeError'",
+          "passed": true
+        },
+        {
+          "helper": "assessment.euler",
+          "steps": 10,
+          "expected": 1104.6221254112045,
+          "actual": 1104.6221254112043,
+          "passed": true
+        },
+        {
+          "helper": "assessment.rk4",
+          "steps": 10,
+          "expected": 1105.1709180665143,
+          "actual": 1105.1709180665139,
+          "passed": true
+        },
+        {
+          "helper": "assessment.euler",
+          "steps": 20,
+          "expected": 1104.8955771867309,
+          "actual": 1104.8955771867309,
+          "passed": true
+        },
+        {
+          "helper": "assessment.rk4",
+          "steps": 20,
+          "expected": 1105.1709180750745,
+          "actual": 1105.1709180750743,
+          "passed": true
+        },
+        {
+          "helper": "assessment.euler",
+          "steps": 40,
+          "expected": 1105.0330101290708,
+          "actual": 1105.0330101290704,
+          "passed": true
+        },
+        {
+          "helper": "assessment.rk4",
+          "steps": 40,
+          "expected": 1105.1709180756118,
+          "actual": 1105.1709180756118,
+          "passed": true
+        }
+      ]
+    },
+    "code/check_depletion_classification_range.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_end_period_exponent_range.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_equilibrium_transition_range.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_euler_analytical_boundaries.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_euler_range_grid.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_growth_balance_range.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_integrated_growth_range.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_introductory_range.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_jump_policy_crossing.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_linear_applied_range.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_logistic_range.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_logistic_trajectories.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_nonterminal_jump_policy.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_piecewise_continuity.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_project_depletion_range.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_project_event_order.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_project_transition_range.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_quadratic_growth_range.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_rate_conversion_range.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_rk4_account_reference.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_rk4_adaptive_clock.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_rk4_fixed_grid.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_rk4_range.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_standalone_depletion_boundary.py": {
+      "return_code": 0,
+      "output": "PASS"
+    },
+    "code/check_time_varying_forcing.py": {
+      "return_code": 0,
+      "output": "PASS"
+    }
+  },
+  "sha256": {
+    "19.10-exercises-and-applied-problems.md": "a8bb6fc57071b41c6cd8a2ae6852122f385f07ae0f5db6e6775e97127bdb7af5",
+    "code/check_account_step_range.py": "e131bad4cd4fb47ddadf2f1d76002f92e539b19a5f2e27db02106e9aee0eedaa",
+    "code/check_applied_target_and_timing.py": "223683595109be221aabeac7f3f82ed05f0f38240fee140e85687ff71032e2be",
+    "code/check_contribution_balance_range.py": "a62155052accc50a76086060eb1305ed372b76824069200901e6abc3946c659c",
+    "code/check_contribution_frequency.py": "559c0a4c97ccd24de070a9780b3389a87fb8d79cd876eacfee411268d3078efd",
+    "code/check_cumulative_account_range.py": "a343cf0482c86ff20094c2dd1f67c695e6a4b7cfc537178bda3e8850050bda94",
+    "code/check_cumulative_step_range.py": "680559322063c6b52373a25d929662bbd96bfce69a965413cab7df297fd113bd",
+    "code/check_depletion_classification_range.py": "9e4696b2612358d257fc8807db31099f23d447f09b7e77f08dcda9f169d3aaa6",
+    "code/check_end_period_exponent_range.py": "c4b3ffda1f1e342c6a3d31fe01053bad0200b2f60e1c4d46744132d9cd99a186",
+    "code/check_equilibrium_transition_range.py": "546f38f76d54baa2ddbe1c2db43d1539930a50dc315d4e8d85a2e4b562bcba36",
+    "code/check_euler_analytical_boundaries.py": "04490572c3028b466472729f849c942cc38c4858af4f33855f5f8a9744b57d24",
+    "code/check_euler_range_grid.py": "7eff6e864908e03c513022cbde044ac895960d366edd4210a8aac072abe91dc8",
+    "code/check_growth_balance_range.py": "b39462f87a8cb13a04533c7edbe5b99ede9df2ed8caa5f35b83d898f9f09a563",
+    "code/check_integrated_growth_range.py": "35e9951fe8013e1e194d4ba1407b872c75746e3e68af7f3a4f3a75c79b9af512",
+    "code/check_introductory_range.py": "41afe1fc9748075d433b4abcb5e3d21bdb28eb78369c9af33d9da9b2646c9b46",
+    "code/check_jump_policy_crossing.py": "d51cca88fe46ea25a3efb9ff7b1b27fb56f4aae61b058bf177be52a29d6b130d",
+    "code/check_linear_applied_range.py": "ae97b54d31bbbdde008ec2beb314a0f21997d4709d7eafac06191ecbe8ea1e78",
+    "code/check_logistic_range.py": "ad3edbc5ff478e73f0697bd8ab9c0a307d6dccf1fd8264c9e4b7405bc2cb5ea1",
+    "code/check_logistic_trajectories.py": "f67402a52062e0bd288c39cc06518a182b27bde15a8c7d4e24600c5184e42d85",
+    "code/check_nonterminal_jump_policy.py": "c7bd27cd33b4444010c94a4e628649cf7c7892aa03dbc39cbce1921b865e275f",
+    "code/check_piecewise_continuity.py": "e64483b95434d7a1252322950e7f6968b3f4a58558103784186534fcdfd207a0",
+    "code/check_project_depletion_range.py": "4f1500eeac9462e45e453dea654bd40d94c238010d4a285b54b2843791e005f4",
+    "code/check_project_event_order.py": "b22af291014704e0f99d9bdee8d518f677faf95e8a78aa5cbcf212099a6d10ba",
+    "code/check_project_transition_range.py": "d0b353a3f4ce523f11bd01b3dfae68faf4692cc6b2fe5ceb6c0f18903789f9cc",
+    "code/check_quadratic_growth_range.py": "6770ae96213dab121db9c6a872adb2bb15c22a60317d2115625425a6c2c30925",
+    "code/check_rate_conversion_range.py": "811062c7befc953ac7132fcfd848340c0a92a409df8470e1ffc0f5b65b30bd5a",
+    "code/check_rk4_account_reference.py": "9d5f237503485958be5f3cd841036e0b924df8820f40ba5f56e455aabcc55660",
+    "code/check_rk4_adaptive_clock.py": "08b43a466214e6a9ce2f25a1ee02862c3b1e0857f7395bdae76c5f67c6b2a96b",
+    "code/check_rk4_fixed_grid.py": "b7de33f5ede3bf2c1b934d7cd863336de5d9f7e12ce7bbcfa6dccbe7b6f56dad",
+    "code/check_rk4_range.py": "5c7975332bd23fbf4933db8d19957f1fb85e7ddd1c66b122564bdccd3abe24bc",
+    "code/check_section_19_01.py": "f692daf9870e1bc3bf544386c0c5f25aa80d30330e9f1205c3dfe8ef8e20cfa4",
+    "code/check_section_19_02.py": "4c420b7f079d74f99c4f0ea01d865663519a615d24b42c7f4af025483f5f8a1e",
+    "code/check_section_19_03.py": "a118094d8f4a833a141a96583da399b6ba109c3fc8bb40e43a09aef2f9b09b6c",
+    "code/check_section_19_04.py": "9e7ba0a0e724aa9ec3e01c5540726b801429babc5bcc56f1cf41613feb237458",
+    "code/check_section_19_05.py": "6ee00fb3764ec6006e9ec3d377537f453fd1db3aa711a3615c1b1ca27d5eb2d4",
+    "code/check_section_19_06.py": "9bf9f4c86242d505f30be40b4cbb546f2d18c6058622ce55406e0bb84453d242",
+    "code/check_section_19_07.py": "f30c1eac768c01089abf3b51d025fd4ec53f3b8cd8be1a84d348e381bf383c43",
+    "code/check_section_19_08.py": "30bd017fa8300c03ac9cb6a732b980385866b234136b295a99e67c0af6499a43",
+    "code/check_section_19_09.py": "d9aa15a11cf0b55ed9e7da63f9cf6a94704f6eb74aa0c65678cda1c3e8074b17",
+    "code/check_section_19_10.py": "b7f255c9b88a3fde13ad6a11d088eb49e0c42a07cd7684c157db1ec6ef9d6ff4",
+    "code/check_standalone_depletion_boundary.py": "43a5bfef3cc864c619b9137b8b4d936e2655b277973059ac5f379b111a1d7286",
+    "code/check_time_varying_forcing.py": "61ad0ee42ed02f7efbe3140db4be104354decc3250c5df20c49f632805cedd11",
+    "code/section_19_01.py": "03a8f8d5b16cbd02566336b9bd7bfba69122a7a4cf322494cd6cce3cf45d9181",
+    "code/section_19_02.py": "ebfd5fccf2a07c623a03ca33e8194d918851c35be2c4501e4b737efa6a99fc15",
+    "code/section_19_03.py": "314e901c94c498599e5eba42fb521a92185a91688cccb760456154af05c61c9d",
+    "code/section_19_04.py": "4d8d1e8e4eba6fab7b2a7f9cf2f0951cee4b6f33dc610f38966ed683299212f7",
+    "code/section_19_05.py": "17462048e8eb41c7492d172315b1a076cf5671b41340d56e938e98d031aaa39c",
+    "code/section_19_06.py": "59aa9ca6ff6964a28152b89a0d35c66dc5e5bfbf8151cbf4438cd0ef08c64dbb",
+    "code/section_19_07.py": "4eaaa0c4c9c96ce03a57424d63e2fc2d83a18375a9f18c3e8eed08d1f245d417",
+    "code/section_19_08.py": "c131162d52e16eba5650bb79925cd9b2c247f649c9910e16921d9fc9f836f24f",
+    "code/section_19_09.py": "5857464fcfae1627a56c5197fe9592a60e0142d2aff6695e19037579ec5516eb",
+    "code/section_19_10.py": "a8b8e2280d749937cea0138459cd6d93d473147b3c5a2712c68a4824b18761d5"
+  }
+}

@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>8.9 — Chapter Project: Analytic and Numerical Derivative Comparator · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 08</a><a href="8.08-numerical-derivatives-and-step-selection.html" rel="prev">← 8.8</a><a href="8.10-exercises-and-applied-problems.html" rel="next">8.10 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#project-mission">Project mission</a><a href="#1-requirements">1. Requirements</a><a href="#2-mathematical-methods">2. Mathematical methods</a><a href="#3-financial-model-a-continuous-accumulation">3. Financial model A: continuous accumulation</a><a href="#4-financial-model-b-discounted-cash-flow">4. Financial model B: discounted cash flow</a><a href="#5-financial-model-c-quadratic-profit">5. Financial model C: quadratic profit</a><a href="#6-financial-model-d-smooth-ratio">6. Financial model D: smooth ratio</a><a href="#7-step-size-experiment">7. Step-size experiment</a><a href="#8-failure-modes-and-safeguards">8. Failure modes and safeguards</a><a href="#9-implementation-and-usage">9. Implementation and usage</a><a href="#10-project-tasks">10. Project tasks</a><a href="#11-acceptance-criteria">11. Acceptance criteria</a><a href="#references">References</a><a href="#comparator-audit-follow-up">Comparator audit follow-up</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 08   /   Section 8.9</div><h1 id="89--chapter-project-analytic-and-numerical-derivative-comparator">8.9 — Chapter Project: Analytic and Numerical Derivative Comparator</h1>
+<p><strong>Status:</strong> Draft — Linux examples checked. Independent mathematics, code and editorial review pending.</p>
+<p><a href="index.html">Chapter 08 index</a> · <a href="8.08-numerical-derivatives-and-step-selection.html">Previous section</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<h2 id="project-mission">Project mission</h2>
+<p>Build a standard-library Python tool that compares analytically derived first and second derivatives with forward, backward, centered, and Richardson-extrapolated finite differences. Apply the tool to financial functions, study step-size sensitivity, and produce an auditable acceptance report.</p>
+<p>This project integrates Sections 8.1–8.8. Its objective is <strong>verification</strong>, not to replace analytic mathematics or assert that numerical agreement proves differentiability.</p>
+<h2 id="1-requirements">1. Requirements</h2>
+<p>The comparator must:</p>
+<ol type="1">
+<li>Accept a callable function, its analytic first derivative, and optionally its analytic second derivative.</li>
+<li>Validate numeric inputs and positive finite step sizes.</li>
+<li>Evaluate forward, backward, centered, and Richardson first derivatives.</li>
+<li>Evaluate the centered second derivative when an analytic second derivative is supplied.</li>
+<li>Report signed and absolute error for each approximation.</li>
+<li>Support a configurable absolute/relative tolerance gate and a step-size ladder.</li>
+<li>Handle invalid domains, singularities, nonfinite values, and non-differentiable points explicitly.</li>
+<li>Include financial test cases: continuous-compounding accumulation, discounted cash flow, quadratic profit, and a smooth positive ratio.</li>
+<li>Use only the Python standard library.</li>
+<li>Keep test evidence distinct from manuscript publication status.</li>
+</ol>
+<h2 id="2-mathematical-methods">2. Mathematical methods</h2>
+<p>For smooth <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h&gt;0</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>D</mi><mi>h</mi><mo>+</mo></msubsup><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>h</mi></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mi>D</mi><mi>h</mi><mo>−</mo></msubsup><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>h</mi></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
+D_h^+f(x)=\frac{f(x+h)-f(x)}h,\qquad
+D_h^-f(x)=\frac{f(x)-f(x-h)}h,
+</annotation></semantics></math></span></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>D</mi><mi>h</mi><mn>0</mn></msubsup><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>2</mn><mi>h</mi></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mi>D</mi><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>2</mn><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><msup><mi>h</mi><mn>2</mn></msup></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+D_h^0f(x)=\frac{f(x+h)-f(x-h)}{2h},
+\qquad
+D_h^{(2)}f(x)=\frac{f(x+h)-2f(x)+f(x-h)}{h^2}.
+</annotation></semantics></math></span></p>
+<p>Richardson extrapolation cancels the leading <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>h</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(h^2)</annotation></semantics></math></span> truncation term of the centered first derivative:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>D</mi><mi>h</mi><mi>R</mi></msubsup><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mn>4</mn><msubsup><mi>D</mi><mrow><mi>h</mi><mi>/</mi><mn>2</mn></mrow><mn>0</mn></msubsup><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msubsup><mi>D</mi><mi>h</mi><mn>0</mn></msubsup><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mn>3</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+D_h^R f(x)=\frac{4D_{h/2}^0f(x)-D_h^0f(x)}3.
+</annotation></semantics></math></span></p>
+<p>For representable steps near the smallest positive float, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">l</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>h</mi><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">k=\mathrm{fl}(h/2)</annotation></semantics></math></span> may be positive yet differ from the exact half. For two distinct positive steps <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>&lt;</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">k&lt;h</annotation></semantics></math></span>, set <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>h</mi><mi>/</mi><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">w=(h/k)^2</annotation></semantics></math></span>. Then <span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>D</mi><mi>R</mi></msup><mo>=</mo><mfrac><mrow><mi>w</mi><msubsup><mi>D</mi><mi>k</mi><mn>0</mn></msubsup><mo>−</mo><msubsup><mi>D</mi><mi>h</mi><mn>0</mn></msubsup></mrow><mrow><mi>w</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+D^R=\frac{wD_k^0-D_h^0}{w-1}.
+</annotation></semantics></math></span> The leading term cancels because <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><msup><mi>k</mi><mn>2</mn></msup><mo>=</mo><msup><mi>h</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">wk^2=h^2</annotation></semantics></math></span>. The lab uses the actual step <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span> in the fine denominator and this weight, which reduces to 4 for an exact half. Rounding the sample locations can still distort the grid.</p>
+<p>For each first-derivative method <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span>, define</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mi>m</mi></msub><mo>=</mo><msub><mover><mrow><mi>f</mi><mi>′</mi></mrow><mo accent="true">̂</mo></mover><mi>m</mi></msub><mo>−</mo><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>E</mi><mi>m</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>e</mi><mi>m</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+e_m=\widehat{f&#39;}_m-f&#39;(x),\qquad E_m=|e_m|.
+</annotation></semantics></math></span></p>
+<p>A method passes its numerical gate if</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><msub><mover><mrow><mi>f</mi><mi>′</mi></mrow><mo accent="true">̂</mo></mover><mi>m</mi></msub><mo>−</mo><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><msub><mi>a</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>+</mo><msub><mi>r</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">|</mo><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+|\widehat{f&#39;}_m-f&#39;(x)|\le a_{\mathrm{tol}}+
+r_{\mathrm{tol}}|f&#39;(x)|.
+</annotation></semantics></math></span></p>
+<p>For the second difference, replace both first derivatives in these definitions by the corresponding second derivatives. The absolute tolerance has the units of the derivative being checked. The project uses the same numeric defaults for demonstration. Set separate tolerances when the two orders require different accuracy. A passing estimate alone cannot establish the analytic formula.</p>
+<h2 id="3-financial-model-a-continuous-accumulation">3. Financial model A: continuous accumulation</h2>
+<p>For principal <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P&gt;0</annotation></semantics></math></span>, annual continuous rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>, and time <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t\ge0</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>P</mi><msup><mi>e</mi><mrow><mi>r</mi><mi>t</mi></mrow></msup><mo>,</mo><mspace width="1.0em"></mspace><mi>A</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>r</mi><mi>A</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>A</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>r</mi><mn>2</mn></msup><mi>A</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A(t)=Pe^{rt},\quad A&#39;(t)=rA(t),\quad A&#39;&#39;(t)=r^2A(t).
+</annotation></semantics></math></span></p>
+<p>Use <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">P=1000</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.04</mn></mrow><annotation encoding="application/x-tex">r=0.04</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">t=5</annotation></semantics></math></span>. The model tests smooth exponential growth and both derivative orders. The variable being differentiated is <strong>time</strong>, measured in years. The Python callback extends the exponential to negative time. To stay inside this financial model, require <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≥</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">t\ge h</annotation></semantics></math></span> before a centered comparison. At time zero, use the forward method from Section 8.8 separately.</p>
+<h2 id="4-financial-model-b-discounted-cash-flow">4. Financial model B: discounted cash flow</h2>
+<p>For cash flow <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">C&gt;0</annotation></semantics></math></span>, fixed horizon <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t&gt;0</annotation></semantics></math></span>, and variable continuously compounded rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>C</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup><mo>,</mo><mspace width="1.0em"></mspace><mi>V</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mi>t</mi><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>V</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>t</mi><mn>2</mn></msup><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+V(r)=Ce^{-rt},\quad V&#39;(r)=-tV(r),\quad V&#39;&#39;(r)=t^2V(r).
+</annotation></semantics></math></span></p>
+<p>Use <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>5000</mn></mrow><annotation encoding="application/x-tex">C=5000</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">t=4</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.03</mn></mrow><annotation encoding="application/x-tex">r=0.03</annotation></semantics></math></span>. The differentiated variable is the <strong>decimal interest rate</strong>. A perturbation <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>0.0001</mn></mrow><annotation encoding="application/x-tex">h=0.0001</annotation></semantics></math></span> is one basis point; do not confuse it with one percentage point.</p>
+<h2 id="5-financial-model-c-quadratic-profit">5. Financial model C: quadratic profit</h2>
+<p>For continuous quantity <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>q</mi><mo>≤</mo><mn>500</mn></mrow><annotation encoding="application/x-tex">0\le q\le500</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>1000</mn><mo>+</mo><mn>80</mn><mi>q</mi><mo>−</mo><mn>0.25</mn><msup><mi>q</mi><mn>2</mn></msup><mo>,</mo><mspace width="1.0em"></mspace><mi>Π</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>80</mn><mo>−</mo><mn>0.5</mn><mi>q</mi><mo>,</mo><mspace width="1.0em"></mspace><mi>Π</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>0.5</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Pi(q)=-1000+80q-0.25q^2,
+\quad \Pi&#39;(q)=80-0.5q,
+\quad \Pi&#39;&#39;(q)=-0.5.
+</annotation></semantics></math></span></p>
+<p>Use <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">q=100</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>160</mn></mrow><annotation encoding="application/x-tex">q=160</annotation></semantics></math></span>. At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>160</mn></mrow><annotation encoding="application/x-tex">q=160</annotation></semantics></math></span>, the first derivative is zero, so a <strong>relative-only</strong> error test would be meaningless. The acceptance gate must include an absolute tolerance.</p>
+<p>For quadratic functions, the centered first and second differences are algebraically exact in real arithmetic. Floating-point roundoff can still affect their computed values.</p>
+<h2 id="6-financial-model-d-smooth-ratio">6. Financial model D: smooth ratio</h2>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x&gt;0</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mn>100</mn><mo>+</mo><mn>8</mn><mi>x</mi></mrow><mrow><mn>50</mn><mo>+</mo><mn>3</mn><mi>x</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+Q(x)=\frac{100+8x}{50+3x}.
+</annotation></semantics></math></span></p>
+<p>The first and second derivatives are</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>100</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>50</mn><mo>+</mo><mn>3</mn><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>Q</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mfrac><mn>600</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>50</mn><mo>+</mo><mn>3</mn><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>3</mn></msup></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+Q&#39;(x)=\frac{100}{(50+3x)^2},
+\qquad
+Q&#39;&#39;(x)=-\frac{600}{(50+3x)^3}.
+</annotation></semantics></math></span></p>
+<p>Treat <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span> as elapsed time in model time units. Use <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x=2</annotation></semantics></math></span> and test the function's domain. This model checks quotient-rule formulas and a nonconstant second derivative.</p>
+<h2 id="7-step-size-experiment">7. Step-size experiment</h2>
+<p>For each model, run a ladder such as</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>2</mn></mrow></msup><mo>,</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup><mo>,</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup><mo>,</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup><mo>,</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+h\in\{10^{-2},10^{-3},10^{-4},10^{-5},10^{-6}\}
+</annotation></semantics></math></span></p>
+<p>in the units of the differentiated variable. Record method, step size, approximation, analytic reference, signed error, absolute error, and pass/fail result.</p>
+<h3 id="measured-results">Measured results</h3>
+<p>The <a href="validation/section-8.09.json">Linux run</a> used <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>=</mo><msub><mi>r</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">a_{\mathrm{tol}}=r_{\mathrm{tol}}=10^{-5}</annotation></semantics></math></span>. The table rounds values for display. The gate uses the full reported values.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Model and input</th>
+<th scope="col" style="text-align: right;">Step</th>
+<th scope="col">Method</th>
+<th scope="col" style="text-align: right;">Estimate</th>
+<th scope="col" style="text-align: right;">Analytic</th>
+<th scope="col" style="text-align: right;">Signed error</th>
+<th scope="col" style="text-align: right;">Absolute error</th>
+<th scope="col">Gate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Accumulation, year 5</td>
+<td style="text-align: right;">0.001</td>
+<td>Centered first</td>
+<td style="text-align: right;">48.8561103394</td>
+<td style="text-align: right;">48.8561103264</td>
+<td style="text-align: right;">+1.304e−8</td>
+<td style="text-align: right;">1.304e−8</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td>Discounted payment, rate 0.03</td>
+<td style="text-align: right;">0.0001</td>
+<td>Richardson</td>
+<td style="text-align: right;">−17738.4087343459</td>
+<td style="text-align: right;">−17738.4087343432</td>
+<td style="text-align: right;">−2.739e−9</td>
+<td style="text-align: right;">2.739e−9</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td>Profit, 100 units</td>
+<td style="text-align: right;">0.001</td>
+<td>Centered first</td>
+<td style="text-align: right;">30.0000000002</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">+2.001e−10</td>
+<td style="text-align: right;">2.001e−10</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td>Profit, 160 units</td>
+<td style="text-align: right;">0.000001</td>
+<td>Centered second</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">−0.5</td>
+<td style="text-align: right;">+0.5</td>
+<td style="text-align: right;">0.5</td>
+<td>Fail</td>
+</tr>
+</tbody>
+</table></div>
+<p>Of 25 comparisons per method, 14 forward, 14 backward, 24 centered first, 25 Richardson and 15 centered second estimates met the tolerances. For discounted cash flow at a one-basis-point step, Richardson reduced the centered first derivative’s absolute error from about <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4.73</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">4.73\times10^{-4}</annotation></semantics></math></span> to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.74</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>9</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2.74\times10^{-9}</annotation></semantics></math></span>. For profit at 160, the curvature estimate at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>0.001</mn></mrow><annotation encoding="application/x-tex">h=0.001</annotation></semantics></math></span> was approximately <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.5000001693</mn></mrow><annotation encoding="application/x-tex">-0.5000001693</annotation></semantics></math></span>. At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><annotation encoding="application/x-tex">10^{-6}</annotation></semantics></math></span>, the change of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>h</mi><mn>2</mn></msup><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">h^2/4</annotation></semantics></math></span> from the maximum was so small that both sampled profits rounded to 5,400. The second difference then returned zero. Compare several steps before drawing a conclusion.</p>
+<h2 id="8-failure-modes-and-safeguards">8. Failure modes and safeguards</h2>
+<ul>
+<li><strong>Domain boundary:</strong> A centered stencil may cross into an invalid region. Report a domain error instead of silently changing the method.</li>
+<li><strong>Nondifferentiability:</strong> At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x=0</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>x</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">f(x)=|x|</annotation></semantics></math></span> has no two-sided derivative, although its centered difference is zero. Do not declare a derivative from that output.</li>
+<li><strong>Cancellation:</strong> Very small <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></span> can make <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(x+h)-f(x-h)</annotation></semantics></math></span> inaccurate.</li>
+<li><strong>Noisy models:</strong> Simulation noise can dominate the derivative; use paired randomness or alternative estimators where appropriate.</li>
+<li><strong>Wrong reference formula:</strong> A numerical match at a single point is insufficient. Validate analytic derivatives independently over multiple points.</li>
+<li><strong>Unit confusion:</strong> Report the variable and its units alongside each sensitivity.</li>
+<li><strong>Tolerance gaming:</strong> Do not loosen tolerances merely to force a passing result. Investigate failures and document accepted numerical limits.</li>
+</ul>
+<h2 id="9-implementation-and-usage">9. Implementation and usage</h2>
+<p>The <a href="code/section_8_09.py">project lab</a> provides:</p>
+<ul>
+<li>A reusable <code>compare_derivatives</code> function returning structured results.</li>
+<li>A <code>step_ladder</code> function for repeated comparisons.</li>
+<li>Four finance-oriented reference models.</li>
+<li>A readable console demonstration and JSON-compatible output data.</li>
+</ul>
+<p>The <a href="code/check_section_8_09.py">independent reference checks</a> verify known values, expected derivative signs, tolerance gates, invalid inputs, and the exact behavior of a quadratic.</p>
+<p>From <code>chapter-08/code</code> run:</p>
+<pre class="bash"><code>python section_8_09.py
+python check_section_8_09.py</code></pre>
+<p>Run <code>python section_8_09.py --full</code> for the five-step experiment at all five model points. The default demonstration retains four steps through <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup><annotation encoding="application/x-tex">10^{-5}</annotation></semantics></math></span> and uses only the stationary profit point. Keep the Section 8.1 helper alongside the lab. No external packages are required. The comparator does not automatically detect kinks. Inspect the two one-sided results and check the model domain yourself.</p>
+<h2 id="10-project-tasks">10. Project tasks</h2>
+<p><strong>Task 1.</strong> Derive both analytic derivatives for all four models before running code.</p>
+<p><strong>Task 2.</strong> Implement and inspect each finite-difference stencil.</p>
+<p><strong>Task 3.</strong> Run a step ladder for every model and compare the error trends.</p>
+<p><strong>Task 4.</strong> Check the profit stationary point <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>160</mn></mrow><annotation encoding="application/x-tex">q=160</annotation></semantics></math></span>, including absolute tolerance.</p>
+<p><strong>Task 5.</strong> Attempt an invalid domain point and confirm the tool reports an error.</p>
+<p><strong>Task 6.</strong> Test <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><mi>x</mi><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|x|</annotation></semantics></math></span> at zero and explain why its centered difference is misleading.</p>
+<p><strong>Task 7.</strong> Compare Richardson extrapolation with the ordinary centered derivative over a suitable smooth test function.</p>
+<p><strong>Task 8.</strong> Produce an evidence record with Python version, commands, test outputs, and any exceptions.</p>
+<p><strong>Task 9.</strong> Explain why a one-basis-point rate shock equals <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.0001</mn><annotation encoding="application/x-tex">0.0001</annotation></semantics></math></span> in decimal-rate units.</p>
+<p><strong>Task 10.</strong> Write a short engineering conclusion stating which approximations were reliable and where they failed.</p>
+<h3 id="expected-conclusions">Expected conclusions</h3>
+<ol type="1">
+<li>Analytic references are derived independently of the numerical comparator.</li>
+<li>First-order one-sided errors generally decrease linearly with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></span> before roundoff dominates.</li>
+<li>Centered first differences generally converge quadratically for smooth functions.</li>
+<li>Richardson extrapolation can reduce truncation error but may amplify noise.</li>
+<li>Second derivatives are more sensitive to cancellation than first derivatives.</li>
+<li>At stationary points, absolute tolerance is essential.</li>
+<li>Domain checks and branch consistency are part of numerical correctness.</li>
+<li>Runtime results must be preserved as evidence, not inferred from code publication.</li>
+</ol>
+<h2 id="11-acceptance-criteria">11. Acceptance criteria</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Complete project specification and four finance models</span></li>
+<li><span><strong>Checked</strong> · Reusable Python comparator and step-ladder implementation supplied</span></li>
+<li><span><strong>Checked</strong> · Independent reference-check script supplied</span></li>
+<li><span><strong>Checked</strong> · Domain, units, and tolerance safeguards described</span></li>
+<li><span><strong>Checked</strong> · Ten project tasks and expected conclusions supplied</span></li>
+<li><span><strong>Checked</strong> · Linux runtime execution evidence recorded</span></li>
+<li><span><strong>Unchecked</strong> · Independent code, mathematics, and editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next:</strong> <a href="8.10-exercises-and-applied-problems.html">Section 8.10 — Exercises and Applied Problems</a>.</p>
+<h2 id="references">References</h2>
+<p>Driscoll and Braun, <em>Fundamentals of Numerical Computation</em>, <a href="https://fncbook.com/finitediffs/">§5.4, Finite differences</a> and <a href="https://fncbook.com/fd-converge/">§5.5, Convergence of finite differences</a>.</p>
+<h2 id="comparator-audit-follow-up">Comparator audit follow-up</h2>
+<p>Each report retains <code>abs_tol</code>, <code>rel_tol</code> and the asymmetric sum-rule description. Signed error means numerical estimate minus supplied analytic derivative; absolute error is its magnitude. Selected dyadic polynomial examples check both error fields and inclusive acceptance boundaries, including zero analytic references and deliberately incorrect reference callbacks.</p>
+<p>Finite callback outputs do not guarantee finite numerical stencils or error differences. The comparator now validates every returned estimate and signed error, raising <code>ValueError</code> if these calculations become nonfinite. This prevents an infinite error from passing against an overflowed threshold. Ordinary cancellation, underflow and wrong-but-plausible supplied references remain possible; passing a comparator is not a proof of differentiability or reference correctness.</p>
+<h3 id="comparator-report-arithmetic-and-tolerance-convention-v-139">Comparator report arithmetic and tolerance convention (V-139)</h3>
+<p>The comparator forms complete quotients from the binary values actually returned by its callbacks; Richardson combines unrounded coarse and fine quotients before final reporting. Finite callback values alone do not guarantee finite report estimates or error fields. Existing finite 2h and requested-second finite/nonzero h² preflight gates remain, along with full/half distinct perturbations. Callback order and original exceptions are preserved.</p>
+<p>Pass flags compare the finite reported error against the exact threshold abs_tol+rel_tol*abs(analytic) for the represented report/control values. This avoids rounding a subnormal threshold upward into a false pass. A pass still depends on the supplied analytic callback and selected tolerance; it is not independent derivative acceptance. <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-08-comparator-followup.md">Initial failures, range identities, exact threshold references and callback contracts</a> retain the scoped evidence. The next notes describe model domains and resource limits. Independent review remains open.</p>
+<h3 id="model-factories-use-complete-represented-input-expressions-v-141">Model factories use complete represented-input expressions (V-141)</h3>
+<p>The four factories validate finite int/float arguments, excluding bool and text; profit keeps 0–500 and ratio requires positive x. Accumulation time and discount rate remain signed mathematical inputs. Financial exponential values and derivatives are reported as complete coefficient-times-exponential expressions, using the Section 8.1 scaled helper; derivatives do not require an individually reportable price. Profit and ratio use complete represented-input polynomial/rational expressions before final binary reporting. True final overflow raises ValueError; final underflow may be signed zero. These are explicit numerical/input conventions, not market-validity guarantees.</p>
+<p><a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-08-factory-followup.md">Independent high-precision references, initial mismatches and report/facade controls</a> retain the scoped evidence. The default JSON demo has 16 reports, but step_ladder imposes no input-length or arbitrary callback-cost limit; callers must bound iterable length, work and output memory. The checker verifies a JSON round trip. Arbitrary resource bounds and independent acceptance remain open.</p>
+<h3 id="step-ladder-consumption-and-late-failure-v-143">Step-ladder consumption and late failure (V-143)</h3>
+<p>step_ladder evaluates supplied steps in order, retains duplicate steps and returns a list only after all reports succeed. A late invalid step, callback error or iterator error returns no partial list, but earlier callbacks have already run and iterator entries may have been consumed. There is no rollback. An empty iterable returns [] without validating a per-step comparison.</p>
+<p>Callers must bound iterable length, callback work and output memory; for example, a finite islice prefix limits consumption but is not a source-enforced resource cap. <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-08-ladder-followup.md">Exact polynomial report rows, late-error traces and a measured two-report budget</a> record the selected evidence. These controls do not establish arbitrary-provider cost, timeout/cancellation or independent acceptance guarantees.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 08</a><a href="8.08-numerical-derivatives-and-step-selection.html" rel="prev">← 8.8</a><a href="8.10-exercises-and-applied-problems.html" rel="next">8.10 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

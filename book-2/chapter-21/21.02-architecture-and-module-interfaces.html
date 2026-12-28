@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>21.2 — Architecture and Module Interfaces · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 21</a><a href="21.01-capstone-requirements-and-assumptions.html" rel="prev">← 21.1</a><a href="21.03-cash-flow-and-rate-module.html" rel="next">21.3 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#learning-objectives">Learning objectives</a><a href="#1-architecture-and-purpose">1. Architecture and purpose</a><a href="#2-proposed-modules">2. Proposed modules</a><a href="#3-dependency-direction">3. Dependency direction</a><a href="#4-cash-flow-interface">4. Cash-flow interface</a><a href="#5-sensitivity-interface">5. Sensitivity interface</a><a href="#6-linear-algebra-and-optimization-interfaces">6. Linear algebra and optimization interfaces</a><a href="#7-continuous-time-interface">7. Continuous-time interface</a><a href="#8-error-and-evidence-contracts">8. Error and evidence contracts</a><a href="#9-twenty-worked-exercises">9. Twenty worked exercises</a><a href="#10-twelve-step-lab">10. Twelve-step lab</a><a href="#11-applied-problems">11. Applied problems</a><a href="#completion-checklist">Completion checklist</a><a href="#references">References</a><a href="#implemented-teaching-entry-points">Implemented teaching entry points</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 21   /   Section 21.2</div><h1 id="212--architecture-and-module-interfaces">21.2 — Architecture and Module Interfaces</h1>
+<p><strong>Draft.</strong> <a href="validation/section-21.02.json">Linux interface checks recorded</a>. Windows testing, independent review and approval remain pending.</p>
+<p><a href="index.html">Chapter 21</a> · <a href="21.01-capstone-requirements-and-assumptions.html">Previous: Capstone Requirements and Assumptions</a></p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Design cohesive modules with explicit contracts, describe dependency direction, define input and output semantics, separate calculation from reporting, and connect interface requirements to validation evidence.</p>
+<h2 id="1-architecture-and-purpose">1. Architecture and purpose</h2>
+<p>The capstone is an educational deterministic financial mathematics toolkit. Its architecture organizes related calculations into modules with explicit assumptions. An interface describes what a caller may supply, what is returned, and how errors are reported. An architecture diagram is a plan, not proof that every component exists or works.</p>
+<h2 id="2-proposed-modules">2. Proposed modules</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Module</th>
+<th scope="col">Responsibility</th>
+<th scope="col">Illustrative output</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cash flow and rates</td>
+<td>Discount and aggregate paired cash flows</td>
+<td>Value in one currency</td>
+</tr>
+<tr class="even">
+<td>Sensitivity</td>
+<td>Analytic and numerical derivatives</td>
+<td>Derivative with units and step diagnostics</td>
+</tr>
+<tr class="odd">
+<td>Linear algebra</td>
+<td>Linear systems and replication</td>
+<td>Solution, residual and conditioning information</td>
+</tr>
+<tr class="even">
+<td>Optimization</td>
+<td>Constrained allocation</td>
+<td>Candidate, feasibility and solver diagnostics</td>
+</tr>
+<tr class="odd">
+<td>Continuous time</td>
+<td>Account transitions and scenarios</td>
+<td>State trajectory and event information</td>
+</tr>
+<tr class="even">
+<td>Evidence and reporting</td>
+<td>Record assumptions, results and validation status</td>
+<td>Structured scenario report</td>
+</tr>
+</tbody>
+</table></div>
+<p>Modules exchange explicit values and metadata. A reporting layer consumes results; calculations should not require a report writer, network connection, or user interface. The precise package layout is a proposal to be refined in later sections. The current replication lab returns a normalized determinant screen and residual without a rank or condition-number estimate. The two-weight allocation is analytic and reports feasibility without iterative termination data. The continuous account returns an unconstrained ending balance without a trajectory or event policy. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-21-capstone-requirements-evidence-map.md">requirements-to-evidence map</a> for implemented and open scope.</p>
+<h2 id="3-dependency-direction">3. Dependency direction</h2>
+<p>Model functions should depend on small, documented numerical primitives rather than a scenario report. A scenario layer orchestrates model calculations and passes results to reporting. Checks exercise contracts independently and use analytic reference values where possible.</p>
+<p>Avoid circular dependencies: if a cash-flow module imports reporting while reporting imports cash flow, neither has a clear responsibility. Shared definitions can be placed in a small contracts module when they are truly common.</p>
+<p>In this implementation, Section 21.9 combines orchestration and reporting. Each arrow below means “imports from”. The requirements catalog, interface catalog and test plan remain separate.</p>
+<figure><figcaption>21.9 Scenario report draws on five modules</figcaption><ul><li><span aria-hidden="true">→</span> <a href="21.03-cash-flow-and-rate-module.html">21.3 Cash flows</a></li><li><span aria-hidden="true">→</span> <a href="21.04-sensitivity-and-approximation-module.html">21.4 Sensitivity</a></li><li><span aria-hidden="true">→</span> <a href="21.05-linear-algebra-and-replication-module.html">21.5 Replication</a></li><li><span aria-hidden="true">→</span> <a href="21.06-optimization-and-feasibility-module.html">21.6 Allocation</a></li><li><span aria-hidden="true">→</span> <a href="21.07-continuous-time-module-and-scenario-report.html">21.7 Account</a></li></ul></figure><details><summary>Diagram source</summary><pre class="mermaid"><code>flowchart TD
+    R[&quot;21.9 Scenario report&quot;] --&gt; C[&quot;21.3 Cash flows&quot;]
+    R --&gt; S[&quot;21.4 Sensitivity&quot;]
+    R --&gt; L[&quot;21.5 Replication&quot;]
+    R --&gt; O[&quot;21.6 Allocation&quot;]
+    R --&gt; A[&quot;21.7 Account&quot;]</code></pre></details>
+<p>The five model modules have no direct imports from the report. The <a href="validation/section-21.02.json">recorded import inventory</a> covers ordinary Python import statements in the nine section modules.</p>
+<h2 id="4-cash-flow-interface">4. Cash-flow interface</h2>
+<p>For signed cash flows <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>i</mi></msub><annotation encoding="application/x-tex">C_i</annotation></semantics></math></span> and nonnegative times <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>i</mi></msub><annotation encoding="application/x-tex">t_i</annotation></semantics></math></span> in years under constant continuous annual rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+V=\sum_i C_i e^{-rt_i}.
+</annotation></semantics></math></span></p>
+<p>An illustrative contract accepts a finite sequence of paired amounts and times plus a finite rate. The output is a value in the same currency. Negative amounts and rates are allowed; negative times and non-finite inputs are rejected. The empty sum is zero. The implementation must report numerical overflow and document potential underflow.</p>
+<p>The actual present_value function requires three arguments in order, flows, rate and convention. Use “continuous” for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> above or “effective_annual” for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">i&gt;-1</annotation></semantics></math></span> and factors <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mi>t</mi></mrow></msup><annotation encoding="application/x-tex">(1+i)^{-t}</annotation></semantics></math></span>. The equivalent continuous rate is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\log(1+i)</annotation></semantics></math></span>. A missing convention raises TypeError. An unsupported one raises ValueError even for an empty portfolio.</p>
+<p>A scalar output is adequate for a simple calculation, but a scenario report should also identify the convention, units and assumptions. Avoid returning a bare value when callers need those details to interpret it.</p>
+<h2 id="5-sensitivity-interface">5. Sensitivity interface</h2>
+<p>For one cash flow, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mi>F</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">P=Fe^{-rT}</annotation></semantics></math></span>, so</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi>P</mi></mrow><mrow><mi>∂</mi><mi>r</mi></mrow></mfrac><mo>=</mo><mi>−</mi><mi>T</mi><mi>F</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>T</mi></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{\partial P}{\partial r}=-TF e^{-rT}.
+</annotation></semantics></math></span></p>
+<p>If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> is expressed as a decimal annual rate, the derivative is currency units per unit change in that rate. For a one-basis-point change, the first-order approximation multiplies the derivative by <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.0001</mn><annotation encoding="application/x-tex">0.0001</annotation></semantics></math></span>; this approximation is not an exact revaluation.</p>
+<p>A numerical derivative interface must specify its scheme, step, input domain and diagnostic behavior. Central differences require admissible inputs on both sides. Compare against an independent analytic derivative and document tolerance.</p>
+<p>The derivatives function returns the first and second derivatives in that order. The second is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>T</mi><mn>2</mn></msup><mi>F</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">T^2Fe^{-rT}</annotation></semantics></math></span> in currency per squared decimal-rate unit. The central_difference function returns only the first-derivative estimate. It rejects a nonpositive step or a step that fails to produce two finite perturbations distinct from the original rate.</p>
+<h2 id="6-linear-algebra-and-optimization-interfaces">6. Linear algebra and optimization interfaces</h2>
+<p>A linear solver must state matrix and vector shapes, units, supported rank conditions, numerical method and failure behavior. A residual <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi><mo>−</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">Ax-b</annotation></semantics></math></span> is useful evidence; a small residual alone does not guarantee a small solution error for an ill-conditioned matrix.</p>
+<p>An optimizer should report candidate weights, objective value, termination status, feasibility violations and tolerances. For the analytic two-weight implementation, there is no iterative termination status. Check the reported residuals and compare the objective with an independent optimum. State short-sale, leverage and full-investment constraints explicitly.</p>
+<p>The two-by-two implementation uses the signed screen <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>det</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><msup><mi>s</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\det(A)/s^2</annotation></semantics></math></span>, where <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><msub><mo>max</mo><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>A</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">s=\max_{ij}|A_{ij}|</annotation></semantics></math></span>. It rejects a zero matrix or a screen magnitude at or below the keyword-only threshold, which defaults to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>12</mn></mrow></msup><annotation encoding="application/x-tex">10^{-12}</annotation></semantics></math></span>. A rejected system may still be nonsingular. The returned residual has the units of the target vector.</p>
+<h2 id="7-continuous-time-interface">7. Continuous-time interface</h2>
+<p>For a simple model <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>r</mi><mi>A</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">A&#39;(t)=rA(t)+u</annotation></semantics></math></span>, define initial balance, rate, contribution rate, time horizon, units and any depletion policy. The interface must distinguish a mathematical trajectory from a policy such as stopping withdrawals at zero. Numerical solvers need method, step or tolerances, and event diagnostics.</p>
+<h2 id="8-error-and-evidence-contracts">8. Error and evidence contracts</h2>
+<p>Distinguish malformed types, domain violations, numerical failures, nonconvergence and missing evidence. Never silently replace a failed calculation with zero. A structured evidence record should identify source, inputs, environment, command, result, tolerance and review scope. The presence of a field does not establish that the evidence is authentic.</p>
+<p>Avoid hard-coding approval into computational code. Execution, independent review and authorized release are separate states.</p>
+<h2 id="9-twenty-worked-exercises">9. Twenty worked exercises</h2>
+<ol type="1">
+<li>A module groups related responsibilities behind an interface.</li>
+<li>A contract specifies inputs, outputs, assumptions and failure modes.</li>
+<li>Reporting consumes results; the valuation formula does not need to import reporting.</li>
+<li>A circular dependency complicates maintenance and testing.</li>
+<li>Cash-flow amounts and times must stay paired.</li>
+<li>A negative cash flow is an outflow under the chosen sign convention.</li>
+<li>A negative continuous rate is mathematically allowed by the stated contract.</li>
+<li>A negative horizon is rejected.</li>
+<li>The empty cash-flow sum is zero by convention.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>100</mn><mo>,</mo><mo>ln</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">P(100,\ln2,1)=50</annotation></semantics></math></span>.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∂</mi><mi>P</mi><mi>/</mi><mi>∂</mi><mi>r</mi><mo>=</mo><mi>−</mi><mi>T</mi><mi>F</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\partial P/\partial r=-TF e^{-rT}</annotation></semantics></math></span>.</li>
+<li>At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>100</mn><mo>,</mo><mi>T</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F=100,T=1,r=0</annotation></semantics></math></span>, the rate derivative is -100.</li>
+<li>A one-basis-point first-order change in exercise 12 is approximately -0.01 currency units.</li>
+<li>A finite-difference method needs a documented step.</li>
+<li>A matrix interface must specify compatible dimensions.</li>
+<li>A small residual is not proof of small solution error.</li>
+<li>Feasible weights are not necessarily optimal.</li>
+<li>A trajectory and a depletion policy are distinct concepts.</li>
+<li>A recorded source version helps trace evidence.</li>
+<li>A completed report is not itself approval.</li>
+</ol>
+<h2 id="10-twelve-step-lab">10. Twelve-step lab</h2>
+<ol type="1">
+<li>Identify the intended use and exclusions.</li>
+<li>List each proposed module and responsibility.</li>
+<li>Draw dependencies from scenario orchestration to model modules.</li>
+<li>Specify the cash-flow interface and units.</li>
+<li>Define invalid-input and numerical-failure behavior.</li>
+<li>Specify derivative units and approximation method.</li>
+<li>Specify linear-system shape and residual diagnostics.</li>
+<li>Define optimization constraints and feasibility reporting.</li>
+<li>Describe continuous-time event policy.</li>
+<li>Define a structured result and evidence fields.</li>
+<li>Add independent contract checks.</li>
+<li>Record execution and review status when validation occurs.</li>
+</ol>
+<p>Companion files: <a href="code/section_21_02.py">Interface catalog lab</a> · <a href="code/check_section_21_02.py">Independent reference checks</a>.</p>
+<p>From chapter-21/code:</p>
+<pre><code>python section_21_02.py
+python check_section_21_02.py</code></pre>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/publication-review/runtime-ch21.json">Linux log</a> records both runs. The catalog checker covers all 64 combinations of absent, blank, incorrectly typed and populated values across the three design fields. The separate implementation audit below calls the functions themselves.</p>
+<h2 id="11-applied-problems">11. Applied problems</h2>
+<ol type="1">
+<li>Design an interface for cash flows with multiple currencies and identify the additional conversion assumptions required.</li>
+<li>Specify a derivative result containing the estimate, units, scheme and step size.</li>
+<li>Define a diagnostic contract for a singular linear system.</li>
+<li>Give an example where feasible weights are not optimal for a specified objective.</li>
+<li>Explain how a report should distinguish an unexecuted check from a failed check.</li>
+</ol>
+<h3 id="worked-responses">Worked responses</h3>
+<ol type="1">
+<li>Supply each amount with a currency code and a time measured from a common valuation date. Specify the reporting currency, discount curves, quotation direction, FX source, as-of time and missing-quote policy. One design discounts in each original currency and converts the resulting present values at spot. Document consistency assumptions before comparing that method with forward conversion. The current single-currency function cannot perform this extension.</li>
+<li>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>100</mn><mo>,</mo><mi>r</mi><mo>=</mo><mn>0</mn><mo>,</mo><mi>T</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">F=100,r=0,T=1</annotation></semantics></math></span>, report a centered first derivative with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">h=10^{-5}</annotation></semantics></math></span> and estimate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>100.00000000166666</mn></mrow><annotation encoding="application/x-tex">-100.00000000166666</annotation></semantics></math></span> currency units per decimal-rate unit. The analytic reference is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>100</mn></mrow><annotation encoding="application/x-tex">-100</annotation></semantics></math></span>. The leading absolute truncation term is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><msup><mi>h</mi><mn>2</mn></msup><mi>/</mi><mn>6</mn><mo>≈</mo><mn>1.67</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>9</mn></mrow></msup></mrow><annotation encoding="application/x-tex">100h^2/6\approx1.67\times10^{-9}</annotation></semantics></math></span>, so the selected absolute tolerance is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>9</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2\times10^{-9}</annotation></semantics></math></span> for this high-precision implementation. A positive one-basis-point shift gives a first-order change of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.01</mn></mrow><annotation encoding="application/x-tex">-0.01</annotation></semantics></math></span>.</li>
+<li>For rows <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,2)</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2,4)</annotation></semantics></math></span> with target <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>6</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(3,6)</annotation></semantics></math></span>, the determinant is zero. The solver raises ValueError. A caller can record the input shape, threshold, zero screen and absence of a unique solution. Do not fabricate a residual for a missing solution. A target of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>7</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(3,7)</annotation></semantics></math></span> would instead be inconsistent.</li>
+<li>Minimize <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>w</mi><mn>1</mn></msub><mo>−</mo><mn>0.75</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>w</mi><mn>2</mn></msub><mo>−</mo><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(w_1-0.75)^2+(w_2-0.5)^2</annotation></semantics></math></span> with nonnegative weights summing to one. Equal weights are feasible and give <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">1/16</annotation></semantics></math></span>. Substituting <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn><mo>−</mo><msub><mi>w</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">w_2=1-w_1</annotation></semantics></math></span> gives derivative <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><msub><mi>w</mi><mn>1</mn></msub><mo>−</mo><mn>2.5</mn></mrow><annotation encoding="application/x-tex">4w_1-2.5</annotation></semantics></math></span> and positive curvature. The minimizer <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.625</mn><mo>,</mo><mn>0.375</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.625,0.375)</annotation></semantics></math></span> gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>32</mn></mrow><annotation encoding="application/x-tex">1/32</annotation></semantics></math></span>.</li>
+<li>A check awaiting execution has no observed result or exit code. For a failed check retain the observed result, expected result, discrepancy, command and exit status. Keep the independent review and approval decisions separate in both cases.</li>
+</ol>
+<h2 id="completion-checklist">Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Module responsibilities, interfaces, dependencies and diagnostics</span></li>
+<li><span><strong>Checked</strong> · Twenty worked exercises, twelve-step lab, and companion source</span></li>
+<li><span><strong>Checked</strong> · Linux catalog, interface and selected numerical checks</span></li>
+<li><span><strong>Unchecked</strong> · Windows testing</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical/editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next</strong> — <a href="21.03-cash-flow-and-rate-module.html">21.3 — Cash-Flow and Rate Module</a>.</p>
+<h2 id="references">References</h2>
+<p><a href="https://docs.python.org/3/library/inspect.html#inspect.signature">Python signature inspection</a> · <a href="https://docs.python.org/3/library/copy.html">Python deep copies</a> · <a href="https://docs.python.org/3/tutorial/modules.html">Python modules</a> · <a href="https://docs.python.org/3/library/math.html">Python math</a> · <a href="https://docs.python.org/3/library/unittest.html">Python unittest</a>.</p>
+<h2 id="implemented-teaching-entry-points">Implemented teaching entry points</h2>
+<p>The original <code>interface_catalog()</code> describes a broader design. The separate <code>implemented_catalog()</code> describes twelve selected callable entry points across the same six areas, including parameter signatures, top-level returned fields and explicit limits. It is a copied description, not dynamic introspection or a claim that every public helper is catalogued.</p>
+<p>The actual implementation uses explicit rate conventions, a two-by-two solve with a keyword-only threshold, a fixed two-weight objective, an unconstrained ending account balance, and a fixed report with no scenario arguments. Units and diagnostics that appear only in the report are distinguished from raw scalar/tuple returns. Run <code>python check_implemented_interfaces.py</code> from <code>chapter-21/code</code> to compare the map with actual signatures, call forms, selected rejections and return schemas. The <a href="code/check_implemented_interfaces.py">current audit</a> checks parameter names, kinds and defaults independently of type annotations. It covers seven calculation and report-building calls, four validation calls and one migration call. The validators return True on success and raise exceptions for the invalid examples. The migration output depends on the input fields. A supported legacy migration renames review and approval fields and adds provenance. A same-version call returns a deep copy without validating it. Call validate_component_semantics separately when a consistency check is required. These checks cannot authenticate a report.</p>
+<p><a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-21-implemented-interface-followup.md">Historical seven-call evidence</a> keeps these checks separate from numerical oracles and review/approval.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 21</a><a href="21.01-capstone-requirements-and-assumptions.html" rel="prev">← 21.1</a><a href="21.03-cash-flow-and-rate-module.html" rel="next">21.3 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

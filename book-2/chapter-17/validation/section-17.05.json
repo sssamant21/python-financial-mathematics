@@ -1,0 +1,127 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "17.5",
+  "title": "Linear Programming",
+  "runtime_status": "PASS",
+  "editorial_status": "Draft",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_17_05.py",
+      "return_code": 0,
+      "report": {
+        "solution": {
+          "vertices": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              8.0
+            ],
+            [
+              2.0,
+              6.0
+            ],
+            [
+              5.0,
+              0.0
+            ]
+          ],
+          "allocation": [
+            2.0,
+            6.0
+          ],
+          "benefit": 34.0,
+          "primal": {
+            "allocation": [
+              2.0,
+              6.0
+            ],
+            "slacks": [
+              0.0,
+              0.0,
+              2.0,
+              6.0
+            ],
+            "feasible": true,
+            "benefit": 34.0
+          }
+        },
+        "certificate": {
+          "primal": {
+            "allocation": [
+              2.0,
+              6.0
+            ],
+            "slacks": [
+              0.0,
+              0.0,
+              2.0,
+              6.0
+            ],
+            "feasible": true,
+            "benefit": 34.0
+          },
+          "dual": {
+            "multipliers": [
+              3.0,
+              1.0
+            ],
+            "slacks": [
+              0.0,
+              0.0,
+              3.0,
+              1.0
+            ],
+            "feasible": true,
+            "dual_objective": 34.0
+          },
+          "duality_gap": 0.0,
+          "complementarity": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "tolerance": 1e-09,
+          "exact_optimum": true,
+          "certified_by_residuals": true
+        },
+        "runtime_certified": false,
+        "independent_review_completed": false
+      }
+    },
+    {
+      "command": "python -B code/check_section_17_05.py",
+      "return_code": 0,
+      "stdout": "PASS: Section 17.5 independent analytic reference checks\n",
+      "stderr": ""
+    }
+  ],
+  "optimized_modes_rejected": [
+    "-O",
+    "-OO"
+  ],
+  "strict_mypy": "2.5.0 passed module and checker",
+  "worked_answers": 20,
+  "lab_steps": 12,
+  "analytic_grid_cases": 1089,
+  "additional_checks": {
+    "code/check_budget_breakpoints.py": "six exact primal values; both adjacent dual certificates passed at each breakpoint\nresource slopes 4, 1, 0; both adjacent certificates pass at 8 and 16\njoint perturbation crossed both boundaries; attained values 20, 24, 28, 24\nbreakpoint dual segment: three certificates and two infeasible controls\nboth tangent directions: endpoint and interior duals predict exact benefit changes\n",
+    "code/check_lp_rounded_vertex.py": "two representable intercepts retained; outward half-step rejected by both APIs\ntrue singleton preserved; rounded collision rejected by both APIs\n"
+  },
+  "scipy_check": {
+    "source": "from scipy.optimize import linprog\nimport scipy\nfrom section_17_05 import solve_vertices\nprint(scipy.__version__)\nfor b in range(33):\n for r in range(33):\n  a=linprog([-5,-4],A_ub=[[1,1],[2,1]],b_ub=[b,r],method=\"highs\")\n  s=solve_vertices(b,r)\n  assert a.success and tuple(a.x)==s[\"allocation\"] and -a.fun==s[\"benefit\"]\n  if (b,r)==(8,10):\n   print(a.x,a.fun,a.ineqlin.marginals)\n   assert tuple(a.ineqlin.marginals)==(-3,-1)\nprint(\"1089 HiGHS comparisons passed\")\n",
+    "stdout": "1.17.0\n[2. 6.] -34.0 [-3. -1.]\n1089 HiGHS comparisons passed\n"
+  },
+  "sha256": {
+    "17.05-linear-programming.md": "40fd67d9d5f7bfbe7b3c946f9c79bae3f2f0034787ed7ee904d2e2013366baef",
+    "code/check_section_17_05.py": "b7212d8d7466b107af869bd81c5f1f2ba6d0aee52ebccc6f0749f08ccd5324ef",
+    "code/section_17_05.py": "e8fbbf8b35ffbebb0930d1ec755cc94a7007265c95376e23e9c867ac154154b9",
+    "code/check_budget_breakpoints.py": "98b5e2a1d849e693347514e08eeb27907e59a414def2eafde1d9032cf5df362a",
+    "code/check_lp_rounded_vertex.py": "de3e9a5fc5d6e8ffd15708b2d18a9eac539be26dcba5ea95f8caca8eedfdba97"
+  }
+}

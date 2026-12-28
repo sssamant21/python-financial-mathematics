@@ -1,0 +1,39 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "7.6",
+  "title": "Important Small-Change Limits",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_7_06.py",
+      "stdout": "h=0.1 log/h=0.953101798043 exp/h=1.051709180756 power7/h=9.487171000000\nh=0.01 log/h=0.995033085317 exp/h=1.005016708417 power7/h=7.213535210701\nh=0.0001 log/h=0.999950003333 exp/h=1.000050001667 power7/h=7.002100350035\nh=1e-08 log/h=0.999999995000 exp/h=1.000000005000 power7/h=7.000000210000\nh=0 log/h=1.000000000000 exp/h=1.000000000000 power7/h=7.000000000000\ncosine quotient at 1e-12: 5e-13\nlog return at -2%: -0.02020270731751945\ndiscount exact: -0.004987520807317687\ndiscount linear: -0.005\nannuity zero-rate limit: 12.0",
+      "stderr": "",
+      "return_code": 0
+    },
+    {
+      "command": "python -B code/check_section_7_06.py",
+      "stdout": "PASS: 800 quotient checks and 240 discount changes\nPASS: Section 7.6 reference checks",
+      "stderr": "",
+      "return_code": 0
+    }
+  ],
+  "checks": {
+    "quotients": 800,
+    "discount_changes": 240,
+    "reference_precision": 140,
+    "optimized_modes_rejected": [
+      "-O",
+      "-OO"
+    ]
+  },
+  "sha256": {
+    "7.06-important-small-change-limits.md": "764292f4ba18a77374a3f05fb9ba3099822aab0f49028dba87ea12fa64fb93bf",
+    "code/section_7_06.py": "ed109f04f7c663228ba060075796abb061442a11ae92f31478e0a655f12b96dd",
+    "code/check_section_7_06.py": "489d562734a6424d5b7e6f4e5dae12e7941c7339058571e70a55334dedbe8f03",
+    "code/section_7_01.py": "3be191b0bb92738d9531f205ad37abed40b28d162860153c48a5ca5087474ef8",
+    "code/section_7_02.py": "e93df1301de02edfc3d67664c70c10450754f18cce4dde0e6b534a3dc8d85e45"
+  }
+}

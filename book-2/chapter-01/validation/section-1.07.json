@@ -1,0 +1,44 @@
+{
+  "section": "1.7",
+  "title": "Inequalities and Financial Constraints",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "python_version": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "windows_runtime_tested": false,
+  "checks": {
+    "band_cases": 150,
+    "invalid_input_cases": 20,
+    "policy_cases": 180,
+    "proposal_cases": 1080,
+    "reference_checks": 42,
+    "sign_cases": 225,
+    "display_output": "PASS",
+    "strict_sign_cases": 225
+  },
+  "commands": [
+    {
+      "command": "python code/section_1_07.py",
+      "return_code": 0,
+      "stdout": "Amount 800: fee=13, feasible=True\n  fee slack=2, amount slack=0\nAmount 900: fee=14, feasible=False\n  fee slack=1, amount slack=-100\nMaximum feasible amount: 800\nFixed fee above budget: None\nWeight 0.6 in band: True\nWeight 0.6001 in band: False",
+      "stderr": ""
+    },
+    {
+      "command": "python code/check_section_1_07.py",
+      "return_code": 0,
+      "stdout": "PASS: {\"band_cases\": 150, \"invalid_input_cases\": 20, \"policy_cases\": 180, \"proposal_cases\": 1080, \"reference_checks\": 42, \"sign_cases\": 225, \"strict_sign_cases\": 225}",
+      "stderr": ""
+    }
+  ],
+  "sha256": {
+    "1.07-inequalities-and-financial-constraints.md": "ca977a2b1356ab7bfbf26cb531db213d29de64df8283e33c4f9fc0fcc585060c",
+    "section_1_07.py": "6fe2da17624f4a7c9252093c896ea24b4b9a21cfa38d0b0b7ae095032599a200",
+    "check_section_1_07.py": "7c140c99966908ad983285ce7ba3678072407b2f4a40e8471a67d4d42f70a979"
+  },
+  "scope_limits": [
+    "Nonnegative affine fees apply even at zero. The lab uses inclusive limits and a finite cap.",
+    "Exact rational arithmetic; no contractual rounding or transaction-increment rules.",
+    "Scalar weight-band membership does not validate a complete portfolio.",
+    "Canonical editorial review pending; numerical samples illustrate independently written derivations."
+  ]
+}

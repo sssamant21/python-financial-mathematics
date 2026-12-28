@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>2.9 — Chapter Project: Break-Even and Formula Rearrangement Analyzer · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 02</a><a href="2.08-scaling-and-algebraic-validation.html" rel="prev">← 2.8</a><a href="2.10-exercises-and-applied-problems.html" rel="next">2.10 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#291-project-objective">2.9.1 Project objective</a><a href="#292-state-the-model-and-units">2.9.2 State the model and units</a><a href="#293-rearrange-for-exact-target-profit">2.9.3 Rearrange for exact target profit</a><a href="#294-minimum-quantity-for-a-profit-threshold">2.9.4 Minimum quantity for a profit threshold</a><a href="#295-rearrange-for-price">2.9.5 Rearrange for price</a><a href="#296-implementation-design">2.9.6 Implementation design</a><a href="#297-validation-matrix">2.9.7 Validation matrix</a><a href="#298-extended-exercises">2.9.8 Extended exercises</a><a href="#299-limitations-and-production-boundaries">2.9.9 Limitations and production boundaries</a><a href="#references">References</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 02   /   Section 2.9</div><h1 id="29--chapter-project-break-even-and-formula-rearrangement-analyzer">2.9 — Chapter Project: Break-Even and Formula Rearrangement Analyzer</h1>
+<p><strong>Book:</strong> Mathematical Foundations for Finance with Python<br />
+<strong>Chapter 2:</strong> Algebra and Equations for Financial Models<br />
+<strong>Status:</strong> Draft — Linux reference checks passed. Canonical editorial review pending.</p>
+<p><a href="index.html">Chapter index</a> · <a href="2.08-scaling-and-algebraic-validation.html">Previous: Scaling and Algebraic Validation</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<p>This chapter project combines algebraic rearrangement, rational equations, inequalities, simultaneous requirements, domain restrictions, and independent substitution checks in a small deterministic financial model. The project is intentionally <strong>not</strong> a business forecast or investment recommendation. Its inputs are synthetic, and it uses only the Python standard library.</p>
+<h2 id="291-project-objective">2.9.1 Project objective</h2>
+<p>Build an analyzer that answers three different questions about a single-product business model:</p>
+<ol type="1">
+<li>At what quantity is a specified profit achieved <strong>exactly</strong>?</li>
+<li>What is the <strong>minimum feasible whole-unit quantity</strong> needed to achieve <em>at least</em> a target profit?</li>
+<li>What unit selling price would produce a specified profit at a fixed quantity?</li>
+</ol>
+<p>These questions are related but not interchangeable. Equality may have no integer solution even when an inequality has a feasible minimum integer quantity.</p>
+<h3 id="acceptance-requirements">Acceptance requirements</h3>
+<p>The analyzer must use exact rational arithmetic; reject floats, booleans, and negative prices or costs; distinguish unique, absent, and infinitely many algebraic solutions; enforce nonnegative quantities and prices; validate solutions by substituting them into the original equation; and report exact equality separately from inequality thresholds.</p>
+<h2 id="292-state-the-model-and-units">2.9.2 State the model and units</h2>
+<p>Let:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Symbol</th>
+<th scope="col">Meaning</th>
+<th scope="col">Units</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></span></td>
+<td>Selling price per item</td>
+<td>currency/item</td>
+</tr>
+<tr class="even">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math></span></td>
+<td>Variable cost per item</td>
+<td>currency/item</td>
+</tr>
+<tr class="odd">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span></td>
+<td>Fixed cost over the modeled period</td>
+<td>currency</td>
+</tr>
+<tr class="even">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></span></td>
+<td>Items sold</td>
+<td>items</td>
+</tr>
+<tr class="odd">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></span></td>
+<td>Target profit over the period</td>
+<td>currency</td>
+</tr>
+</tbody>
+</table></div>
+<p>Assume a single period, constant unit price and variable cost, no volume discounts, no taxes, no inventory changes, and no uncertainty. Then</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>p</mi><mi>q</mi><mo>−</mo><mi>v</mi><mi>q</mi><mo>−</mo><mi>F</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>−</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>q</mi><mo>−</mo><mi>F</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\Pi(q)=pq-vq-F=(p-v)q-F.</annotation></semantics></math></span></p>
+<p>Define <strong>contribution margin per unit</strong> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mi>p</mi><mo>−</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">m=p-v</annotation></semantics></math></span>, with units currency/item. The model is therefore</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>m</mi><mi>q</mi><mo>−</mo><mi>F</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\Pi(q)=mq-F.</annotation></semantics></math></span></p>
+<p>For a financially meaningful base model, require <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>,</mo><mi>v</mi><mo>,</mo><mi>F</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p,v,F\ge0</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q\ge0</annotation></semantics></math></span>. When units must be indivisible, additionally require <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>∈</mo><mi>ℤ</mi></mrow><annotation encoding="application/x-tex">q\in\mathbb Z</annotation></semantics></math></span>. The contribution margin <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span> may be negative even though prices and costs are nonnegative. A negative target <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></span> is allowed. In a threshold question, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>−</mi><mn>50</mn></mrow><annotation encoding="application/x-tex">T=-50</annotation></semantics></math></span> means that a loss of at most 50 currency units is acceptable.</p>
+<h2 id="293-rearrange-for-exact-target-profit">2.9.3 Rearrange for exact target profit</h2>
+<p>Set profit equal to a target <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></span>:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>q</mi><mo>−</mo><mi>F</mi><mo>=</mo><mi>T</mi><mo>⇔</mo><mi>m</mi><mi>q</mi><mo>=</mo><mi>F</mi><mo>+</mo><mi>T</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">mq-F=T\iff mq=F+T.</annotation></semantics></math></span></p>
+<p>If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">m\ne0</annotation></semantics></math></span>, the unique algebraic candidate is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>q</mi><mo>=</mo><mfrac><mrow><mi>F</mi><mo>+</mo><mi>T</mi></mrow><mi>m</mi></mfrac></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">\boxed{q=\frac{F+T}{m}}.</annotation></semantics></math></span></p>
+<p>Check <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q\ge0</annotation></semantics></math></span> before reporting a financially feasible quantity. If whole units are required, also check whether the rational quantity is an integer. Do <strong>not</strong> silently round a solution to an equality problem: rounding generally changes the profit.</p>
+<p>If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">m=0</annotation></semantics></math></span>, the equation reduces to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>F</mi><mo>=</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">-F=T</annotation></semantics></math></span>. When <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>−</mi><mi>F</mi></mrow><annotation encoding="application/x-tex">T=-F</annotation></semantics></math></span>, <em>every</em> nonnegative quantity satisfies the equality; otherwise no quantity satisfies it. Dividing by zero is not a valid shortcut.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Let <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">p=25</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">v=15</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>1200</mn></mrow><annotation encoding="application/x-tex">F=1200</annotation></semantics></math></span> currency units. Then <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">m=10</annotation></semantics></math></span> currency units/item and</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>10</mn><mi>q</mi><mo>−</mo><mn>1200</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\Pi(q)=10q-1200.</annotation></semantics></math></span></p>
+<p>Break-even means <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T=0</annotation></semantics></math></span>:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mfrac><mn>1200</mn><mn>10</mn></mfrac><mo>=</mo><mn>120</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> items</mtext></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">q=\frac{1200}{10}=120\text{ items}.</annotation></semantics></math></span></p>
+<p>Independent substitution: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>25</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>120</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>15</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>120</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>1200</mn><mo>=</mo><mn>3000</mn><mo>−</mo><mn>1800</mn><mo>−</mo><mn>1200</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">25(120)-15(120)-1200=3000-1800-1200=0</annotation></semantics></math></span>.</p>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>255</mn></mrow><annotation encoding="application/x-tex">T=255</annotation></semantics></math></span>, exact equality gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>145.5</mn></mrow><annotation encoding="application/x-tex">q=145.5</annotation></semantics></math></span> items. That is valid over the nonnegative real numbers, but not when items must be whole. The exact whole-unit equality problem has <strong>no solution</strong>.</p>
+<h2 id="294-minimum-quantity-for-a-profit-threshold">2.9.4 Minimum quantity for a profit threshold</h2>
+<p>Now require</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mi>T</mi><mo>⇔</mo><mi>m</mi><mi>q</mi><mo>≥</mo><mi>F</mi><mo>+</mo><mi>T</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\Pi(q)\ge T\iff mq\ge F+T.</annotation></semantics></math></span></p>
+<p>The sign of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span> determines the inequality:</p>
+<ul>
+<li>If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">m&gt;0</annotation></semantics></math></span>, then <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>≥</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mo>+</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">q\ge(F+T)/m</annotation></semantics></math></span>. Include <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q\ge0</annotation></semantics></math></span> and take the ceiling only if whole units are required.</li>
+<li>If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">m=0</annotation></semantics></math></span>, profit is always <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>F</mi></mrow><annotation encoding="application/x-tex">-F</annotation></semantics></math></span>. Quantity zero is the minimum feasible quantity if <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>F</mi><mo>≥</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">-F\ge T</annotation></semantics></math></span>; otherwise there is no feasible quantity.</li>
+<li>If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">m&lt;0</annotation></semantics></math></span>, profit decreases as quantity increases. Quantity zero gives the greatest feasible profit. If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>F</mi><mo>≥</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">-F\ge T</annotation></semantics></math></span>, the minimum is zero; otherwise the target is unattainable under <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q\ge0</annotation></semantics></math></span>.</li>
+</ul>
+<p><strong>Example with a negative margin.</strong> Let <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">p=5</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">v=8</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">F=10</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>−</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">T=-16</annotation></semantics></math></span>. Then <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>3</mn><mi>q</mi><mo>−</mo><mn>10</mn><mo>≥</mo><mi>−</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">-3q-10\geq-16</annotation></semantics></math></span> gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>≤</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">q\leq2</annotation></semantics></math></span> after division by a negative number. The feasible interval is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,2]</annotation></semantics></math></span>. Zero is the minimum quantity, while two is the only quantity that achieves the target exactly. A third sale increases the loss to 19. This model charges the fixed cost even when nothing is sold.</p>
+<p>For the worked model, target profit <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>255</mn></mrow><annotation encoding="application/x-tex">T=255</annotation></semantics></math></span> requires</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>≥</mo><mfrac><mrow><mn>1200</mn><mo>+</mo><mn>255</mn></mrow><mn>10</mn></mfrac><mo>=</mo><mn>145.5</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">q\ge\frac{1200+255}{10}=145.5.</annotation></semantics></math></span></p>
+<p>With whole items, the minimum is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>146</mn></mrow><annotation encoding="application/x-tex">q=146</annotation></semantics></math></span>. Check both sides of the threshold: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>145</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>250</mn><mo>&lt;</mo><mn>255</mn></mrow><annotation encoding="application/x-tex">\Pi(145)=250&lt;255</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>146</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>260</mn><mo>≥</mo><mn>255</mn></mrow><annotation encoding="application/x-tex">\Pi(146)=260\ge255</annotation></semantics></math></span>. <strong>The minimum threshold solution is not an exact-equality solution.</strong></p>
+<h2 id="295-rearrange-for-price">2.9.5 Rearrange for price</h2>
+<p>For fixed <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q&gt;0</annotation></semantics></math></span>, solve</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>−</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>q</mi><mo>−</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">T=(p-v)q-F</annotation></semantics></math></span></p>
+<p>for the unit selling price:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>p</mi><mo>=</mo><mi>v</mi><mo>+</mo><mfrac><mrow><mi>F</mi><mo>+</mo><mi>T</mi></mrow><mi>q</mi></mfrac></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">\boxed{p=v+\frac{F+T}{q}}.</annotation></semantics></math></span></p>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>150</mn></mrow><annotation encoding="application/x-tex">q=150</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">v=15</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>1200</mn></mrow><annotation encoding="application/x-tex">F=1200</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>300</mn></mrow><annotation encoding="application/x-tex">T=300</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>15</mn><mo>+</mo><mfrac><mn>1500</mn><mn>150</mn></mfrac><mo>=</mo><mn>25</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">p=15+\frac{1500}{150}=25.</annotation></semantics></math></span></p>
+<p>Check: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>25</mn><mo>−</mo><mn>15</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>150</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>1200</mn><mo>=</mo><mn>300</mn></mrow><annotation encoding="application/x-tex">(25-15)(150)-1200=300</annotation></semantics></math></span>. A negative computed price would violate the nonnegative-price policy and must be flagged separately.</p>
+<p>At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q=0</annotation></semantics></math></span>, profit equals <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>F</mi></mrow><annotation encoding="application/x-tex">-F</annotation></semantics></math></span> regardless of price. If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>−</mi><mi>F</mi></mrow><annotation encoding="application/x-tex">T=-F</annotation></semantics></math></span>, any nonnegative price satisfies the target; otherwise none does. Again, the zero-denominator case is classified rather than ignored.</p>
+<h2 id="296-implementation-design">2.9.6 Implementation design</h2>
+<p>The <a href="code/section_2_09.py">Python implementation</a> exposes five operations:</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Function</th>
+<th scope="col">Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>model</code></td>
+<td>Validate inputs and compute exact contribution margin</td>
+</tr>
+<tr class="even">
+<td><code>profit</code></td>
+<td>Evaluate the original profit equation</td>
+</tr>
+<tr class="odd">
+<td><code>solve_quantity</code></td>
+<td>Solve exact target equality and classify degeneracy</td>
+</tr>
+<tr class="even">
+<td><code>minimum_quantity</code></td>
+<td>Solve target inequality and optionally enforce whole units</td>
+</tr>
+<tr class="odd">
+<td><code>solve_price</code></td>
+<td>Rearrange for price with zero-quantity and domain checks</td>
+</tr>
+</tbody>
+</table></div>
+<p>Inputs accept integers, rational strings (such as <code>"7/2"</code> or <code>"0.05"</code>), and <code>Fraction</code> instances. Booleans and floats are rejected to avoid accidental binary approximation. Results use explicit <code>kind</code> labels, and unique equality solutions carry a zero residual.</p>
+<p>Pass the dictionary returned by <code>model</code> to the quantity functions. If the price or costs change, call <code>model</code> again. The analyzer checks that the stored contribution equals price minus variable cost. It verifies the result using sales revenue less variable and fixed costs.</p>
+<p>The option <code>whole_units</code> must be a Boolean. It defaults to <code>False</code> for <code>solve_quantity</code> and <code>True</code> for <code>minimum_quantity</code>. At target 255, <code>solve_quantity(m, 255, whole_units=True)</code> reports <code>no_integer_solution</code>. In contrast, <code>minimum_quantity(m, 255)</code> reports quantity 146 and profit 260. Every successful minimum includes the realized profit, even at zero sales.</p>
+<p>The integer ceiling is computed with integer arithmetic rather than floating-point conversion. No external data or packages are needed.</p>
+<p>Run both commands from <code>chapter-02/code</code> with assertions enabled.</p>
+<pre class="bash"><code>python section_2_09.py
+python check_section_2_09.py</code></pre>
+<p>The demonstration prints the following results.</p>
+<pre class="text"><code>Contribution per unit: 10
+Break-even: {&#39;kind&#39;: &#39;unique&#39;, &#39;quantity&#39;: Fraction(120, 1), &#39;residual&#39;: Fraction(0, 1)}
+Minimum whole units for profit &gt;= 255: {&#39;kind&#39;: &#39;minimum&#39;, &#39;quantity&#39;: Fraction(146, 1), &#39;profit&#39;: Fraction(260, 1)}
+Price for 150 units and profit 300: {&#39;kind&#39;: &#39;unique&#39;, &#39;price&#39;: Fraction(25, 1), &#39;residual&#39;: Fraction(0, 1)}</code></pre>
+<p>The <a href="validation/section-2.09.json">runtime evidence</a> records the Linux environment, output and file hashes. Windows execution remains unverified.</p>
+<p>The <a href="code/check_section_2_09.py">reference checks</a> cover exact break-even, target-profit thresholds, fractional equality quantities, inverse price solving, zero margins, negative margins, zero quantities, invalid inputs, and original-equation invariants. A passing test suite is necessary evidence, not proof of universal correctness.</p>
+<h2 id="297-validation-matrix">2.9.7 Validation matrix</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Scenario</th>
+<th scope="col">Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>25</mn><mo>,</mo><mi>v</mi><mo>=</mo><mn>15</mn><mo>,</mo><mi>F</mi><mo>=</mo><mn>1200</mn><mo>,</mo><mi>T</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p=25,v=15,F=1200,T=0</annotation></semantics></math></span></td>
+<td>Unique break-even: 120 items</td>
+</tr>
+<tr class="even">
+<td>Same inputs, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>255</mn></mrow><annotation encoding="application/x-tex">T=255</annotation></semantics></math></span>, real quantity</td>
+<td>Exact equality: 145.5 items</td>
+</tr>
+<tr class="odd">
+<td>Same inputs, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>255</mn></mrow><annotation encoding="application/x-tex">T=255</annotation></semantics></math></span>, whole units</td>
+<td>No exact integer equality</td>
+</tr>
+<tr class="even">
+<td>Same inputs, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>255</mn></mrow><annotation encoding="application/x-tex">T=255</annotation></semantics></math></span>, minimum whole units</td>
+<td>146 items</td>
+</tr>
+<tr class="odd">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">p=v</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F=0</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T=0</annotation></semantics></math></span></td>
+<td>Every nonnegative quantity satisfies equality</td>
+</tr>
+<tr class="even">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">p=v</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">F=100</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T=0</annotation></semantics></math></span></td>
+<td>No quantity satisfies equality</td>
+</tr>
+<tr class="odd">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">p&lt;v</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F&gt;0</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T=0</annotation></semantics></math></span></td>
+<td>No nonnegative break-even quantity</td>
+</tr>
+<tr class="even">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q=0</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>−</mi><mi>F</mi></mrow><annotation encoding="application/x-tex">T=-F</annotation></semantics></math></span></td>
+<td>Any nonnegative selling price works</td>
+</tr>
+<tr class="odd">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q=0</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>≠</mo><mi>−</mi><mi>F</mi></mrow><annotation encoding="application/x-tex">T\ne-F</annotation></semantics></math></span></td>
+<td>No selling price works</td>
+</tr>
+</tbody>
+</table></div>
+<p>For each unique result, verify the original profit equation. For each inequality threshold, verify feasibility at the returned quantity and, when positive and integral, infeasibility at one unit below.</p>
+<h2 id="298-extended-exercises">2.9.8 Extended exercises</h2>
+<ol type="1">
+<li>A product sells for 40 currency units, costs 28 per item, and has fixed cost 960. Find exact break-even and check it.</li>
+<li>For the same model, find the minimum whole-unit quantity giving at least 125 profit. Check the quantity immediately below.</li>
+<li>Rearrange the profit equation to solve for fixed cost <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span> in terms of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>,</mo><mi>v</mi><mo>,</mo><mi>q</mi><mo>,</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">p,v,q,T</annotation></semantics></math></span>. State a domain restriction for a nonnegative fixed cost.</li>
+<li>Suppose contribution margin is zero and fixed cost is 50. Classify exact target profits <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>−</mi><mn>50</mn></mrow><annotation encoding="application/x-tex">T=-50</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T=0</annotation></semantics></math></span>.</li>
+<li>Explain why rounding <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>145.5</mn></mrow><annotation encoding="application/x-tex">q=145.5</annotation></semantics></math></span> to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>146</mn><annotation encoding="application/x-tex">146</annotation></semantics></math></span> is appropriate for a minimum-profit inequality but not for exact target-profit equality.</li>
+<li>Propose a metamorphic test that scales all currency values by the same positive factor. Then describe an independent check by substitution into the original profit formula.</li>
+</ol>
+<h3 id="reference-answers">Reference answers</h3>
+<ol type="1">
+<li>Margin <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>12</mn><annotation encoding="application/x-tex">12</annotation></semantics></math></span>; <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>960</mn><mi>/</mi><mn>12</mn><mo>=</mo><mn>80</mn></mrow><annotation encoding="application/x-tex">q=960/12=80</annotation></semantics></math></span> items. Check: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>80</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>960</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">12(80)-960=0</annotation></semantics></math></span>.</li>
+<li>Require <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mi>q</mi><mo>−</mo><mn>960</mn><mo>≥</mo><mn>125</mn></mrow><annotation encoding="application/x-tex">12q-960\ge125</annotation></semantics></math></span>, so <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>≥</mo><mn>1085</mn><mi>/</mi><mn>12</mn><mo>=</mo><mn>90</mn><mo>+</mo><mn>5</mn><mi>/</mi><mn>12</mn></mrow><annotation encoding="application/x-tex">q\ge1085/12=90+5/12</annotation></semantics></math></span>; minimum whole units is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>91</mn><annotation encoding="application/x-tex">91</annotation></semantics></math></span>. Profit at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>90</mn><annotation encoding="application/x-tex">90</annotation></semantics></math></span> is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>120</mn><mo>&lt;</mo><mn>125</mn></mrow><annotation encoding="application/x-tex">120&lt;125</annotation></semantics></math></span>, while profit at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>91</mn><annotation encoding="application/x-tex">91</annotation></semantics></math></span> is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>132</mn><mo>≥</mo><mn>125</mn></mrow><annotation encoding="application/x-tex">132\ge125</annotation></semantics></math></span>.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>−</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>q</mi><mo>−</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">F=(p-v)q-T</annotation></semantics></math></span>. Require <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>−</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>q</mi><mo>−</mo><mi>T</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">(p-v)q-T\ge0</annotation></semantics></math></span> if fixed cost cannot be negative.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>−</mi><mn>50</mn></mrow><annotation encoding="application/x-tex">T=-50</annotation></semantics></math></span> holds for every nonnegative quantity; <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T=0</annotation></semantics></math></span> holds for none.</li>
+<li>At 146 items profit is 260, not 255. The inequality is met, but equality is not.</li>
+<li>Scale <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>,</mo><mi>v</mi><mo>,</mo><mi>F</mi><mo>,</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">p,v,F,T</annotation></semantics></math></span> by <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k&gt;0</annotation></semantics></math></span>. The quantity solutions stay the same and profit scales by <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>. This tests a relation between two runs. Separately, substitute each exact quantity into <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mi>q</mi><mo>−</mo><mi>v</mi><mi>q</mi><mo>−</mo><mi>F</mi><mo>−</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">pq-vq-F-T</annotation></semantics></math></span> and require zero. For a whole-unit minimum, verify that profit meets the target and that one fewer unit falls short whenever the minimum is positive.</li>
+</ol>
+<h2 id="299-limitations-and-production-boundaries">2.9.9 Limitations and production boundaries</h2>
+<p>This is a mathematical teaching tool, not a production finance system. It does not model taxes, capacity, tiered prices, stochastic demand, multiple products, nonlinear costs, time value of money, or accounting conventions. A production implementation would require explicit currency and rounding policies, input provenance, error handling, auditability, and domain-specific review.</p>
+<h2 id="references">References</h2>
+<ul>
+<li>Python standard library: <a href="https://docs.python.org/3/library/fractions.html"><code>fractions</code></a> — exact rational arithmetic.</li>
+<li>Python tutorial: <a href="https://docs.python.org/3/tutorial/floatingpoint.html">Floating-Point Arithmetic</a> — representation and comparison caveats.</li>
+<li>OpenStax, <a href="https://openstax.org/books/principles-managerial-accounting/pages/3-2-calculate-a-break-even-point-in-units-and-dollars">Principles of Accounting, Volume 2, §3.2 — Calculate a Break-Even Point in Units and Dollars</a> — background on contribution margin and cost-volume-profit analysis.</li>
+</ul>
+<p><strong>Next:</strong> <a href="2.10-exercises-and-applied-problems.html">2.10 — Exercises and Applied Problems</a>, followed by chapter-wide regression.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 02</a><a href="2.08-scaling-and-algebraic-validation.html" rel="prev">← 2.8</a><a href="2.10-exercises-and-applied-problems.html" rel="next">2.10 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

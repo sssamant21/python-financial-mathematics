@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>9.8 — Sensitivity Reports and Scenario Revaluation · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 09</a><a href="9.07-kinks-and-one-sided-sensitivities.html" rel="prev">← 9.7</a><a href="9.09-valuation-sensitivity-and-approximation-report-project.html" rel="next">9.9 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#learning-objectives">Learning objectives</a><a href="#1-what-a-sensitivity-report-must-answer">1. What a sensitivity report must answer</a><a href="#2-baseline-valuation-and-sensitivities">2. Baseline valuation and sensitivities</a><a href="#3-units-and-scenario-definitions">3. Units and scenario definitions</a><a href="#4-worked-portfolio">4. Worked portfolio</a><a href="#5-approximation-errors">5. Approximation errors</a><a href="#6-nonparallel-spot-rate-scenarios">6. Nonparallel spot-rate scenarios</a><a href="#7-recommended-report-schema">7. Recommended report schema</a><a href="#8-acceptance-gates-and-escalation">8. Acceptance gates and escalation</a><a href="#9-python-lab">9. Python lab</a><a href="#10-exercises-and-worked-solutions">10. Exercises and worked solutions</a><a href="#11-acceptance-checklist">11. Acceptance checklist</a><a href="#references">References</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 09   /   Section 9.8</div><h1 id="98--sensitivity-reports-and-scenario-revaluation">9.8 — Sensitivity Reports and Scenario Revaluation</h1>
+<p><strong>Status:</strong> Draft — Linux examples checked. Independent mathematical and editorial review pending.</p>
+<p><a href="index.html">Chapter 09 index</a> · <a href="9.07-kinks-and-one-sided-sensitivities.html">Previous section</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Build a reproducible sensitivity report; define a baseline and shocks unambiguously; compare first-order, second-order, and exact revaluations; measure approximation errors; distinguish parallel from nonparallel shocks; and specify review and acceptance controls.</p>
+<h2 id="1-what-a-sensitivity-report-must-answer">1. What a sensitivity report must answer</h2>
+<p>A reliable report identifies (1) the valued instrument and its cash flows, (2) the discounting convention and baseline market inputs, (3) the exact shocks, (4) the analytical sensitivities, (5) the revalued outcomes, and (6) the limitations of the result. A reported duration without the associated rate convention and shock unit is incomplete.</p>
+<p>Use a fixed-cash-flow portfolio with positive payments <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>i</mi></msub><annotation encoding="application/x-tex">C_i</annotation></semantics></math></span> at times <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>i</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t_i\ge0</annotation></semantics></math></span>. For a flat continuously compounded decimal rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+V(r)=\sum_i C_i e^{-rt_i}.
+</annotation></semantics></math></span></p>
+<p>The model intentionally excludes stochastic cash flows, default, optionality, and market-curve interpolation. The report must disclose these assumptions.</p>
+<h2 id="2-baseline-valuation-and-sensitivities">2. Baseline valuation and sensitivities</h2>
+<p>The rate derivatives are</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>t</mi><mi>i</mi></msub><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>V</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>t</mi><mi>i</mi><mn>2</mn></msubsup><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+V&#39;(r)=-\sum_i t_iC_ie^{-rt_i},\qquad
+V&#39;&#39;(r)=\sum_i t_i^2C_ie^{-rt_i}.
+</annotation></semantics></math></span></p>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">V&gt;0</annotation></semantics></math></span>, define continuous-rate duration <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mi>−</mi><mi>V</mi><mi>′</mi><mi>/</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">D=-V&#39;/V</annotation></semantics></math></span> and convexity <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mi>V</mi><mi>″</mi><mi>/</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">K=V&#39;&#39;/V</annotation></semantics></math></span>. The approximations to a parallel shock <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></span> are</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>V</mi><mn>1</mn></msub><mo>=</mo><mi>V</mi><mi>′</mi><mi>h</mi><mo>=</mo><mi>−</mi><mi>V</mi><mi>D</mi><mi>h</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\Delta V_1=V&#39;h=-VDh,
+</annotation></semantics></math></span></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><mi>V</mi><mi>′</mi><mi>h</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>V</mi><mi>″</mi><msup><mi>h</mi><mn>2</mn></msup><mo>=</mo><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mi>D</mi><mi>h</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>K</mi><msup><mi>h</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Delta V_2=V&#39;h+\frac12V&#39;&#39;h^2
+=V\left(-Dh+\frac12Kh^2\right).
+</annotation></semantics></math></span></p>
+<p>The exact change is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>Δ</mi><msub><mi>V</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mo>expm1</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><msub><mi>t</mi><mi>i</mi></msub><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\Delta V_{\mathrm{exact}}=\sum_i C_ie^{-rt_i}\operatorname{expm1}(-t_i h).}
+</annotation></semantics></math></span></p>
+<p>Using <code>expm1</code> avoids subtracting two nearly equal portfolio values for small shocks. The reference checks use this identity. The lab itself revalues the original cash flows and subtracts the baseline in high-precision decimal arithmetic before rounding. “Exact” means full revaluation in this model, subject to numerical rounding.</p>
+<h2 id="3-units-and-scenario-definitions">3. Units and scenario definitions</h2>
+<p>Rates are decimal annual continuously compounded rates. Convert basis points using</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mfrac><mtext mathvariant="normal">shock in bp</mtext><mn>10000</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+h=\frac{\text{shock in bp}}{10000}.
+</annotation></semantics></math></span></p>
+<p>For example, +25 bp is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>0.0025</mn></mrow><annotation encoding="application/x-tex">h=0.0025</annotation></semantics></math></span>, and −100 bp is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mi>−</mi><mn>0.01</mn></mrow><annotation encoding="application/x-tex">h=-0.01</annotation></semantics></math></span>. These are <strong>absolute rate shocks</strong>, not percentage changes in the rate itself.</p>
+<p>Use a two-sided scenario grid such as −100, −50, −25, −10, 0, +10, +25, +50, +100 bp. Include a zero-shock control explicitly. The lab preserves the supplied grid and does not insert a missing zero. Negative shocked rates are mathematically permitted in this continuous-discount model; actual financial instruments may have different contractual or economic constraints.</p>
+<h2 id="4-worked-portfolio">4. Worked portfolio</h2>
+<p>Take two fixed positive cash flows: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>100</mn><annotation encoding="application/x-tex">100</annotation></semantics></math></span> at year 1 and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1100</mn><annotation encoding="application/x-tex">1100</annotation></semantics></math></span> at year 2, with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.04</mn></mrow><annotation encoding="application/x-tex">r=0.04</annotation></semantics></math></span>.</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><mn>100</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.04</mn></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>v</mi><mn>2</mn></msub><mo>=</mo><mn>1100</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.08</mn></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>V</mi><mn>0</mn></msub><mo>=</mo><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub><mi>v</mi><mn>2</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+v_1=100e^{-0.04},\qquad v_2=1100e^{-0.08},\qquad V_0=v_1+v_2.
+</annotation></semantics></math></span></p>
+<p>The derivative and curvature are</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>′</mi><mo>=</mo><mi>−</mi><msub><mi>v</mi><mn>1</mn></msub><mo>−</mo><mn>2</mn><msub><mi>v</mi><mn>2</mn></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>V</mi><mi>″</mi><mo>=</mo><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><mn>4</mn><msub><mi>v</mi><mn>2</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+V&#39;=-v_1-2v_2,\qquad V&#39;&#39;=v_1+4v_2.
+</annotation></semantics></math></span></p>
+<p>For +50 bp (<span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>0.005</mn></mrow><annotation encoding="application/x-tex">h=0.005</annotation></semantics></math></span>):</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>V</mi><mn>1</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><msub><mi>v</mi><mn>1</mn></msub><mo>−</mo><mn>2</mn><msub><mi>v</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.005</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\Delta V_1=(-v_1-2v_2)(0.005),
+</annotation></semantics></math></span></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><mi>Δ</mi><msub><mi>V</mi><mn>1</mn></msub><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><mn>4</mn><msub><mi>v</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.005</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\Delta V_2=\Delta V_1+\frac12(v_1+4v_2)(0.005)^2,
+</annotation></semantics></math></span></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>V</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><msub><mi>v</mi><mn>1</mn></msub><mo>expm1</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>0.005</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>v</mi><mn>2</mn></msub><mo>expm1</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>0.01</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Delta V_{\mathrm{exact}}=v_1\operatorname{expm1}(-0.005)+v_2\operatorname{expm1}(-0.01).
+</annotation></semantics></math></span></p>
+<p>Report all three as <strong>signed currency changes</strong>. The corresponding shocked values equal <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>0</mn></msub><mo>+</mo><mi>Δ</mi><msub><mi>V</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">V_0+\Delta V_j</annotation></semantics></math></span>. For positive fixed future payments, a positive parallel rate shock lowers value.</p>
+<p>The baseline is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1111.506925</mn><annotation encoding="application/x-tex">1111.506925</annotation></semantics></math></span>, with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>≈</mo><mn>1.913560</mn></mrow><annotation encoding="application/x-tex">D\approx1.913560</annotation></semantics></math></span> years and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>≈</mo><mn>3.740679</mn></mrow><annotation encoding="application/x-tex">K\approx3.740679</annotation></semantics></math></span> years squared. The <a href="validation/section-9.08.json">lab results</a> below show changes and final values in currency units rounded to six decimals.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col" style="text-align: right;">Shock (bp)</th>
+<th scope="col" style="text-align: right;">Linear change</th>
+<th scope="col" style="text-align: right;">Quadratic change</th>
+<th scope="col" style="text-align: right;">Full change</th>
+<th scope="col" style="text-align: right;">Revalued portfolio</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">−50</td>
+<td style="text-align: right;">10.634675</td>
+<td style="text-align: right;">10.686647</td>
+<td style="text-align: right;">10.686819</td>
+<td style="text-align: right;">1122.193744</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1111.506925</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">+50</td>
+<td style="text-align: right;">−10.634675</td>
+<td style="text-align: right;">−10.582702</td>
+<td style="text-align: right;">−10.582873</td>
+<td style="text-align: right;">1100.924052</td>
+</tr>
+</tbody>
+</table></div>
+<p>The gain from a 50 bp fall exceeds the loss from a 50 bp rise. Positive curvature explains this asymmetry. The linear estimate alone predicts equal magnitudes.</p>
+<h2 id="5-approximation-errors">5. Approximation errors</h2>
+<p>Define signed errors using exact minus approximation:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>1</mn></msub><mo>=</mo><mi>Δ</mi><msub><mi>V</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mn>1</mn></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>E</mi><mn>2</mn></msub><mo>=</mo><mi>Δ</mi><msub><mi>V</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mn>2</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+E_1=\Delta V_{\mathrm{exact}}-\Delta V_1,\qquad
+E_2=\Delta V_{\mathrm{exact}}-\Delta V_2.
+</annotation></semantics></math></span></p>
+<p>Report <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>E</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|E_1|</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>E</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|E_2|</annotation></semantics></math></span>, too. If the exact change is nonzero, a relative change-error ratio can be computed as <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>E</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">|</mo><mi>Δ</mi><msub><mi>V</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">|E_j|/|\Delta V_{\mathrm{exact}}|</annotation></semantics></math></span>. It is undefined for a zero exact change and unstable when the denominator is tiny.</p>
+<p>If a report uses a tolerance <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math></span>, specify whether <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math></span> is a currency error, fraction of baseline value, or fraction of the exact change. These are not interchangeable. Observed scenario errors do not establish a uniform bound over an interval; <a href="9.05-remainder-and-error-bounds.html">Section 9.5</a> derives rigorous remainder bounds under explicit assumptions.</p>
+<p>For +50 bp, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>1</mn></msub><mo>≈</mo><mi>+</mi><mn>0.051801571</mn></mrow><annotation encoding="application/x-tex">E_1\approx+0.051801571</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>2</mn></msub><mo>≈</mo><mi>−</mi><mn>0.000170815</mn></mrow><annotation encoding="application/x-tex">E_2\approx-0.000170815</annotation></semantics></math></span>. The linear estimate overstates the loss and the quadratic estimate understates it. Both pass the lab’s absolute tolerance of 0.25 currency units. If the limit is 0.01, only the quadratic estimate passes for this shock. Compare the absolute error with the limit before rounding for display.</p>
+<p>The lab accepts equality. It compares the returned floating-point errors with the supplied tolerance. For a decision near the rounding boundary, verify the calculation at greater precision. When the tolerance is omitted, the flags are absent and no pass decision has been made.</p>
+<h2 id="6-nonparallel-spot-rate-scenarios">6. Nonparallel spot-rate scenarios</h2>
+<p>For a simplified term structure with independent continuously compounded spot rates <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>i</mi></msub><annotation encoding="application/x-tex">z_i</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐳</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>z</mi><mi>i</mi></msub><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+V(\boldsymbol z)=\sum_i C_ie^{-z_i t_i}.
+</annotation></semantics></math></span></p>
+<p>For maturity-specific shocks <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mi>i</mi></msub><annotation encoding="application/x-tex">h_i</annotation></semantics></math></span>, exact change is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>V</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>z</mi><mi>i</mi></msub><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mo>expm1</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><msub><mi>t</mi><mi>i</mi></msub><msub><mi>h</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Delta V_{\mathrm{exact}}=\sum_i C_ie^{-z_i t_i}\operatorname{expm1}(-t_i h_i).
+</annotation></semantics></math></span></p>
+<p>The first- and second-order estimates are</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>V</mi><mn>1</mn></msub><mo>=</mo><mi>−</mi><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>t</mi><mi>i</mi></msub><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>z</mi><mi>i</mi></msub><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><msub><mi>h</mi><mi>i</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\Delta V_1=-\sum_i t_i C_ie^{-z_i t_i}h_i,
+</annotation></semantics></math></span></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><mi>Δ</mi><msub><mi>V</mi><mn>1</mn></msub><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>t</mi><mi>i</mi><mn>2</mn></msubsup><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>z</mi><mi>i</mi></msub><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><msubsup><mi>h</mi><mi>i</mi><mn>2</mn></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Delta V_2=\Delta V_1+\frac12\sum_i t_i^2 C_ie^{-z_i t_i}h_i^2.
+</annotation></semantics></math></span></p>
+<p>These independent cash-flow-level spot shocks are <strong>not automatically market key-rate durations</strong>. A market key-rate report must document curve nodes, interpolation, bump construction, and instrument repricing.</p>
+<p>Reuse the two payments from Part 4 but set their spot rates to 3.5% and 4%. The baseline changes to 1111.988523. Apply +10 bp to the first rate and −20 bp to the second, giving 3.6% and 3.8%. The linear estimate is +3.965151 and the quadratic estimate is +3.973323. Full revaluation gives a change of +3.973334, consistent with <a href="9.06-discounted-value-sensitivity.html">Section 9.6</a>. Using the flat-rate baseline would mix the change in the initial curve with the intended shocks.</p>
+<h2 id="7-recommended-report-schema">7. Recommended report schema</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Field</th>
+<th scope="col">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Model</td>
+<td>Fixed positive cash flows, continuous discounting</td>
+</tr>
+<tr class="even">
+<td>Cash flows</td>
+<td>Amount and time in years for every payment, in scenario order</td>
+</tr>
+<tr class="odd">
+<td>Baseline rate(s)</td>
+<td>Decimal annual rates and convention</td>
+</tr>
+<tr class="even">
+<td>Scenario</td>
+<td>Signed shock, with bp-to-decimal conversion</td>
+</tr>
+<tr class="odd">
+<td>Baseline value</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mn>0</mn></msub><annotation encoding="application/x-tex">V_0</annotation></semantics></math></span> in currency</td>
+</tr>
+<tr class="even">
+<td>Rate sensitivity</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">V&#39;</annotation></semantics></math></span> in currency per unit decimal rate</td>
+</tr>
+<tr class="odd">
+<td>Curvature</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>″</mi></mrow><annotation encoding="application/x-tex">V&#39;&#39;</annotation></semantics></math></span> in currency per squared rate unit</td>
+</tr>
+<tr class="even">
+<td>Duration / convexity</td>
+<td>Normalized <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>,</mo><mi>K</mi></mrow><annotation encoding="application/x-tex">D,K</annotation></semantics></math></span>, when defined</td>
+</tr>
+<tr class="odd">
+<td>Exact change</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>V</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\Delta V_{\mathrm{exact}}</annotation></semantics></math></span></td>
+</tr>
+<tr class="even">
+<td>Linear / quadratic change</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>V</mi><mn>1</mn></msub><mo>,</mo><mi>Δ</mi><msub><mi>V</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\Delta V_1,\Delta V_2</annotation></semantics></math></span></td>
+</tr>
+<tr class="odd">
+<td>Revalued amounts</td>
+<td>Baseline plus each corresponding change</td>
+</tr>
+<tr class="even">
+<td>Signed errors</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>1</mn></msub><mo>,</mo><msub><mi>E</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">E_1,E_2</annotation></semantics></math></span></td>
+</tr>
+<tr class="odd">
+<td>Absolute errors</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>E</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">|</mo><mo>,</mo><mo stretchy="false" form="prefix">|</mo><msub><mi>E</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">\lvert E_1\rvert,\lvert E_2\rvert</annotation></semantics></math></span></td>
+</tr>
+<tr class="even">
+<td>Decision</td>
+<td>Currency tolerance, if supplied, and separate pass flags for each approximation</td>
+</tr>
+<tr class="odd">
+<td>Validation</td>
+<td>Input guards, zero-shock test, independent reference checks</td>
+</tr>
+<tr class="even">
+<td>Caveats</td>
+<td>Fixed cash flows, no credit/optionality/curve calibration</td>
+</tr>
+</tbody>
+</table></div>
+<p>The table describes a review package. The parallel JSON includes cash flows and revalued amounts. The spot JSON contains rates, shocks in bp, baseline, changes and errors. Save the ordered cash flows alongside it to reproduce the scenario. Convert each bump to decimal units before using the equations. For independent bumps, report the vector of partial derivatives from Section 9.6 in place of a single rate derivative.</p>
+<p>For production use, add an as-of timestamp, data provenance, model version, reviewer, sign-off, and evidence of runtime execution. The educational lab supplies a deterministic demonstration, not a production pricing engine.</p>
+<h2 id="8-acceptance-gates-and-escalation">8. Acceptance gates and escalation</h2>
+<p>A scenario report should be flagged when any of the following occurs:</p>
+<ul>
+<li>Nonfinite values or inconsistent cash-flow/time inputs.</li>
+<li>Missing or ambiguous rate convention or shock units.</li>
+<li>Zero-shock exact or approximate change materially different from zero.</li>
+<li>A positive parallel rate shock raises the value of a portfolio of positive fixed future payments.</li>
+<li>An approximation exceeds the documented error tolerance.</li>
+<li>The scenario crosses a kink, changes cash-flow behavior, or violates a model assumption.</li>
+</ul>
+<p><strong>Important:</strong> A small observed error is not proof of model correctness. If a shock is large or the cash flows depend on rates, use an appropriate full revaluation model.</p>
+<h2 id="9-python-lab">9. Python lab</h2>
+<p>The <a href="code/section_9_08.py">lab</a> creates a structured JSON-compatible sensitivity report, runs parallel shock grids, computes independent spot-rate scenarios, and evaluates optional absolute-error tolerances. The <a href="code/check_section_9_08.py">reference checks</a> verify analytical identities, shock signs, unit conversions, zero-shock behavior, and validation failures. Additional scoped checks cover <a href="code/check_section_08_baseline_metadata.py">complete baseline/consumed metadata</a>, <a href="code/check_section_08_scenario_terms.py">represented-term helper fields</a>, <a href="code/check_section_08_parallel_rows.py">complete parallel rows</a> and <a href="code/check_section_08_spot_contracts.py">complete spot reports</a>. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-09-spot-followup-r21.md">V-200 evidence and limits</a>; passing these checks does not complete independent review.</p>
+<p>The parallel and spot calculations retain original cash/rate inputs for complete scenario calculations before final float conversion. This matters when a baseline leg rounds away but its shocked endpoint is representable. A spot report requires a finite strictly positive reported baseline and finite returned change/error fields; it does not require unused parallel derivative fields. The parallel report requires all baseline fields to be finite. Basis points convert to the reported finite float <code>bp/10000</code>; the latent shifted exponent uses the exact sum of represented rate and shock. Exact and Taylor values/errors may differ from recombination of their rounded reported components. Parallel tolerance flags compare reported absolute-error floats to the reported currency tolerance; they are not a rigorous latent error bound. Selected Decimal precision and exponent guards are resource policies, not universal accuracy guarantees.</p>
+<p>From <code>chapter-09/code</code>:</p>
+<pre class="bash"><code>python section_9_08.py
+python check_section_9_08.py</code></pre>
+<h2 id="10-exercises-and-worked-solutions">10. Exercises and worked solutions</h2>
+<p><strong>1.</strong> State the minimum information needed to interpret a duration-based scenario.</p>
+<p><em>Solution:</em> Baseline valuation, cash-flow/model assumptions, rate convention, shock units and direction, and duration definition.</p>
+<p><strong>2.</strong> Convert +25 bp and −50 bp to decimal rate shocks.</p>
+<p><em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.0025</mn></mrow><annotation encoding="application/x-tex">+0.0025</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.005</mn></mrow><annotation encoding="application/x-tex">-0.005</annotation></semantics></math></span>.</p>
+<p><strong>3.</strong> Derive the linear and quadratic changes for a flat continuously compounded rate shock.</p>
+<p><em>Solution:</em> Expand <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">V(r+h)</annotation></semantics></math></span> around <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> and subtract <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">V(r)</annotation></semantics></math></span>. Keeping first and then second powers of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></span> gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>V</mi><mn>1</mn></msub><mo>=</mo><mi>V</mi><mi>′</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">\Delta V_1=V&#39;h</annotation></semantics></math></span>; <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><mi>V</mi><mi>′</mi><mi>h</mi><mo>+</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mi>V</mi><mi>″</mi><msup><mi>h</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\Delta V_2=V&#39;h+\tfrac12V&#39;&#39;h^2</annotation></semantics></math></span>.</p>
+<p><strong>4.</strong> Derive the exact change without subtracting two complete portfolio values.</p>
+<p><em>Solution:</em> Factor <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><annotation encoding="application/x-tex">e^{-rt_i}</annotation></semantics></math></span> from each difference <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><mi>−</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mo>−</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup></mrow><annotation encoding="application/x-tex">e^{-(r+h)t_i}-e^{-rt_i}</annotation></semantics></math></span>. The resulting change is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mo>expm1</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><msub><mi>t</mi><mi>i</mi></msub><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\sum_i C_ie^{-rt_i}\operatorname{expm1}(-t_i h)</annotation></semantics></math></span>.</p>
+<p><strong>5.</strong> Why should a scenario grid contain <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h=0</annotation></semantics></math></span>?</p>
+<p><em>Solution:</em> It provides a control: exact and approximate changes should all equal zero.</p>
+<p><strong>6.</strong> For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mn>8000</mn><mo>,</mo><mi>D</mi><mo>=</mo><mn>4</mn><mo>,</mo><mi>h</mi><mo>=</mo><mn>0.0025</mn></mrow><annotation encoding="application/x-tex">V=8000,D=4,h=0.0025</annotation></semantics></math></span>, calculate the first-order change.</p>
+<p><em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>8000</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.0025</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>80</mn></mrow><annotation encoding="application/x-tex">-8000(4)(0.0025)=-80</annotation></semantics></math></span>.</p>
+<p><strong>7.</strong> Add convexity <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">K=18</annotation></semantics></math></span> to Exercise 6.</p>
+<p><em>Solution:</em> The correction is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mn>8000</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>18</mn><mo stretchy="true" form="postfix">)</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.0025</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>0.45</mn></mrow><annotation encoding="application/x-tex">\tfrac12(8000)(18)(0.0025)^2=0.45</annotation></semantics></math></span>; quadratic change is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>79.55</mn></mrow><annotation encoding="application/x-tex">-79.55</annotation></semantics></math></span>.</p>
+<p><strong>8.</strong> Define the signed quadratic approximation error.</p>
+<p><em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>2</mn></msub><mo>=</mo><mi>Δ</mi><msub><mi>V</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">E_2=\Delta V_{\mathrm{exact}}-\Delta V_2</annotation></semantics></math></span>.</p>
+<p><strong>9.</strong> Why can relative error based on the exact change be misleading?</p>
+<p><em>Solution:</em> It is undefined at zero and unstable when the exact change is extremely small.</p>
+<p><strong>10.</strong> Derive the first-order response to independent spot shocks <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mi>i</mi></msub><annotation encoding="application/x-tex">h_i</annotation></semantics></math></span>.</p>
+<p><em>Solution:</em> Multiply each partial derivative <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi>t</mi><mi>i</mi></msub><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>z</mi><mi>i</mi></msub><msub><mi>t</mi><mi>i</mi></msub></mrow></msup></mrow><annotation encoding="application/x-tex">-t_i C_i e^{-z_i t_i}</annotation></semantics></math></span> by its own shock and sum to obtain <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>t</mi><mi>i</mi></msub><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>z</mi><mi>i</mi></msub><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><msub><mi>h</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">-\sum_i t_iC_ie^{-z_it_i}h_i</annotation></semantics></math></span>.</p>
+<p><strong>11.</strong> Why are independently bumped spot rates not necessarily market key-rate durations?</p>
+<p><em>Solution:</em> Market key-rate shocks depend on the interpolation and bump methodology for the entire curve.</p>
+<p><strong>12.</strong> What should a reviewer do if a scenario crosses a contractual cap or floor?</p>
+<p><em>Solution:</em> Use a model that reprices the piecewise cash flow, report one-sided behavior where relevant, and avoid relying solely on smooth Taylor sensitivities.</p>
+<h2 id="11-acceptance-checklist">11. Acceptance checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Baseline, shock units, and rate convention specified</span></li>
+<li><span><strong>Checked</strong> · Exact, first-order, and second-order scenarios derived</span></li>
+<li><span><strong>Checked</strong> · Parallel and nonparallel scenarios distinguished</span></li>
+<li><span><strong>Checked</strong> · Error metrics, acceptance gates, and limitations documented</span></li>
+<li><span><strong>Checked</strong> · Python lab and independent checks supplied</span></li>
+<li><span><strong>Checked</strong> · Twelve exercises with worked solutions supplied</span></li>
+<li><span><strong>Checked</strong> · <a href="validation/section-9.08.json">Linux execution evidence</a> recorded. Windows testing remains pending.</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical/editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next:</strong> <a href="9.09-valuation-sensitivity-and-approximation-report-project.html">Section 9.9 — Chapter Project — Valuation Sensitivity and Approximation Report</a>.</p>
+<h2 id="references">References</h2>
+<p><a href="https://openstax.org/details/books/calculus-volume-1">OpenStax Calculus Volume 1</a> · <a href="https://docs.python.org/3/library/math.html">Python math documentation</a>.</p>
+<p>See Python’s <a href="https://docs.python.org/3/library/math.html#math.expm1">math.expm1</a> for small exponential changes and CFA Institute’s <a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/curve-based-and-empirical-fixed-income-risk-measures">Curve-Based and Empirical Fixed-Income Risk Measures</a> for benchmark curves and key rates.</p>
+<h3 id="numerical-limits-and-earlier-checks">Numerical limits and earlier checks</h3>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-09-report-baseline-followup-r18.md">baseline and metadata checks</a> cover normalized values and one-pass input handling. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-09-scenario-terms-followup-r19.md">direct helper</a> accepts three equal-length vectors of nonnegative discounted terms, nonnegative times and finite decimal shocks. Three empty vectors give zero changes and errors. Unlike the full reports, it has no positive baseline requirement and cannot recover information lost when terms were rounded. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch09-scenario-default-context-2026-11-29/README.md">decimal context checks</a> for arithmetic settings.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 09</a><a href="9.07-kinks-and-one-sided-sensitivities.html" rel="prev">← 9.7</a><a href="9.09-valuation-sensitivity-and-approximation-report-project.html" rel="next">9.9 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

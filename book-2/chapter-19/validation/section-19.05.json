@@ -1,0 +1,1088 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "19.5",
+  "title": "Euler Time Stepping",
+  "base_revision": "4be7838ba9812832f08f9b8b01a44c0940c64288",
+  "runtime_status": "PASS",
+  "editorial_status": "Draft",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_19_05.py",
+      "return_code": 0,
+      "report": {
+        "growth_reference": 1105.1709180756477,
+        "growth_euler": {
+          "10": {
+            "final_state": 1104.6221254112043,
+            "final_time": 2.0,
+            "steps": 10,
+            "step_size": 0.2,
+            "min_step_size": 0.19999999999999996,
+            "max_step_size": 0.20000000000000018,
+            "status": "completed",
+            "signed_error": -0.5487926644434538,
+            "absolute_error": 0.5487926644434538
+          },
+          "20": {
+            "final_state": 1104.8955771867309,
+            "final_time": 2.0,
+            "steps": 20,
+            "step_size": 0.1,
+            "min_step_size": 0.09999999999999987,
+            "max_step_size": 0.10000000000000009,
+            "status": "completed",
+            "signed_error": -0.27534088891684405,
+            "absolute_error": 0.27534088891684405
+          },
+          "40": {
+            "final_state": 1105.0330101290704,
+            "final_time": 2.0,
+            "steps": 40,
+            "step_size": 0.05,
+            "min_step_size": 0.04999999999999982,
+            "max_step_size": 0.050000000000000044,
+            "status": "completed",
+            "signed_error": -0.13790794657734295,
+            "absolute_error": 0.13790794657734295
+          }
+        },
+        "growth_error_ratios": {
+          "10_to_20": 1.9931390016293407,
+          "20_to_40": 1.9965556427339344
+        },
+        "account_reference": 2328.416548961019,
+        "account_euler_40": {
+          "final_state": 2324.7654189207938,
+          "final_time": 5.0,
+          "steps": 40,
+          "step_size": 0.125,
+          "min_step_size": 0.125,
+          "max_step_size": 0.125,
+          "status": "completed",
+          "signed_error": -3.6511300402253255,
+          "absolute_error": 3.6511300402253255
+        },
+        "decay_states": {
+          "0.25": [
+            1.0,
+            0.5,
+            0.25,
+            0.125,
+            0.0625
+          ],
+          "0.5": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "0.75": [
+            1.0,
+            -0.5,
+            0.25,
+            -0.125,
+            0.0625
+          ],
+          "1.0": [
+            1.0,
+            -1.0,
+            1.0,
+            -1.0,
+            1.0
+          ],
+          "1.25": [
+            1.0,
+            -1.5,
+            2.25,
+            -3.375,
+            5.0625
+          ]
+        },
+        "decay_amplification_h025": 0.5,
+        "decay_amplification_h075": -0.5,
+        "decay_amplification_h125": -1.5,
+        "runtime_certified": false,
+        "independent_review_completed": false
+      }
+    },
+    {
+      "command": "python -B code/check_section_19_05.py",
+      "return_code": 0,
+      "stdout": "PASS: Section 19.5 independent analytic reference checks\n",
+      "stderr": ""
+    }
+  ],
+  "optimized_modes_rejected": [
+    "-O",
+    "-OO"
+  ],
+  "strict_mypy": "2.5.0 passed scoped module and checker",
+  "worked_answers": 20,
+  "lab_steps": 12,
+  "applied_problems": 5,
+  "account_cases": 120,
+  "boundary_cases": 183,
+  "audits": {
+    "code/check_euler_range_grid.py": [
+      {
+        "case": "complete_cancellation",
+        "expected": {
+          "final_state": 1.7976931348623157e+308,
+          "final_time": 2.0,
+          "steps": 1,
+          "step_size": 2.0,
+          "min_step_size": 2.0,
+          "max_step_size": 2.0,
+          "status": "completed"
+        },
+        "actual": {
+          "final_state": 1.7976931348623157e+308,
+          "final_time": 2.0,
+          "steps": 1,
+          "step_size": 2.0,
+          "min_step_size": 2.0,
+          "max_step_size": 2.0,
+          "status": "completed"
+        },
+        "passed": true
+      },
+      {
+        "case": "genuine_overflow",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "invalid_derivative",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "invalid_step_type",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "constant_balance_3",
+        "expected": 2.6645352591003753e-15,
+        "actual": 2.6645352591003753e-15,
+        "passed": true
+      },
+      {
+        "case": "left_endpoints_3",
+        "expected": [
+          0.0,
+          1e-323
+        ],
+        "actual": [
+          0.0,
+          1e-323
+        ],
+        "passed": true
+      },
+      {
+        "case": "grid_report_3",
+        "expected": {
+          "final_state": 2.6645352591003753e-15,
+          "final_time": 1.5e-323,
+          "steps": 2,
+          "step_size": 1e-323,
+          "min_step_size": 5e-324,
+          "max_step_size": 1e-323,
+          "status": "completed"
+        },
+        "actual": {
+          "final_state": 2.6645352591003753e-15,
+          "final_time": 1.5e-323,
+          "steps": 2,
+          "step_size": 1e-323,
+          "min_step_size": 5e-324,
+          "max_step_size": 1e-323,
+          "status": "completed"
+        },
+        "passed": true
+      },
+      {
+        "case": "constant_balance_5",
+        "expected": 4.440892098500625e-15,
+        "actual": 4.440892098500625e-15,
+        "passed": true
+      },
+      {
+        "case": "left_endpoints_5",
+        "expected": [
+          0.0,
+          5e-324,
+          1e-323,
+          2e-323
+        ],
+        "actual": [
+          0.0,
+          5e-324,
+          1e-323,
+          2e-323
+        ],
+        "passed": true
+      },
+      {
+        "case": "grid_report_5",
+        "expected": {
+          "final_state": 4.440892098500625e-15,
+          "final_time": 2.5e-323,
+          "steps": 4,
+          "step_size": 5e-324,
+          "min_step_size": 5e-324,
+          "max_step_size": 1e-323,
+          "status": "completed"
+        },
+        "actual": {
+          "final_state": 4.440892098500625e-15,
+          "final_time": 2.5e-323,
+          "steps": 4,
+          "step_size": 5e-324,
+          "min_step_size": 5e-324,
+          "max_step_size": 1e-323,
+          "status": "completed"
+        },
+        "passed": true
+      },
+      {
+        "case": "constant_balance_4",
+        "expected": 3.5527136788005005e-15,
+        "actual": 3.5527136788005005e-15,
+        "passed": true
+      },
+      {
+        "case": "left_endpoints_4",
+        "expected": [
+          0.0,
+          1e-323
+        ],
+        "actual": [
+          0.0,
+          1e-323
+        ],
+        "passed": true
+      },
+      {
+        "case": "grid_report_4",
+        "expected": {
+          "final_state": 3.5527136788005005e-15,
+          "final_time": 2e-323,
+          "steps": 2,
+          "step_size": 1e-323,
+          "min_step_size": 1e-323,
+          "max_step_size": 1e-323,
+          "status": "completed"
+        },
+        "actual": {
+          "final_state": 3.5527136788005005e-15,
+          "final_time": 2e-323,
+          "steps": 2,
+          "step_size": 1e-323,
+          "min_step_size": 1e-323,
+          "max_step_size": 1e-323,
+          "status": "completed"
+        },
+        "passed": true
+      },
+      {
+        "case": "time_dependent_left_rule",
+        "expected": 4.4408920985006257e-16,
+        "actual": 4.4408920985006257e-16,
+        "passed": true
+      },
+      {
+        "case": "collapsed_grid",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "collapsed_grid_no_callbacks",
+        "expected": [],
+        "actual": [],
+        "passed": true
+      },
+      {
+        "case": "zero_horizon",
+        "expected": {
+          "final_state": 5.0,
+          "final_time": 0.0,
+          "steps": 0,
+          "step_size": 0.0,
+          "min_step_size": 0.0,
+          "max_step_size": 0.0,
+          "status": "completed"
+        },
+        "actual": {
+          "final_state": 5.0,
+          "final_time": 0.0,
+          "steps": 0,
+          "step_size": 0.0,
+          "min_step_size": 0.0,
+          "max_step_size": 0.0,
+          "status": "completed"
+        },
+        "passed": true
+      },
+      {
+        "case": "zero_horizon_no_callbacks",
+        "expected": [],
+        "actual": [],
+        "passed": true
+      },
+      {
+        "case": "ordinary_linear_left_rule",
+        "expected": true,
+        "actual": true,
+        "passed": true
+      },
+      {
+        "case": "assessment_convergence",
+        "expected": true,
+        "actual": true,
+        "passed": true
+      },
+      {
+        "case": "assessment_horizons",
+        "expected": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "actual": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "passed": true
+      }
+    ],
+    "code/check_euler_analytical_boundaries.py": [
+      {
+        "case": "inside_minus_one_rounded_factor",
+        "expected": -1.0,
+        "actual": -1.0,
+        "passed": true
+      },
+      {
+        "case": "inside_minus_one_rounded_stable",
+        "expected": true,
+        "actual": true,
+        "passed": true
+      },
+      {
+        "case": "inside_plus_one_rounded_factor",
+        "expected": 1.0,
+        "actual": 1.0,
+        "passed": true
+      },
+      {
+        "case": "inside_plus_one_rounded_stable",
+        "expected": true,
+        "actual": true,
+        "passed": true
+      },
+      {
+        "case": "near_zero_cancellation_factor",
+        "expected": 4.930380657631324e-32,
+        "actual": 4.930380657631324e-32,
+        "passed": true
+      },
+      {
+        "case": "near_zero_cancellation_stable",
+        "expected": true,
+        "actual": true,
+        "passed": true
+      },
+      {
+        "case": "exact_minus_one_factor",
+        "expected": -1.0,
+        "actual": -1.0,
+        "passed": true
+      },
+      {
+        "case": "exact_minus_one_stable",
+        "expected": false,
+        "actual": false,
+        "passed": true
+      },
+      {
+        "case": "adjacent_inside_factor",
+        "expected": -0.9999999999999998,
+        "actual": -0.9999999999999998,
+        "passed": true
+      },
+      {
+        "case": "adjacent_inside_stable",
+        "expected": true,
+        "actual": true,
+        "passed": true
+      },
+      {
+        "case": "adjacent_outside_factor",
+        "expected": -1.0000000000000004,
+        "actual": -1.0000000000000004,
+        "passed": true
+      },
+      {
+        "case": "adjacent_outside_stable",
+        "expected": false,
+        "actual": false,
+        "passed": true
+      },
+      {
+        "case": "exact_zero_factor_factor",
+        "expected": 0.0,
+        "actual": 0.0,
+        "passed": true
+      },
+      {
+        "case": "exact_zero_factor_stable",
+        "expected": true,
+        "actual": true,
+        "passed": true
+      },
+      {
+        "case": "huge_unstable_factor",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "huge_unstable_stable",
+        "expected": false,
+        "actual": false,
+        "passed": true
+      },
+      {
+        "case": "zero_rate_factor",
+        "expected": 1.0,
+        "actual": 1.0,
+        "passed": true
+      },
+      {
+        "case": "zero_rate_not_decay",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "invalid_step",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "bool_step",
+        "expected": "TypeError",
+        "actual": "TypeError",
+        "passed": true
+      },
+      {
+        "case": "rounded_alternation",
+        "expected": [
+          1.0,
+          -1.0,
+          1.0
+        ],
+        "actual": [
+          1.0,
+          -1.0,
+          1.0
+        ],
+        "passed": true
+      },
+      {
+        "case": "rounded_neutral",
+        "expected": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "actual": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "passed": true
+      },
+      {
+        "case": "resolved_cancellation",
+        "expected": [
+          1.0,
+          4.930380657631324e-32
+        ],
+        "actual": [
+          1.0,
+          4.930380657631324e-32
+        ],
+        "passed": true
+      },
+      {
+        "case": "account_equilibrium",
+        "expected": 6.0,
+        "actual": 6.0,
+        "passed": true
+      },
+      {
+        "case": "account_scaled_withdrawal",
+        "expected": -3.3765962265311314e-14,
+        "actual": -3.3765962265311314e-14,
+        "passed": true
+      },
+      {
+        "case": "account_zero_rate_cancellation",
+        "expected": 1.7976931348623157e+308,
+        "actual": 1.7976931348623157e+308,
+        "passed": true
+      },
+      {
+        "case": "account_signed_underflow",
+        "expected": -0.0,
+        "actual": -0.0,
+        "passed": true
+      },
+      {
+        "case": "account_overflow",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "growth_reference",
+        "expected": true,
+        "actual": true,
+        "passed": true
+      },
+      {
+        "case": "account_reference",
+        "expected": true,
+        "actual": true,
+        "passed": true
+      },
+      {
+        "case": "report_h025",
+        "expected": 0.5,
+        "actual": 0.5,
+        "passed": true
+      },
+      {
+        "case": "report_h075",
+        "expected": -0.5,
+        "actual": -0.5,
+        "passed": true
+      },
+      {
+        "case": "report_h125",
+        "expected": -1.5,
+        "actual": -1.5,
+        "passed": true
+      },
+      {
+        "case": "review_flags",
+        "expected": [
+          false,
+          false
+        ],
+        "actual": [
+          false,
+          false
+        ],
+        "passed": true
+      }
+    ],
+    "code/check_time_varying_forcing.py": {
+      "cases": [
+        {
+          "power": 0,
+          "steps": 1,
+          "euler": {
+            "final_state": 3.0,
+            "final_time": 1.0,
+            "steps": 1,
+            "step_size": 1.0,
+            "min_step_size": 1.0,
+            "max_step_size": 1.0,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 3.0,
+            "final_time": 1.0,
+            "steps": 1,
+            "evaluations": 4,
+            "status": "completed"
+          },
+          "euler_reference": "3",
+          "rk4_reference": "3"
+        },
+        {
+          "power": 0,
+          "steps": 2,
+          "euler": {
+            "final_state": 3.0,
+            "final_time": 1.0,
+            "steps": 2,
+            "step_size": 0.5,
+            "min_step_size": 0.5,
+            "max_step_size": 0.5,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 3.0,
+            "final_time": 1.0,
+            "steps": 2,
+            "evaluations": 8,
+            "status": "completed"
+          },
+          "euler_reference": "3",
+          "rk4_reference": "3"
+        },
+        {
+          "power": 0,
+          "steps": 4,
+          "euler": {
+            "final_state": 3.0,
+            "final_time": 1.0,
+            "steps": 4,
+            "step_size": 0.25,
+            "min_step_size": 0.25,
+            "max_step_size": 0.25,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 3.0,
+            "final_time": 1.0,
+            "steps": 4,
+            "evaluations": 16,
+            "status": "completed"
+          },
+          "euler_reference": "3",
+          "rk4_reference": "3"
+        },
+        {
+          "power": 0,
+          "steps": 8,
+          "euler": {
+            "final_state": 3.0,
+            "final_time": 1.0,
+            "steps": 8,
+            "step_size": 0.125,
+            "min_step_size": 0.125,
+            "max_step_size": 0.125,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 3.0,
+            "final_time": 1.0,
+            "steps": 8,
+            "evaluations": 32,
+            "status": "completed"
+          },
+          "euler_reference": "3",
+          "rk4_reference": "3"
+        },
+        {
+          "power": 1,
+          "steps": 1,
+          "euler": {
+            "final_state": 2.0,
+            "final_time": 1.0,
+            "steps": 1,
+            "step_size": 1.0,
+            "min_step_size": 1.0,
+            "max_step_size": 1.0,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.5,
+            "final_time": 1.0,
+            "steps": 1,
+            "evaluations": 4,
+            "status": "completed"
+          },
+          "euler_reference": "2",
+          "rk4_reference": "5/2"
+        },
+        {
+          "power": 1,
+          "steps": 2,
+          "euler": {
+            "final_state": 2.25,
+            "final_time": 1.0,
+            "steps": 2,
+            "step_size": 0.5,
+            "min_step_size": 0.5,
+            "max_step_size": 0.5,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.5,
+            "final_time": 1.0,
+            "steps": 2,
+            "evaluations": 8,
+            "status": "completed"
+          },
+          "euler_reference": "9/4",
+          "rk4_reference": "5/2"
+        },
+        {
+          "power": 1,
+          "steps": 4,
+          "euler": {
+            "final_state": 2.375,
+            "final_time": 1.0,
+            "steps": 4,
+            "step_size": 0.25,
+            "min_step_size": 0.25,
+            "max_step_size": 0.25,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.5,
+            "final_time": 1.0,
+            "steps": 4,
+            "evaluations": 16,
+            "status": "completed"
+          },
+          "euler_reference": "19/8",
+          "rk4_reference": "5/2"
+        },
+        {
+          "power": 1,
+          "steps": 8,
+          "euler": {
+            "final_state": 2.4375,
+            "final_time": 1.0,
+            "steps": 8,
+            "step_size": 0.125,
+            "min_step_size": 0.125,
+            "max_step_size": 0.125,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.5,
+            "final_time": 1.0,
+            "steps": 8,
+            "evaluations": 32,
+            "status": "completed"
+          },
+          "euler_reference": "39/16",
+          "rk4_reference": "5/2"
+        },
+        {
+          "power": 2,
+          "steps": 1,
+          "euler": {
+            "final_state": 2.0,
+            "final_time": 1.0,
+            "steps": 1,
+            "step_size": 1.0,
+            "min_step_size": 1.0,
+            "max_step_size": 1.0,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.3333333333333335,
+            "final_time": 1.0,
+            "steps": 1,
+            "evaluations": 4,
+            "status": "completed"
+          },
+          "euler_reference": "2",
+          "rk4_reference": "7/3"
+        },
+        {
+          "power": 2,
+          "steps": 2,
+          "euler": {
+            "final_state": 2.125,
+            "final_time": 1.0,
+            "steps": 2,
+            "step_size": 0.5,
+            "min_step_size": 0.5,
+            "max_step_size": 0.5,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.333333333333333,
+            "final_time": 1.0,
+            "steps": 2,
+            "evaluations": 8,
+            "status": "completed"
+          },
+          "euler_reference": "17/8",
+          "rk4_reference": "7/3"
+        },
+        {
+          "power": 2,
+          "steps": 4,
+          "euler": {
+            "final_state": 2.21875,
+            "final_time": 1.0,
+            "steps": 4,
+            "step_size": 0.25,
+            "min_step_size": 0.25,
+            "max_step_size": 0.25,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.333333333333334,
+            "final_time": 1.0,
+            "steps": 4,
+            "evaluations": 16,
+            "status": "completed"
+          },
+          "euler_reference": "71/32",
+          "rk4_reference": "7/3"
+        },
+        {
+          "power": 2,
+          "steps": 8,
+          "euler": {
+            "final_state": 2.2734375,
+            "final_time": 1.0,
+            "steps": 8,
+            "step_size": 0.125,
+            "min_step_size": 0.125,
+            "max_step_size": 0.125,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.333333333333332,
+            "final_time": 1.0,
+            "steps": 8,
+            "evaluations": 32,
+            "status": "completed"
+          },
+          "euler_reference": "291/128",
+          "rk4_reference": "7/3"
+        },
+        {
+          "power": 3,
+          "steps": 1,
+          "euler": {
+            "final_state": 2.0,
+            "final_time": 1.0,
+            "steps": 1,
+            "step_size": 1.0,
+            "min_step_size": 1.0,
+            "max_step_size": 1.0,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.25,
+            "final_time": 1.0,
+            "steps": 1,
+            "evaluations": 4,
+            "status": "completed"
+          },
+          "euler_reference": "2",
+          "rk4_reference": "9/4"
+        },
+        {
+          "power": 3,
+          "steps": 2,
+          "euler": {
+            "final_state": 2.0625,
+            "final_time": 1.0,
+            "steps": 2,
+            "step_size": 0.5,
+            "min_step_size": 0.5,
+            "max_step_size": 0.5,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.25,
+            "final_time": 1.0,
+            "steps": 2,
+            "evaluations": 8,
+            "status": "completed"
+          },
+          "euler_reference": "33/16",
+          "rk4_reference": "9/4"
+        },
+        {
+          "power": 3,
+          "steps": 4,
+          "euler": {
+            "final_state": 2.140625,
+            "final_time": 1.0,
+            "steps": 4,
+            "step_size": 0.25,
+            "min_step_size": 0.25,
+            "max_step_size": 0.25,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.25,
+            "final_time": 1.0,
+            "steps": 4,
+            "evaluations": 16,
+            "status": "completed"
+          },
+          "euler_reference": "137/64",
+          "rk4_reference": "9/4"
+        },
+        {
+          "power": 3,
+          "steps": 8,
+          "euler": {
+            "final_state": 2.19140625,
+            "final_time": 1.0,
+            "steps": 8,
+            "step_size": 0.125,
+            "min_step_size": 0.125,
+            "max_step_size": 0.125,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.25,
+            "final_time": 1.0,
+            "steps": 8,
+            "evaluations": 32,
+            "status": "completed"
+          },
+          "euler_reference": "561/256",
+          "rk4_reference": "9/4"
+        },
+        {
+          "power": 4,
+          "steps": 1,
+          "euler": {
+            "final_state": 2.0,
+            "final_time": 1.0,
+            "steps": 1,
+            "step_size": 1.0,
+            "min_step_size": 1.0,
+            "max_step_size": 1.0,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.2083333333333335,
+            "final_time": 1.0,
+            "steps": 1,
+            "evaluations": 4,
+            "status": "completed"
+          },
+          "euler_reference": "2",
+          "rk4_reference": "53/24"
+        },
+        {
+          "power": 4,
+          "steps": 2,
+          "euler": {
+            "final_state": 2.03125,
+            "final_time": 1.0,
+            "steps": 2,
+            "step_size": 0.5,
+            "min_step_size": 0.5,
+            "max_step_size": 0.5,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.200520833333333,
+            "final_time": 1.0,
+            "steps": 2,
+            "evaluations": 8,
+            "status": "completed"
+          },
+          "euler_reference": "65/32",
+          "rk4_reference": "845/384"
+        },
+        {
+          "power": 4,
+          "steps": 4,
+          "euler": {
+            "final_state": 2.095703125,
+            "final_time": 1.0,
+            "steps": 4,
+            "step_size": 0.25,
+            "min_step_size": 0.25,
+            "max_step_size": 0.25,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.200032552083334,
+            "final_time": 1.0,
+            "steps": 4,
+            "evaluations": 16,
+            "status": "completed"
+          },
+          "euler_reference": "1073/512",
+          "rk4_reference": "13517/6144"
+        },
+        {
+          "power": 4,
+          "steps": 8,
+          "euler": {
+            "final_state": 2.1427001953125,
+            "final_time": 1.0,
+            "steps": 8,
+            "step_size": 0.125,
+            "min_step_size": 0.125,
+            "max_step_size": 0.125,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.200002034505207,
+            "final_time": 1.0,
+            "steps": 8,
+            "evaluations": 32,
+            "status": "completed"
+          },
+          "euler_reference": "17553/8192",
+          "rk4_reference": "216269/98304"
+        }
+      ],
+      "observed_order_ratios": [
+        2.0,
+        2.0,
+        2.0,
+        16.000000000014495,
+        15.999999999781721,
+        16.000000010913936
+      ],
+      "coupled": {
+        "value": 1.2493489583333333,
+        "events": [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            0.25,
+            1.0
+          ],
+          [
+            0.25,
+            1.109375
+          ],
+          [
+            0.5,
+            1.2734375
+          ]
+        ],
+        "exact_solution": 1.25
+      },
+      "wrong_variants_detected": 3
+    }
+  },
+  "sha256": {
+    "19.05-euler-time-stepping.md": "4a284caf679d03732a5dcd215aecdc9950e4ad3b59063f8eb576d8c3b5f6635f",
+    "code/check_section_19_05.py": "6ee00fb3764ec6006e9ec3d377537f453fd1db3aa711a3615c1b1ca27d5eb2d4",
+    "code/section_19_05.py": "17462048e8eb41c7492d172315b1a076cf5671b41340d56e938e98d031aaa39c",
+    "code/section_19_02.py": "ebfd5fccf2a07c623a03ca33e8194d918851c35be2c4501e4b737efa6a99fc15",
+    "code/section_19_06.py": "7ee3d9a041217e0adb50e346f7f72fd1303169a3e14bae9462274aac70f4d9b0",
+    "code/section_19_08.py": "5fe0fce18b3e2183542061b1214f6afa90e5723d5204f0d0d12c65671a44f432",
+    "code/check_euler_range_grid.py": "7eff6e864908e03c513022cbde044ac895960d366edd4210a8aac072abe91dc8",
+    "code/check_euler_analytical_boundaries.py": "04490572c3028b466472729f849c942cc38c4858af4f33855f5f8a9744b57d24",
+    "code/check_time_varying_forcing.py": "61ad0ee42ed02f7efbe3140db4be104354decc3250c5df20c49f632805cedd11"
+  }
+}

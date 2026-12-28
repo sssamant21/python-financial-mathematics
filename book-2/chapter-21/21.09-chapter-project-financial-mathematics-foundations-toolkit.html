@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>21.9 — Chapter Project — Financial Mathematics Foundations Toolkit · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 21</a><a href="21.08-testing-documentation-and-transition-to-book-03.html" rel="prev">← 21.8</a><a href="21.10-exercises-and-applied-problems.html" rel="next">21.10 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#project-objective">Project objective</a><a href="#1-the-synthetic-scenario">1. The synthetic scenario</a><a href="#2-module-contracts">2. Module contracts</a><a href="#3-independent-validation-design">3. Independent validation design</a><a href="#4-scenario-report-and-evidence">4. Scenario report and evidence</a><a href="#5-error-handling-and-limits">5. Error handling and limits</a><a href="#6-twenty-worked-exercises">6. Twenty worked exercises</a><a href="#7-twelve-step-project-lab">7. Twelve-step project lab</a><a href="#8-assessment-rubric">8. Assessment rubric</a><a href="#completion-checklist">Completion checklist</a><a href="#references">References</a><a href="#replaying-the-execution-evidence">Replaying the execution evidence</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 21   /   Section 21.9</div><h1 id="219--chapter-project--financial-mathematics-foundations-toolkit">21.9 — Chapter Project — Financial Mathematics Foundations Toolkit</h1>
+<p><strong>Status:</strong> Draft — Linux checks passed. Windows testing, independent review and approval remain pending.</p>
+<p><a href="index.html">Chapter 21</a> · <a href="21.08-testing-documentation-and-transition-to-book-03.html">Previous: Testing, Documentation, and Transition to Book 03</a></p>
+<h2 id="project-objective">Project objective</h2>
+<p>Integrate the chapter's deterministic cash-flow, sensitivity, replication, optimization and continuous-account examples into a synthetic scenario report. Document assumptions, units, independent benchmarks, diagnostics, limitations and evidence status. This is an educational project, not a production valuation or investment system.</p>
+<h2 id="1-the-synthetic-scenario">1. The synthetic scenario</h2>
+<p>Use these independent teaching examples:</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Component</th>
+<th scope="col">Inputs</th>
+<th scope="col">Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cash-flow value</td>
+<td>100 at year 1, continuous rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\ln2</annotation></semantics></math></span></td>
+<td>50 currency units</td>
+</tr>
+<tr class="even">
+<td>Rate sensitivity</td>
+<td>100, rate 0, horizon 2 years</td>
+<td>First derivative -200; second derivative 400</td>
+</tr>
+<tr class="odd">
+<td>Replication</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mi>b</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">A=\begin{pmatrix}1&amp;1\\1&amp;2\end{pmatrix}, b=(3,5)^T</annotation></semantics></math></span></td>
+<td>Positions <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,2)</annotation></semantics></math></span>, zero exact residual</td>
+</tr>
+<tr class="even">
+<td>Allocation</td>
+<td>Targets <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.7</mn><mo>,</mo><mn>0.2</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.7,0.2)</annotation></semantics></math></span>, long-only, sum 1</td>
+<td>Weights <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.75</mn><mo>,</mo><mn>0.25</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.75,0.25)</annotation></semantics></math></span>, objective 0.005</td>
+</tr>
+<tr class="odd">
+<td>Continuous account</td>
+<td>Initial 1000, rate 0, flow 200/year, three years</td>
+<td>Ending balance 1600</td>
+</tr>
+</tbody>
+</table></div>
+<p>These components illustrate different problems; their numbers do not represent one coherent investable portfolio. Cash flows and balances are currency units, weights are dimensionless, and times are years. Derivatives are with respect to a decimal continuous annual rate.</p>
+<h3 id="derive-the-five-benchmarks">Derive the five benchmarks</h3>
+<ol type="1">
+<li>Discounting for one year gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><msup><mi>e</mi><mrow><mi>−</mi><mo>ln</mo><mn>2</mn></mrow></msup><mo>=</mo><mn>100</mn><mi>/</mi><mn>2</mn><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">100e^{-\ln 2}=100/2=50</annotation></semantics></math></span>.</li>
+<li>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>100</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>2</mn><mi>r</mi></mrow></msup></mrow><annotation encoding="application/x-tex">V(r)=100e^{-2r}</annotation></semantics></math></span>, differentiation gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>′</mi><mo>=</mo><mi>−</mi><mn>2</mn><mi>V</mi></mrow><annotation encoding="application/x-tex">V&#39;=-2V</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>″</mi><mo>=</mo><mn>4</mn><mi>V</mi></mrow><annotation encoding="application/x-tex">V&#39;&#39;=4V</annotation></semantics></math></span>. At zero rate, a one-basis-point increase changes the first-order estimate by <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>200</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.0001</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>0.02</mn></mrow><annotation encoding="application/x-tex">-200(0.0001)=-0.02</annotation></semantics></math></span> currency units. The centered quotient at zero is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>100</mn><mo>sinh</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">-100\sinh(2h)/h</annotation></semantics></math></span>. For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">h=10^{-5}</annotation></semantics></math></span> it is approximately <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>200.00000001333333</mn></mrow><annotation encoding="application/x-tex">-200.00000001333333</annotation></semantics></math></span>. Its leading error is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>100</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>3</mn></msup><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>6</mn><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">-100(2h)^3/(6h)</annotation></semantics></math></span>, about <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1.33</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup></mrow><annotation encoding="application/x-tex">-1.33\times10^{-8}</annotation></semantics></math></span> per decimal-rate unit.</li>
+<li>Subtracting the first replication equation from the second gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x_2=2</annotation></semantics></math></span>, hence <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x_1=1</annotation></semantics></math></span>. The normalized determinant is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msup><mn>2</mn><mn>2</mn></msup><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">1/2^2=0.25</annotation></semantics></math></span>. The infinity-norm condition number is 9, as derived in <a href="21.05-linear-algebra-and-replication-module.html">Section 21.5</a>. These diagnostics answer different questions.</li>
+<li>Substituting <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn><mo>−</mo><msub><mi>w</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">w_2=1-w_1</annotation></semantics></math></span> gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>w</mi><mn>1</mn></msub><mo>−</mo><mn>0.75</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mn>0.005</mn></mrow><annotation encoding="application/x-tex">2(w_1-0.75)^2+0.005</annotation></semantics></math></span> for the stated decimal targets. The unique minimum occurs inside the feasible interval and the exact decimal objective is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>200</mn></mrow><annotation encoding="application/x-tex">1/200</annotation></semantics></math></span>. The binary64 calculation uses rounded inputs.</li>
+<li>With no interest, the net flow adds <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>200</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>600</mn></mrow><annotation encoding="application/x-tex">200(3)=600</annotation></semantics></math></span>, so the ending balance is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><mo>+</mo><mn>600</mn><mo>=</mo><mn>1600</mn></mrow><annotation encoding="application/x-tex">1000+600=1600</annotation></semantics></math></span>.</li>
+</ol>
+<h2 id="2-module-contracts">2. Module contracts</h2>
+<ol type="1">
+<li><strong>Cash flow:</strong> paired amounts and nonnegative times; a stated rate convention; finite inputs and explicit numerical failure.</li>
+<li><strong>Sensitivity:</strong> analytic derivatives and finite-difference diagnostics with units and step size.</li>
+<li><strong>Replication:</strong> compatible dimensions, position units, residual and conditioning limitations.</li>
+<li><strong>Optimization:</strong> stated objective and constraints, candidate, objective value and feasibility diagnostics.</li>
+<li><strong>Continuous account:</strong> constant rate and flow, initial balance, horizon and boundary policy.</li>
+<li><strong>Reporting:</strong> associate results with inputs and assumptions; maintain execution, review and approval as separate states.</li>
+</ol>
+<p>The report-level diagnostic policy distinguishes diagnostic parameters from acceptance gates: the selected sensitivity and account checks have no embedded pass threshold, while replication screening and allocation feasibility record their separate thresholds. The sensitivity report records a centered first-derivative estimate at step <code>1e-5</code>, its signed difference from the analytical first derivative, its absolute difference and its units. The second derivative remains analytical; no numerical second-derivative diagnostic is claimed. The command-line report is one UTF-8 JSON document with lexicographically sorted keys, two-space indentation and nonfinite JSON values disabled; the report exposes this serialization contract for downstream evidence checks.</p>
+<p>The integrated report supplies explicit component methods, exclusions and assumptions alongside a component-unit registry, including payoff versus position units for replication and dimensionless weight/objective/residual units for allocation. A model-identity registry names the chapter-local module, callable interface and interface-version label used by each fixed component; revision-linked source hashes remain external evidence. Its component input/output registry names the required input and output fields for each fixed teaching example. A separate error registry identifies the represented-input, domain, screening and numerical-range failures propagated by the companion modules. The benchmark registry records the table's analytic derivations and expected results separately from the computed payload; the allocation objective is stored as the exact ratio (1/200). The comparison policy uses exact represented-value checks for the selected exact or dyadic cases, componentwise exact zero for the selected integer replication residual, and absolute tolerance <code>1e-15</code> for the binary64 allocation objective; the finite-difference diagnostic retains no embedded acceptance gate. These registries are report metadata rather than a general runtime type system, proof that arbitrary scenarios satisfy those contracts or evidence that the independent suite ran. Each companion module has its own limitations. A composed report inherits those limitations; a successful report does not establish production suitability.</p>
+<p>The envelope compatibility policy requires an exact <code>report_schema_version</code> match, lists required top-level fields and enumerates the allowed execution, review and approval states. Its validator permits additional fields under the same version but rejects missing required fields, version mismatches and unsupported status values. This is a bounded teaching-report consumer rule, not a general schema language or a promise of backward compatibility across future versions.</p>
+<p>The bounded migration helper supports one declared path from <code>section-21.9-v0</code> to <code>section-21.9-v1</code>: it renames <code>review_status</code> to <code>independent_review</code> and <code>release_approval</code> to <code>approval</code>, preserves additional fields, records migration provenance, and validates the migrated fixed report. It rejects unsupported versions, missing legacy fields and ambiguous payloads containing both old and new field names. Current v1 input is returned as a detached copy. This does not promise migration support for any other historical or future schema.</p>
+<h3 id="what-the-validators-establish">What the validators establish</h3>
+<p>The component validators compare the supplied input/output and value registries with definitions held in the module. Removing the amount rule from a report cannot make a Boolean amount valid. Additional payload fields remain allowed. The value checks cover selected types, shapes, horizons, finite values, a positive difference step and finite error fields.</p>
+<p>The semantic validator checks agreement with the recorded inputs. It replays the cash-flow calculation, sensitivity estimates, replication solve and account transition with the companion routines. It also checks the residual, determinant screen, projected weights, objective and feasibility diagnostics. For example, holdings of zero with residuals of −3 and −5 are internally consistent with the residual formula but fail the solution check. A fabricated derivative estimate fails even when its error fields agree with it.</p>
+<p>Replaying a deterministic calculation requires exact agreement with the recomputed numeric result in this environment. The separate analytic benchmarks above allow for differences between decimal targets and represented inputs. Replay cannot reveal a defect shared with the producer, verify every descriptive field or establish that someone authorized a status. Use independent expectations as well. For the account, check <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/account-nonzero-subnormal/review.py">nonzero subnormal amounts</a> and the sign of a balance <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/account-signed-zero/review.py">rounded to zero</a>.</p>
+<h2 id="3-independent-validation-design">3. Independent validation design</h2>
+<p>Test the table's analytically derived values, zero and boundary cases, invalid inputs, and selected metamorphic relations. Use justified numerical tolerances and record the norm and units where applicable. Compare the replication residual and allocation feasibility separately from economic suitability and optimality. The allocation optimum follows from strict convexity for the specific two-weight objective, not from a generic success flag.</p>
+<p>Include integration checks for correct rate convention, amount-time pairing and consistent units. An always-zero valuation may pass scaling and must be caught by a nonzero benchmark.</p>
+<h2 id="4-scenario-report-and-evidence">4. Scenario report and evidence</h2>
+<p>A report should include model identity, inputs, formulas or conventions, units, outputs, diagnostics and exclusions. A validation record should capture exact source and dirty state, command, Python and dependency versions, actual outputs, exit code, tolerance, test failures and reviewer scope. Avoid credentials and sensitive data.</p>
+<p>The provided report records a section-level schema version, component conventions and an external revision-linked evidence-provenance policy. It labels <strong>validation execution not run</strong> and review and approval <strong>pending</strong>. It computes sample results when invoked, but computing a result is not execution of the independent validation suite. Record execution in a separate, revision-linked validation artifact. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-21-capstone-requirements-evidence-map.md">requirements-to-evidence map</a> links the current examples to those artifacts and identifies gaps. Record independent review and approval separately when they occur.</p>
+<h2 id="5-error-handling-and-limits">5. Error handling and limits</h2>
+<p>The report intentionally calls the educational modules directly; errors propagate so invalid inputs or numerical failures are not converted to plausible values. Each module has bounded applicability. In particular, the replication solver is a limited two-by-two method; the allocation solution applies only to its stated quadratic; the account model allows negative balances and does not enforce depletion policy.</p>
+<p>Floating-point underflow, overflow, ill-conditioning and cancellation remain possible. Before any real use, the owner must establish error budgets, model assumptions, data governance, operational controls and independent review.</p>
+<h2 id="6-twenty-worked-exercises">6. Twenty worked exercises</h2>
+<ol type="1">
+<li>The one-year continuous PV at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\ln2</annotation></semantics></math></span> of 100 is 50.</li>
+<li>The rate sensitivity of 100 at zero rate and two years is -200.</li>
+<li>Its second derivative is 400.</li>
+<li>A one-basis-point increase predicts a first-order change of -0.02.</li>
+<li>The replication positions in the table are 1 and 2.</li>
+<li>The exact replication residual is zero.</li>
+<li>A small numerical residual does not prove economic suitability.</li>
+<li>The allocation weights are 0.75 and 0.25.</li>
+<li>Their sum is 1.</li>
+<li>Both weights are nonnegative.</li>
+<li>The stated quadratic objective is 0.005.</li>
+<li>Feasibility alone does not establish optimality.</li>
+<li>Zero-rate account balance is 1600.</li>
+<li>A negative account balance is permitted by the unconstrained equation.</li>
+<li>A depletion rule requires a separate policy.</li>
+<li>A scenario report must identify the rate convention.</li>
+<li>An analytic expected value is a benchmark, not proof the code ran.</li>
+<li>A passing test does not imply independent review.</li>
+<li>A source commit does not capture uncommitted modifications.</li>
+<li>The educational report is not an investment recommendation.</li>
+</ol>
+<h2 id="7-twelve-step-project-lab">7. Twelve-step project lab</h2>
+<ol type="1">
+<li>Define intended use and explicit exclusions.</li>
+<li>Inventory module interfaces and dependencies.</li>
+<li>Record each synthetic input and unit.</li>
+<li>Derive independent expected values.</li>
+<li>Run each module when the validation phase begins.</li>
+<li>Combine results in a scenario report.</li>
+<li>Check cash-flow and sensitivity benchmarks.</li>
+<li>Inspect replication residual and conditioning limitations.</li>
+<li>Check allocation feasibility and analytic optimality.</li>
+<li>Check the continuous-account zero-rate case.</li>
+<li>Record failures, versions, commands and review status.</li>
+<li>Prepare a release recommendation for an authorized reviewer.</li>
+</ol>
+<p>Companion files: <a href="code/section_21_09.py">Integrated project lab</a> · <a href="code/check_section_21_09.py">Independent reference checks</a>. The project imports the chapter's section 21.3–21.7 files; keep them together in the code directory.</p>
+<p>From chapter-21/code:</p>
+<pre><code>python section_21_09.py
+python check_section_21_09.py</code></pre>
+<p>The <a href="validation/section-21.09.json">section evidence</a> records the current Linux checks. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/publication-review/runtime-ch21.json">chapter run</a> includes the serialized report and test output. The command that builds the report leaves its status fields unchanged. The separate checker tests both the original object and its JSON round trip.</p>
+<p><strong>Release recommendation.</strong> Retain the project as a reviewed draft. The five benchmarks and regression checks passed on Linux. Windows testing, independent mathematical and editorial review, and an authorized release decision remain open.</p>
+<p>Both commands also ran in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/full-runtime-v402/README.md">pinned candidate environment</a>. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/full-runtime-v402/worked-values.py">worked-value check</a> verifies the five examples against the captured report. Independent review and release approval remain pending.</p>
+<h2 id="8-assessment-rubric">8. Assessment rubric</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Criterion</th>
+<th scope="col" style="text-align: right;">Points</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Contracts, units and assumptions</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td>Module integration and interpretation</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="odd">
+<td>Independent known values and boundaries</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td>Diagnostics and numerical limitations</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="odd">
+<td>Evidence and independent review plan</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="even">
+<td>Communication and release decision</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="odd">
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>100</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>A score is an educational assessment, not authorization for production use.</p>
+<h2 id="completion-checklist">Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Synthetic integrated scenario, expected values and rubric</span></li>
+<li><span><strong>Checked</strong> · Twenty worked exercises, twelve-step lab, and companion source</span></li>
+<li><span><strong>Checked</strong> · Linux runtime and strict section type checks</span></li>
+<li><span><strong>Unchecked</strong> · Windows runtime validation</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical/editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next</strong> — <a href="21.10-exercises-and-applied-problems.html">21.10 — Exercises and Applied Problems</a>.</p>
+<h2 id="references">References</h2>
+<p><a href="https://docs.python.org/3/library/json.html">Python JSON serialization</a> · <a href="https://docs.python.org/3/tutorial/modules.html">Python modules</a> · <a href="https://docs.python.org/3/library/math.html">Python math</a> · <a href="https://docs.python.org/3/library/unittest.html">Python unittest</a> · <a href="https://www.federalreserve.gov/supervisionreg/srletters/sr2602.htm">Federal Reserve SR 26-2 — Revised Guidance on Model Risk Management (2026)</a>.</p>
+<h2 id="replaying-the-execution-evidence">Replaying the execution evidence</h2>
+<p>From the Book 02 directory, run <code>python validation/check_capstone_receipt.py</code>. This executes the actual report in a fresh directory containing the entry point and five chapter-local dependencies. It retains the command, interpreter and platform, source hashes, exit status, and stdout/stderr hashes and contents. The checks cover changed dependencies and altered output while leaving the teaching payload's validation, review and approval fields pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-21-integrated-provenance-followup.md">run receipt and its limits</a>. The receipt is reproducibility evidence and has no signature or reviewer approval.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 21</a><a href="21.08-testing-documentation-and-transition-to-book-03.html" rel="prev">← 21.8</a><a href="21.10-exercises-and-applied-problems.html" rel="next">21.10 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

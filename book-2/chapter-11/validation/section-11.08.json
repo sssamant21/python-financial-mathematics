@@ -1,0 +1,63 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "11.8",
+  "title": "Shape, Broadcasting, and Alignment Checks",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_11_08.py",
+      "return_code": 0,
+      "report": {
+        "market_value_USD": 650.0,
+        "portfolio_returns": {
+          "DAY1": 0.005,
+          "DAY2": 0.011
+        },
+        "broadcast_4x3_and_3": [
+          4,
+          3
+        ],
+        "broadcast_3x1_and_3": [
+          3,
+          3
+        ],
+        "runtime_certified": false,
+        "independent_review_completed": false
+      }
+    },
+    {
+      "command": "python -B code/check_section_11_08.py",
+      "stdout": "PASS: Section 11.8 independent reference checks",
+      "stderr": "",
+      "return_code": 0
+    }
+  ],
+  "checks": {
+    "exercises": 14,
+    "price_holdings_pairs": 36,
+    "return_matrix_orders": 72,
+    "return_rows": 144,
+    "numpy_comparison": {
+      "numpy": "2.3.5",
+      "compatible": 25471,
+      "incompatible": 90810,
+      "pairs": 116281
+    },
+    "numpy_reproduction": "from itertools import product\nimport numpy as np\nimport json\nfrom section_11_08 import broadcast_shape\nshapes = [s for n in range(5) for s in product(range(4),repeat=n)]\ndef outcome(fn,x,y):\n    try:\n        return fn(x,y)\n    except ValueError:\n        return None\nvalid = invalid = 0\nfor x,y in product(shapes,repeat=2):\n    expected = outcome(np.broadcast_shapes,x,y)\n    assert outcome(broadcast_shape,x,y) == expected, (x,y)\n    if expected is None:\n        invalid += 1\n    else:\n        valid += 1\nR=np.array([[.03,.01,-.02],[-.01,.02,.01]])\nw=np.array([.2,.5,.3])\nassert (R*w).shape==(2,3) and (R@w).shape==(2,)\nnp.testing.assert_allclose(R@w,[.005,.011])\nnp.testing.assert_allclose((R*w).sum(axis=1),R@w)\nprint(json.dumps(dict(numpy=np.__version__,compatible=valid,incompatible=invalid,pairs=valid+invalid)))\n",
+    "optimized_modes_rejected": [
+      "-O",
+      "-OO"
+    ],
+    "strict_mypy": "Passed for Sections 11.1 through 11.8 and their checkers",
+    "supplementary_command": "python -B validation/ch11-shape-arithmetic-2026-11-28/review.txt",
+    "supplementary_results": "source c96017ebd8e3e99ae19b2f4f906281dd144538455cdb3beb9e5fb57b0ce975dd\nPASS market intermediate overflow\nPASS market subnormal aggregation\nPASS market final underflow\nPASS return intermediate overflow\nPASS return subnormal aggregation\nPASS return final underflow\nPASS budget true upper boundary\nPASS budget false lower pass\nPASS ordinary market\nPASS zero-axis broadcast\nSUMMARY 10 0\n"
+  },
+  "sha256": {
+    "11.08-shape-broadcasting-and-alignment-checks.md": "9097a033e58b166da2c1748c1717e8e4a8130411691164afdc94c9322054ae4e",
+    "code/section_11_08.py": "c96017ebd8e3e99ae19b2f4f906281dd144538455cdb3beb9e5fb57b0ce975dd",
+    "code/check_section_11_08.py": "92e973e167332af575a8d125424051f0e14a1efd8b1c37b25f54741dfa03a887"
+  }
+}

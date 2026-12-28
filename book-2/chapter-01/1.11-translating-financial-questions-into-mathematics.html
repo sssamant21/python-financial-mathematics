@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>1.11 — Translating Financial Questions into Mathematics · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 01</a><a href="1.10-units-dimensions-and-financial-conventions.html" rel="prev">← 1.10</a><a href="1.12-translating-mathematical-expressions-into-python.html" rel="next">1.12 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#1111-learning-objectives">1.11.1 Learning Objectives</a><a href="#1112-begin-with-the-requested-output">1.11.2 Begin with the Requested Output</a><a href="#1113-separate-data-parameters-and-decisions">1.11.3 Separate Data, Parameters, and Decisions</a><a href="#1114-state-the-fee-and-timing-assumptions">1.11.4 State the Fee and Timing Assumptions</a><a href="#1115-translate-verbal-restrictions-into-constraints">1.11.5 Translate Verbal Restrictions into Constraints</a><a href="#1116-calculation-feasibility-and-optimization">1.11.6 Calculation, Feasibility, and Optimization</a><a href="#1117-derive-the-smallest-required-transfer">1.11.7 Derive the Smallest Required Transfer</a><a href="#1118-worked-example-and-an-infeasible-variant">1.11.8 Worked Example and an Infeasible Variant</a><a href="#1119-check-the-formulation-through-accounting">1.11.9 Check the Formulation Through Accounting</a><a href="#11110-ambiguity-missing-data-and-changed-questions">1.11.10 Ambiguity, Missing Data, and Changed Questions</a><a href="#11111-worked-python-lab--from-specification-to-decision">1.11.11 Worked Python Lab — From Specification to Decision</a><a href="#11112-practice-problems">1.11.12 Practice Problems</a><a href="#11113-worked-answers">1.11.13 Worked Answers</a><a href="#11114-common-mistakes-summary-and-sources">1.11.14 Common Mistakes, Summary, and Sources</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 01   /   Section 1.11</div><h1 id="111--translating-financial-questions-into-mathematics">1.11 — Translating Financial Questions into Mathematics</h1>
+<p><strong>Book:</strong> Mathematical Foundations for Finance with Python<br />
+<strong>Chapter 1:</strong> Mathematical Language, Notation, and Reasoning<br />
+<strong>Prerequisites:</strong> Sections 1.7, 1.8 and 1.10, plus the rational arithmetic in Section 1.2.<br />
+<strong>Status:</strong> Draft — executable examples validated; canonical editorial review pending.</p>
+<p><a href="index.html">Chapter 01</a> · <a href="1.10-units-dimensions-and-financial-conventions.html">Previous: 1.10 — Units, Dimensions, and Financial Conventions</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<h2 id="1111-learning-objectives">1.11.1 Learning Objectives</h2>
+<p>By the end of this section, you should be able to turn a financial question into a mathematical specification: identify the requested output, distinguish inputs from decisions, define units and timing, express relationships and constraints, and state the assumptions that make the specification meaningful. You should also be able to distinguish calculation, feasibility, and optimization, and translate a mathematical result back into the original question.</p>
+<p>Earlier sections supplied the language: variables, sets, equations, inequalities, logic, definitions, and conventions. Here we combine them before choosing a computational method. A correct calculation answers the question encoded in its formulas; our first responsibility is to encode the intended question.</p>
+<p>Our main example uses a hypothetical transfer between two accounts with a transaction fee. All amounts use one currency at one modeled instant. The example is an exercise in formulation, not a claim about any bank's actual transfer rules.</p>
+<h2 id="1112-begin-with-the-requested-output">1.11.2 Begin with the Requested Output</h2>
+<p>Consider the request:</p>
+<blockquote>
+<p>How much should we transfer to bring the destination account to its target while keeping enough money in the source account?</p>
+</blockquote>
+<p>Several questions are hidden inside that sentence. Does “how much” mean the amount credited to the destination or the total debited from the source? Does “enough” mean a specified reserve? Should the transfer be the smallest that works or the largest affordable amount? What happens if the target cannot be reached?</p>
+<p>A useful first draft of the output is: the smallest nonnegative amount credited to the destination that meets its target without reducing the source below its reserve, or an explicit infeasible result if no such amount exists.</p>
+<p>This sentence establishes an objective and a failure outcome. It still needs definitions for the fee and timing. Writing those details is part of the modeling work, not an optional comment to add after the calculation.</p>
+<p>Avoid solving for a familiar symbol merely because a formula is available. The same account data can support a proposed-transfer check, a maximum-capacity calculation, or a minimum-transfer decision. Each requires a different output specification.</p>
+<h2 id="1113-separate-data-parameters-and-decisions">1.11.3 Separate Data, Parameters, and Decisions</h2>
+<p>Let the decision variable be <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>, the amount credited to the destination. The remaining quantities are inputs fixed for the current question:</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Symbol</th>
+<th scope="col">Meaning</th>
+<th scope="col">Unit and domain</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math></span></td>
+<td>Initial source balance</td>
+<td>Currency, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">S\geq0</annotation></semantics></math></span></td>
+</tr>
+<tr class="even">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math></span></td>
+<td>Initial destination balance</td>
+<td>Same currency, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">D\geq0</annotation></semantics></math></span></td>
+</tr>
+<tr class="odd">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math></span></td>
+<td>Required source reserve</td>
+<td>Same currency, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">R\geq0</annotation></semantics></math></span></td>
+</tr>
+<tr class="even">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></span></td>
+<td>Destination target</td>
+<td>Same currency, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T\geq0</annotation></semantics></math></span></td>
+</tr>
+<tr class="odd">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span></td>
+<td>Fixed fee for a positive transfer</td>
+<td>Same currency, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F\geq0</annotation></semantics></math></span></td>
+</tr>
+<tr class="even">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span></td>
+<td>Proportional fee per unit transferred</td>
+<td>Decimal fraction, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k\geq0</annotation></semantics></math></span></td>
+</tr>
+<tr class="odd">
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span></td>
+<td>Amount credited to destination</td>
+<td>Same currency, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x\geq0</annotation></semantics></math></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>A parameter is fixed within this problem even if another scenario uses a different value. Comparing scenarios does not make the parameter an independently chosen decision in the current model.</p>
+<p>The input domains do not require <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>≥</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">S\geq R</annotation></semantics></math></span> or <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>≥</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">D\geq T</annotation></semantics></math></span>. A source balance below its required reserve is valid input describing an infeasible situation for this outgoing-only transfer. Rejecting such input as a formatting error would hide an important modeled outcome.</p>
+<h2 id="1114-state-the-fee-and-timing-assumptions">1.11.4 State the Fee and Timing Assumptions</h2>
+<p>Assume the source pays the fee in addition to the amount credited to the destination. A positive transfer incurs a fixed fee plus a proportional fee, while doing nothing incurs no fee:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mn>0</mn><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>x</mi><mo>=</mo><mn>0</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mi>F</mi><mo>+</mo><mi>k</mi><mi>x</mi><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>x</mi><mo>&gt;</mo><mn>0</mn><mi>.</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">g(x)=
+\begin{cases}
+0,&amp;x=0,\\
+F+kx,&amp;x&gt;0.
+\end{cases}</annotation></semantics></math></span></p>
+<p>After the transfer,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>′</mi><mo>=</mo><mi>S</mi><mo>−</mo><mi>x</mi><mo>−</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>D</mi><mi>′</mi><mo>=</mo><mi>D</mi><mo>+</mo><mi>x</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">S&#39;=S-x-g(x),\qquad D&#39;=D+x.</annotation></semantics></math></span></p>
+<p>These are accounting relationships for the chosen model. We assume immediate settlement, no interest during the transfer, no other cash flows, no currency conversion, and no additional transfer limit. Amounts are continuously divisible in the mathematics; the lab evaluates rational inputs exactly without imposing cent increments or fee rounding.</p>
+<p>Timing can change the problem. A fee debited later could require a separate reserve check at that later time. A transfer arriving after the target's deadline would not satisfy the intended operational requirement even if the eventual balance were high enough.</p>
+<p>Section 1.7 charged the fixed fee even at zero. Here zero means no instruction was submitted, so the model waives that fee. Applying <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>+</mo><mi>k</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">F+kx</annotation></semantics></math></span> at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x=0</annotation></semantics></math></span> would charge a fixed fee for taking no action, which is not our stated assumption. Piecewise definitions often express business distinctions that a single convenient formula would erase.</p>
+<h2 id="1115-translate-verbal-restrictions-into-constraints">1.11.5 Translate Verbal Restrictions into Constraints</h2>
+<p>“Bring the destination to at least its target” becomes</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>+</mo><mi>x</mi><mo>≥</mo><mi>T</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">D+x\geq T.</annotation></semantics></math></span></p>
+<p>“Keep the source at or above its reserve” becomes</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>−</mo><mi>x</mi><mo>−</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mi>R</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">S-x-g(x)\geq R.</annotation></semantics></math></span></p>
+<p>Together with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x\geq0</annotation></semantics></math></span>, these define the feasible set</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℱ</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>x</mi><mo>≥</mo><mn>0</mn><mo>:</mo><mi>D</mi><mo>+</mo><mi>x</mi><mo>≥</mo><mi>T</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>S</mi><mo>−</mo><mi>x</mi><mo>−</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mi>R</mi><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathcal F=\{x\geq0:D+x\geq T,\ S-x-g(x)\geq R\}.</annotation></semantics></math></span></p>
+<p>The conjunction is essential: meeting the destination target does not compensate for violating the source reserve. Words such as “at least” and “no more than” determine whether equality is allowed. Here the reserve and target boundaries are included.</p>
+<p>Check the constraints against simple stories. If the destination already meets the target and the source already meets its reserve, doing nothing should work. If the source is below reserve, an outgoing transfer cannot repair it. These observations provide useful checks before any algebra.</p>
+<h2 id="1116-calculation-feasibility-and-optimization">1.11.6 Calculation, Feasibility, and Optimization</h2>
+<p>Three related tasks can now be stated precisely:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Task</th>
+<th scope="col">Input and requested result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Calculation</td>
+<td>Given <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>, compute fee and final balances</td>
+</tr>
+<tr class="even">
+<td>Feasibility</td>
+<td>Given <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>, determine whether every constraint holds</td>
+</tr>
+<tr class="odd">
+<td>Optimization</td>
+<td>Among feasible <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>, choose the smallest</td>
+</tr>
+</tbody>
+</table></div>
+<p>Our decision problem is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>min</mo><mrow><mi>x</mi><mo>∈</mo><mi>ℱ</mi></mrow></munder><mi>x</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\min_{x\in\mathcal F}x.</annotation></semantics></math></span></p>
+<p>If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℱ</mi><annotation encoding="application/x-tex">\mathcal F</annotation></semantics></math></span> is empty, there is no feasible minimum. Returning zero without checking feasibility would confuse “no transfer needed” with “no transfer can solve the problem.”</p>
+<p>The objective also needs justification. We choose minimum destination credit because that is the clarified request. Minimizing total source debit gives the same choice in this particular model because the debit is increasing on positive transfers and zero at no transfer. Other fee schedules or objectives can change that relationship.</p>
+<p>A solver cannot decide which objective the user intended. It can only act on the one supplied. The formulation should therefore be understandable independently of the eventual implementation.</p>
+<h2 id="1117-derive-the-smallest-required-transfer">1.11.7 Derive the Smallest Required Transfer</h2>
+<p>The destination constraint and nonnegativity imply</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mi>L</mi><mo>:=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>T</mi><mo>−</mo><mi>D</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">x\geq L:=\max(0,T-D).</annotation></semantics></math></span></p>
+<p>If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">L=0</annotation></semantics></math></span>, the destination needs no additional funds. Then <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x=0</annotation></semantics></math></span> is feasible exactly when <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>≥</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">S\geq R</annotation></semantics></math></span>. Because all allowed decisions are nonnegative, feasible zero is automatically the minimum.</p>
+<p>If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">L&gt;0</annotation></semantics></math></span>, every feasible transfer is positive, so the positive-transfer fee branch applies. Rearranging the source constraint gives</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>−</mo><mi>x</mi><mo>−</mo><mi>F</mi><mo>−</mo><mi>k</mi><mi>x</mi><mo>≥</mo><mi>R</mi><mo>⇔</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>x</mi><mo>≤</mo><mi>S</mi><mo>−</mo><mi>R</mi><mo>−</mo><mi>F</mi><mo>⇔</mo><mi>x</mi><mo>≤</mo><mi>U</mi><mo>:=</mo><mfrac><mrow><mi>S</mi><mo>−</mo><mi>R</mi><mo>−</mo><mi>F</mi></mrow><mrow><mn>1</mn><mo>+</mo><mi>k</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">S-x-F-kx\geq R
+\iff (1+k)x\leq S-R-F
+\iff x\leq U:=\frac{S-R-F}{1+k}.</annotation></semantics></math></span></p>
+<p>Division preserves the inequality because <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>k</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1+k&gt;0</annotation></semantics></math></span>. The positive-gap problem is feasible precisely when <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>≤</mo><mi>U</mi></mrow><annotation encoding="application/x-tex">L\leq U</annotation></semantics></math></span>. If feasible, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mo>*</mo></msup><mo>=</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">x^*=L</annotation></semantics></math></span>: any smaller value misses the target, while <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></span> itself meets both constraints. If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>&gt;</mo><mi>U</mi></mrow><annotation encoding="application/x-tex">L&gt;U</annotation></semantics></math></span>, increasing the transfer only worsens the reserve constraint, so no feasible alternative exists.</p>
+<p>This is a complete argument for this small model. No numerical optimizer is required. When <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">U\le 0</annotation></semantics></math></span>, no <strong>positive</strong> transfer is affordable. The zero-transfer branch still needs its own test. For example, if <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">S=R</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">D=T</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F&gt;0</annotation></semantics></math></span>, then <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">U&lt;0</annotation></semantics></math></span> but doing nothing is feasible. When <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">L&gt;0</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mi>U</mi></mrow><annotation encoding="application/x-tex">L=U</annotation></semantics></math></span>, the feasible set consists of exactly one amount, which leaves both balances at their required thresholds.</p>
+<h2 id="1118-worked-example-and-an-infeasible-variant">1.11.8 Worked Example and an Infeasible Variant</h2>
+<p>Use</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>000</mn><mo>,</mo><mspace width="0.222em"></mspace><mi>D</mi><mo>=</mo><mn>200</mn><mo>,</mo><mspace width="0.222em"></mspace><mi>R</mi><mo>=</mo><mn>300</mn><mo>,</mo><mspace width="0.222em"></mspace><mi>T</mi><mo>=</mo><mn>700</mn><mo>,</mo><mspace width="0.222em"></mspace><mi>F</mi><mo>=</mo><mn>5</mn><mo>,</mo><mspace width="0.222em"></mspace><mi>k</mi><mo>=</mo><mn>0.01</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">S=1{,}000,\ D=200,\ R=300,\ T=700,\ F=5,\ k=0.01.</annotation></semantics></math></span></p>
+<p>The target gap is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>500</mn></mrow><annotation encoding="application/x-tex">L=500</annotation></semantics></math></span>, and the upper bound is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>=</mo><mfrac><mrow><mn>1</mn><mo>,</mo><mn>000</mn><mo>−</mo><mn>300</mn><mo>−</mo><mn>5</mn></mrow><mn>1.01</mn></mfrac><mo>=</mo><mfrac><mrow><mn>69</mn><mo>,</mo><mn>500</mn></mrow><mn>101</mn></mfrac><mo>≈</mo><mn>688.1188</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">U=\frac{1{,}000-300-5}{1.01}
+=\frac{69{,}500}{101}\approx688.1188.</annotation></semantics></math></span></p>
+<p>Since <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>500</mn><mo>≤</mo><mi>U</mi></mrow><annotation encoding="application/x-tex">500\leq U</annotation></semantics></math></span>, the smallest transfer is 500. The fee is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>+</mo><mn>0.01</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>500</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">5+0.01(500)=10</annotation></semantics></math></span>. The source debit is 510, of which 500 reaches the destination and 10 goes to the fee recipient. Final balances are source 490 and destination 700. The source reserve has slack <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>490</mn><mo>−</mo><mn>300</mn><mo>=</mo><mn>190</mn></mrow><annotation encoding="application/x-tex">490-300=190</annotation></semantics></math></span>; the destination target is met exactly.</p>
+<p>Now change only the target to 900. The gap becomes 700, above the same upper bound. A transfer of 700 would incur fee 12 and leave source balance 288, which is 12 below reserve. Reporting that proposal as feasible because the destination reaches 900 would ignore half the question.</p>
+<p>The correct result is infeasible under the stated assumptions. The model does not automatically authorize lowering the reserve, changing the target, borrowing, or waiving fees. Those would be new scenarios with changed inputs or assumptions.</p>
+<h2 id="1119-check-the-formulation-through-accounting">1.11.9 Check the Formulation Through Accounting</h2>
+<p>The final balances satisfy</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>′</mi><mo>+</mo><mi>D</mi><mi>′</mi><mo>=</mo><mi>S</mi><mo>+</mo><mi>D</mi><mo>−</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">S&#39;+D&#39;=S+D-g(x).</annotation></semantics></math></span></p>
+<p>A transfer moves money between the two modeled accounts; the fee leaves that two-account total. In the worked example, initial combined balances are 1,200 and final combined balances are 1,190, matching the fee of 10.</p>
+<p>This identity is an independent interpretation check. If an implementation subtracts the transfer from both accounts or credits the fee to the destination, the identity can reveal the mistake. It is not sufficient alone: a program could preserve the combined total while allocating balances incorrectly. Verify the separate account equations too.</p>
+<p>A useful formulation review has three levels. Check the algebra against the definitions, check units and signs, and check the result against the original story. Tests of the implementation should reflect those distinct questions rather than only repeat the same formula in another function.</p>
+<h2 id="11110-ambiguity-missing-data-and-changed-questions">1.11.10 Ambiguity, Missing Data, and Changed Questions</h2>
+<p>Suppose instead that the source is debited a positive gross transfer <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math></span> and the fee <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>+</mo><mi>k</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">F+ky</annotation></semantics></math></span> is withheld from it. The destination receives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>y</mi><mo>−</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">(1-k)y-F</annotation></semantics></math></span>. To fund a positive gap <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></span> under this alternative, require <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>y</mi><mo>−</mo><mi>F</mi><mo>≥</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">(1-k)y-F\ge L</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>≤</mo><mi>S</mi><mo>−</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">y\le S-R</annotation></semantics></math></span>. When <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>k</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0\le k&lt;1</annotation></semantics></math></span>, the minimum gross debit is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>L</mi><mo>+</mo><mi>F</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(L+F)/(1-k)</annotation></semantics></math></span> if that amount fits the reserve limit. When <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k\ge 1</annotation></semantics></math></span>, no positive gap can be funded under this rule. At zero, the no-action exemption still applies.</p>
+<p>For the worked example, the alternative would require a debit of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>50500</mn><mi>/</mi><mn>99</mn><mo>≈</mo><mn>510.1010</mn></mrow><annotation encoding="application/x-tex">50500/99\approx510.1010</annotation></semantics></math></span> for a credit of 500. The original model debits exactly 510 because it calculates the proportional charge on the credit. That is a different model from our extra source-paid fee. Reusing <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>+</mo><mi>x</mi><mo>≥</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">D+x\geq T</annotation></semantics></math></span> while treating <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span> as the gross debit would misstate the target condition.</p>
+<p>Other changes also require reformulation: a maximum transfer size, whole-cent amounts, a fee charged even on cancellation, multiple funding accounts, uncertain future balances, or deadlines. Record each additional restriction before trying to solve the expanded problem.</p>
+<p>Missing data should not silently become a zero balance or zero fee. Zero is a meaningful modeled value. The lab rejects unsupported inputs; it cannot infer the missing contractual information. Similarly, a successful arithmetic result cannot establish that an externally supplied balance is available cash rather than a ledger total containing unsettled items.</p>
+<p>The purpose of the specification is to expose these decisions early. When information is unavailable, state the assumption that permits the example and keep it visible in the interpretation of the result.</p>
+<h2 id="11111-worked-python-lab--from-specification-to-decision">1.11.11 Worked Python Lab — From Specification to Decision</h2>
+<p>Use Python 3.10 or later. Save as <a href="code/section_1_11.py">code/section_1_11.py</a>. The names follow the variable table, with full words in the interface. All amounts must already share one currency and scale. The interface accepts integers, rational strings, and <code>Fraction</code> values, rejecting floats and Boolean values. A <code>None</code> transfer marks infeasibility; zero marks a feasible decision to do nothing.</p>
+<pre class="python"><code>&quot;&quot;&quot;One-currency transfer formulation with extra source-paid fees.&quot;&quot;&quot;
+
+from fractions import Fraction
+from typing import TypedDict
+
+
+class TransferReport(TypedDict):
+    transfer: Fraction
+    fee: Fraction
+    source_debit: Fraction
+    source_after: Fraction
+    destination_after: Fraction
+    slacks: dict[str, Fraction]
+    checks: dict[str, bool]
+    feasible: bool
+
+
+class Decision(TypedDict):
+    feasible: bool
+    needed: Fraction
+    transfer: Fraction | None
+    candidate_report: TransferReport
+
+
+def rational(value: object) -&gt; Fraction:
+    if (
+        type(value) is not int
+        and type(value) is not str
+        and type(value) is not Fraction
+    ):
+        raise TypeError(&quot;use an integer, rational string, or Fraction&quot;)
+    return Fraction(value)
+
+
+def scenario(
+    *,
+    source: object,
+    destination: object,
+    reserve: object,
+    target: object,
+    fixed_fee: object,
+    fee_rate: object,
+) -&gt; dict[str, Fraction]:
+    raw = dict(
+        source=source,
+        destination=destination,
+        reserve=reserve,
+        target=target,
+        fixed_fee=fixed_fee,
+        fee_rate=fee_rate,
+    )
+    values = {name: rational(value) for name, value in raw.items()}
+    if any(value &lt; 0 for value in values.values()):
+        raise ValueError(&quot;scenario inputs must be nonnegative&quot;)
+    return values
+
+
+def evaluate_transfer(*, transfer: object, **inputs: object) -&gt; TransferReport:
+    p = scenario(**inputs)
+    x = rational(transfer)
+    if x &lt; 0:
+        raise ValueError(&quot;transfer must be nonnegative&quot;)
+    fee = p[&quot;fixed_fee&quot;] + p[&quot;fee_rate&quot;] * x if x &gt; 0 else Fraction(0)
+    debit = x + fee
+    source_after = p[&quot;source&quot;] - debit
+    destination_after = p[&quot;destination&quot;] + x
+    slacks = {
+        &quot;source_reserve&quot;: source_after - p[&quot;reserve&quot;],
+        &quot;destination_target&quot;: destination_after - p[&quot;target&quot;],
+    }
+    checks = {name: slack &gt;= 0 for name, slack in slacks.items()}
+    return {
+        &quot;source_debit&quot;: debit,
+        &quot;slacks&quot;: slacks,
+        &quot;transfer&quot;: x,
+        &quot;fee&quot;: fee,
+        &quot;source_after&quot;: source_after,
+        &quot;destination_after&quot;: destination_after,
+        &quot;checks&quot;: checks,
+        &quot;feasible&quot;: all(checks.values()),
+    }
+
+
+def minimum_transfer(**inputs: object) -&gt; Decision:
+    &quot;&quot;&quot;Return the least feasible destination credit, or None in the transfer field.&quot;&quot;&quot;
+    p = scenario(**inputs)
+    needed = max(Fraction(0), p[&quot;target&quot;] - p[&quot;destination&quot;])
+    candidate = evaluate_transfer(transfer=needed, **p)
+    return {
+        &quot;feasible&quot;: candidate[&quot;feasible&quot;],
+        &quot;needed&quot;: needed,
+        &quot;transfer&quot;: needed if candidate[&quot;feasible&quot;] else None,
+        &quot;candidate_report&quot;: candidate,
+    }
+
+
+def main() -&gt; None:
+    inputs = dict(
+        source=1000,
+        destination=200,
+        reserve=300,
+        target=700,
+        fixed_fee=5,
+        fee_rate=&quot;0.01&quot;,
+    )
+    result = minimum_transfer(**inputs)
+    report = result[&quot;candidate_report&quot;]
+    print(f&quot;Minimum transfer: {result[&#39;transfer&#39;]}&quot;)
+    print(f&quot;Fee: {report[&#39;fee&#39;]}&quot;)
+    print(f&quot;Source debit: {report[&#39;source_debit&#39;]}&quot;)
+    print(
+        f&quot;Final balances: source={report[&#39;source_after&#39;]}, &quot;
+        f&quot;destination={report[&#39;destination_after&#39;]}&quot;
+    )
+    impossible = minimum_transfer(**(inputs | {&quot;target&quot;: 900}))
+    print(f&quot;Higher target feasible: {impossible[&#39;feasible&#39;]}&quot;)
+    print(f&quot;Higher target transfer: {impossible[&#39;transfer&#39;]}&quot;)
+    print(
+        f&quot;Higher target reserve slack: {impossible[&#39;candidate_report&#39;][&#39;slacks&#39;][&#39;source_reserve&#39;]}&quot;
+    )
+    no_action = minimum_transfer(**(inputs | {&quot;target&quot;: 200}))
+    print(
+        f&quot;Already at target: transfer={no_action[&#39;transfer&#39;]}, &quot;
+        f&quot;fee={no_action[&#39;candidate_report&#39;][&#39;fee&#39;]}&quot;
+    )
+
+
+if __name__ == &quot;__main__&quot;:
+    main()</code></pre>
+<p>Expected output:</p>
+<pre class="text"><code>Minimum transfer: 500
+Fee: 10
+Source debit: 510
+Final balances: source=490, destination=700
+Higher target feasible: False
+Higher target transfer: None
+Higher target reserve slack: -12
+Already at target: transfer=0, fee=0</code></pre>
+<p>The report records the source debit and two signed margins, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>′</mi><mo>−</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">S&#39;-R</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>′</mi><mo>−</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">D&#39;-T</annotation></semantics></math></span>. Each constraint is a lower bound, so subtract the requirement from the resulting balance. A negative margin gives the shortfall. For target 900, the reserve margin is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>288</mn><mo>−</mo><mn>300</mn><mo>=</mo><mi>−</mi><mn>12</mn></mrow><annotation encoding="application/x-tex">288-300=-12</annotation></semantics></math></span>. The destination margin is zero. A passing target check alone cannot authorize a transfer.</p>
+<p>The implementation evaluates the minimum required candidate directly. The derivation establishes why a failed candidate cannot be rescued by a larger transfer under nonnegative fees. The <code>candidate_report</code> remains available for an infeasible outcome, but its transfer is a diagnostic proposal, not an approved solution.</p>
+<p>From the chapter directory, run <code>python code/section_1_11.py</code> and <code>python code/check_section_1_11.py</code> (<code>py</code> may replace <code>python</code> on Windows). The <a href="validation/section-1.11.json">runtime evidence</a> records the environment actually tested, exact output, and file hashes. Run the reference checks without <code>-O</code>, because they use assertions.</p>
+<h2 id="11112-practice-problems">1.11.12 Practice Problems</h2>
+<ol type="1">
+<li>In the transfer model, identify the decision variable, the two final-balance equations, and the objective. Explain why the source debit is not simply the destination credit.</li>
+<li>With <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mn>800</mn><mo>,</mo><mi>D</mi><mo>=</mo><mn>100</mn><mo>,</mo><mi>R</mi><mo>=</mo><mn>200</mn><mo>,</mo><mi>T</mi><mo>=</mo><mn>500</mn><mo>,</mo><mi>F</mi><mo>=</mo><mn>4</mn><mo>,</mo><mi>k</mi><mo>=</mo><mn>0.02</mn></mrow><annotation encoding="application/x-tex">S=800,D=100,R=200,T=500,F=4,k=0.02</annotation></semantics></math></span>, calculate the minimum transfer, fee, and final balances. Verify both constraints.</li>
+<li>Keep the inputs from Problem 2 but set <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>700</mn></mrow><annotation encoding="application/x-tex">T=700</annotation></semantics></math></span>. Determine feasibility using the upper bound for a positive transfer.</li>
+<li>Let <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">D=T</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">S=R</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F&gt;0</annotation></semantics></math></span>. Is zero transfer feasible? Would it remain feasible if the fixed fee were charged at zero? Identify the changed assumption.</li>
+<li>If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>&lt;</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">S&lt;R</annotation></semantics></math></span> while <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>≥</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">D\geq T</annotation></semantics></math></span>, can any nonnegative outgoing transfer satisfy both conditions in this model? Explain without searching amounts.</li>
+<li>A requirement says “transfer no more than 250.” Add its mathematical constraint. How does it change the feasibility test when the target gap is positive?</li>
+</ol>
+<h2 id="11113-worked-answers">1.11.13 Worked Answers</h2>
+<ol type="1">
+<li>The decision is destination credit <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>. Final balances are <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>′</mi><mo>=</mo><mi>S</mi><mo>−</mo><mi>x</mi><mo>−</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">S&#39;=S-x-g(x)</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>′</mi><mo>=</mo><mi>D</mi><mo>+</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">D&#39;=D+x</annotation></semantics></math></span>. Minimize <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span> subject to nonnegativity and both balance constraints. Source debit is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">x+g(x)</annotation></semantics></math></span>, so it includes the extra source-paid fee.</li>
+<li>The gap is 400. The fee is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>0.02</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>400</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">4+0.02(400)=12</annotation></semantics></math></span>. Source finishes at 388, above reserve 200; destination finishes at 500, exactly at target. Any smaller transfer misses the target, so 400 is minimal.</li>
+<li>The gap is 600. The positive-transfer upper bound is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>800</mn><mo>−</mo><mn>200</mn><mo>−</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>1.02</mn><mo>=</mo><mn>29</mn><mo>,</mo><mn>800</mn><mi>/</mi><mn>51</mn></mrow><annotation encoding="application/x-tex">(800-200-4)/1.02=29{,}800/51</annotation></semantics></math></span>, approximately 584.3137. Since 600 is larger, the problem is infeasible. The gap proposal would leave source balance <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>800</mn><mo>−</mo><mn>600</mn><mo>−</mo><mn>16</mn><mo>=</mo><mn>184</mn></mrow><annotation encoding="application/x-tex">800-600-16=184</annotation></semantics></math></span>, violating reserve by 16.</li>
+<li>Under the stated no-action fee rule, zero leaves both balances unchanged and is feasible. Charging <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span> at zero would leave source below reserve. That changes the fee function at zero; it is not merely a different calculation of the same model.</li>
+<li>No. Both the transfer and fee are nonnegative, so <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>′</mi><mo>≤</mo><mi>S</mi><mo>&lt;</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">S&#39;\leq S&lt;R</annotation></semantics></math></span>. The reserve constraint is impossible even though the destination already meets its target.</li>
+<li>Add <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≤</mo><mn>250</mn></mrow><annotation encoding="application/x-tex">x\leq250</annotation></semantics></math></span>. For positive gap <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></span>, feasibility becomes <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>≤</mo><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mo>,</mo><mn>250</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">L\leq\min(U,250)</annotation></semantics></math></span>. If feasible, the minimum remains <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></span>. A cap below the gap makes the target unattainable under this one-transfer model.</li>
+</ol>
+<h2 id="11114-common-mistakes-summary-and-sources">1.11.14 Common Mistakes, Summary, and Sources</h2>
+<p>Common formulation errors include solving for the wrong amount, omitting the fee from the source debit, charging a fixed fee at zero despite a no-action exemption, checking only the target, and returning zero for an infeasible request. Another is treating the balance equations as forecasts when they only describe a hypothetical immediate transfer.</p>
+<p>Translate a financial question by specifying the output, naming the inputs and decisions, declaring domains and units, stating timing and fee assumptions, writing relationships, and separating constraints from the objective. Solve only after those choices are explicit. Then interpret the answer in the original terms and preserve any reason for infeasibility.</p>
+<p>The worked model uses one transfer, one currency, rational arithmetic, no rounding, and continuously divisible amounts. It does not implement settlement timing, borrowing, multiple accounts, cent increments, or contractual fee tiers. Passing the executable checks validates the declared model on the tested cases; canonical editorial review remains pending.</p>
+<p>Sources and further reading:</p>
+<ul>
+<li><a href="https://www.siam.org/publications/reports/guidelines-for-assessment-and-instruction-in-mathematical-modeling-education/">SIAM — Guidelines for Assessment and Instruction in Mathematical Modeling Education (GAIMME)</a>, a reference for the broader process of defining, analyzing, and interpreting mathematical models.</li>
+<li><a href="https://docs.python.org/3/library/fractions.html">Python documentation — fractions</a>, exact rational arithmetic and conversion behavior.</li>
+<li><a href="https://docs.python.org/3/library/typing.html#typing.TypedDict">Python documentation — TypedDict</a> describes the report annotations. <a href="https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement">Assertion semantics</a> explain the checker's optimization guard.</li>
+<li>Sections <a href="1.07-inequalities-and-financial-constraints.html">1.7</a>, <a href="1.08-logic-assumptions-and-implications.html">1.8</a>, and <a href="1.10-units-dimensions-and-financial-conventions.html">1.10</a> provide the constraint, logic, and convention prerequisites used here.</li>
+</ul>
+<p><strong>Next:</strong> <a href="1.12-translating-mathematical-expressions-into-python.html">1.12 — Translating Mathematical Expressions into Python</a>.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 01</a><a href="1.10-units-dimensions-and-financial-conventions.html" rel="prev">← 1.10</a><a href="1.12-translating-mathematical-expressions-into-python.html" rel="next">1.12 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

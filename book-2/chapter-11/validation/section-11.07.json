@@ -1,0 +1,94 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "11.7",
+  "title": "Portfolio Weights and Exposure Constraints",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_11_07.py",
+      "return_code": 0,
+      "report": {
+        "position_values_USD": {
+          "ALPHA": 50000.0,
+          "BETA": 30000.0,
+          "GAMMA": 20000.0
+        },
+        "long_only_weights": {
+          "ALPHA": 0.5,
+          "BETA": 0.3,
+          "GAMMA": 0.2
+        },
+        "long_only_policy": {
+          "feasible": true,
+          "breaches": [],
+          "exposures": {
+            "net": 1.0,
+            "long": 1.0,
+            "short": 0.0,
+            "gross": 1.0
+          }
+        },
+        "long_short_values_USD": {
+          "ALPHA": 120000.0,
+          "BETA": -40000.0,
+          "GAMMA": 20000.0
+        },
+        "long_short_weights": {
+          "ALPHA": 1.2,
+          "BETA": -0.4,
+          "GAMMA": 0.2
+        },
+        "long_short_exposures": {
+          "net": 1.0,
+          "long": 1.4,
+          "short": 0.4,
+          "gross": 1.8
+        },
+        "long_short_policy": {
+          "feasible": false,
+          "breaches": [
+            "long_only:BETA",
+            "absolute_cap:ALPHA",
+            "gross_cap"
+          ],
+          "exposures": {
+            "net": 1.0,
+            "long": 1.4,
+            "short": 0.4,
+            "gross": 1.8
+          }
+        },
+        "runtime_certified": false,
+        "independent_review_completed": false
+      }
+    },
+    {
+      "command": "python -B code/check_section_11_07.py",
+      "stdout": "PASS: Section 11.7 independent reference checks",
+      "stderr": "",
+      "return_code": 0
+    }
+  ],
+  "checks": {
+    "exercises": 14,
+    "policy_grid_cases": 2197,
+    "feed_order_pairs": 36,
+    "portfolios": 2,
+    "feed_cases": 72,
+    "optimized_modes_rejected": [
+      "-O",
+      "-OO"
+    ],
+    "strict_mypy": "Passed for Sections 11.1 through 11.7 and their checkers",
+    "supplementary_command": "python -B validation/ch11-weight-contracts-2026-11-28/review.txt",
+    "supplementary_results": "source 836e63288f4f1e2b503de470bb9dd46ca1ece35bca0381050dd0acdfa9bb760a\nPASS net rounding hides breach\nPASS gross rounding hides breach\nPASS absolute cap rounded upward\nPASS weight underflow\nPASS position underflow\nPASS sum overflow\nPASS ordinary net\nPASS ordinary gross\nPASS long-only tiny negative\nSUMMARY 9 0\n"
+  },
+  "sha256": {
+    "11.07-portfolio-weights-and-exposure-constraints.md": "0be7c9863e6aee918aebf86e5d932e3a4ee2efdc9e6b9df18b4b94fbbd8f4c5e",
+    "code/section_11_07.py": "836e63288f4f1e2b503de470bb9dd46ca1ece35bca0381050dd0acdfa9bb760a",
+    "code/check_section_11_07.py": "e44b2a2a2b411141d5037249a1f4d4ef7f0c01d5cfcc3ec131b9f4953f52ae8b"
+  }
+}

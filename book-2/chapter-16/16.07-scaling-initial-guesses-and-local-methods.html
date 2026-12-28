@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>16.7 — Scaling, Initial Guesses, and Local Methods · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 16</a><a href="16.06-newton-and-quasi-newton-methods.html" rel="prev">← 16.6</a><a href="16.08-calibration-residuals-and-validation.html" rel="next">16.8 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#learning-objectives">Learning objectives</a><a href="#1-why-scaling-matters">1. Why scaling matters</a><a href="#2-worked-example-badly-scaled-quadratic">2. Worked example: badly scaled quadratic</a><a href="#3-objective-scaling-versus-parameter-scaling">3. Objective scaling versus parameter scaling</a><a href="#4-initial-guesses-and-basins-of-attraction">4. Initial guesses and basins of attraction</a><a href="#5-worked-example-two-local-minima">5. Worked example: two local minima</a><a href="#6-financial-example-rate-and-spread-calibration">6. Financial example: rate and spread calibration</a><a href="#7-deterministic-multistart-protocol">7. Deterministic multistart protocol</a><a href="#8-diagnostics-and-failure-modes">8. Diagnostics and failure modes</a><a href="#9-twelve-step-hands-on-lab">9. Twelve-step hands-on lab</a><a href="#10-twenty-worked-exercises">10. Twenty worked exercises</a><a href="#11-applied-assessment">11. Applied assessment</a><a href="#12-completion-checklist">12. Completion checklist</a><a href="#references">References</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 16   /   Section 16.7</div><h1 id="167--scaling-initial-guesses-and-local-methods">16.7 — Scaling, Initial Guesses, and Local Methods</h1>
+<p><strong>Status:</strong> Draft — Linux examples checked. Windows execution, independent mathematical review, and canonical approval pending.</p>
+<p><a href="index.html">Chapter 16</a> · <a href="16.06-newton-and-quasi-newton-methods.html">Previous: Newton and Quasi-Newton Methods</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Distinguish parameter scaling from objective scaling, derive transformed gradients and Hessians, assess initial-guess sensitivity, recognize local optima, design deterministic multistart experiments, and report reproducible calibration diagnostics.</p>
+<h2 id="1-why-scaling-matters">1. Why scaling matters</h2>
+<p>Financial calibration often mixes parameters with different units and magnitudes: decimal interest rates, volatility, years, currency amounts, and dimensionless correlation. A solver operating directly on raw coordinates can move too far in one direction and too little in another.</p>
+<p>Let <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>c</mi><mo>+</mo><mi>S</mi><mi>z</mi></mrow><annotation encoding="application/x-tex">x=c+Sz</annotation></semantics></math></span>, where <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math></span> is an invertible diagonal scaling matrix and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math></span> is a reference vector. Define the transformed objective</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>+</mo><mi>S</mi><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>γ</mi></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>γ</mi><mo>&gt;</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\phi(z)=\frac{f(c+Sz)}{\gamma},\qquad \gamma&gt;0.
+</annotation></semantics></math></span></p>
+<p>The parameter transform changes coordinates; dividing by positive <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math></span> changes objective units but not minimizers. The derivatives are</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>∇</mi><mi>z</mi></msub><mi>ϕ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>γ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>S</mi><mi>𝖳</mi></msup><msub><mi>∇</mi><mi>x</mi></msub><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>+</mo><mi>S</mi><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\nabla_z\phi(z)=\gamma^{-1}S^\mathsf T\nabla_x f(c+Sz)}
+</annotation></semantics></math></span></p>
+<p>and</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><msub><mi>H</mi><mi>z</mi></msub><mo>=</mo><msup><mi>γ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>S</mi><mi>𝖳</mi></msup><msub><mi>H</mi><mi>x</mi></msub><mi>S</mi></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\boxed{H_z=\gamma^{-1}S^\mathsf TH_xS}.
+</annotation></semantics></math></span></p>
+<p>For an affine invertible transform, stationary points correspond one-to-one. A nonlinear transform may introduce additional complications or restrict the domain.</p>
+<h2 id="2-worked-example-badly-scaled-quadratic">2. Worked example: badly scaled quadratic</h2>
+<p>Consider</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><msup><mn>10</mn><mn>6</mn></msup><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>0.02</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+f(x,y)=\tfrac12[10^6(x-0.02)^2+(y-3)^2].
+</annotation></semantics></math></span></p>
+<p>Its minimizer is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.02</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.02,3)</annotation></semantics></math></span>, but the Hessian <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mn>10</mn><mn>6</mn></msup><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{diag}(10^6,1)</annotation></semantics></math></span> has condition number <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>6</mn></msup><annotation encoding="application/x-tex">10^6</annotation></semantics></math></span>. For convergence from every start, fixed-step gradient descent requires <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>α</mi><mo>&lt;</mo><mn>2</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup></mrow><annotation encoding="application/x-tex">0&lt;\alpha&lt;2\times10^{-6}</annotation></semantics></math></span>, leaving the <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math></span>-direction slow.</p>
+<p>Let <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>1000</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>0.02</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">u=1000(x-0.02)</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mi>y</mi><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">v=y-3</annotation></semantics></math></span>. Then</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>=</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>u</mi><mn>2</mn></msup><mo>+</mo><msup><mi>v</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+f=\tfrac12(u^2+v^2),
+</annotation></semantics></math></span></p>
+<p>with transformed Hessian <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math></span> and condition number <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span>. This change of variables preserves the optimizer while making the geometry more favorable.</p>
+<p>Here <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">S=\operatorname{diag}(10^{-3},1)</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.02</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">c=(0.02,3)</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\gamma=1</annotation></semantics></math></span>. At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.021</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.021,4)</annotation></semantics></math></span> the raw gradient is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1000</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1000,1)</annotation></semantics></math></span> and the scaled gradient is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,1)</annotation></semantics></math></span> in exact arithmetic. The raw step <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><annotation encoding="application/x-tex">10^{-6}</annotation></semantics></math></span> eliminates the first error but multiplies the second by <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.999999</mn><annotation encoding="application/x-tex">0.999999</annotation></semantics></math></span>. In scaled coordinates the stable interval is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>α</mi><mo>&lt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">0&lt;\alpha&lt;2</annotation></semantics></math></span>, and step 1 eliminates both errors in one update.</p>
+<h2 id="3-objective-scaling-versus-parameter-scaling">3. Objective scaling versus parameter scaling</h2>
+<p>Multiplying an objective by a positive constant does not change its minimizers, but it scales the gradient and Hessian. Fixed-step gradient descent therefore needs a corresponding learning-rate adjustment. Exact full Newton directions are invariant under positive scalar objective scaling when the gradient and Hessian are both scaled consistently.</p>
+<p>Parameter scaling changes the numerical geometry and can improve conditioning. It must be accompanied by correctly transformed derivatives and an explicit conversion back to financial units.</p>
+<p>A scaled gradient step maps back to the raw displacement <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mi>/</mi><mi>γ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>S</mi><msup><mi>S</mi><mi>𝖳</mi></msup><msub><mi>∇</mi><mi>x</mi></msub><mi>f</mi></mrow><annotation encoding="application/x-tex">-(\alpha/\gamma)SS^\mathsf T\nabla_x f</annotation></semantics></math></span>. To interpret a stopping test, recover <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∇</mi><mi>x</mi></msub><mi>f</mi><mo>=</mo><mi>γ</mi><msup><mi>S</mi><mrow><mi>−</mi><mi>𝖳</mi></mrow></msup><msub><mi>∇</mi><mi>z</mi></msub><mi>ϕ</mi></mrow><annotation encoding="application/x-tex">\nabla_x f=\gamma S^{-\mathsf T}\nabla_z\phi</annotation></semantics></math></span> and check the components in their original units. Dividing by a scalar alone leaves the spectral condition number of a positive definite Hessian unchanged.</p>
+<h2 id="4-initial-guesses-and-basins-of-attraction">4. Initial guesses and basins of attraction</h2>
+<p>A <strong>local solver</strong> uses a starting point <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>0</mn></msub><annotation encoding="application/x-tex">x_0</annotation></semantics></math></span> and iterative information near its current iterate. For a nonconvex objective, different starts can lead to different stationary points, local minima, or failures. The set of initial points that converge to a particular solution under a specified algorithm is its basin of attraction.</p>
+<p>The result depends on the objective, algorithm, stopping rules, scaling, and start. A successful solver status does not establish global optimality.</p>
+<h2 id="5-worked-example-two-local-minima">5. Worked example: two local minima</h2>
+<p>Consider</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mn>0.2</mn><mi>x</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+q(x)=(x^2-1)^2+0.2x.
+</annotation></semantics></math></span></p>
+<p>Its derivative is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>4</mn><mi>x</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.2</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">
+q&#39;(x)=4x(x^2-1)+0.2,
+</annotation></semantics></math></span></p>
+<p>and its second derivative is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>12</mn><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">q&#39;&#39;(x)=12x^2-4</annotation></semantics></math></span>. This tilted double-well objective has two local minima separated by a local maximum. Starts near opposite wells may converge to different minima. The left-hand well is lower because the positive linear tilt favors negative <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>.</p>
+<p>The derivative changes sign on each of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mn>1.2</mn><mo>,</mo><mi>−</mi><mn>0.8</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1.2,-0.8]</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>0.2</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,0.2]</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>0.8</mn><mo>,</mo><mn>1.2</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0.8,1.2]</annotation></semantics></math></span>. As a cubic it has at most three distinct roots. The outer roots have positive curvature, while the middle root near 0.050126 has negative curvature. The quartic grows without bound in both tails and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>&lt;</mo><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">q(-x)&lt;q(x)</annotation></semantics></math></span> for every <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x&gt;0</annotation></semantics></math></span>. This proves separately that the negative root is the global minimizer.</p>
+<p>The default step is 0.05, the gradient tolerance is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>9</mn></mrow></msup><annotation encoding="application/x-tex">10^{-9}</annotation></semantics></math></span> and the update limit is 2,000. These rounded results illustrate the two basins.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Start</th>
+<th scope="col">Final x</th>
+<th scope="col">Loss</th>
+<th scope="col">Final gradient</th>
+<th scope="col">Updates</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>−1.5</td>
+<td>−1.02412030</td>
+<td>−0.20244043</td>
+<td>−7.07 × 10⁻¹⁰</td>
+<td>38</td>
+</tr>
+<tr class="even">
+<td>−0.5</td>
+<td>−1.02412030</td>
+<td>−0.20244043</td>
+<td>8.92 × 10⁻¹⁰</td>
+<td>43</td>
+</tr>
+<tr class="odd">
+<td>0.5</td>
+<td>0.97399435</td>
+<td>0.19743415</td>
+<td>−7.22 × 10⁻¹⁰</td>
+<td>52</td>
+</tr>
+<tr class="even">
+<td>1.5</td>
+<td>0.97399435</td>
+<td>0.19743415</td>
+<td>7.38 × 10⁻¹⁰</td>
+<td>46</td>
+</tr>
+</tbody>
+</table></div>
+<p>Do not assume a grid or finite multistart sample proves global optimality; it provides comparative evidence only.</p>
+<h2 id="6-financial-example-rate-and-spread-calibration">6. Financial example: rate and spread calibration</h2>
+<p>Suppose a model is calibrated in two parameters: a decimal rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> near <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.02</mn><annotation encoding="application/x-tex">0.02</annotation></semantics></math></span> and a spread <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></span> measured in basis points near <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>150</mn><annotation encoding="application/x-tex">150</annotation></semantics></math></span>. A raw Euclidean step treats a unit change in <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> and a unit change in <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></span> equally, although they represent very different economic changes.</p>
+<p>Define dimensionless coordinates</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>r</mi></msub><mo>=</mo><mfrac><mrow><mi>r</mi><mo>−</mo><mn>0.02</mn></mrow><mn>0.01</mn></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>z</mi><mi>s</mi></msub><mo>=</mo><mfrac><mrow><mi>s</mi><mo>−</mo><mn>150</mn></mrow><mn>100</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+z_r=\frac{r-0.02}{0.01},\qquad
+z_s=\frac{s-150}{100}.
+</annotation></semantics></math></span></p>
+<p>One unit in <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>r</mi></msub><annotation encoding="application/x-tex">z_r</annotation></semantics></math></span> corresponds to 100 basis points of rate, while one unit in <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>s</mi></msub><annotation encoding="application/x-tex">z_s</annotation></semantics></math></span> corresponds to 100 basis points of spread. These reference scales are illustrative and must be documented; the correct choice depends on sensitivities, permissible ranges, and data uncertainty.</p>
+<h2 id="7-deterministic-multistart-protocol">7. Deterministic multistart protocol</h2>
+<p>A reproducible local-calibration comparison should:</p>
+<ol type="1">
+<li>Freeze the input observations, objective definition, parameter transforms, and solver configuration.</li>
+<li>Define a documented, deterministic set of initial guesses.</li>
+<li>Run each start independently, preserving status and termination reason.</li>
+<li>Convert solutions back to physical parameter units.</li>
+<li>Recompute objective and residuals independently.</li>
+<li>Compare candidate solutions only if domain and numerical checks pass.</li>
+<li>Report the best <strong>observed</strong> result, never an unsupported global-optimum claim.</li>
+</ol>
+<p>If starts are randomly sampled, record the generator, seed, and sampling distribution. Deterministic grids are easier to audit but can miss narrow basins.</p>
+<h2 id="8-diagnostics-and-failure-modes">8. Diagnostics and failure modes</h2>
+<p>Record raw and scaled parameter values, initial guesses, final loss, gradient norm, iteration count, finite-value checks, and objective history. Watch for non-identifiability, flat directions, boundary violations, overflow, inconsistent derivative units, and convergence to economically implausible parameters.</p>
+<p>A small change in loss alone can reflect numerical stagnation. Compare gradients and residuals, and consider independent finite-difference derivative checks.</p>
+<h2 id="9-twelve-step-hands-on-lab">9. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Identify raw parameter units and typical scales.</li>
+<li>Compute the Hessian of the badly scaled quadratic.</li>
+<li>Calculate its condition number.</li>
+<li>Derive the affine coordinate transform.</li>
+<li>Recompute the transformed objective and Hessian.</li>
+<li>Confirm that the minimizer maps correctly between coordinates.</li>
+<li>Compare gradient-descent step restrictions in both coordinate systems.</li>
+<li>Derive the first and second derivatives of the tilted double-well.</li>
+<li>Choose deterministic starts near each well.</li>
+<li>Run local gradient descent with explicit failure and stopping statuses.</li>
+<li>Compare observed candidates and verify final objectives independently.</li>
+<li>Run the reference checks and retain evidence for deferred runtime QA.</li>
+</ol>
+<p>From <code>chapter-16/code</code>:</p>
+<pre class="bash"><code>python section_16_07.py
+python check_section_16_07.py</code></pre>
+<p>Companion files: <a href="code/section_16_07.py">Scaling and multistart Python lab</a> · <a href="code/check_section_16_07.py">Independent reference checks</a>.</p>
+<h2 id="10-twenty-worked-exercises">10. Twenty worked exercises</h2>
+<p><strong>1.</strong> Define parameter scaling.<br />
+<em>Answer:</em> Changing the coordinates used to represent decision variables, such as <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>c</mi><mo>+</mo><mi>S</mi><mi>z</mi></mrow><annotation encoding="application/x-tex">x=c+Sz</annotation></semantics></math></span>.</p>
+<p><strong>2.</strong> Define objective scaling.<br />
+<em>Answer:</em> Multiplying or dividing the objective by a positive constant.</p>
+<p><strong>3.</strong> Does positive objective scaling change minimizers?<br />
+<em>Answer:</em> No.</p>
+<p><strong>4.</strong> Does positive objective scaling change the raw gradient?<br />
+<em>Answer:</em> Yes, by the same positive factor.</p>
+<p><strong>5.</strong> Give the transformed gradient for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>c</mi><mo>+</mo><mi>S</mi><mi>z</mi></mrow><annotation encoding="application/x-tex">x=c+Sz</annotation></semantics></math></span>.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>S</mi><mi>𝖳</mi></msup><msub><mi>∇</mi><mi>x</mi></msub><mi>f</mi><mi>/</mi><mi>γ</mi></mrow><annotation encoding="application/x-tex">S^\mathsf T\nabla_x f/\gamma</annotation></semantics></math></span>.</p>
+<p><strong>6.</strong> Give the transformed Hessian.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>S</mi><mi>𝖳</mi></msup><msub><mi>H</mi><mi>x</mi></msub><mi>S</mi><mi>/</mi><mi>γ</mi></mrow><annotation encoding="application/x-tex">S^\mathsf TH_xS/\gamma</annotation></semantics></math></span>.</p>
+<p><strong>7.</strong> Find the minimizer of the badly scaled quadratic.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.02</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.02,3)</annotation></semantics></math></span>.</p>
+<p><strong>8.</strong> Find its raw Hessian.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mn>10</mn><mn>6</mn></msup><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{diag}(10^6,1)</annotation></semantics></math></span>.</p>
+<p><strong>9.</strong> Find its condition number.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>6</mn></msup><annotation encoding="application/x-tex">10^6</annotation></semantics></math></span>.</p>
+<p><strong>10.</strong> Define <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>1000</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>0.02</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">u=1000(x-0.02)</annotation></semantics></math></span>. What is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>?<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0.02</mn><mo>+</mo><mi>u</mi><mi>/</mi><mn>1000</mn></mrow><annotation encoding="application/x-tex">x=0.02+u/1000</annotation></semantics></math></span>.</p>
+<p><strong>11.</strong> Find the transformed Hessian.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math></span>.</p>
+<p><strong>12.</strong> Find its condition number.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span>.</p>
+<p><strong>13.</strong> State the stable fixed-step range for the raw quadratic.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>α</mi><mo>&lt;</mo><mn>2</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup></mrow><annotation encoding="application/x-tex">0&lt;\alpha&lt;2\times10^{-6}</annotation></semantics></math></span>.</p>
+<p><strong>14.</strong> State the stable fixed-step range for the transformed quadratic.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>α</mi><mo>&lt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">0&lt;\alpha&lt;2</annotation></semantics></math></span>.</p>
+<p><strong>15.</strong> Differentiate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mn>0.2</mn><mi>x</mi></mrow><annotation encoding="application/x-tex">(x^2-1)^2+0.2x</annotation></semantics></math></span>.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>x</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">4x(x^2-1)+0.2</annotation></semantics></math></span>.</p>
+<p><strong>16.</strong> Find its second derivative.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">12x^2-4</annotation></semantics></math></span>.</p>
+<p><strong>17.</strong> Why can different starts produce different answers?<br />
+<em>Answer:</em> A nonconvex objective can have multiple basins of attraction.</p>
+<p><strong>18.</strong> Does multistart prove global optimality?<br />
+<em>Answer:</em> No.</p>
+<p><strong>19.</strong> Why report raw and scaled parameters?<br />
+<em>Answer:</em> To preserve economic interpretability and numerical reproducibility.</p>
+<p><strong>20.</strong> Map a rate of 2.5% and a spread of 125 basis points to the coordinates in Section 6.</p>
+<p><em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>r</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.025</mn><mo>−</mo><mn>0.02</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>0.01</mn><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">z_r=(0.025-0.02)/0.01=0.5</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>s</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>125</mn><mo>−</mo><mn>150</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>100</mn><mo>=</mo><mi>−</mi><mn>0.25</mn></mrow><annotation encoding="application/x-tex">z_s=(125-150)/100=-0.25</annotation></semantics></math></span>.</p>
+<h2 id="11-applied-assessment">11. Applied assessment</h2>
+<p>Derive the scaling transform for the badly conditioned quadratic and verify its transformed Hessian. Demonstrate the effect of two initial guesses on the tilted double-well using a documented local solver. Report each candidate's loss and gradient, and explain why the best observed candidate is not automatically a certified global optimum.</p>
+<p><strong>Acceptance:</strong> correct units, derivative transformations, conditioning calculations, deterministic starts, independent objective checks, and explicit solver status.</p>
+<h2 id="12-completion-checklist">12. Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Parameter and objective scaling</span></li>
+<li><span><strong>Checked</strong> · Transformed derivatives and conditioning</span></li>
+<li><span><strong>Checked</strong> · Initial guesses and local basins</span></li>
+<li><span><strong>Checked</strong> · Financial rate/spread example</span></li>
+<li><span><strong>Checked</strong> · Twenty worked exercises and twelve-step lab</span></li>
+<li><span><strong>Checked</strong> · Python lab and independent reference-check source</span></li>
+<li><span><strong>Checked</strong> · <a href="validation/section-16.07.json">Linux execution evidence</a></span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical/editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next</strong> — <a href="16.08-calibration-residuals-and-validation.html">16.8 — Calibration Residuals and Validation</a>.</p>
+<h2 id="references">References</h2>
+<p><a href="https://web.stanford.edu/class/ee364a/lectures/unconstrained.pdf">Stanford EE364a — Gradient descent and quadratic norms</a> · <a href="https://users.iems.northwestern.edu/~nocedal/book/">Nocedal and Wright — Numerical Optimization</a> · <a href="https://docs.scipy.org/doc/scipy/reference/optimize.html">SciPy optimize documentation</a>.</p>
+<h3 id="stationarity-and-multistart-reference-limits">Stationarity and multistart reference limits</h3>
+<p>Independent high-precision roots of the stationary cubic corroborate the two local minima reached by the four selected starts. A pool containing only a real failed start returns <code>best_observed=None</code>; failed runs are excluded from a mixed pool. However, <code>gradient_tolerance</code> means stationarity within tolerance, not a minimum certificate: the middle stationary point has negative second derivative and can satisfy that status when used as the start. Only runs meeting the gradient tolerance with positive curvature enter the comparison. The lab compares the quartic at stored points using exact fractions before rounding. An empty eligible pool returns no candidate. The solver records final diagnostics for each run, with <code>global_optimality_certified=False</code>. <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-16-multistart-reference-followup.md">Independent root and failure-pool evidence</a>.</p>
+<p>A finite start whose loss exceeds float range goes into the rejected_starts list with its original index. Invalid inputs such as NaN raise an exception. A nonfinite proposal stops its run. An unchanged or nondecreasing trial gives no_descent. The compact report stores endpoints only. Retain the full objective history separately for an operational calibration.</p>
+<h3 id="scaling-and-step-size-reference-checks">Scaling and step-size reference checks</h3>
+<p>For the stated quadratic, the raw-coordinate Hessian is <code>diag(1e6, 1)</code>. The inverse coordinate derivative <code>diag(1/1000, 1)</code> transforms it to the identity Hessian, giving Euclidean spectral condition numbers <code>1e6</code> and <code>1</code> in those respective coordinates. These are coordinate-dependent quantities; a numerical step size is not transferable across parameter units without transformation. Selected second differences check the implemented curvatures, and the existing scalar descent solver tests individual modes at steps <code>1/a</code>, <code>2/a</code> and <code>3/a</code>. This is not a new two-dimensional optimization API. <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-16-scaling-reference-followup.md">Evidence and scope</a>.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 16</a><a href="16.06-newton-and-quasi-newton-methods.html" rel="prev">← 16.6</a><a href="16.08-calibration-residuals-and-validation.html" rel="next">16.8 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

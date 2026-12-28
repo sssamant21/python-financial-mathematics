@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>20.10 — Exercises and Applied Problems · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 20</a><a href="20.09-chapter-project-mathematical-model-validation-dossier.html" rel="prev">← 20.9</a><a href="../chapter-21/21.01-capstone-requirements-and-assumptions.html" rel="next">21.1 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#objectives">Objectives</a><a href="#part-a--foundations">Part A — Foundations</a><a href="#part-b--boundaries-and-invalid-inputs">Part B — Boundaries and invalid inputs</a><a href="#part-c--invariants-and-metamorphic-relations">Part C — Invariants and metamorphic relations</a><a href="#part-d--numerical-reliability">Part D — Numerical reliability</a><a href="#part-e--evidence-findings-and-decisions">Part E — Evidence, findings, and decisions</a><a href="#part-f--applied-validation-project">Part F — Applied validation project</a><a href="#twelve-step-lab">Twelve-step lab</a><a href="#completion-checklist">Completion checklist</a><a href="#references">References</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 20   /   Section 20.10</div><h1 id="2010--exercises-and-applied-problems">20.10 — Exercises and Applied Problems</h1>
+<p><strong>Draft.</strong> <a href="validation/section-20.10.json">Linux assessment evidence</a> recorded. Windows testing, independent review and approval remain pending.</p>
+<p><a href="index.html">Chapter 20</a> · <a href="20.09-chapter-project-mathematical-model-validation-dossier.html">Previous: Mathematical Model Validation Dossier</a> · <a href="solutions/20.10-solutions-and-reference-implementations.html">Companion solutions</a></p>
+<h2 id="objectives">Objectives</h2>
+<p>Apply known-value, boundary, invariant, metamorphic, tolerance, reproducibility, and review techniques to a deterministic financial model. Explain what each check establishes and what remains unverified.</p>
+<p>Use the following model unless a problem states otherwise:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mo>,</mo><mi>r</mi><mo>,</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>F</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>T</mi></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>V</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+P(F,r,T)=Fe^{-rT},\qquad
+V=\sum_i C_i e^{-rt_i}.
+</annotation></semantics></math></span></p>
+<p>Rates are constant continuously compounded annual rates, times are nonnegative years, and cash flows are signed amounts in a common currency. Use finite inputs and representable outputs except when testing rejection or numerical limits. The model excludes credit losses, fees, taxes and currency conversion. Exercises 16–18 and 52 use effective rates per period. For numerical work, document the comparison rule and tolerance.</p>
+<h2 id="part-a--foundations">Part A — Foundations</h2>
+<ol type="1">
+<li>Explain the difference between software verification and model validation.</li>
+<li>Define an independent known-value benchmark and give one example for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span>.</li>
+<li>Derive <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mo>,</mo><mi>r</mi><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(F,r,0)</annotation></semantics></math></span>.</li>
+<li>Derive <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mo>,</mo><mn>0</mn><mo>,</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(F,0,T)</annotation></semantics></math></span>.</li>
+<li>Evaluate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>100</mn><mo>,</mo><mo>ln</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(100,\ln 2,1)</annotation></semantics></math></span>.</li>
+<li>Explain why a correct formula may still be unsuitable for a business use.</li>
+<li>State a property that a function returning zero for every input would satisfy.</li>
+<li>Give a known-value test that exposes that function.</li>
+<li>Explain the role of a domain in a test specification.</li>
+<li>Distinguish an authored test from an executed and passing test.</li>
+</ol>
+<h2 id="part-b--boundaries-and-invalid-inputs">Part B — Boundaries and invalid inputs</h2>
+<ol start="11" type="1">
+<li>Specify whether a negative rate is admissible in the stated continuous model.</li>
+<li>Specify whether a negative time is admissible under this contract.</li>
+<li>Explain why NaN should be rejected for financial input.</li>
+<li>Evaluate the empty cash-flow sum under the convention that it equals zero.</li>
+<li>Define a test for a time just above zero and explain how to select a representable input.</li>
+<li>For an annual effective rate model <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>/</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">F/(1+r)^n</annotation></semantics></math></span>, state the domain of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> when the contract requires a positive accumulation factor.</li>
+<li>Derive the ordinary annuity value at zero rate for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> payments of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span>.</li>
+<li>Explain why the annuity closed form has a removable singularity at zero rate.</li>
+<li>Describe what should happen when a mathematically valid input causes numerical overflow.</li>
+<li>Explain why underflow can be material even when no exception is raised.</li>
+</ol>
+<h2 id="part-c--invariants-and-metamorphic-relations">Part C — Invariants and metamorphic relations</h2>
+<ol start="21" type="1">
+<li>Prove cash-flow linearity in <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span> for fixed <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>,</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">r,T</annotation></semantics></math></span>.</li>
+<li>Show that splitting 100 into 40 and 60 at the same date preserves PV.</li>
+<li>Explain whether splitting a payment across two different dates generally preserves PV.</li>
+<li>State the constant-rate discount-factor composition relation.</li>
+<li>Explain why a time-varying rate needs interval-specific factors.</li>
+<li>Prove that increasing <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> decreases <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span> for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mi>T</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F&gt;0,T&gt;0</annotation></semantics></math></span>.</li>
+<li>State the corresponding result for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>&lt;</mo><mn>0</mn><mo>,</mo><mi>T</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F&lt;0,T&gt;0</annotation></semantics></math></span>.</li>
+<li>Explain the result when <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T=0</annotation></semantics></math></span>.</li>
+<li>Describe a correct permutation test for a cash-flow portfolio.</li>
+<li>Explain why feasibility of portfolio weights does not prove optimality.</li>
+</ol>
+<h2 id="part-d--numerical-reliability">Part D — Numerical reliability</h2>
+<ol start="31" type="1">
+<li>Compute absolute and relative error for actual 101 and reference 100.</li>
+<li>Explain why relative error against a zero reference is undefined.</li>
+<li>For the rule <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow><mo>+</mo><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>b</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">|a-b|\le\mathrm{atol}+\mathrm{rtol}|b|</annotation></semantics></math></span>, decide whether <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>101</mn><mo>,</mo><mi>b</mi><mo>=</mo><mn>100</mn><mo>,</mo><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow><mo>=</mo><mn>0</mn><mo>,</mo><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">a=101,b=100,\mathrm{atol}=0,\mathrm{rtol}=0.01</annotation></semantics></math></span> passes.</li>
+<li>Explain how Python's math.isclose rule differs from the preceding asymmetric sum rule.</li>
+<li>Give a reason to use an absolute tolerance near zero.</li>
+<li>Explain cancellation in computing <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mi>x</mi></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">e^x-1</annotation></semantics></math></span> for small <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>, and name a stable alternative.</li>
+<li>Explain why a small linear-system residual does not guarantee a small solution error.</li>
+<li>List two factors that can affect floating-point summation order.</li>
+<li>Explain why tolerances should not be widened solely to make a test pass.</li>
+<li>Identify the units of an absolute tolerance on dollar-valued PV.</li>
+</ol>
+<h2 id="part-e--evidence-findings-and-decisions">Part E — Evidence, findings, and decisions</h2>
+<ol start="41" type="1">
+<li>List five items needed to reconstruct a test execution.</li>
+<li>Explain the limits of a random seed for reproducibility.</li>
+<li>Explain what a SHA-256 digest can establish and what it cannot.</li>
+<li>Explain why a source commit alone may not identify all executed code.</li>
+<li>Describe a safe approach for recording evidence involving sensitive data.</li>
+<li>List the essential fields of a review finding.</li>
+<li>Distinguish remediation from authorized risk acceptance.</li>
+<li>Explain why missing evidence differs from a failed test.</li>
+<li>List three prerequisites for an illustrative model release gate.</li>
+<li>Explain why an automated checklist cannot itself grant business approval.</li>
+</ol>
+<h2 id="part-f--applied-validation-project">Part F — Applied validation project</h2>
+<ol start="51" type="1">
+<li>Build a validation table for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math></span> with at least two independent known values, three boundary cases, and three properties. Include assumptions and tolerances.</li>
+<li>A developer computes <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.25</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>125</mn></mrow><annotation encoding="application/x-tex">100(1.25)=125</annotation></semantics></math></span> for the present value of a one-period payment under an annual effective rate of 25%. Write a finding with expected value, actual value, impact, remediation, and verification plan.</li>
+<li>Design a reproducible synthetic test run: record source version, input, environment, command, actual result, exit code, and reviewer status.</li>
+<li>Construct a scenario in which a metamorphic check passes for an incorrect implementation. Add an independent test that detects the error.</li>
+<li>Propose a release decision when tests pass but independent mathematical review is pending. Explain the remaining gate.</li>
+</ol>
+<h2 id="twelve-step-lab">Twelve-step lab</h2>
+<ol type="1">
+<li>Write the valuation contract, including units and exclusions.</li>
+<li>Implement a deterministic cash-flow valuation.</li>
+<li>Derive independent analytic test values.</li>
+<li>Test zero rate and zero horizon.</li>
+<li>Test negative time and non-finite inputs.</li>
+<li>Check a same-date split.</li>
+<li>Check paired permutation.</li>
+<li>Check scaling and conditional rate monotonicity.</li>
+<li>Document the comparison rule and tolerance.</li>
+<li>Record the exact source, inputs and environment when running.</li>
+<li>Record findings and independent review status.</li>
+<li>Prepare a release recommendation without implying approval.</li>
+</ol>
+<p>Use the <a href="code/section_20_09.py">Chapter 20 project implementation</a> as a starting point. From the Book 2 root, run the <a href="code/check_section_20_10.py">reference checks</a>.</p>
+<pre><code>python -B chapter-20/code/check_section_20_10.py</code></pre>
+<p>The <a href="validation/section-20.10.json">run record</a> includes inputs, expected and observed values, source hashes, commands and fault checks. The checker uses the Section 20.9 implementation. The conceptual answers and release decision require separate review.</p>
+<h2 id="completion-checklist">Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Fifty-five exercises and applied problems</span></li>
+<li><span><strong>Checked</strong> · Companion solutions and reference-check source</span></li>
+<li><span><strong>Checked</strong> · Twelve-step lab</span></li>
+<li><span><strong>Checked</strong> · Linux reference checks and Chapter 20 regression run</span></li>
+<li><span><strong>Unchecked</strong> · Windows testing</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical/editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next</strong> — <a href="../chapter-21/21.01-capstone-requirements-and-assumptions.html">21.1, Capstone Requirements and Assumptions</a>.</p>
+<h2 id="references">References</h2>
+<p><a href="https://docs.python.org/3/library/math.html">Python math</a> · <a href="https://docs.python.org/3/library/unittest.html">Python unittest</a> · <a href="https://www.federalreserve.gov/supervisionreg/srletters/sr2602.htm">Federal Reserve SR 26-2 — Revised Guidance on Model Risk Management (2026)</a>.</p>
+<p>The assessment's imported project valuation callable is exercised directly in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-20-project-valuation-range-followup.md">project range and delegation evidence</a>. That record runs the actual assessment suite and selected term and aggregate boundaries; it does not turn the assessment into an independent review or approval.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 20</a><a href="20.09-chapter-project-mathematical-model-validation-dossier.html" rel="prev">← 20.9</a><a href="../chapter-21/21.01-capstone-requirements-and-assumptions.html" rel="next">21.1 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

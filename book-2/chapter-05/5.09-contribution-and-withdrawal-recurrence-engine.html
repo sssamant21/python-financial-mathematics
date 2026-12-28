@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>5.9 — Chapter Project: Contribution and Withdrawal Recurrence Engine · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 05</a><a href="5.08-withdrawal-and-depletion-boundaries.html" rel="prev">← 5.8</a><a href="5.10-exercises-and-applied-problems.html" rel="next">5.10 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#project-objective">Project objective</a><a href="#1-requirements-and-assumptions">1. Requirements and assumptions</a><a href="#2-mathematical-foundation">2. Mathematical foundation</a><a href="#3-engine-architecture">3. Engine architecture</a><a href="#4-scenario-a--contributions-with-changing-rates">4. Scenario A — contributions with changing rates</a><a href="#5-scenario-b--first-infeasible-withdrawal">5. Scenario B — first infeasible withdrawal</a><a href="#6-scenario-c--timing-sensitivity">6. Scenario C — timing sensitivity</a><a href="#7-independent-checks-and-acceptance-criteria">7. Independent checks and acceptance criteria</a><a href="#8-how-to-run">8. How to run</a><a href="#9-exercises-and-extensions">9. Exercises and extensions</a><a href="#10-completion-gates">10. Completion gates</a><a href="#references">References</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 05   /   Section 5.9</div><h1 id="59--chapter-project-contribution-and-withdrawal-recurrence-engine">5.9 — Chapter Project: Contribution and Withdrawal Recurrence Engine</h1>
+<p><strong>Status:</strong> Draft — Linux examples checked. Independent review remains pending.</p>
+<p><a href="index.html">Chapter 05 index</a> · <a href="5.08-withdrawal-and-depletion-boundaries.html">Previous section</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<p><strong>Numerical ledger note:</strong> The engine compares available funds with the request before rounding for display. Each row records a <code>rounding_adjustment</code> for the residual between displayed balance change and displayed interest plus applied flow. Keep this residual separate from fees and payments. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-05-recurrence-boundary-review.md">earlier boundary review</a>.</p>
+<h2 id="project-objective">Project objective</h2>
+<p>Build and verify a deterministic balance engine that handles variable periodic rates, signed contributions and withdrawals, cash-flow timing, liquidity constraints, and auditable period-by-period reconciliation.</p>
+<p>This educational project integrates Sections 5.1–5.8. Its scope is deterministic scenario analysis.</p>
+<h2 id="1-requirements-and-assumptions">1. Requirements and assumptions</h2>
+<p>Each period is represented by a rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>i</mi><mi>n</mi></msub><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">i_n&gt;-1</annotation></semantics></math></span> and signed external cash flow <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>n</mi></msub><annotation encoding="application/x-tex">C_n</annotation></semantics></math></span>, with positive values for deposits and negative values for withdrawals. All periods have the same abstract duration. One timing convention applies to the whole schedule:</p>
+<ul>
+<li><strong>End:</strong> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>n</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>i</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>B</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>C</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">B_n=(1+i_n)B_{n-1}+C_n</annotation></semantics></math></span>.</li>
+<li><strong>Beginning:</strong> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>n</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>B</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>C</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>i</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">B_n=(B_{n-1}+C_n)(1+i_n)</annotation></semantics></math></span>.</li>
+</ul>
+<p>The engine records opening balance, rate, cash flow requested and applied, interest, closing balance, and payment status. Each <code>Period</code> pairs one rate with one payment. If you build periods from separate lists, use <code>zip(rates, flows, strict=True)</code> so unequal lengths raise an error. The engine validates the full input before simulation and rejects malformed periods, nonfinite numbers, invalid timing and rates at or below −100%.</p>
+<p>The default <code>allow_negative=True</code> permits negative balances. Set it to <code>False</code> for the no-overdraft examples below. When they are forbidden, the project uses a <strong>reject-and-stop</strong> policy: an infeasible withdrawal is not applied, and no later periods are processed. Under end-of-period timing, interest for the failed period is credited before the rejected withdrawal. Under beginning-of-period timing, the rejected withdrawal leaves the opening balance unchanged and no growth is processed for that failed period. The ledger records this convention explicitly.</p>
+<p>The engine does not implement fees, taxation, day-count conventions, currency rounding, borrowing costs, or probabilistic returns.</p>
+<h2 id="2-mathematical-foundation">2. Mathematical foundation</h2>
+<p>For end-of-period cash flows, write <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>n</mi></msub><mo>=</mo><mn>1</mn><mo>+</mo><msub><mi>i</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">q_n=1+i_n</annotation></semantics></math></span>. Then</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>N</mi></msub><mo>=</mo><msub><mi>B</mi><mn>0</mn></msub><munderover><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>q</mi><mi>j</mi></msub><mo>+</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>C</mi><mi>k</mi></msub><munderover><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>q</mi><mi>j</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+B_N=B_0\prod_{j=1}^{N}q_j+
+\sum_{k=1}^{N}C_k\prod_{j=k+1}^{N}q_j.
+</annotation></semantics></math></span></p>
+<p>For beginning-of-period cash flows,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>N</mi></msub><mo>=</mo><msub><mi>B</mi><mn>0</mn></msub><munderover><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>q</mi><mi>j</mi></msub><mo>+</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>C</mi><mi>k</mi></msub><munderover><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mi>k</mi></mrow><mi>N</mi></munderover><msub><mi>q</mi><mi>j</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+B_N=B_0\prod_{j=1}^{N}q_j+
+\sum_{k=1}^{N}C_k\prod_{j=k}^{N}q_j.
+</annotation></semantics></math></span></p>
+<p>These expressions provide independent final-balance checks for schedules <strong>without rejected payments</strong>. When a payment is rejected, the original requested schedule is no longer the executed schedule. Verification must use the applied flows and actual processed periods.</p>
+<p>To verify a rejected end payment, keep that period’s rate and replace the payment with zero. For a rejected beginning payment, omit the entire failed period. In both cases drop every later period.</p>
+<p>For every processed ledger row, define interest according to its timing convention. Then the telescoping reconciliation identity is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>B</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>−</mo><msub><mi>B</mi><mn>0</mn></msub><mo>=</mo><mo>∑</mo><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow><mo>+</mo><mo>∑</mo><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi><mspace width="0.222em"></mspace><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">h</mi><mspace width="0.222em"></mspace><mi mathvariant="normal">f</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">w</mi></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{B_{\mathrm{final}}-B_0=
+\sum \mathrm{interest}+\sum \mathrm{applied\ cash\ flow}.}
+</annotation></semantics></math></span></p>
+<p>Use the <strong>applied</strong> amount in each row. For displayed values, include the sum of rounding adjustments as well. A matching total alone cannot establish that the payment dates and rates were correct.</p>
+<h2 id="3-engine-architecture">3. Engine architecture</h2>
+<p>The companion <a href="code/section_5_09.py">Python implementation</a> provides:</p>
+<ol type="1">
+<li>A `Period` data class with `rate` and `cash_flow`.</li>
+<li>An `EngineResult` containing opening and closing balances, processed ledger rows, and the first rejected period.</li>
+<li>`run_engine(...)` for end/begin timing and optional no-overdraft enforcement.</li>
+<li>`reconcile(...)` for the ledger accounting identity.</li>
+<li>`closed_form_reference(...)` for an independent product/sum calculation on an unrestricted schedule.</li>
+</ol>
+<p>The reference implementation uses standard-library `math` and `dataclasses`. All numeric calculations use floating point. Real currency systems need an explicit decimal and rounding policy.</p>
+<h2 id="4-scenario-a--contributions-with-changing-rates">4. Scenario A — contributions with changing rates</h2>
+<p>Start with 1000, periodic rates <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.02</mn><mo>,</mo><mi>−</mi><mn>0.01</mn><mo>,</mo><mn>0.03</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.02,-0.01,0.03)</annotation></semantics></math></span>, and signed end-of-period cash flows <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>100</mn><mo>,</mo><mi>−</mi><mn>50</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(100,-50,0)</annotation></semantics></math></span>.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Period</th>
+<th scope="col" style="text-align: right;">Opening</th>
+<th scope="col" style="text-align: right;">Interest</th>
+<th scope="col" style="text-align: right;">Applied flow</th>
+<th scope="col" style="text-align: right;">Closing</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">1000.000</td>
+<td style="text-align: right;">20.000</td>
+<td style="text-align: right;">+100</td>
+<td style="text-align: right;">1120.000</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">1120.000</td>
+<td style="text-align: right;">-11.200</td>
+<td style="text-align: right;">-50</td>
+<td style="text-align: right;">1058.800</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">1058.800</td>
+<td style="text-align: right;">31.764</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1090.564</td>
+</tr>
+</tbody>
+</table></div>
+<p>Reconciliation:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1090.564</mn><mo>−</mo><mn>1000</mn><mo>=</mo><mn>90.564</mn><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>20</mn><mo>−</mo><mn>11.2</mn><mo>+</mo><mn>31.764</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>100</mn><mo>−</mo><mn>50</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+1090.564-1000=90.564=(20-11.2+31.764)+(100-50).
+</annotation></semantics></math></span></p>
+<p>The product/sum reference must independently yield <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1090.564</mn><annotation encoding="application/x-tex">1090.564</annotation></semantics></math></span>.</p>
+<h2 id="5-scenario-b--first-infeasible-withdrawal">5. Scenario B — first infeasible withdrawal</h2>
+<p>Start with 500, rates of 1% for three periods, and end-of-period withdrawals of 200 each.</p>
+<ul>
+<li>Period 1: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>500</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.01</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>200</mn><mo>=</mo><mn>305</mn></mrow><annotation encoding="application/x-tex">500(1.01)-200=305</annotation></semantics></math></span>.</li>
+<li>Period 2: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>305</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.01</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>200</mn><mo>=</mo><mn>108.05</mn></mrow><annotation encoding="application/x-tex">305(1.01)-200=108.05</annotation></semantics></math></span>.</li>
+<li>Period 3: available funds after interest are <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>108.05</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.01</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>109.1305</mn></mrow><annotation encoding="application/x-tex">108.05(1.01)=109.1305</annotation></semantics></math></span>, so a withdrawal of 200 is infeasible.</li>
+</ul>
+<p>Under the project’s reject-and-stop convention, the third withdrawal is rejected, the final balance is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>109.1305</mn><annotation encoding="application/x-tex">109.1305</annotation></semantics></math></span>, and the first rejected period is 3. Interest of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.0805</mn><annotation encoding="application/x-tex">1.0805</annotation></semantics></math></span> for the third period is included in the ledger. No withdrawal is applied. The closing balance reconciles as <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>500</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>3.05</mn><mo>+</mo><mn>1.0805</mn><mo>−</mo><mn>400</mn><mo>=</mo><mn>109.1305</mn></mrow><annotation encoding="application/x-tex">500+5+3.05+1.0805-400=109.1305</annotation></semantics></math></span>.</p>
+<h2 id="6-scenario-c--timing-sensitivity">6. Scenario C — timing sensitivity</h2>
+<p>Starting with 100 and a 10% rate, request a withdrawal of 105.</p>
+<ul>
+<li><strong>End-of-period:</strong> 110 is available after growth. Payment is feasible and the closing balance is 5.</li>
+<li><strong>Beginning-of-period:</strong> only 100 is available before growth. Payment is rejected immediately.</li>
+</ul>
+<p>This demonstrates why a financial model must make payment timing explicit.</p>
+<h2 id="7-independent-checks-and-acceptance-criteria">7. Independent checks and acceptance criteria</h2>
+<p>The <a href="code/check_section_5_09.py">reference checks</a> must verify:</p>
+<ul>
+<li>Constant and variable rates and signed cash flows.</li>
+<li>Both payment timing conventions.</li>
+<li>Agreement with the independent product/sum formula when all flows execute.</li>
+<li>Reconciliation of each completed ledger, including rejected-payment cases.</li>
+<li>First infeasible period, no-overdraft enforcement, and reject-and-stop behavior.</li>
+<li>Empty schedules, zero interest, exact exhaustion, and invalid input handling.</li>
+</ul>
+<p>A draft passes <strong>source-completeness review</strong> when all of these cases are represented in code. <strong>Runtime validation</strong> requires actually executing the checks, recording the interpreter/version and results, and resolving any failures. <strong>Canonical approval</strong> additionally requires independent mathematical and editorial review.</p>
+<h2 id="8-how-to-run">8. How to run</h2>
+<p>From <code>chapter-05/code</code>:</p>
+<pre class="bash"><code>python section_5_09.py
+python check_section_5_09.py</code></pre>
+<p>Run from the chapter checkout so the checker can import Sections 5.7 and 5.8. <a href="validation/section-5.09.json">Linux execution evidence</a> is available. Windows testing and independent review remain pending.</p>
+<h2 id="9-exercises-and-extensions">9. Exercises and extensions</h2>
+<p><strong>1.</strong> Add a contribution of 50 to period 3 of Scenario A. Compute the new final balance.</p>
+<p><strong>2.</strong> Verify Scenario A using the variable-rate product/sum representation.</p>
+<p><strong>3.</strong> Derive the reconciliation identity by summing period changes.</p>
+<p><strong>4.</strong> Explain why the reference calculation cannot use <em>requested</em> cash flows after a rejected withdrawal.</p>
+<p><strong>5.</strong> Find the first infeasible period in Scenario B.</p>
+<p><strong>6.</strong> Explain why the same withdrawal is feasible at the end of a period but not the beginning in Scenario C.</p>
+<p><strong>7.</strong> Extend the engine design to support a partial final withdrawal. What additional ledger fields and policy rules would be needed?</p>
+<p><strong>8.</strong> Propose three additional tests required before using a similar model for actual money.</p>
+<h3 id="worked-answers">Worked answers</h3>
+<ol type="1">
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1140.564</mn><annotation encoding="application/x-tex">1140.564</annotation></semantics></math></span>: the last end-of-period contribution is added without further interest.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.02</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.99</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.03</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>100</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.99</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.03</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>50</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.03</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1090.564</mn></mrow><annotation encoding="application/x-tex">1000(1.02)(0.99)(1.03)+100(0.99)(1.03)-50(1.03)=1090.564</annotation></semantics></math></span>.</li>
+<li>Sum <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>n</mi></msub><mo>−</mo><msub><mi>B</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>I</mi><mi>n</mi></msub><mo>+</mo><msubsup><mi>C</mi><mi>n</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msubsup></mrow><annotation encoding="application/x-tex">B_n-B_{n-1}=I_n+C_n^{\mathrm{applied}}</annotation></semantics></math></span>; all intermediate balances cancel.</li>
+<li>A rejected payment was never executed and therefore must not change the recorded balance.</li>
+<li>Period 3.</li>
+<li>The 10% return raises end-of-period availability from 100 to 110, but does not provide funds before the period begins.</li>
+<li>Keep the requested and applied fields. Add a partial-payment status and a shortfall equal to the requested withdrawal magnitude minus the amount paid. Pay only available funds and stop at zero, as in Section 5.8.</li>
+<li>Test half-cent rounding against the contract, verify randomized schedules never overdraw a restricted account, and compare posted entries against an independent ledger.</li>
+</ol>
+<h2 id="10-completion-gates">10. Completion gates</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Requirements and timing conventions documented</span></li>
+<li><span><strong>Checked</strong> · Variable-rate recurrence and independent formula provided</span></li>
+<li><span><strong>Checked</strong> · Contribution, withdrawal, and timing scenarios explained</span></li>
+<li><span><strong>Checked</strong> · Ledger and reconciliation implementation supplied</span></li>
+<li><span><strong>Checked</strong> · Reference checks and exercises supplied</span></li>
+<li><span><strong>Checked</strong> · Linux runtime test results recorded</span></li>
+<li><span><strong>Unchecked</strong> · Independent code, mathematics, and editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next:</strong> <a href="5.10-exercises-and-applied-problems.html">Section 5.10 — Exercises and Applied Problems</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://openstax.org/books/principles-finance/pages/8-2-annuities">OpenStax, Principles of Finance §8.2</a> explains payment timing. <a href="5.07-variable-rates-and-payment-schedules.html">Section 5.7</a> derives the variable-rate formulas.</li>
+<li>Python 3.12 documents <a href="https://docs.python.org/3.12/library/dataclasses.html">frozen data classes</a> and <a href="https://docs.python.org/3.12/library/fractions.html">rational conversion</a>.</li>
+</ul>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 05</a><a href="5.08-withdrawal-and-depletion-boundaries.html" rel="prev">← 5.8</a><a href="5.10-exercises-and-applied-problems.html" rel="next">5.10 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

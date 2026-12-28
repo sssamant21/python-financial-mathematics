@@ -1,0 +1,186 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "17.8",
+  "title": "Feasibility and Independent Optimality Checks",
+  "runtime_status": "PASS",
+  "editorial_status": "Draft",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_17_08.py",
+      "return_code": 0,
+      "report": {
+        "valid": {
+          "weights": [
+            0.6,
+            0.4
+          ],
+          "cap": 0.6,
+          "equality_multiplier": -0.084,
+          "inequality_multipliers": [
+            0.0,
+            0.0,
+            0.028
+          ],
+          "tolerances": {
+            "primal": 1e-09,
+            "dual": 1e-09,
+            "stationarity": 1e-09,
+            "complementarity": 1e-09
+          },
+          "objective": 0.0336,
+          "gradient": [
+            0.056,
+            0.084
+          ],
+          "equality_residual": 0.0,
+          "inequality_residuals": [
+            -0.6,
+            -0.4,
+            0.0
+          ],
+          "stationarity": [
+            -5.967448757360216e-18,
+            -1.6653345369377347e-18
+          ],
+          "complementarity": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "primal_violation": 0.0,
+          "dual_violation": 0.0,
+          "stationarity_norm": 5.967448757360216e-18,
+          "complementarity_norm": 0.0,
+          "dual_bound_exact": "19539651538038263693242147630828179/581537248155900694395415588872650752",
+          "duality_gap": 2.226512582136244e-34,
+          "convex_hessian_certified": true,
+          "passes": true
+        },
+        "cap_violation": {
+          "weights": [
+            0.7,
+            0.3
+          ],
+          "cap": 0.6,
+          "equality_multiplier": -0.084,
+          "inequality_multipliers": [
+            0.0,
+            0.0,
+            0.028
+          ],
+          "tolerances": {
+            "primal": 1e-09,
+            "dual": 1e-09,
+            "stationarity": 1e-09,
+            "complementarity": 1e-09
+          },
+          "objective": 0.0319,
+          "gradient": [
+            0.062,
+            0.06799999999999999
+          ],
+          "equality_residual": -5.551115123125783e-17,
+          "inequality_residuals": [
+            -0.7,
+            -0.3,
+            0.09999999999999998
+          ],
+          "stationarity": [
+            0.0059999999999999915,
+            -0.016000000000000007
+          ],
+          "complementarity": [
+            0.0,
+            0.0,
+            0.0027999999999999995
+          ],
+          "primal_violation": 0.09999999999999998,
+          "dual_violation": 0.0,
+          "stationarity_norm": 0.016000000000000007,
+          "complementarity_norm": 0.0027999999999999995,
+          "dual_bound_exact": "19539651538038263693242147630828179/581537248155900694395415588872650752",
+          "duality_gap": null,
+          "convex_hessian_certified": true,
+          "passes": false
+        },
+        "nonstationary": {
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "cap": 0.6,
+          "equality_multiplier": 0.0,
+          "inequality_multipliers": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "tolerances": {
+            "primal": 1e-09,
+            "dual": 1e-09,
+            "stationarity": 1e-09,
+            "complementarity": 1e-09
+          },
+          "objective": 0.0375,
+          "gradient": [
+            0.05,
+            0.1
+          ],
+          "equality_residual": 0.0,
+          "inequality_residuals": [
+            -0.5,
+            -0.5,
+            -0.09999999999999998
+          ],
+          "stationarity": [
+            0.05,
+            0.1
+          ],
+          "complementarity": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "primal_violation": 0.0,
+          "dual_violation": 0.0,
+          "stationarity_norm": 0.1,
+          "complementarity_norm": 0.0,
+          "dual_bound_exact": "0",
+          "duality_gap": 0.0375,
+          "convex_hessian_certified": true,
+          "passes": false
+        },
+        "runtime_certified": false,
+        "independent_review_completed": false
+      }
+    },
+    {
+      "command": "python -B code/check_section_17_08.py",
+      "return_code": 0,
+      "stdout": "PASS: Section 17.8 independent analytic reference checks\n",
+      "stderr": ""
+    }
+  ],
+  "optimized_modes_rejected": [
+    "-O",
+    "-OO"
+  ],
+  "strict_mypy": "2.5.0 passed module and checker",
+  "worked_answers": 20,
+  "lab_steps": 12,
+  "candidate_cap_cases": 1089,
+  "qp_solutions": 33,
+  "dual_checks": 320,
+  "numpy_check": {
+    "source": "import numpy as np\nfrom fractions import Fraction\nfrom itertools import product\nfrom section_17_08 import verify\nH=np.array([[.08,.02],[.02,.18]])\nG=np.array([[-1,0],[0,-1],[1,0]])\nerrors=[]\nfor lam in [-.25,-.1,0,.05,.25]:\n for prices in product([0,.01,.125,.25],repeat=3):\n  m=np.array(prices)\n  q=lam+G.T@m\n  z=np.linalg.solve(H,-q)\n  value=z@H@z/2+lam*(z.sum()-1)+m@(G@z-[0,0,.6])\n  r=verify((.5,.5),lam,prices)\n  errors.append(abs(value-float(Fraction(r['dual_bound_exact']))))\n  assert r['duality_gap']>=0\nassert max(errors)<1e-13\nprint(np.__version__,len(errors),'dual checks, max error',max(errors))\n",
+    "stdout": "2.3.5 320 dual checks, max error 4.440892098500626e-16\n"
+  },
+  "sha256": {
+    "17.08-feasibility-and-independent-optimality-checks.md": "9f3b7b7f092f9d3a1fc292c64cc5a709741b0db7e4d0bb7731c7c43cbb4b28ec",
+    "code/check_section_17_08.py": "84e435316d52134484a81823332d873f1005325079824a85c847e132ef809efd",
+    "code/section_17_08.py": "29ccd9edbce5350433c49e39601e0eed57e818cea2a28abdcb0b777ea99fdc9c",
+    "code/section_17_06.py": "761cf11ffcfa0a01ef3786de6b9910a459262a196d7d1bd354b10b828c65b0aa"
+  }
+}

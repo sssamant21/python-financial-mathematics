@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>21.1 — Capstone Requirements and Assumptions · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 21</a><a href="../chapter-20/20.10-exercises-and-applied-problems.html" rel="prev">← 20.10</a><a href="21.02-architecture-and-module-interfaces.html" rel="next">21.2 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#learning-objectives">Learning objectives</a><a href="#1-capstone-purpose">1. Capstone purpose</a><a href="#2-scope-and-boundaries">2. Scope and boundaries</a><a href="#3-a-reference-valuation-contract">3. A reference valuation contract</a><a href="#4-functional-requirements">4. Functional requirements</a><a href="#5-nonfunctional-requirements">5. Nonfunctional requirements</a><a href="#6-interfaces-and-diagnostics">6. Interfaces and diagnostics</a><a href="#7-acceptance-matrix">7. Acceptance matrix</a><a href="#8-twenty-worked-exercises">8. Twenty worked exercises</a><a href="#9-twelve-step-hands-on-lab">9. Twelve-step hands-on lab</a><a href="#10-applied-problems">10. Applied problems</a><a href="#completion-checklist">Completion checklist</a><a href="#source-context">Source context</a><a href="#references">References</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 21   /   Section 21.1</div><h1 id="211--capstone-requirements-and-assumptions">21.1 — Capstone Requirements and Assumptions</h1>
+<p><strong>Draft.</strong> <a href="validation/section-21.01.json">Linux checks recorded</a>. Windows testing, independent review and approval remain pending.</p>
+<p><a href="index.html">Chapter 21</a> · <a href="../index.html">Book 02</a> · <a href="../MASTER-TOC.html">Master table of contents</a> · <a href="../chapter-20/20.10-exercises-and-applied-problems.html">Previous section</a></p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Translate an educational financial question into a testable specification; document scope, units, assumptions and limitations; define module interfaces and acceptance evidence; and distinguish a draft toolkit from a production-approved model.</p>
+<h2 id="1-capstone-purpose">1. Capstone purpose</h2>
+<p>The capstone integrates deterministic financial mathematics from Book 02 into a small, reproducible Python toolkit. Given synthetic inputs, it should calculate cash-flow values, explore sensitivities, solve selected linear and optimization problems, and describe continuous-time account scenarios. Each calculation must expose its assumptions and limitations.</p>
+<p>The intended use is <strong>education and model-validation practice</strong>, not investment advice or production valuation. The capstone does not claim that its assumptions fit a particular institution or instrument.</p>
+<h2 id="2-scope-and-boundaries">2. Scope and boundaries</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Area</th>
+<th scope="col">Intended capability</th>
+<th scope="col">Key restriction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cash flows and rates</td>
+<td>Present value under a documented rate convention</td>
+<td>Constant deterministic rate in the initial example</td>
+</tr>
+<tr class="even">
+<td>Sensitivity</td>
+<td>Analytic and numerical derivatives and approximation</td>
+<td>Explicit step size and tolerance</td>
+</tr>
+<tr class="odd">
+<td>Linear algebra</td>
+<td>Small linear systems and replication examples</td>
+<td>Dimension, rank and conditioning checks</td>
+</tr>
+<tr class="even">
+<td>Optimization</td>
+<td>Small deterministic allocation examples</td>
+<td>Separate feasibility and optimality evidence</td>
+</tr>
+<tr class="odd">
+<td>Continuous time</td>
+<td>Account growth and flows</td>
+<td>Explicit time units and boundary policy</td>
+</tr>
+<tr class="even">
+<td>Evidence</td>
+<td>Benchmarks, tests, assumptions and review records</td>
+<td>Pending evidence is never called passed</td>
+</tr>
+</tbody>
+</table></div>
+<p>Probability, stochastic processes, taxes, transaction costs, default, market impact, and live market data are outside this initial scope unless a later specification explicitly adds them. A result is meaningful only for its stated inputs and model.</p>
+<h2 id="3-a-reference-valuation-contract">3. A reference valuation contract</h2>
+<p>For signed cash flows <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>i</mi></msub><annotation encoding="application/x-tex">C_i</annotation></semantics></math></span> at times <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>i</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t_i\ge0</annotation></semantics></math></span>, in a common currency, with a constant continuous annual rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+V=\sum_{i=1}^{m}C_i e^{-rt_i}.
+</annotation></semantics></math></span></p>
+<p>The rate is a decimal per year and time is measured in years. Inputs must be finite real values; negative cash flows and negative rates are allowed. An empty sequence has value zero. Negative times and non-finite values are rejected. Mathematically valid inputs can exceed finite floating-point range, so numerical failure must be reported explicitly.</p>
+<p><strong>Known values:</strong> At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r=0</annotation></semantics></math></span>, flows <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>100</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(100,1)</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>200</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(200,2)</annotation></semantics></math></span> have value 300. At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mo>ln</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">r=\ln2</annotation></semantics></math></span>, a payment of 100 at year one has value 50. These examples are independent analytic anchors for the later implementation.</p>
+<p>A cash-flow pair contains an amount and an elapsed time measured from a common valuation date. Convert calendar dates to year fractions under a stated day-count rule before calling the model. A continuous rate of 0.05 corresponds to an effective annual return of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mn>0.05</mn></msup><mo>−</mo><mn>1</mn><mo>≈</mo><mn>5.1271</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">e^{0.05}-1\approx5.1271\%</annotation></semantics></math></span>.</p>
+<p>The <a href="code/section_21_03.py">cash-flow implementation</a> accepts a finite iterable of pairs and validates the rate convention even for an empty portfolio. Amounts, times and rates must implement numbers.Real, excluding booleans. Wrong numeric types raise TypeError. Nonfinite values, conversion overflow, nonzero inputs converted to zero, negative times and unsupported rate conventions raise ValueError. Each discounted term is rounded to binary64 and the represented terms are summed exactly before final conversion. Term or total overflow raises OverflowError. A nonzero term can round to zero on output. Restrict the acceptance examples to representable terms and totals unless testing an explicit range limit.</p>
+<p>This simplified formula does not choose a market discount curve or determine whether a cash flow is collectible.</p>
+<h2 id="4-functional-requirements">4. Functional requirements</h2>
+<ul>
+<li><strong>F1:</strong> Accept explicitly paired cash-flow amounts and dates; validate types, dimensions, finite values and domain before calculation.</li>
+<li><strong>F2:</strong> State each rate convention and time unit; reject unsupported conventions rather than silently converting.</li>
+<li><strong>F3:</strong> Provide known-value, boundary and property checks for each implemented module.</li>
+<li><strong>F4:</strong> Report numerical tolerances and diagnostic information with their units and rationale.</li>
+<li><strong>F5:</strong> Identify source version, inputs and environment in a reproducibility record.</li>
+<li><strong>F6:</strong> Report invalid input, numerical failure and missing evidence distinctly.</li>
+<li><strong>F7:</strong> Produce a synthetic scenario report with assumptions, outputs, limitations and review status.</li>
+<li><strong>F8:</strong> Keep evidence, independent review and authorized approval as separate states.</li>
+</ul>
+<p>Later sections refine these requirements; a requirement is not implemented or validated merely because it is listed here.</p>
+<h2 id="5-nonfunctional-requirements">5. Nonfunctional requirements</h2>
+<p>The reference exercises should run on a CPU with small synthetic data and without paid data or cloud accounts. Document Python and dependency versions. Provide clear exceptions and deterministic behavior where practical; record seeds and generator versions for generated cases. Never store credentials or sensitive customer data in examples.</p>
+<p>For an actual production system, additional security, access, observability, performance, governance and recovery requirements would be determined by its owner. This draft does not establish those controls.</p>
+<h2 id="6-interfaces-and-diagnostics">6. Interfaces and diagnostics</h2>
+<p>An interface should specify input types, units, shapes, accepted ranges, output units, failure modes and numerical limitations. A valuation interface might accept a sequence of amount-time pairs and a rate, returning a currency value. The API must decide whether empty input is permitted and what errors represent invalid input versus overflow.</p>
+<p>A solver should return more than a number: include convergence state, iterations or evaluations, residual, tolerances, and assumptions. Feasibility of a candidate does not prove optimality. A small residual does not guarantee small solution error in an ill-conditioned problem.</p>
+<h2 id="7-acceptance-matrix">7. Acceptance matrix</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">ID</th>
+<th scope="col">Evidence to collect</th>
+<th scope="col">Expected criterion</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A1</td>
+<td>Specification review</td>
+<td>Units, domain, assumptions and exclusions documented</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>Known-value checks</td>
+<td>Independent expected results match within justified tolerances</td>
+</tr>
+<tr class="odd">
+<td>A3</td>
+<td>Boundary and invalid-input checks</td>
+<td>Behavior matches the stated contract</td>
+</tr>
+<tr class="even">
+<td>A4</td>
+<td>Property checks</td>
+<td>Relations hold under their stated hypotheses</td>
+</tr>
+<tr class="odd">
+<td>A5</td>
+<td>Reproducibility record</td>
+<td>Source, inputs, environment, command and results identifiable</td>
+</tr>
+<tr class="even">
+<td>A6</td>
+<td>Independent mathematical and software review</td>
+<td>Findings and scope recorded</td>
+</tr>
+<tr class="odd">
+<td>A7</td>
+<td>Decision record</td>
+<td>Authorized decision for a stated use and version</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="tracing-requirements-to-evidence">Tracing requirements to evidence</h3>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Criterion</th>
+<th scope="col">Requirements</th>
+<th scope="col">Example evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A1</td>
+<td>F1, F2, F7</td>
+<td>Record units, sign convention, assumptions and exclusions.</td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>F3, F4</td>
+<td>Compare the zero-rate total and half-value example with independent answers.</td>
+</tr>
+<tr class="odd">
+<td>A3</td>
+<td>F1, F2, F3, F6</td>
+<td>Distinguish an invalid time, an unsupported convention and numerical overflow.</td>
+</tr>
+<tr class="even">
+<td>A4</td>
+<td>F3, F4</td>
+<td>Replace one payment by two at the same time and compare both paths with a benchmark.</td>
+</tr>
+<tr class="odd">
+<td>A5</td>
+<td>F5, F6, F7</td>
+<td>Retain inputs, source, command, environment, outputs and exit status.</td>
+</tr>
+<tr class="even">
+<td>A6</td>
+<td>F8</td>
+<td>An independent reviewer records scope and findings.</td>
+</tr>
+<tr class="odd">
+<td>A7</td>
+<td>F8</td>
+<td>An authorized owner records the intended use, version and decision.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The catalog screens seven execution fields. Provide nonblank text for source_commit, input_reference, environment, command and result. Use a Boolean for working_tree_dirty and an integer for exit_code. A clean tree and exit zero are valid. A documented failure can also have all seven fields. The helper checks field presence and type only. Keep the input and output records available for inspection. A6 and A7 remain pending.</p>
+<p>The selected valuation test uses <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>±</mi><mo>ln</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">r=\pm\ln 2</annotation></semantics></math></span>, so a payment at integer year <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> has value <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><msup><mn>2</mn><mrow><mi>∓</mi><mi>n</mi></mrow></msup></mrow><annotation encoding="application/x-tex">C2^{\mp n}</annotation></semantics></math></span>. A binary shift supplies the independent reference. The grid checks six amounts from −100 to 100, twelve horizons from 0 to 11 years and two rates. Each case also splits the amount into one quarter and three quarters at the same time. The symmetric math.isclose thresholds are <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>12</mn></mrow></msup><annotation encoding="application/x-tex">10^{-12}</annotation></semantics></math></span> relative and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>9</mn></mrow></msup><annotation encoding="application/x-tex">10^{-9}</annotation></semantics></math></span> currency units absolute. The relative allowance covers rounding the log rate, scaling it by at most 11 and rounding a few terms. The absolute floor is below one cent and serves these classroom examples only.</p>
+<h2 id="8-twenty-worked-exercises">8. Twenty worked exercises</h2>
+<ol type="1">
+<li><strong>Purpose:</strong> The toolkit is for education and validation practice.</li>
+<li><strong>Unit:</strong> A rate of 0.05 means 5% per year under the stated convention.</li>
+<li><strong>Time:</strong> A horizon of 2 means two years.</li>
+<li><strong>Zero rate:</strong> The PV of 100 after two years is 100.</li>
+<li><strong>Zero time:</strong> The PV of 100 is 100 for any finite rate.</li>
+<li><strong>Known value:</strong> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><msup><mi>e</mi><mrow><mi>−</mi><mo>ln</mo><mn>2</mn></mrow></msup><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">100e^{-\ln2}=50</annotation></semantics></math></span>.</li>
+<li><strong>Signed amount:</strong> -100 represents an outflow under the chosen sign convention.</li>
+<li><strong>Negative rate:</strong> Permitted mathematically; suitability depends on context.</li>
+<li><strong>Negative time:</strong> Rejected by the contract.</li>
+<li><strong>Empty portfolio:</strong> Value is zero by the chosen convention.</li>
+<li><strong>Non-finite input:</strong> Rejected before computation.</li>
+<li><strong>Overflow:</strong> Report a numerical failure, even if the mathematical input is valid.</li>
+<li><strong>Feasibility:</strong> Meeting constraints does not prove optimality.</li>
+<li><strong>Residual:</strong> A small residual does not alone establish accurate solution values.</li>
+<li><strong>Tolerance:</strong> State the scale, units and reason for the threshold.</li>
+<li><strong>Reproducibility:</strong> Record source, inputs, environment and command.</li>
+<li><strong>Seed:</strong> Record the generator and version as well as the seed.</li>
+<li><strong>Privacy:</strong> Use synthetic inputs in the public examples.</li>
+<li><strong>Review:</strong> Independent mathematical review is distinct from code execution.</li>
+<li><strong>Approval:</strong> A passing checklist is not itself an authorized release decision.</li>
+</ol>
+<h2 id="9-twelve-step-hands-on-lab">9. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Write the intended use and audience.</li>
+<li>List the model's financial assumptions and exclusions.</li>
+<li>Define cash-flow, rate and time units.</li>
+<li>Define valid types, ranges and empty-input behavior.</li>
+<li>Specify how non-finite values and overflow are handled.</li>
+<li>Derive two independent known values.</li>
+<li>Design boundary and invalid-input checks.</li>
+<li>Specify a metamorphic relation and its assumptions.</li>
+<li>Choose a tolerance and document its rationale.</li>
+<li>Define reproducibility fields and a synthetic input.</li>
+<li>List review owners, evidence and unresolved findings.</li>
+<li>Record an acceptance decision only when authorized evidence exists.</li>
+</ol>
+<p>Companion files: <a href="code/section_21_01.py">Requirements catalog lab</a> · <a href="code/check_section_21_01.py">Independent reference checks</a>.</p>
+<p>From chapter-21/code:</p>
+<pre><code>python section_21_01.py
+python check_section_21_01.py</code></pre>
+<p>Run the <a href="code/check_capstone_contract.py">selected implementation checks</a> with python check_capstone_contract.py from the same directory. They exercise the cash-flow and allocation modules. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/publication-review/runtime-ch21.json">chapter execution log</a> records the section scripts and their source hashes. The <a href="validation/section-21.01.json">section record</a> records the additional checks. The lab prints a blank template whose pending fields are independent of those run records.</p>
+<h2 id="10-applied-problems">10. Applied problems</h2>
+<ol type="1">
+<li>Write a contract for an effective annual rate model and compare its domain to the continuous-rate contract.</li>
+<li>Develop an acceptance case for negative cash flows and explain how rate monotonicity changes.</li>
+<li>Identify missing assumptions in a request for “the value of a portfolio.”</li>
+<li>Propose a reproducibility record for a synthetic optimization case.</li>
+<li>Explain what additional approvals and controls would be needed before a real production use.</li>
+</ol>
+<h3 id="worked-responses">Worked responses</h3>
+<ol type="1">
+<li>For an integer horizon <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n\ge0</annotation></semantics></math></span>, require <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">i&gt;-1</annotation></semantics></math></span> and use <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>/</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">F/(1+i)^n</annotation></semantics></math></span>. A continuous rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> may be any finite real number subject to numerical range. Equate the annual growth factors with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">r=\log(1+i)</annotation></semantics></math></span>. At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">i=0.25</annotation></semantics></math></span>, 100 due in one year is worth 80.</li>
+<li>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F&lt;0</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T&gt;0</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∂</mi><mi>P</mi><mi>/</mi><mi>∂</mi><mi>r</mi><mo>=</mo><mi>−</mi><mi>T</mi><mi>F</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>T</mi></mrow></msup><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\partial P/\partial r=-TFe^{-rT}&gt;0</annotation></semantics></math></span>. A one-year payment of −100 rises in present value from −100 at zero rate to −50 at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\ln 2</annotation></semantics></math></span>. The value is unchanged when time is zero. Mixed signs require a separate sensitivity calculation.</li>
+<li>Ask for the valuation date, reporting currency, amount-date pairs, sign convention, day count, rate source and compounding rule. Establish whether cash flows are certain and whether fees, taxes, credit risk or foreign exchange are material.</li>
+<li>Minimize <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>w</mi><mn>1</mn></msub><mo>−</mo><mn>0.75</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>w</mi><mn>2</mn></msub><mo>−</mo><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(w_1-0.75)^2+(w_2-0.5)^2</annotation></semantics></math></span> over nonnegative weights summing to one. Substitution gives derivative <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><msub><mi>w</mi><mn>1</mn></msub><mo>−</mo><mn>2.5</mn></mrow><annotation encoding="application/x-tex">4w_1-2.5</annotation></semantics></math></span> and second derivative 4. The feasible minimum is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.625</mn><mo>,</mo><mn>0.375</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.625,0.375)</annotation></semantics></math></span> with objective <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>32</mn></mrow><annotation encoding="application/x-tex">1/32</annotation></semantics></math></span>. Record this input, the analytic method, dimensionless feasibility tolerance <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>12</mn></mrow></msup><annotation encoding="application/x-tex">10^{-12}</annotation></semantics></math></span>, expected and observed weights, objective and residuals. Retain the command, input reference, version, environment, output and exit code. The example needs no random seed.</li>
+<li>For a proposed production use, identify the accountable owner, independent reviewers and decision authority. Define data controls, access, monitoring, escalation and rollback for the proposed deployment. Record unresolved findings, any authorized exceptions and their expiry. This exercise grants no production approval.</li>
+</ol>
+<h3 id="open-review-items">Open review items</h3>
+<p>The original evidence screen accepted blank fields and omitted input identification. The cash-flow helper also accepted a negative time of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msup><mn>2</mn><mrow><mi>−</mi><mn>1075</mn></mrow></msup></mrow><annotation encoding="application/x-tex">-2^{-1075}</annotation></semantics></math></span> after conversion to negative zero. Regression checks cover both corrections. Independent mathematics, software and editorial reviewers have yet to be assigned. Hold publication pending review and an authorized decision.</p>
+<h2 id="completion-checklist">Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Scope, model contract, requirements and acceptance matrix</span></li>
+<li><span><strong>Checked</strong> · Twenty worked exercises, twelve-step lab, and companion source</span></li>
+<li><span><strong>Checked</strong> · Linux catalog and selected implementation checks</span></li>
+<li><span><strong>Unchecked</strong> · Windows testing</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical/editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next</strong> — <a href="21.02-architecture-and-module-interfaces.html">21.2 — Architecture and Module Interfaces</a>.</p>
+<h2 id="source-context">Source context</h2>
+<p>SR 26-2 (April 17, 2026) replaces SR 11-7. It provides banking model-risk context; this book's educational checklists do not prescribe regulatory requirements or establish compliance. The guidance's scope and applicability must be assessed separately for an actual institution and use.</p>
+<h2 id="references">References</h2>
+<p><a href="https://docs.python.org/3/library/math.html">Python math</a> · <a href="https://docs.python.org/3/library/unittest.html">Python unittest</a> · <a href="https://www.federalreserve.gov/supervisionreg/srletters/sr2602.htm">Federal Reserve SR 26-2 — Revised Guidance on Model Risk Management (2026)</a>.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 21</a><a href="../chapter-20/20.10-exercises-and-applied-problems.html" rel="prev">← 20.10</a><a href="21.02-architecture-and-module-interfaces.html" rel="next">21.2 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

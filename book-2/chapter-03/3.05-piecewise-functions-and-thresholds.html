@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>3.5 — Piecewise Functions and Thresholds · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 03</a><a href="3.04-inverse-functions.html" rel="prev">← 3.4</a><a href="3.06-monotonicity-and-bounds.html" rel="next">3.6 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#351-learning-objectives">3.5.1 Learning objectives</a><a href="#352-definition-and-domain-partitions">3.5.2 Definition and domain partitions</a><a href="#353-example-a-flat-transaction-fee-with-a-jump">3.5.3 Example A: flat transaction fee with a jump</a><a href="#354-example-b-marginal-tier-fee-without-a-jump">3.5.4 Example B: marginal-tier fee without a jump</a><a href="#355-example-c-all-units-volume-pricing">3.5.5 Example C: all-units volume pricing</a><a href="#356-example-d-fixed-cost-capacity-step">3.5.6 Example D: fixed-cost capacity step</a><a href="#357-threshold-conventions-and-testing">3.5.7 Threshold conventions and testing</a><a href="#358-python-implementation">3.5.8 Python implementation</a><a href="#359-common-mistakes">3.5.9 Common mistakes</a><a href="#3510-exercises">3.5.10 Exercises</a><a href="#3511-acceptance-and-editorial-gates">3.5.11 Acceptance and editorial gates</a><a href="#references">References</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 03   /   Section 3.5</div><h1 id="35--piecewise-functions-and-thresholds">3.5 — Piecewise Functions and Thresholds</h1>
+<p><strong>Status:</strong> Draft — Linux reference checks passed. Canonical editorial review pending.</p>
+<p><a href="index.html">Chapter index</a> · <a href="3.04-inverse-functions.html">Previous: Inverse Functions</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<p>A single formula often cannot describe a financial rule over its entire domain. Transaction fees may change at a threshold, unit prices may depend on volume, and fixed operating costs may rise when capacity is expanded. <strong>Piecewise functions</strong> represent these rules without hiding their boundary conditions.</p>
+<h2 id="351-learning-objectives">3.5.1 Learning objectives</h2>
+<p>By the end of this section, you should be able to read and write piecewise definitions, identify which branch applies at a threshold, distinguish all-units pricing from marginal-tier pricing, determine continuity or jumps at boundaries, evaluate step costs and resulting profits, and implement and test the cases in Python.</p>
+<h2 id="352-definition-and-domain-partitions">3.5.2 Definition and domain partitions</h2>
+<p>A piecewise function uses different expressions on different subsets of its domain. For example,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mn>2</mn><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mn>0</mn><mo>≤</mo><mi>x</mi><mo>≤</mo><mn>100</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>5</mn><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>x</mi><mo>&gt;</mo><mn>100</mn><mi>.</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">f(x)=\begin{cases}2,&amp;0\le x\le100,\\5,&amp;x&gt;100.\end{cases}</annotation></semantics></math></span></p>
+<p>The branches must cover the intended domain and must not assign conflicting outputs to the same input. Here <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">x=100</annotation></semantics></math></span> belongs to the <strong>first</strong> branch; <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>100.01</mn></mrow><annotation encoding="application/x-tex">x=100.01</annotation></semantics></math></span> belongs to the second.</p>
+<p>A threshold is not necessarily a discontinuity. Whether a function jumps depends on the formulas and their limiting values, not merely on the existence of multiple branches.</p>
+<h2 id="353-example-a-flat-transaction-fee-with-a-jump">3.5.3 Example A: flat transaction fee with a jump</h2>
+<p>Consider a synthetic transaction amount <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">A\ge0</annotation></semantics></math></span> and a flat fee</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mn>2</mn><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mn>0</mn><mo>≤</mo><mi>A</mi><mo>≤</mo><mn>100</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>5</mn><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>A</mi><mo>&gt;</mo><mn>100</mn><mi>.</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">F_{\mathrm{flat}}(A)=
+\begin{cases}
+2,&amp;0\le A\le100,\\
+5,&amp;A&gt;100.
+\end{cases}</annotation></semantics></math></span></p>
+<p>At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>99.99</mn></mrow><annotation encoding="application/x-tex">A=99.99</annotation></semantics></math></span>, the fee is 2; at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">A=100</annotation></semantics></math></span>, it remains 2; and at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>100.01</mn></mrow><annotation encoding="application/x-tex">A=100.01</annotation></semantics></math></span>, it is 5. The left-hand limit at 100 is 2, but the right-hand limit is 5. This is a <strong>jump discontinuity</strong> at the threshold.</p>
+<p>Define net proceeds by <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>A</mi><mo>−</mo><msub><mi>F</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(A)=A-F_{\mathrm{flat}}(A)</annotation></semantics></math></span>. At 100, the customer receives 98. At 100.01, the customer receives 95.01. The extra 0.01 triggers a fee increase of 3, reducing net proceeds by 2.99.</p>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>&gt;</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">A&gt;100</annotation></semantics></math></span>, solve <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>−</mo><mn>5</mn><mo>=</mo><mn>98</mn></mrow><annotation encoding="application/x-tex">A-5=98</annotation></semantics></math></span> to find the recovery point <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>103</mn></mrow><annotation encoding="application/x-tex">A=103</annotation></semantics></math></span>. Both 100 and 103 give net proceeds of 98, so the net-proceeds function fails the <a href="3.04-inverse-functions.html">one-to-one test in Section 3.4</a>. Every amount strictly between 100 and 103 gives less than 98.</p>
+<h2 id="354-example-b-marginal-tier-fee-without-a-jump">3.5.4 Example B: marginal-tier fee without a jump</h2>
+<p>A different fee policy charges 1% on the first 100 currency units and 2% only on the amount above 100:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mn>0.01</mn><mi>A</mi><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mn>0</mn><mo>≤</mo><mi>A</mi><mo>≤</mo><mn>100</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>1</mn><mo>+</mo><mn>0.02</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>−</mo><mn>100</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>A</mi><mo>&gt;</mo><mn>100</mn><mi>.</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">F_{\mathrm{marginal}}(A)=
+\begin{cases}
+0.01A,&amp;0\le A\le100,\\
+1+0.02(A-100),&amp;A&gt;100.
+\end{cases}</annotation></semantics></math></span></p>
+<p>At 100, the first branch gives 1, which is also its limit from the left. The second branch approaches <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>0.02</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1+0.02(0)=1</annotation></semantics></math></span> as <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>→</mo><msup><mn>100</mn><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">A\to100^+</annotation></semantics></math></span>. Therefore the function is <strong>continuous at 100</strong>.</p>
+<p>Its slope changes from 0.01 to 0.02. This is a <em>kink</em> rather than a jump. A tiered policy can be continuous even when its marginal rate changes abruptly.</p>
+<p>At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">A=200</annotation></semantics></math></span>, the marginal-tier fee is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>0.02</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>100</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">1+0.02(100)=3</annotation></semantics></math></span>, not <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.02</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>200</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">0.02(200)=4</annotation></semantics></math></span>. Applying the higher rate to the <strong>entire</strong> amount would define a different fee model.</p>
+<h3 id="compare-the-two-schedules">Compare the two schedules</h3>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col" style="text-align: right;">Amount</th>
+<th scope="col" style="text-align: right;">Flat fee</th>
+<th scope="col" style="text-align: right;">Marginal-tier fee</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">99.99</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.9999</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">100.01</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1.0002</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table></div>
+<p>The table shows exact fees before rounding. At 100.01 the marginal fee is 1.0002, so rounding to cents would hide the increase. The flat-fee example deliberately charges 2 even at zero, giving net proceeds of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math></span>. A real business might instead waive such a fee; the mathematical definition must state the policy.</p>
+<h2 id="355-example-c-all-units-volume-pricing">3.5.5 Example C: all-units volume pricing</h2>
+<p>Suppose every item in an order costs 12 currency units when fewer than 10 items are purchased, but <strong>every</strong> item costs 10 currency units when the order contains 10 or more items. For whole-unit quantity <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>∈</mo><msub><mi>ℤ</mi><mrow><mo>≥</mo><mn>0</mn></mrow></msub></mrow><annotation encoding="application/x-tex">q\in\mathbb Z_{\ge0}</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mn>12</mn><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mn>0</mn><mo>≤</mo><mi>q</mi><mo>&lt;</mo><mn>10</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>10</mn><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>q</mi><mo>≥</mo><mn>10</mn><mi>.</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">p(q)=\begin{cases}12,&amp;0\le q&lt;10,\\10,&amp;q\ge10.\end{cases}</annotation></semantics></math></span></p>
+<p>Revenue is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>q</mi><mspace width="0.167em"></mspace><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">R(q)=q\,p(q)</annotation></semantics></math></span>:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mn>12</mn><mi>q</mi><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mn>0</mn><mo>≤</mo><mi>q</mi><mo>&lt;</mo><mn>10</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>10</mn><mi>q</mi><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>q</mi><mo>≥</mo><mn>10</mn><mi>.</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">R(q)=\begin{cases}12q,&amp;0\le q&lt;10,\\10q,&amp;q\ge10.\end{cases}</annotation></semantics></math></span></p>
+<p>At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">q=9</annotation></semantics></math></span>, revenue is 108. At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">q=10</annotation></semantics></math></span>, revenue is 100. At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">q=11</annotation></semantics></math></span>, revenue is 110. Revenue <strong>falls</strong> when quantity increases from 9 to 10, because the lower price applies to all units.</p>
+<p>This is an <strong>all-units discount</strong>. It differs from a marginal discount where the first nine items retain their original price and only later units are discounted. Under that marginal discount, ten items would yield <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>12</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>1</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>10</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>118</mn></mrow><annotation encoding="application/x-tex">9(12)+1(10)=118</annotation></semantics></math></span>, compared with 100 under the all-units rule.</p>
+<p>Because the domain is discrete, ordinary real-variable continuity is not the primary property of this model. The relevant operational question is the <strong>difference between neighboring feasible quantities</strong>.</p>
+<h2 id="356-example-d-fixed-cost-capacity-step">3.5.6 Example D: fixed-cost capacity step</h2>
+<p>Consider a separate operation with a constant selling price. Total fixed cost is 40 currency units through 10 items. Expanding capacity adds 30, bringing total fixed cost to 70 for 11 or more items.</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mn>40</mn><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mn>0</mn><mo>≤</mo><mi>q</mi><mo>≤</mo><mn>10</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>70</mn><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>q</mi><mo>≥</mo><mn>11</mn><mo>,</mo></mtd></mtr></mtable></mrow><mspace width="2.0em"></mspace><mi>q</mi><mo>∈</mo><msub><mi>ℤ</mi><mrow><mo>≥</mo><mn>0</mn></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">F(q)=\begin{cases}40,&amp;0\le q\le10,\\70,&amp;q\ge11,\end{cases}\qquad q\in\mathbb Z_{\ge0}.</annotation></semantics></math></span></p>
+<p>Let price be 12 and variable cost 5 per item. At ten items, revenue here is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>10</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>120</mn></mrow><annotation encoding="application/x-tex">12(10)=120</annotation></semantics></math></span>. Example C had revenue of 100 because its volume discount applied to all ten items. In this example profit is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>7</mn><mi>q</mi><mo>−</mo><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\Pi(q)=7q-F(q).</annotation></semantics></math></span></p>
+<p>At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">q=10</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>10</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>70</mn><mo>−</mo><mn>40</mn><mo>=</mo><mn>30</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\Pi(10)=70-40=30.</annotation></semantics></math></span></p>
+<p>At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">q=11</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>11</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>77</mn><mo>−</mo><mn>70</mn><mo>=</mo><mn>7</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\Pi(11)=77-70=7.</annotation></semantics></math></span></p>
+<p>At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">q=12</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>12</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>84</mn><mo>−</mo><mn>70</mn><mo>=</mo><mn>14</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\Pi(12)=84-70=14.</annotation></semantics></math></span></p>
+<p>The extra item from 10 to 11 increases contribution by 7 but triggers 30 additional fixed-cost units. The net change is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>−</mo><mn>30</mn><mo>=</mo><mi>−</mi><mn>23</mn></mrow><annotation encoding="application/x-tex">7-30=-23</annotation></semantics></math></span> currency units.</p>
+<p>This example shows why a smooth linear profit graph can be misleading when fixed costs change at a capacity threshold.</p>
+<h2 id="357-threshold-conventions-and-testing">3.5.7 Threshold conventions and testing</h2>
+<p>At every boundary, document whether the condition is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>&lt;</mo><annotation encoding="application/x-tex">&lt;</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≤</mo><annotation encoding="application/x-tex">\le</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>&gt;</mo><annotation encoding="application/x-tex">&gt;</annotation></semantics></math></span>, or <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≥</mo><annotation encoding="application/x-tex">\ge</annotation></semantics></math></span>. Then test:</p>
+<ol type="1">
+<li>A nearby feasible value <strong>below</strong> the threshold.</li>
+<li>The threshold <strong>itself</strong>.</li>
+<li>A nearby feasible value <strong>above</strong> the threshold.</li>
+</ol>
+<p>A real threshold has no nearest neighbor on either side. For amounts, test <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mo>−</mo><mi>ε</mi></mrow><annotation encoding="application/x-tex">100-\varepsilon</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>100</mn><annotation encoding="application/x-tex">100</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mo>+</mo><mi>ε</mi></mrow><annotation encoding="application/x-tex">100+\varepsilon</annotation></semantics></math></span> for several small positive values of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math></span>. Use 0.01 for a cent grid. For whole items, compare 9, 10 and 11. The price changes at 10, while the higher fixed cost first applies at 11. Also test zero, negative inputs, fractional quantities where prohibited, and large values within the supported model.</p>
+<p>In Example B, either formula gives 1 at 100 if extended to include that point. Checking the value there alone cannot distinguish their slopes. The limit calculation establishes continuity, while nearby tests check the implementation. It does not establish whether the underlying fee policy is commercially appropriate.</p>
+<h2 id="358-python-implementation">3.5.8 Python implementation</h2>
+<p>The <a href="code/section_3_05.py">companion module</a> uses exact rational arithmetic and implements four distinct policies:</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Function</th>
+<th scope="col">Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>flat_tier_fee</code></td>
+<td>Flat fee changes from 2 to 5 above 100</td>
+</tr>
+<tr class="even">
+<td><code>marginal_tier_fee</code></td>
+<td>1% on first 100, 2% on excess</td>
+</tr>
+<tr class="odd">
+<td><code>unit_price</code> and <code>volume_revenue</code></td>
+<td>All-units price drops at quantity 10</td>
+</tr>
+<tr class="even">
+<td><code>step_fixed_cost</code> and <code>step_profit</code></td>
+<td>Fixed cost rises when quantity exceeds 10</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="python"><code>from fractions import Fraction
+from section_3_05 import marginal_tier_fee, volume_revenue, step_profit
+
+assert marginal_tier_fee(&quot;100.01&quot;) == Fraction(5001, 5000)
+assert volume_revenue(9) == 108
+assert volume_revenue(10) == 100
+assert step_profit(10) == 30
+assert step_profit(11) == 7</code></pre>
+<p>Use integers, rational strings or <code>Fraction</code> values. The lab rejects floats and booleans. Amounts can be fractional, while quantities must be nonnegative whole numbers. The demo prints separate results for the volume discount and the capacity expansion.</p>
+<p>Run from <code>chapter-03/code</code>:</p>
+<pre class="bash"><code>python section_3_05.py
+python check_section_3_05.py</code></pre>
+<p>The <a href="code/check_section_3_05.py">reference checks</a> cover threshold values, adjacent values, continuity-relevant numerical examples, profit identities, negative inputs, and noninteger quantities. See the <a href="validation/section-3.05.json">Linux execution record</a>.</p>
+<h2 id="359-common-mistakes">3.5.9 Common mistakes</h2>
+<ul>
+<li>Assigning a threshold input to the wrong branch.</li>
+<li>Leaving a gap in the domain or overlapping branches inconsistently.</li>
+<li>Assuming a piecewise definition must have a jump.</li>
+<li>Applying a marginal-tier rate to the entire amount.</li>
+<li>Confusing an all-units discount with a marginal discount.</li>
+<li>Treating discrete quantity graphs as continuous without saying so.</li>
+<li>Ignoring a fixed-cost step when evaluating profit.</li>
+<li>Using binary floats for exact boundary comparisons without an explicit precision policy.</li>
+</ul>
+<h2 id="3510-exercises">3.5.10 Exercises</h2>
+<p><strong>1.</strong> Evaluate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">f(x)=3</annotation></semantics></math></span> for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>x</mi><mo>&lt;</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">0\le x&lt;50</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">f(x)=7</annotation></semantics></math></span> for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">x\ge50</annotation></semantics></math></span> at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>49</mn></mrow><annotation encoding="application/x-tex">x=49</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>50</mn><annotation encoding="application/x-tex">50</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>51</mn><annotation encoding="application/x-tex">51</annotation></semantics></math></span>. Which branch includes the threshold?</p>
+<p><strong>2.</strong> A fee is 2% on the first 200 currency units and 3% only on the excess. Write a continuous piecewise formula and evaluate it at 300.</p>
+<p><strong>3.</strong> A flat fee is 4 through amount 100 and 8 above 100. Determine the left-hand and right-hand limits at 100 and classify continuity.</p>
+<p><strong>4.</strong> A whole-order price is 15 currency units per item for fewer than 5 items and 12 per item for 5 or more. Find revenue at 4, 5, and 6 items. Explain the change from 4 to 5.</p>
+<p><strong>5.</strong> A model has contribution margin 9 currency units/item, fixed cost 50 through quantity 20, and fixed cost 100 for quantity 21 or more. Compute profit at 20 and 21 items.</p>
+<p><strong>6.</strong> Explain why testing <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">A=100</annotation></semantics></math></span> alone is insufficient to validate a tiered-fee implementation.</p>
+<h3 id="worked-answers">Worked answers</h3>
+<ol type="1">
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>49</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">f(49)=3</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>50</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">f(50)=7</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>51</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">f(51)=7</annotation></semantics></math></span>. The second branch includes 50.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.02</mn><mi>A</mi></mrow><annotation encoding="application/x-tex">F(A)=0.02A</annotation></semantics></math></span> for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>A</mi><mo>≤</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">0\le A\le200</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>4</mn><mo>+</mo><mn>0.03</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>−</mo><mn>200</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F(A)=4+0.03(A-200)</annotation></semantics></math></span> for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>&gt;</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">A&gt;200</annotation></semantics></math></span>. At 200 the fee and both one-sided limits are 4. At 300, the fee is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>0.03</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>100</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">4+0.03(100)=7</annotation></semantics></math></span>.</li>
+<li>The left limit is 4 and right limit is 8; the function has a jump at 100.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>60</mn></mrow><annotation encoding="application/x-tex">R(4)=60</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>60</mn></mrow><annotation encoding="application/x-tex">R(5)=60</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>6</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>72</mn></mrow><annotation encoding="application/x-tex">R(6)=72</annotation></semantics></math></span>. The first four items each lose 3 in revenue. The fifth adds 12, exactly offsetting the loss of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">4(3)=12</annotation></semantics></math></span>.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>20</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>9</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>20</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>50</mn><mo>=</mo><mn>130</mn></mrow><annotation encoding="application/x-tex">\Pi(20)=9(20)-50=130</annotation></semantics></math></span>; <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>21</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>9</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>21</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>100</mn><mo>=</mo><mn>89</mn></mrow><annotation encoding="application/x-tex">\Pi(21)=9(21)-100=89</annotation></semantics></math></span>. The extra item reduces profit by 41.</li>
+<li>A bug might handle the threshold correctly but apply the wrong rate immediately above or below it; all three boundary cases are necessary.</li>
+</ol>
+<h2 id="3511-acceptance-and-editorial-gates">3.5.11 Acceptance and editorial gates</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Piecewise notation, thresholds, and financial models documented</span></li>
+<li><span><strong>Checked</strong> · Flat-tier and marginal-tier policies distinguished</span></li>
+<li><span><strong>Checked</strong> · Capacity-step and all-units pricing examples supplied</span></li>
+<li><span><strong>Checked</strong> · Python code, reference checks, exercises, and solutions supplied</span></li>
+<li><span><strong>Checked</strong> · Linux runtime validation evidence recorded</span></li>
+<li><span><strong>Checked</strong> · Technical and mathematical review completed</span></li>
+<li><span><strong>Unchecked</strong> · Source, production, and copyright review completed</span></li>
+<li><span><strong>Unchecked</strong> · Canonical designation approved</span></li>
+</ul>
+<p><strong>Next:</strong> <a href="3.06-monotonicity-and-bounds.html">Section 3.6 — Monotonicity and Bounds</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li>OpenStax, <a href="https://openstax.org/books/precalculus-2e/pages/1-2-domain-and-range">Precalculus 2e, §1.2</a> — piecewise-defined functions and graphs.</li>
+<li>Python documentation, <a href="https://docs.python.org/3/library/fractions.html">fractions</a> — exact rational arithmetic.</li>
+<li>OpenStax, <a href="https://openstax.org/books/principles-managerial-accounting/pages/2-2-identify-and-apply-basic-cost-behavior-patterns">Principles of Accounting, Volume 2: Managerial Accounting, §2.2</a> — cost behavior and step costs.</li>
+</ul>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 03</a><a href="3.04-inverse-functions.html" rel="prev">← 3.4</a><a href="3.06-monotonicity-and-bounds.html" rel="next">3.6 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

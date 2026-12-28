@@ -1,0 +1,44 @@
+{
+  "section": "2.4",
+  "title": "Powers, Roots, and Fractional Exponents",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "python_version": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "windows_runtime_tested": false,
+  "checks": {
+    "endpoint_reconstruction_cases": 40,
+    "exact_power_cases": 60,
+    "negative_odd_root_cases": 12,
+    "planted_root_cases": 32,
+    "rejected_calls": 30,
+    "square_root_reference_cases": 7,
+    "display_output": "PASS",
+    "adjacent_endpoint_cases": 40
+  },
+  "commands": [
+    {
+      "command": "python -B code/section_2_04.py",
+      "return_code": 0,
+      "stdout": "Exact discount factor: 400/441\nPrincipal square root of 9: 3.000000\nReal cube root of -8: -2.000000\n16 to the power 3/4: 8.000000\nEnding 1210 over 2 periods: rate=0.100000, factor=1.100000\nEnding 810 over 2 periods: rate=-0.100000, factor=0.900000\nEnding 1331 over 3 periods: rate=0.100000, factor=1.100000",
+      "stderr": ""
+    },
+    {
+      "command": "python -B code/check_section_2_04.py",
+      "return_code": 0,
+      "stdout": "PASS: {\"adjacent_endpoint_cases\": 40, \"endpoint_reconstruction_cases\": 40, \"exact_power_cases\": 60, \"negative_odd_root_cases\": 12, \"planted_root_cases\": 32, \"rejected_calls\": 30, \"square_root_reference_cases\": 7}",
+      "stderr": ""
+    }
+  ],
+  "sha256": {
+    "2.04-powers-roots-and-fractional-exponents.md": "4406ae8da0d2bfd320f93fec11ca04039a6f33b8314aab0ed628f04bf0d2b446",
+    "section_2_04.py": "109989b617287d01a20e26453edd3879ab4db3ff0eb4e3f66e68dc5a2c1e063f",
+    "check_section_2_04.py": "e85d4986e96623f2be3a471a0431451c3eb6963c77edb516ede07cbc7ae0e19a"
+  },
+  "scope_limits": [
+    "Exact rational integer powers; zero base with nonpositive exponent excluded by explicit interface policy.",
+    "Approximate real-root interface supports finite built-in int/float inputs and integer indices 1 through 120.",
+    "Rate inference requires positive endpoints, exact integer conversion, a normal finite ratio and a representable rate above -1. No intermediate flows.",
+    "Finite numerical checks do not establish universal root accuracy, contractual tolerances, or economic rate validity; canonical editorial review pending."
+  ]
+}

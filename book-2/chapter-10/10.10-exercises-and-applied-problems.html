@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>10.10 — Exercises and Applied Problems · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 10</a><a href="10.09-continuous-cash-flow-valuation-engine.html" rel="prev">← 10.9</a><a href="../chapter-11/11.01-vectors-components-and-labels.html" rel="next">11.1 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#chapter-wide-learning-outcomes">Chapter-wide learning outcomes</a><a href="#part-a--integration-fundamentals">Part A — Integration fundamentals</a><a href="#part-b--continuous-cash-flow-valuation">Part B — Continuous cash-flow valuation</a><a href="#part-c--improper-integrals">Part C — Improper integrals</a><a href="#part-d--numerical-quadrature">Part D — Numerical quadrature</a><a href="#part-e--payment-timing-and-sensitivities">Part E — Payment timing and sensitivities</a><a href="#part-f--applied-integrated-case">Part F — Applied integrated case</a><a href="#python-verification-lab">Python verification lab</a><a href="#assessment-rubric--100-points">Assessment rubric — 100 points</a><a href="#chapter-10-completion-checklist">Chapter 10 completion checklist</a><a href="#references">References</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 10   /   Section 10.10</div><h1 id="1010--exercises-and-applied-problems">10.10 — Exercises and Applied Problems</h1>
+<p><strong>Draft</strong> — <a href="validation/section-10.10.json">Linux results and numerical checks</a>. Windows execution, independent review and canonical approval remain pending.</p>
+<p><a href="index.html">Chapter 10 index</a> · <a href="10.09-continuous-cash-flow-valuation-engine.html">Previous section</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<h2 id="chapter-wide-learning-outcomes">Chapter-wide learning outcomes</h2>
+<p>This final section assesses integration and accumulation; analytic and numerical present value; deterministic discount curves; convergence and improper integrals; payment timing; and sensitivity analysis. Discount and exponential growth rates are continuously compounded annual decimals, times are in years, payment rates are currency/year, and discrete payments are currency.</p>
+<h2 id="part-a--integration-fundamentals">Part A — Integration fundamentals</h2>
+<h3 id="exercise-1--accumulation">Exercise 1 — Accumulation</h3>
+<p>A payment rate is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>400</mn><mo>+</mo><mn>60</mn><mi>t</mi></mrow><annotation encoding="application/x-tex">c(t)=400+60t</annotation></semantics></math></span> currency/year over three years. Find the undiscounted accumulated amount.</p>
+<p><strong>Solution.</strong></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∫</mo><mn>0</mn><mn>3</mn></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mn>400</mn><mo>+</mo><mn>60</mn><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi><mo>=</mo><msubsup><mrow><mo stretchy="true" form="prefix">[</mo><mn>400</mn><mi>t</mi><mo>+</mo><mn>30</mn><msup><mi>t</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow><mn>0</mn><mn>3</mn></msubsup><mo>=</mo><mn>1200</mn><mo>+</mo><mn>270</mn><mo>=</mo><menclose notation="box"><mn>1470</mn></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\int_0^3(400+60t)\,dt=[400t+30t^2]_0^3=1200+270=\boxed{1470}.
+</annotation></semantics></math></span></p>
+<h3 id="exercise-2--fundamental-theorem">Exercise 2 — Fundamental theorem</h3>
+<p>Let <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mn>200</mn><mo>+</mo><mn>10</mn><msup><mi>t</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">F(T)=\int_0^T(200+10t^2)\,dt</annotation></semantics></math></span>. Find <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F&#39;(T)</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F(2)</annotation></semantics></math></span>.</p>
+<p><strong>Solution.</strong> By the fundamental theorem, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>200</mn><mo>+</mo><mn>10</mn><msup><mi>T</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">F&#39;(T)=200+10T^2</annotation></semantics></math></span>. Also,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>400</mn><mo>+</mo><mfrac><mrow><mn>10</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>8</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mn>3</mn></mfrac><mo>=</mo><menclose notation="box"><mfrac><mn>1280</mn><mn>3</mn></mfrac></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F(2)=400+\frac{10(8)}3=\boxed{\frac{1280}{3}}.
+</annotation></semantics></math></span></p>
+<h3 id="exercise-3--substitution">Exercise 3 — Substitution</h3>
+<p>Evaluate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∫</mo><mn>0</mn><mn>2</mn></msubsup><mn>2</mn><mi>t</mi><msup><mi>e</mi><mrow><mi>−</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></msup><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\int_0^2 2t e^{-t^2}\,dt</annotation></semantics></math></span>.</p>
+<p><strong>Solution.</strong> With <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msup><mi>t</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">u=t^2</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>u</mi><mo>=</mo><mn>2</mn><mi>t</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">du=2t\,dt</annotation></semantics></math></span>, giving</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∫</mo><mn>0</mn><mn>4</mn></msubsup><msup><mi>e</mi><mrow><mi>−</mi><mi>u</mi></mrow></msup><mi>d</mi><mi>u</mi><mo>=</mo><menclose notation="box"><mrow><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\int_0^4e^{-u}du=\boxed{1-e^{-4}}.
+</annotation></semantics></math></span></p>
+<h3 id="exercise-4--integration-by-parts">Exercise 4 — Integration by parts</h3>
+<p>Evaluate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>t</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\int_0^T te^{-rt}\,dt</annotation></semantics></math></span> for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r\ne0</annotation></semantics></math></span>, and give its zero-rate limit.</p>
+<p><strong>Solution.</strong></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>t</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup><mi>d</mi><mi>t</mi><mo>=</mo><msubsup><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mfrac><mrow><mi>t</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup></mrow><mi>r</mi></mfrac><mo stretchy="true" form="postfix">]</mo></mrow><mn>0</mn><mi>T</mi></msubsup><mo>+</mo><mfrac><mn>1</mn><mi>r</mi></mfrac><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup><mi>d</mi><mi>t</mi><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>T</mi></mrow></msup></mrow><msup><mi>r</mi><mn>2</mn></msup></mfrac><mo>,</mo><mspace width="2.0em"></mspace><munder><mo>lim</mo><mrow><mi>r</mi><mo>→</mo><mn>0</mn></mrow></munder><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>t</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup><mi>d</mi><mi>t</mi><mo>=</mo><menclose notation="box"><mrow><msup><mi>T</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\int_0^Tte^{-rt}dt
+=\left[-\frac{te^{-rt}}r\right]_0^T+\frac1r\int_0^T e^{-rt}dt
+=\frac{1-(1+rT)e^{-rT}}{r^2},
+\qquad \lim_{r\to0}\int_0^Tte^{-rt}dt=\boxed{T^2/2}.
+</annotation></semantics></math></span></p>
+<p>Near <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mi>T</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">rT=0</annotation></semantics></math></span>, integrate the exponential series to obtain <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>T</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn><mo>−</mo><mi>r</mi><msup><mi>T</mi><mn>3</mn></msup><mi>/</mi><mn>3</mn><mo>+</mo><msup><mi>r</mi><mn>2</mn></msup><msup><mi>T</mi><mn>4</mn></msup><mi>/</mi><mn>8</mn><mo>+</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>r</mi><mn>3</mn></msup><msup><mi>T</mi><mn>5</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">T^2/2-rT^3/3+r^2T^4/8+O(r^3T^5)</annotation></semantics></math></span>. This avoids subtracting nearly equal terms.</p>
+<h2 id="part-b--continuous-cash-flow-valuation">Part B — Continuous cash-flow valuation</h2>
+<h3 id="exercise-5--level-stream">Exercise 5 — Level stream</h3>
+<p>A payment rate of 1500 currency/year lasts four years at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.04</mn></mrow><annotation encoding="application/x-tex">r=0.04</annotation></semantics></math></span>. Find its PV.</p>
+<p><strong>Solution.</strong></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mn>1500</mn><mfrac><mrow><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mi>−</mi><mn>0.16</mn></mrow></msup></mrow><mn>0.04</mn></mfrac><mo>≈</mo><mn>5544.607914</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+PV=1500\frac{1-e^{-0.16}}{0.04}\approx 5544.607914.
+</annotation></semantics></math></span></p>
+<p>The nominal undiscounted amount is 6000, and the PV is lower because <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r&gt;0</annotation></semantics></math></span>.</p>
+<h3 id="exercise-6--growing-stream">Exercise 6 — Growing stream</h3>
+<p>A rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>800</mn><msup><mi>e</mi><mrow><mn>0.025</mn><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">c(t)=800e^{0.025t}</annotation></semantics></math></span> is discounted at 5% over five years. Find its PV.</p>
+<p><strong>Solution.</strong></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mn>800</mn><msubsup><mo>∫</mo><mn>0</mn><mn>5</mn></msubsup><msup><mi>e</mi><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.025</mn><mo>−</mo><mn>0.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>t</mi></mrow></msup><mi>d</mi><mi>t</mi><mo>=</mo><mn>800</mn><mfrac><mrow><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mi>−</mi><mn>0.025</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msup></mrow><mn>0.025</mn></mfrac><mo>≈</mo><mn>3760.099117</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+PV=800\int_0^5e^{(0.025-0.05)t}dt=800\frac{1-e^{-0.025(5)}}{0.025}\approx3760.099117.
+</annotation></semantics></math></span></p>
+<h3 id="exercise-7--matching-growth-and-discount">Exercise 7 — Matching growth and discount</h3>
+<p>Find the five-year PV of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>800</mn><msup><mi>e</mi><mrow><mn>0.05</mn><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">c(t)=800e^{0.05t}</annotation></semantics></math></span> when <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">r=0.05</annotation></semantics></math></span>.</p>
+<p><strong>Solution.</strong> Growth and discount cancel: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mn>800</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><menclose notation="box"><mn>4000</mn></menclose></mrow><annotation encoding="application/x-tex">PV=800(5)=\boxed{4000}</annotation></semantics></math></span>.</p>
+<h3 id="exercise-8--linear-stream">Exercise 8 — Linear stream</h3>
+<p>A stream <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1000</mn><mo>+</mo><mn>100</mn><mi>t</mi></mrow><annotation encoding="application/x-tex">c(t)=1000+100t</annotation></semantics></math></span> is paid over two years at zero discount. Find its PV.</p>
+<p><strong>Solution.</strong></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mn>2</mn></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1000</mn><mo>+</mo><mn>100</mn><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi><mo>=</mo><mn>2000</mn><mo>+</mo><mn>200</mn><mo>=</mo><menclose notation="box"><mn>2200</mn></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+PV=\int_0^2(1000+100t)\,dt=2000+200=\boxed{2200}.
+</annotation></semantics></math></span></p>
+<h3 id="exercise-9--affine-instantaneous-discount-rate">Exercise 9 — Affine instantaneous discount rate</h3>
+<p>Given <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.03</mn><mo>+</mo><mn>0.004</mn><mi>t</mi></mrow><annotation encoding="application/x-tex">q(t)=0.03+0.004t</annotation></semantics></math></span>, find <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">D(0,t)</annotation></semantics></math></span> and write the PV of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>900</mn></mrow><annotation encoding="application/x-tex">c(t)=900</annotation></semantics></math></span> over three years.</p>
+<p><strong>Solution.</strong></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>e</mi><mrow><mi>−</mi><mn>0.03</mn><mi>t</mi><mo>−</mo><mn>0.002</mn><msup><mi>t</mi><mn>2</mn></msup></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>P</mi><mi>V</mi><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mn>3</mn></msubsup><mn>900</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.03</mn><mi>t</mi><mo>−</mo><mn>0.002</mn><msup><mi>t</mi><mn>2</mn></msup></mrow></msup><mi>d</mi><mi>t</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+D(0,t)=e^{-0.03t-0.002t^2},\qquad
+PV=\int_0^3 900e^{-0.03t-0.002t^2}dt.
+</annotation></semantics></math></span></p>
+<p>Composite Simpson integration with 512 subintervals gives approximately <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2567.000362</mn><annotation encoding="application/x-tex">2567.000362</annotation></semantics></math></span> currency units.</p>
+<h2 id="part-c--improper-integrals">Part C — Improper integrals</h2>
+<h3 id="exercise-10--level-perpetuity">Exercise 10 — Level perpetuity</h3>
+<p>Find the value of a positive constant stream <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>900</mn></mrow><annotation encoding="application/x-tex">C=900</annotation></semantics></math></span> at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.045</mn></mrow><annotation encoding="application/x-tex">r=0.045</annotation></semantics></math></span> for an infinite horizon.</p>
+<p><strong>Solution.</strong> Because <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r&gt;0</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msub><mi>V</mi><mi>∞</mi></msub><mo>=</mo><mfrac><mn>900</mn><mn>0.045</mn></mfrac><mo>=</mo><menclose notation="box"><mrow><mn>20</mn><mo>,</mo><mn>000</mn></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+PV_\infty=\frac{900}{0.045}=\boxed{20{,}000}.
+</annotation></semantics></math></span></p>
+<h3 id="exercise-11--growing-perpetuity">Exercise 11 — Growing perpetuity</h3>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>0</mn></msub><mo>=</mo><mn>1200</mn></mrow><annotation encoding="application/x-tex">C_0=1200</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.06</mn></mrow><annotation encoding="application/x-tex">r=0.06</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>0.02</mn></mrow><annotation encoding="application/x-tex">g=0.02</annotation></semantics></math></span>, find the infinite-horizon PV.</p>
+<p><strong>Solution.</strong> Since <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>−</mo><mi>g</mi><mo>=</mo><mn>0.04</mn><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r-g=0.04&gt;0</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msub><mi>V</mi><mi>∞</mi></msub><mo>=</mo><mfrac><mn>1200</mn><mn>0.04</mn></mfrac><mo>=</mo><menclose notation="box"><mrow><mn>30</mn><mo>,</mo><mn>000</mn></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+PV_\infty=\frac{1200}{0.04}=\boxed{30{,}000}.
+</annotation></semantics></math></span></p>
+<h3 id="exercise-12--divergence-boundary">Exercise 12 — Divergence boundary</h3>
+<p>Does a positive growing stream with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>0.06</mn></mrow><annotation encoding="application/x-tex">g=0.06</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.06</mn></mrow><annotation encoding="application/x-tex">r=0.06</annotation></semantics></math></span> have finite perpetuity value?</p>
+<p><strong>Solution.</strong> No. The discounted rate is constant, so its improper integral diverges.</p>
+<h3 id="exercise-13--tail-control">Exercise 13 — Tail control</h3>
+<p>For net decay <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.04</mn></mrow><annotation encoding="application/x-tex">\lambda=0.04</annotation></semantics></math></span>, find a horizon that leaves at most 1% of the total positive perpetuity PV beyond that horizon.</p>
+<p><strong>Solution.</strong></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><mi>−</mi><mn>0.04</mn><mi>T</mi></mrow></msup><mo>≤</mo><mn>0.01</mn><mspace width="1.0em"></mspace><mo>⇒</mo><mspace width="1.0em"></mspace><mi>T</mi><mo>≥</mo><mfrac><mrow><mo>ln</mo><mn>100</mn></mrow><mn>0.04</mn></mfrac><mo>≈</mo><mn>115.12925465</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> years</mtext></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+e^{-0.04T}\le0.01
+\quad\Longrightarrow\quad
+T\ge\frac{\ln100}{0.04}\approx115.12925465\text{ years}.
+</annotation></semantics></math></span></p>
+<p>Round upward to meet the constraint. At hundredth-year resolution, 115.12 years falls short and <strong>115.13 years</strong> suffices. For whole years, use 116.</p>
+<h3 id="exercise-14--power-law-integrability">Exercise 14 — Power-law integrability</h3>
+<p>For which <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></span> does <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∫</mo><mn>1</mn><mi>∞</mi></msubsup><msup><mi>t</mi><mrow><mi>−</mi><mi>p</mi></mrow></msup><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\int_1^\infty t^{-p}dt</annotation></semantics></math></span> converge?</p>
+<p><strong>Solution.</strong> For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≠</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p\ne1</annotation></semantics></math></span>, the integral up to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">B&gt;1</annotation></semantics></math></span> is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>B</mi><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(B^{1-p}-1)/(1-p)</annotation></semantics></math></span>. It tends to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1/(p-1)</annotation></semantics></math></span> for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p&gt;1</annotation></semantics></math></span> and diverges for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p&lt;1</annotation></semantics></math></span>. At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p=1</annotation></semantics></math></span> the integral is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">\ln B</annotation></semantics></math></span>, which also diverges.</p>
+<h2 id="part-d--numerical-quadrature">Part D — Numerical quadrature</h2>
+<h3 id="exercise-15--three-rules">Exercise 15 — Three rules</h3>
+<p>Evaluate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><msup><mi>t</mi><mn>2</mn></msup><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\int_0^1t^2dt</annotation></semantics></math></span> exactly, and approximate it with two subintervals using midpoint, trapezoidal, and Simpson rules.</p>
+<p><strong>Solution.</strong> Exact: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">1/3</annotation></semantics></math></span>. Midpoint: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.3125</mn><annotation encoding="application/x-tex">0.3125</annotation></semantics></math></span>. Trapezoidal: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.375</mn><annotation encoding="application/x-tex">0.375</annotation></semantics></math></span>. Simpson: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">1/3</annotation></semantics></math></span>.</p>
+<h3 id="exercise-16--refinement">Exercise 16 — Refinement</h3>
+<p>For a smooth function, a Simpson estimate changes from <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>n</mi></msub><annotation encoding="application/x-tex">S_n</annotation></semantics></math></span> to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><annotation encoding="application/x-tex">S_{2n}</annotation></semantics></math></span>. Give the standard asymptotic estimate of the fine-grid error.</p>
+<p><strong>Solution.</strong></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>E</mi><mo accent="true">̂</mo></mover><mrow><mn>2</mn><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>S</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><mo>−</mo><msub><mi>S</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mn>15</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat E_{2n}=\frac{|S_{2n}-S_n|}{15}.
+</annotation></semantics></math></span></p>
+<p>This is an estimate assuming fourth-order asymptotic behavior, not a rigorous universal bound.</p>
+<h3 id="exercise-17--invalid-quadrature-setup">Exercise 17 — Invalid quadrature setup</h3>
+<p>Why is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">n=15</annotation></semantics></math></span> invalid for composite Simpson's rule?</p>
+<p><strong>Solution.</strong> Simpson panels each span two subintervals, requiring positive even <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span>.</p>
+<h2 id="part-e--payment-timing-and-sensitivities">Part E — Payment timing and sensitivities</h2>
+<h3 id="exercise-18--discrete-schedule">Exercise 18 — Discrete schedule</h3>
+<p>Two payments of 500 currency occur at years 1 and 2, discounted at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">r=0.05</annotation></semantics></math></span>. Find their PV.</p>
+<p><strong>Solution.</strong></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mn>500</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.05</mn></mrow></msup><mo>+</mo><mn>500</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.10</mn></mrow></msup><mo>≈</mo><mn>928.033421</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+PV=500e^{-0.05}+500e^{-0.10}\approx928.033421.
+</annotation></semantics></math></span></p>
+<h3 id="exercise-19--timing-order">Exercise 19 — Timing order</h3>
+<p>For identical positive amounts across the three schedules, intervals of positive length and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r&gt;0</annotation></semantics></math></span>, order beginning-, midpoint-, and end-of-interval payments by PV.</p>
+<p><strong>Solution.</strong></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msub><mi>V</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>&gt;</mo><mi>P</mi><msub><mi>V</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>&gt;</mo><mi>P</mi><msub><mi>V</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+PV_{\mathrm{begin}}&gt;PV_{\mathrm{mid}}&gt;PV_{\mathrm{end}}.
+</annotation></semantics></math></span></p>
+<p>Discounting decreases strictly with time, so moving each payment earlier increases its PV. For a constant rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span> over <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>T</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,T]</annotation></semantics></math></span>, pay <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mi>T</mi><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">CT/n</annotation></semantics></math></span> on each of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> equal intervals. These three schedules give Riemann sums for the same integral, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>C</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\int_0^T Ce^{-rt}dt</annotation></semantics></math></span>.</p>
+<p>A fixed nominal total alone is insufficient. For example, allocating half the total to the first interval and spreading the rest evenly over the remaining intervals concentrates half the nominal payments at time zero in the limit.</p>
+<h3 id="exercise-20--rate-derivative">Exercise 20 — Rate derivative</h3>
+<p>On a finite horizon, for an integrable nonnegative deterministic payment rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">c(t)</annotation></semantics></math></span>, show the sign of the first derivative of PV with respect to a flat discount rate.</p>
+<p><strong>Solution.</strong></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mi>P</mi><mi>V</mi></mrow><mrow><mi>d</mi><mi>r</mi></mrow></mfrac><mo>=</mo><mi>−</mi><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>t</mi><mspace width="0.167em"></mspace><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup><mi>d</mi><mi>t</mi><mo>≤</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{dPV}{dr}=-\int_0^Tt\,c(t)e^{-rt}dt\le0.
+</annotation></semantics></math></span></p>
+<p>On a bounded neighborhood of the chosen rate, the derivative of the integrand is bounded in magnitude by a constant times <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">c(t)</annotation></semantics></math></span>, justifying differentiation under the integral. The derivative is strictly negative when positive cash flows occur at positive times on a set of positive measure.</p>
+<h2 id="part-f--applied-integrated-case">Part F — Applied integrated case</h2>
+<p>An analyst values the following deterministic four-year cash-flow portfolio:</p>
+<ul>
+<li>Constant stream: 1000 currency/year.</li>
+<li>Linear stream: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>200</mn><mo>+</mo><mn>50</mn><mi>t</mi></mrow><annotation encoding="application/x-tex">200+50t</annotation></semantics></math></span> currency/year.</li>
+<li>Exponential stream: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>150</mn><msup><mi>e</mi><mrow><mn>0.02</mn><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">150e^{0.02t}</annotation></semantics></math></span> currency/year.</li>
+<li>Discrete payment: 500 currency at year 2.</li>
+<li>Base curve: flat <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">r=0.05</annotation></semantics></math></span>.</li>
+</ul>
+<p><strong>Task 1 — Model.</strong> Write the total PV as a sum of three integrals and one discounted discrete payment.</p>
+<p><strong>Solution.</strong></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mn>4</mn></msubsup><mn>1000</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.05</mn><mi>t</mi></mrow></msup><mi>d</mi><mi>t</mi><mo>+</mo><msubsup><mo>∫</mo><mn>0</mn><mn>4</mn></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mn>200</mn><mo>+</mo><mn>50</mn><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>e</mi><mrow><mi>−</mi><mn>0.05</mn><mi>t</mi></mrow></msup><mi>d</mi><mi>t</mi><mo>+</mo><msubsup><mo>∫</mo><mn>0</mn><mn>4</mn></msubsup><mn>150</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.03</mn><mi>t</mi></mrow></msup><mi>d</mi><mi>t</mi><mo>+</mo><mn>500</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.10</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+PV=\int_0^4 1000e^{-0.05t}dt
++\int_0^4(200+50t)e^{-0.05t}dt
++\int_0^4 150e^{-0.03t}dt
++500e^{-0.10}.
+</annotation></semantics></math></span></p>
+<p><strong>Task 2 — Analytic decomposition.</strong> Define <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">I_0(r,T)=\int_0^T e^{-rt}dt</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>t</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">I_1(r,T)=\int_0^T te^{-rt}dt</annotation></semantics></math></span>. Express the exact value.</p>
+<p><strong>Solution.</strong></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mn>1200</mn><msub><mi>I</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.05</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>50</mn><msub><mi>I</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.05</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>150</mn><mfrac><mrow><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mi>−</mi><mn>0.03</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msup></mrow><mn>0.03</mn></mfrac><mo>+</mo><mn>500</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.10</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+PV=1200I_0(0.05,4)+50I_1(0.05,4)
++150\frac{1-e^{-0.03(4)}}{0.03}+500e^{-0.10}.
+</annotation></semantics></math></span></p>
+<p><strong>Task 3 — Numerical reconciliation.</strong> Compute Simpson estimates at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>128</mn><mo>,</mo><mn>256</mn><mo>,</mo><mn>512</mn></mrow><annotation encoding="application/x-tex">n=128,256,512</annotation></semantics></math></span>, compare against the exact expression, and document the maximum absolute discrepancy.</p>
+<p><strong>Solution.</strong> Apply Simpson separately to each stream, then add the discounted payment. The analytical total is approximately <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>5718.740377689063</mn><annotation encoding="application/x-tex">5718.740377689063</annotation></semantics></math></span>. The Linux run gave the following results, with differences computed before rounding for display.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col" style="text-align: right;">Subintervals</th>
+<th scope="col" style="text-align: right;">Simpson portfolio PV</th>
+<th scope="col" style="text-align: right;">Absolute discrepancy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">5718.740377688741</td>
+<td style="text-align: right;">3.21961 × 10⁻¹⁰</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">5718.740377689042</td>
+<td style="text-align: right;">2.09184 × 10⁻¹¹</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">5718.740377689061</td>
+<td style="text-align: right;">1.81899 × 10⁻¹²</td>
+</tr>
+</tbody>
+</table></div>
+<p>The maximum observed discrepancy was <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.21961</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>10</mn></mrow></msup></mrow><annotation encoding="application/x-tex">3.21961\times10^{-10}</annotation></semantics></math></span> currency units, below the <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><annotation encoding="application/x-tex">10^{-6}</annotation></semantics></math></span> tolerance on all three grids. This comparison includes floating-point rounding in both calculations. It supplies no general error bound.</p>
+<p><strong>Task 4 — Term-structure scenario.</strong> Replace the flat curve with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.03</mn><mo>+</mo><mn>0.005</mn><mi>t</mi></mrow><annotation encoding="application/x-tex">q(t)=0.03+0.005t</annotation></semantics></math></span>. Write the total PV.</p>
+<p><strong>Solution.</strong></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mn>4</mn></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1200</mn><mo>+</mo><mn>50</mn><mi>t</mi><mo>+</mo><mn>150</mn><msup><mi>e</mi><mrow><mn>0.02</mn><mi>t</mi></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>e</mi><mrow><mi>−</mi><mn>0.03</mn><mi>t</mi><mo>−</mo><mn>0.0025</mn><msup><mi>t</mi><mn>2</mn></msup></mrow></msup><mi>d</mi><mi>t</mi><mo>+</mo><mn>500</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.03</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>0.0025</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+PV=\int_0^4(1200+50t+150e^{0.02t})
+e^{-0.03t-0.0025t^2}dt
++500e^{-0.03(2)-0.0025(2)^2}.
+</annotation></semantics></math></span></p>
+<p>With 512 Simpson subintervals and a discrete PV of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>500</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.07</mn></mrow></msup></mrow><annotation encoding="application/x-tex">500e^{-0.07}</annotation></semantics></math></span>, the total is approximately <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>5874.268250</mn><annotation encoding="application/x-tex">5874.268250</annotation></semantics></math></span>. The instantaneous discount rate stays below 5% until year four, increasing the PV of these positive payments.</p>
+<p><strong>Task 5 — Sensitivity.</strong> Apply a parallel continuously compounded shift <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></span> and derive the first derivative at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h=0</annotation></semantics></math></span>.</p>
+<p><strong>Solution.</strong></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mi>P</mi><mi>V</mi></mrow><mrow><mi>d</mi><mi>h</mi></mrow></mfrac><msub><mo minsize="2.4" maxsize="2.4" stretchy="false" form="prefix">|</mo><mrow><mi>h</mi><mo>=</mo><mn>0</mn></mrow></msub><mo>=</mo><mi>−</mi><msubsup><mo>∫</mo><mn>0</mn><mn>4</mn></msubsup><mi>t</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1200</mn><mo>+</mo><mn>50</mn><mi>t</mi><mo>+</mo><mn>150</mn><msup><mi>e</mi><mrow><mn>0.02</mn><mi>t</mi></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi><mo>−</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>500</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{dPV}{dh}\bigg|_{h=0}
+=-\int_0^4 t(1200+50t+150e^{0.02t})D(0,t)\,dt
+-2(500)D(0,2).
+</annotation></semantics></math></span></p>
+<p>The shift multiplies each discount factor by <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><mi>−</mi><mi>h</mi><mi>t</mi></mrow></msup><annotation encoding="application/x-tex">e^{-ht}</annotation></semantics></math></span>, whose derivative at zero is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">-t</annotation></semantics></math></span>. A centered difference using a one-basis-point bump gives approximately −11,342.893931 currency·years on the flat curve and −11,723.523627 on the affine curve. A one-basis-point increase therefore lowers PV by about 1.1343 and 1.1724 currency units, respectively, to first order.</p>
+<p><strong>Task 6 — Model governance.</strong> Identify three reasons the result should not be treated as an independently approved market valuation.</p>
+<p><strong>Solution.</strong> The cash flows and discount curves are assumed rather than calibrated; default/termination and liquidity are omitted; and the implementation lacks independent review and runtime certification evidence.</p>
+<h2 id="python-verification-lab">Python verification lab</h2>
+<p><a href="code/section_10_10.py">Section 10.10 lab</a> reproduces the exercises' numerical benchmarks and the integrated portfolio. <a href="code/check_section_10_10.py">Independent reference checks</a> validate the algebraic special cases, numerical reconciliation, and expected failure modes.</p>
+<p>The report includes its fixed model inputs, annual continuously compounded rate convention, cash-flow/curve/derivative units, Simpson settings, sensitivity bump and stated assumptions. Keep Sections 10.5–10.9 beside the 10.10 files; the checker also imports the 10.6 improper-integral helpers. These standard-library dependencies are required.</p>
+<p>From <code>chapter-10/code</code>:</p>
+<pre class="bash"><code>python section_10_10.py
+python check_section_10_10.py</code></pre>
+<h2 id="assessment-rubric--100-points">Assessment rubric — 100 points</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Dimension</th>
+<th scope="col" style="text-align: right;">Points</th>
+<th scope="col">Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Calculus and units</td>
+<td style="text-align: right;">20</td>
+<td>Correct integration, bounds, payment-rate units</td>
+</tr>
+<tr class="even">
+<td>Analytic PV</td>
+<td style="text-align: right;">20</td>
+<td>Flat-rate, growing, linear, zero-rate limits</td>
+</tr>
+<tr class="odd">
+<td>Infinite-horizon reasoning</td>
+<td style="text-align: right;">15</td>
+<td>Convergence gate and tail-value justification</td>
+</tr>
+<tr class="even">
+<td>Numerical integration</td>
+<td style="text-align: right;">15</td>
+<td>Simpson resolution, reconciliation, error qualification</td>
+</tr>
+<tr class="odd">
+<td>Discrete timing and sensitivity</td>
+<td style="text-align: right;">15</td>
+<td>Correct payment dates, derivative interpretation</td>
+</tr>
+<tr class="even">
+<td>Reproducibility and governance</td>
+<td style="text-align: right;">15</td>
+<td>Input validation, clear assumptions, review status</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Passing draft benchmark:</strong> at least 85/100 and no critical failure in units, convergence, or discount-sign handling. This benchmark is a proposed educational gate; no assessment or certification has yet been conducted.</p>
+<h2 id="chapter-10-completion-checklist">Chapter 10 completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Ten draft sections reviewed on the review branch</span></li>
+<li><span><strong>Checked</strong> · Integrated exercise set and worked solutions</span></li>
+<li><span><strong>Checked</strong> · Companion Python lab and reference-check source</span></li>
+<li><span><strong>Checked</strong> · Chapter index and master curriculum navigation</span></li>
+<li><span><strong>Checked</strong> · Execute selected candidate Linux runtime checks and retain scoped evidence — <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/full-runtime-engine-2026-11-23/README.md">V273 full pinned runtime</a> and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch10-report-navigation-2026-11-23/README.md">10.10 scoped report/runtime review</a>; neither is platform or release certification</span></li>
+<li><span><strong>Unchecked</strong> · Independently review code, formulas, and exercises</span></li>
+<li><span><strong>Unchecked</strong> · Resolve defects and certify Chapter 10 as canonical</span></li>
+</ul>
+<p><strong>Next:</strong> <a href="../chapter-11/index.html">Chapter 11 — Vectors and Financial Quantities</a>, starting with <a href="../chapter-11/11.01-vectors-components-and-labels.html">11.1 — Vectors, Components, and Labels</a>.</p>
+<h2 id="references">References</h2>
+<p><a href="https://math.libretexts.org/Bookshelves/Calculus/Calculus_%28OpenStax%29/07%3A_Techniques_of_Integration/7.06%3A_Numerical_Integration">OpenStax §7.6, Numerical Integration</a> · <a href="https://math.libretexts.org/Bookshelves/Calculus/Calculus_%28OpenStax%29/07%3A_Techniques_of_Integration/7.07%3A_Improper_Integrals">OpenStax §7.7, Improper Integrals</a> · <a href="https://docs.python.org/3/library/math.html">Python math documentation</a>.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 10</a><a href="10.09-continuous-cash-flow-valuation-engine.html" rel="prev">← 10.9</a><a href="../chapter-11/11.01-vectors-components-and-labels.html" rel="next">11.1 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

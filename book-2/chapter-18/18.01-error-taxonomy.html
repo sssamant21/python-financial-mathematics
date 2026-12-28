@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>18.1 — Error Taxonomy · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 18</a><a href="../chapter-17/17.10-exercises-and-applied-problems.html" rel="prev">← 17.10</a><a href="18.02-floating-point-arithmetic-and-cancellation.html" rel="next">18.2 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#learning-objectives">Learning objectives</a><a href="#1-why-error-classification-comes-first">1. Why error classification comes first</a><a href="#2-modeling-and-specification-errors">2. Modeling and specification errors</a><a href="#3-data-and-measurement-errors">3. Data and measurement errors</a><a href="#4-approximation-and-truncation-errors">4. Approximation and truncation errors</a><a href="#5-discretization-errors">5. Discretization errors</a><a href="#6-floating-point-representation-and-rounding">6. Floating-point representation and rounding</a><a href="#7-cancellation-and-instability">7. Cancellation and instability</a><a href="#8-iteration-and-solver-errors">8. Iteration and solver errors</a><a href="#9-implementation-and-interpretation-errors">9. Implementation and interpretation errors</a><a href="#10-error-measures">10. Error measures</a><a href="#11-financial-worked-example-present-value">11. Financial worked example: present value</a><a href="#12-error-budget-and-reporting">12. Error budget and reporting</a><a href="#13-twelve-step-hands-on-lab">13. Twelve-step hands-on lab</a><a href="#14-twenty-worked-exercises">14. Twenty worked exercises</a><a href="#15-applied-assessment">15. Applied assessment</a><a href="#16-completion-checklist">16. Completion checklist</a><a href="#references">References</a><a href="#taylor-remainder-versus-the-reported-float-error">Taylor remainder versus the reported float error</a><a href="#range-and-cent-rounding-in-the-lab">Range and cent rounding in the lab</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 18   /   Section 18.1</div><h1 id="181--error-taxonomy">18.1 — Error Taxonomy</h1>
+<p><strong>Status:</strong> Draft — <a href="validation/section-18.01.json">Linux examples checked</a>. Windows testing, independent review and approval remain pending.</p>
+<p><a href="../index.html">Book 02</a> · <a href="index.html">Chapter 18</a> · <a href="../chapter-17/17.10-exercises-and-applied-problems.html">Previous section</a></p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Distinguish errors in model specification, data, measurement, approximation, discretization, floating-point representation, algorithms, implementation, and interpretation. Separate absolute error from relative error, forward error from backward error, and uncertainty from numerical inaccuracy. Build a reproducible error budget for a financial calculation.</p>
+<h2 id="1-why-error-classification-comes-first">1. Why error classification comes first</h2>
+<p>A mathematically correct algorithm can produce an economically misleading answer when inputs or assumptions are wrong. Conversely, a sound financial model may produce inaccurate numbers because its numerical implementation is unstable. Diagnosing the category of error determines the appropriate remedy.</p>
+<p>A useful pipeline is:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">economic assumptions</mtext><mo>→</mo><mtext mathvariant="normal">data</mtext><mo>→</mo><mtext mathvariant="normal">mathematical model</mtext><mo>→</mo><mtext mathvariant="normal">discretization</mtext><mo>→</mo><mtext mathvariant="normal">algorithm</mtext><mo>→</mo><mtext mathvariant="normal">implementation</mtext><mo>→</mo><mtext mathvariant="normal">reported result</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\text{economic assumptions}\to\text{data}\to\text{mathematical model}
+\to\text{discretization}\to\text{algorithm}\to\text{implementation}\to\text{reported result}.
+</annotation></semantics></math></span></p>
+<p>Each transition can introduce distinct errors. Numerical precision cannot cure an invalid model, and more observations do not automatically fix an unstable algorithm.</p>
+<h2 id="2-modeling-and-specification-errors">2. Modeling and specification errors</h2>
+<p>A <strong>modeling error</strong> occurs when the mathematical structure does not represent the economic process adequately. Examples include assuming a constant interest rate when rates vary, ignoring fees or defaults, or applying continuous compounding when a contract specifies discrete compounding.</p>
+<p>A <strong>specification error</strong> occurs when a stated formula or constraint does not match the intended rule. For example, using a monthly rate as if it were annual changes the model's meaning even if every arithmetic operation is exact.</p>
+<p>These errors require domain review, explicit assumptions, and comparisons against contractual or business requirements—not merely tighter floating-point tolerances.</p>
+<h2 id="3-data-and-measurement-errors">3. Data and measurement errors</h2>
+<p>Inputs may contain missing values, stale prices, inconsistent currencies, rounded measurements, incorrect timestamps, or incompatible rate conventions. Data uncertainty may be stochastic and irreducible with the available information.</p>
+<p>For a financial value <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F(x)</annotation></semantics></math></span>, small input perturbations <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">\delta x</annotation></semantics></math></span> can produce approximately</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mi>F</mi><mo>≈</mo><mi>F</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>δ</mi><mi>x</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\delta F\approx F&#39;(x)\,\delta x.
+</annotation></semantics></math></span></p>
+<p>This is <strong>input sensitivity</strong>, not necessarily a flaw in the computation. Record the provenance, units, precision, and as-of time of every input.</p>
+<h2 id="4-approximation-and-truncation-errors">4. Approximation and truncation errors</h2>
+<p>Approximation replaces an exact mathematical expression with a simpler one. For example, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mi>x</mi></msup><mo>≈</mo><mn>1</mn><mo>+</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">e^x\approx1+x</annotation></semantics></math></span> for small <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span> omits higher-order terms:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mi>x</mi></msup><mo>=</mo><mn>1</mn><mo>+</mo><mi>x</mi><mo>+</mo><mfrac><msup><mi>x</mi><mn>2</mn></msup><mn>2</mn></mfrac><mo>+</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mn>3</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+e^x=1+x+\frac{x^2}{2}+O(x^3).
+</annotation></semantics></math></span></p>
+<p>The leading approximation error is approximately <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">x^2/2</annotation></semantics></math></span>. At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">x=0.1</annotation></semantics></math></span>, the first-order approximation is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.1</mn><annotation encoding="application/x-tex">1.1</annotation></semantics></math></span>, while <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mn>0.1</mn></msup><mo>≈</mo><mn>1.105170918</mn></mrow><annotation encoding="application/x-tex">e^{0.1}\approx1.105170918</annotation></semantics></math></span>; the absolute error is approximately <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.005170918</mn><annotation encoding="application/x-tex">0.005170918</annotation></semantics></math></span>.</p>
+<p><strong>Truncation error</strong> often refers to omitted terms in a series or the finite-step error of a numerical method. It is conceptually different from rounding error.</p>
+<h2 id="5-discretization-errors">5. Discretization errors</h2>
+<p>Discretization replaces a continuous model with finite time steps or a grid. For continuously compounded growth,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>P</mi><msup><mi>e</mi><mrow><mi>r</mi><mi>t</mi></mrow></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+A(t)=Pe^{rt},
+</annotation></semantics></math></span></p>
+<p>the approximation <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mi>Δ</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>t</mi><mi>/</mi><mi>Δ</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">P(1+r\Delta t)^{t/\Delta t}</annotation></semantics></math></span>, for compatible integer step counts, converges to the continuous expression as <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>t</mi><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta t\to0</annotation></semantics></math></span> under appropriate assumptions. A larger step may be computationally cheaper but less accurate.</p>
+<p>Discretization error should be studied with step refinement, convergence rates, and independent benchmarks.</p>
+<h2 id="6-floating-point-representation-and-rounding">6. Floating-point representation and rounding</h2>
+<p>Binary floating-point cannot represent many decimal fractions exactly. In Python, <code>0.1+0.2</code> is not exactly the binary floating-point representation of <code>0.3</code>. This is expected finite-precision behavior, not evidence that Python's arithmetic is arbitrarily broken.</p>
+<p>A floating-point computation may also experience overflow, underflow, or loss of significant digits. Currency calculations that require exact decimal rounding rules often benefit from the <code>decimal</code> module, with a declared rounding policy.</p>
+<h2 id="7-cancellation-and-instability">7. Cancellation and instability</h2>
+<p>Subtracting nearly equal quantities can amplify relative error. For small <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>, evaluating <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mi>x</mi></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">e^x-1</annotation></semantics></math></span> by separately computing <code>exp(x)</code> and subtracting one may lose precision; <code>math.expm1(x)</code> is designed for this situation.</p>
+<p>A <strong>numerically unstable algorithm</strong> can amplify representation or intermediate rounding errors beyond what the mathematical problem's conditioning requires. A <strong>well-conditioned problem</strong> is relatively insensitive to small input changes; an <strong>ill-conditioned problem</strong> is inherently sensitive. Stability and conditioning are different properties.</p>
+<h2 id="8-iteration-and-solver-errors">8. Iteration and solver errors</h2>
+<p>Root finders and optimizers often stop when a residual, step size, iteration count, or tolerance threshold is reached. A small residual does not always imply a small solution error, especially near a flat derivative or in an ill-conditioned system.</p>
+<p>Distinguish <strong>termination error</strong> from <strong>model error</strong>. A solver's success flag is not an independent certificate of correctness. Check residuals, brackets, feasibility, derivatives, and known analytical benchmarks as appropriate.</p>
+<h2 id="9-implementation-and-interpretation-errors">9. Implementation and interpretation errors</h2>
+<p>An implementation can contain a wrong sign, off-by-one period count, incorrect compounding frequency, or unit conversion bug. Even a correctly computed number can be misreported—for example, presenting variance as volatility or a decimal return as a percentage without multiplying by 100.</p>
+<p>Independent tests should compare outputs to mathematical invariants and separate reference calculations rather than reproducing the same code path.</p>
+<h2 id="10-error-measures">10. Error measures</h2>
+<p>For an approximation <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>y</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\widehat y</annotation></semantics></math></span> of a nonzero reference <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">b</mi><mi mathvariant="normal">s</mi></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>y</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>E</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>=</mo><mfrac><mrow><mo stretchy="true" form="prefix">|</mo><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>y</mi><mo stretchy="true" form="postfix">|</mo></mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>y</mi><mo stretchy="true" form="postfix">|</mo></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+E_{\mathrm{abs}}=|\widehat y-y|,\qquad
+E_{\mathrm{rel}}=\frac{|\widehat y-y|}{|y|}.
+</annotation></semantics></math></span></p>
+<p>Relative error is undefined when the reference is zero; use absolute error or a carefully defined scale-aware metric. A <strong>forward error</strong> measures the output discrepancy; a <strong>backward error</strong> asks how much the input would need to change to make the computed output exact. Small backward error does not guarantee small forward error for an ill-conditioned problem.</p>
+<h2 id="11-financial-worked-example-present-value">11. Financial worked example: present value</h2>
+<p>For one payment <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">C=1000</annotation></semantics></math></span> due in two years at an annual effective interest rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">r=0.05</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mfrac><mn>1000</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mfrac><mo>≈</mo><mn>907.029478458</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+PV=\frac{1000}{(1.05)^2}\approx907.029478458.
+</annotation></semantics></math></span></p>
+<p>A model that discounts for three years instead of two has a <strong>period specification error</strong>. An input rate entered as <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>5</mn><annotation encoding="application/x-tex">5</annotation></semantics></math></span> instead of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.05</mn><annotation encoding="application/x-tex">0.05</annotation></semantics></math></span> is a <strong>unit/data error</strong>. Replacing the exact discount factor with a first-order approximation creates <strong>approximation error</strong>. Converting the result to cents introduces a declared <strong>rounding step</strong>. These errors require different corrective actions.</p>
+<p>Here <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> is the annual growth rate used to discount the payment. An annual effective discount rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></span> quoted on face value instead gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mi>C</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">PV=C(1-d)^2</annotation></semantics></math></span>, with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mi>r</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">d=r/(1+r)</annotation></semantics></math></span>. Substituting 5% for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></span> would produce 902.50.</p>
+<p><strong>Forward and backward error.</strong> The exact benchmark is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>400000</mn><mi>/</mi><mn>441</mn></mrow><annotation encoding="application/x-tex">400000/441</annotation></semantics></math></span> dollars. Rounding to 907.03 changes the output by about 0.000521542 dollars. If only the payment can vary, the rounded value is exact for a payment of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>907.03</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>1000.000575</mn></mrow><annotation encoding="application/x-tex">907.03(1.05)^2=1000.000575</annotation></semantics></math></span>. The absolute backward error in that input is 0.000575 dollars.</p>
+<h2 id="12-error-budget-and-reporting">12. Error budget and reporting</h2>
+<p>For each important result, maintain a register with the error source, mechanism, possible direction, estimated magnitude or bound, verification method, and owner. Some error sources can be bounded analytically; others require sensitivity studies or external validation. Do not add worst-case errors or statistical uncertainties together without stating the dependence and aggregation assumptions.</p>
+<p>Change one assumption at a time. The signed difference below is the estimate minus the two-year benchmark, in dollars. Each row describes an alternative calculation, so adding these differences would double count incompatible scenarios.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Source</th>
+<th scope="col" style="text-align: right;">Estimate</th>
+<th scope="col" style="text-align: right;">Signed difference</th>
+<th scope="col">Independent check and owner</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Extra period</td>
+<td style="text-align: right;">863.837599</td>
+<td style="text-align: right;">−43.191880</td>
+<td>Operations checks payment dates against the schedule</td>
+</tr>
+<tr class="even">
+<td>Rate entered as 5</td>
+<td style="text-align: right;">27.777778</td>
+<td style="text-align: right;">−879.251701</td>
+<td>Data owner verifies percent-to-decimal conversion</td>
+</tr>
+<tr class="odd">
+<td>Simple interest model</td>
+<td style="text-align: right;">909.090909</td>
+<td style="text-align: right;">+2.061431</td>
+<td>Model reviewer compares <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>2</mn><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1000/(1+2r)</annotation></semantics></math></span> with compound growth</td>
+</tr>
+<tr class="even">
+<td>Truncated discount factor</td>
+<td style="text-align: right;">900.000000</td>
+<td style="text-align: right;">−7.029478</td>
+<td>Analyst checks <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>2</mn><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1000(1-2r)</annotation></semantics></math></span> against the full factor</td>
+</tr>
+</tbody>
+</table></div>
+<p>The numerical lab uses the represented float inputs. The checker compares integer-period values with rational arithmetic and allows rounding error when comparing the displayed estimates with exact decimal assumptions. Money is rounded half to even only at the reporting step.</p>
+<p>A useful release report contains the input convention, reference benchmark, absolute and relative discrepancies, algorithm and tolerance settings, and unresolved model assumptions.</p>
+<h2 id="13-twelve-step-hands-on-lab">13. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Define the present-value formula and its input units.</li>
+<li>Calculate the analytical reference value.</li>
+<li>Introduce an incorrect period count and classify the discrepancy.</li>
+<li>Introduce a rate-unit error and classify it.</li>
+<li>Evaluate a first-order exponential approximation.</li>
+<li>Calculate absolute and relative errors.</li>
+<li>Compare <code>math.exp(x)-1</code> with <code>math.expm1(x)</code> for small <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>.</li>
+<li>Demonstrate binary floating-point decimal representation.</li>
+<li>Quantize a monetary result using <code>decimal</code> and a stated rounding rule.</li>
+<li>Test an invalid reference value for relative error.</li>
+<li>Produce an error-category report with independent calculations.</li>
+<li>Run the reference checks and retain the results for review.</li>
+</ol>
+<p>Companion files: <a href="code/section_18_01.py">Error taxonomy Python lab</a> · <a href="code/check_section_18_01.py">Independent reference checks</a>.</p>
+<p>From <code>chapter-18/code</code>:</p>
+<pre class="bash"><code>python section_18_01.py
+python check_section_18_01.py</code></pre>
+<h2 id="14-twenty-worked-exercises">14. Twenty worked exercises</h2>
+<p><strong>1.</strong> Define modeling error.<br />
+<em>Solution:</em> A mismatch between a mathematical model and the economic process it intends to represent.</p>
+<p><strong>2.</strong> Define specification error.<br />
+<em>Solution:</em> An incorrect or inconsistent formal rule, formula, constraint, or unit convention.</p>
+<p><strong>3.</strong> Give a data error example.<br />
+<em>Solution:</em> Using a stale exchange rate.</p>
+<p><strong>4.</strong> Define truncation error.<br />
+<em>Solution:</em> Error from omitting terms or using a finite numerical step.</p>
+<p><strong>5.</strong> Define rounding error.<br />
+<em>Solution:</em> Error introduced when a value is represented or rounded with limited precision.</p>
+<p><strong>6.</strong> What is discretization?<br />
+<em>Solution:</em> Replacing a continuous model with finite steps or a grid.</p>
+<p><strong>7.</strong> Define absolute error.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>y</mi><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|\widehat y-y|</annotation></semantics></math></span>.</p>
+<p><strong>8.</strong> Define relative error for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y\ne0</annotation></semantics></math></span>.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>y</mi><mo stretchy="true" form="postfix">|</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">|</mo><mi>y</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">|\widehat y-y|/|y|</annotation></semantics></math></span>.</p>
+<p><strong>9.</strong> Is ordinary relative error defined for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y=0</annotation></semantics></math></span>?<br />
+<em>Solution:</em> No.</p>
+<p><strong>10.</strong> Define forward error.<br />
+<em>Solution:</em> Difference between a computed output and the exact output for the stated input.</p>
+<p><strong>11.</strong> Define backward error.<br />
+<em>Solution:</em> The smallest relevant input perturbation making the computed output exact, under a specified norm.</p>
+<p><strong>12.</strong> Distinguish conditioning from stability.<br />
+<em>Solution:</em> Conditioning concerns sensitivity of the problem; stability concerns error propagation by the algorithm.</p>
+<p><strong>13.</strong> Give a cancellation example.<br />
+<em>Solution:</em> Evaluating <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mi>x</mi></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">e^x-1</annotation></semantics></math></span> directly for very small <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>.</p>
+<p><strong>14.</strong> Which Python function helps with that example?<br />
+<em>Solution:</em> <code>math.expm1(x)</code>.</p>
+<p><strong>15.</strong> What is the first-order approximation to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mi>x</mi></msup><annotation encoding="application/x-tex">e^x</annotation></semantics></math></span>?<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">1+x</annotation></semantics></math></span>.</p>
+<p><strong>16.</strong> What is the leading omitted term?<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">x^2/2</annotation></semantics></math></span>.</p>
+<p><strong>17.</strong> State the two-year PV formula for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>1000</mn><mo>,</mo><mi>r</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">C=1000,r=0.05</annotation></semantics></math></span>.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><mi>/</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">1000/(1.05)^2</annotation></semantics></math></span>.</p>
+<p><strong>18.</strong> Is using <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">r=5</annotation></semantics></math></span> instead of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.05</mn><annotation encoding="application/x-tex">0.05</annotation></semantics></math></span> primarily a rounding error?<br />
+<em>Solution:</em> No; it is a unit/input error.</p>
+<p><strong>19.</strong> Why is a solver success flag insufficient?<br />
+<em>Solution:</em> It does not independently validate the model, inputs, or numerical solution.</p>
+<p><strong>20.</strong> What comes next?<br />
+<em>Solution:</em> 18.2 — Floating-Point Arithmetic and Cancellation.</p>
+<h2 id="15-applied-assessment">15. Applied assessment</h2>
+<p>Create an error register for a discounted cash-flow calculation. Introduce at least four distinct failure types, classify each correctly, estimate or bound the resulting discrepancy where possible, and propose an independent validation method. Explain why higher numerical precision alone does not repair modeling, data, or specification errors.</p>
+<p><strong>Acceptance:</strong> correct classifications, consistent units, explicit reference values, justified tolerances, independent negative tests, and no unsupported runtime-certification claims.</p>
+<h2 id="16-completion-checklist">16. Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Error taxonomy and financial examples</span></li>
+<li><span><strong>Checked</strong> · Absolute/relative and forward/backward error</span></li>
+<li><span><strong>Checked</strong> · Conditioning, stability, and solver diagnostics</span></li>
+<li><span><strong>Checked</strong> · Twenty worked exercises and twelve-step lab</span></li>
+<li><span><strong>Checked</strong> · Python lab and independent reference-check source</span></li>
+<li><span><strong>Unchecked</strong> · Comprehensive runtime validation</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical/editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next</strong> — <a href="18.02-floating-point-arithmetic-and-cancellation.html">18.2 — Floating-Point Arithmetic and Cancellation</a>.</p>
+<h2 id="references">References</h2>
+<p><a href="https://fncbook.com/stability/">Fundamentals of Numerical Computation — Stability</a></p>
+<p><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python Floating-Point Arithmetic: Issues and Limitations</a> · <a href="https://docs.python.org/3/library/math.html">Python math module</a> · <a href="https://docs.python.org/3/library/decimal.html">Python decimal module</a>.</p>
+<h2 id="taylor-remainder-versus-the-reported-float-error">Taylor remainder versus the reported float error</h2>
+<p>The leading omitted term in Exercise 16 is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">x^2/2</annotation></semantics></math></span>. The legacy field <code>exact</code> contains the rounded exponential reference. The mathematical remainder can be positive even if the two rounded values in the lab report are identical. For example, at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>±</mi><msup><mn>2</mn><mrow><mi>−</mi><mn>40</mn></mrow></msup></mrow><annotation encoding="application/x-tex">x=\pm 2^{-40}</annotation></semantics></math></span>, the report's absolute difference is zero. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-18-taylor-remainder-followup.md">reference checker</a> bounds the mathematical remainder independently and compares it with the reported difference using a rounding allowance.</p>
+<h2 id="range-and-cent-rounding-in-the-lab">Range and cent rounding in the lab</h2>
+<p>The present-value helper evaluates the complete scaled amount before converting to float. Absolute and relative error use exact differences of the represented operands; a zero reference leaves relative error undefined. An out-of-range result raises <code>ValueError</code> instead of reporting infinity or a false zero. The cents formatter applies half-even rounding to the float's shortest decimal text in a private context. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-18-pv-error-range-followup.md">range checks</a> and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-18-cents-range-followup.md">cent rounding checks</a>.</p>
+<p>The exponential approximation report rejects overflow and a positive reference that rounds to zero. The cancellation report deliberately retains direct subtraction's rounded zero and permits −1 when the exact change rounds to that value. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-18-exponential-report-range-followup.md">range checks</a>.</p>
+<p>The Decimal numerical and cents reports use explicit local arithmetic settings independent of the process DefaultContext template. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch18-default-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 18</a><a href="../chapter-17/17.10-exercises-and-applied-problems.html" rel="prev">← 17.10</a><a href="18.02-floating-point-arithmetic-and-cancellation.html" rel="next">18.2 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

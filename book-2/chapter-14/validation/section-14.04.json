@@ -1,0 +1,179 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "14.4",
+  "title": "Positive Definite and Semidefinite Matrices",
+  "runtime_status": "PASS",
+  "editorial_status": "Draft",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_14_04.py",
+      "return_code": 0,
+      "report": {
+        "cases": {
+          "positive_definite": {
+            "classification": "positive_definite",
+            "eigenvalues": [
+              3.0,
+              1.0
+            ],
+            "eigenvalue_signs": [
+              1,
+              1
+            ],
+            "absolute_eigenvalue_tolerance": 0.0,
+            "determinant": 3.0,
+            "determinant_underflow": false,
+            "trace": 4.0,
+            "runtime_certified": false
+          },
+          "positive_semidefinite": {
+            "classification": "positive_semidefinite",
+            "eigenvalues": [
+              2.0,
+              0.0
+            ],
+            "eigenvalue_signs": [
+              1,
+              0
+            ],
+            "absolute_eigenvalue_tolerance": 0.0,
+            "determinant": 0.0,
+            "determinant_underflow": false,
+            "trace": 2.0,
+            "runtime_certified": false
+          },
+          "indefinite": {
+            "classification": "indefinite",
+            "eigenvalues": [
+              1.0,
+              -1.0
+            ],
+            "eigenvalue_signs": [
+              1,
+              -1
+            ],
+            "absolute_eigenvalue_tolerance": 0.0,
+            "determinant": -1.0,
+            "determinant_underflow": false,
+            "trace": 0.0,
+            "runtime_certified": false
+          },
+          "negative_definite": {
+            "classification": "negative_definite",
+            "eigenvalues": [
+              -1.0,
+              -2.0
+            ],
+            "eigenvalue_signs": [
+              -1,
+              -1
+            ],
+            "absolute_eigenvalue_tolerance": 0.0,
+            "determinant": 2.0,
+            "determinant_underflow": false,
+            "trace": -3.0,
+            "runtime_certified": false
+          },
+          "negative_semidefinite": {
+            "classification": "negative_semidefinite",
+            "eigenvalues": [
+              0.0,
+              -1.0
+            ],
+            "eigenvalue_signs": [
+              0,
+              -1
+            ],
+            "absolute_eigenvalue_tolerance": 0.0,
+            "determinant": 0.0,
+            "determinant_underflow": false,
+            "trace": -1.0,
+            "runtime_certified": false
+          },
+          "numerically_zero": {
+            "classification": "numerically_zero",
+            "eigenvalues": [
+              0.0,
+              0.0
+            ],
+            "eigenvalue_signs": [
+              0,
+              0
+            ],
+            "absolute_eigenvalue_tolerance": 0.0,
+            "determinant": 0.0,
+            "determinant_underflow": false,
+            "trace": 0.0,
+            "runtime_certified": false
+          }
+        },
+        "independent_review_completed": false
+      }
+    },
+    {
+      "command": "python -B code/check_section_14_04.py",
+      "return_code": 0,
+      "stdout": "PASS: Section 14.4 independent mathematical checks\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B ../validation/definiteness-boundary/review.py",
+      "return_code": 0,
+      "stdout": "At zero and nonzero tolerance both signs classified correctly on and around the boundary\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B ../validation/definiteness-boundary/scaling.py",
+      "return_code": 0,
+      "stdout": "27 scaled non-diagonal cases matched analytic spectra and absolute-band labels\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B ../validation/definiteness-boundary/report.py",
+      "return_code": 0,
+      "stdout": "Four tolerance labels verified; neither report discarded the negative eigenvalue\n",
+      "stderr": ""
+    }
+  ],
+  "optimized_modes_rejected": [
+    "-O",
+    "-OO"
+  ],
+  "comparisons": {
+    "matrices": 1331,
+    "tolerances": [
+      0,
+      0.5,
+      1,
+      2,
+      3,
+      5,
+      10
+    ],
+    "decimal_precision": 80,
+    "cases": 9317,
+    "labels": {
+      "negative_semidefinite": 1306,
+      "numerically_zero": 2063,
+      "indefinite": 3940,
+      "negative_definite": 351,
+      "positive_semidefinite": 1306,
+      "positive_definite": 351
+    },
+    "analytic_boundary_iterations": 1386
+  },
+  "strict_mypy": "2.5.0 passed sections 14.1 through 14.4 with checkers",
+  "sha256": {
+    "14.04-positive-definite-and-semidefinite-matrices.md": "57d96ae4a67211ecfb6482836f7e26b463c2f07e456765d9f96f09030ec743d2",
+    "code/section_14_04.py": "8fbfc1415ee0042d7d4ab4f4d89d33314dbc7755440fd29c98afac7ee23318c4",
+    "code/check_section_14_04.py": "9d21461742b57c7846262ff91a47e098f91e3d32daf83bc2b5742f68c6af99fb",
+    "code/section_14_01.py": "b80ce852f89823bda6815811806e2f1885b9ee54d9e0187c9b6dd28cd7b1eff4",
+    "code/section_14_02.py": "da5b7f07eaf89f9a848a8c0404589d5cce7e7d980e7f54848ef330478ea51682",
+    "code/section_14_03.py": "9c8d5973e3d93426160d8e6962361317387f88343dbf59892705acbff44e8138",
+    "../validation/definiteness-boundary/review.py": "3c2f4a270d42acadf37bdc53449c4622fdf469bb9d985c43f5b579aefafd49b7",
+    "../validation/definiteness-boundary/scaling.py": "85453192cb9c0c29486364b5950ee441c90ede490d613dc4f70e962be46ae938",
+    "../validation/definiteness-boundary/report.py": "4c65d4d69b04a73ef668727a8f8409b84903cda4fc5991ff64123a772351f52f"
+  }
+}

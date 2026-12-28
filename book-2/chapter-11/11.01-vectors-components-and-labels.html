@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>11.1 — Vectors, Components, and Labels · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 11</a><a href="../chapter-10/10.10-exercises-and-applied-problems.html" rel="prev">← 10.10</a><a href="11.02-vector-addition-and-scalar-multiplication.html" rel="next">11.2 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#learning-objectives">Learning objectives</a><a href="#1-what-is-a-vector">1. What is a vector?</a><a href="#2-components-coordinates-and-labels">2. Components, coordinates, and labels</a><a href="#3-financial-quantities-and-units">3. Financial quantities and units</a><a href="#4-dimension-and-shape">4. Dimension and shape</a><a href="#5-why-label-alignment-matters">5. Why label alignment matters</a><a href="#6-returns-and-exposures-as-vectors">6. Returns and exposures as vectors</a><a href="#7-time-and-scenario-axes">7. Time and scenario axes</a><a href="#8-python-implementation">8. Python implementation</a><a href="#9-exercises-and-worked-solutions">9. Exercises and worked solutions</a><a href="#10-applied-assessment">10. Applied assessment</a><a href="#11-completion-checklist">11. Completion checklist</a><a href="#references">References</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 11   /   Section 11.1</div><h1 id="111--vectors-components-and-labels">11.1 — Vectors, Components, and Labels</h1>
+<p><strong>Draft</strong> — <a href="validation/section-11.01.json">Linux execution and alignment checks</a>. Windows testing, independent review and canonical approval remain pending.</p>
+<p><a href="index.html">Chapter 11 index</a> · <a href="../chapter-10/10.10-exercises-and-applied-problems.html">Previous section</a> · <a href="../index.html">Book 02</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Represent financial observations as ordered vectors; distinguish a vector's components from its labels; check units and dimensions; implement label-safe alignment in Python; and explain why a correct numerical calculation can still be financially wrong when assets are misaligned.</p>
+<h2 id="1-what-is-a-vector">1. What is a vector?</h2>
+<p>A vector in <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ℝ</mi><mi>n</mi></msup><annotation encoding="application/x-tex">\mathbb R^n</annotation></semantics></math></span> is an ordered tuple of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> real components:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{x}=(x_1,\ldots,x_n)^\mathsf T.
+</annotation></semantics></math></span></p>
+<p>The superscript <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝖳</mi><annotation encoding="application/x-tex">\mathsf T</annotation></semantics></math></span> denotes transpose: a column-vector representation. The space <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ℝ</mi><mi>n</mi></msup><annotation encoding="application/x-tex">\mathbb R^n</annotation></semantics></math></span> has <strong>dimension</strong> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span>. In its standard basis each vector has <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> coordinates. Even the zero vector in <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ℝ</mi><mn>3</mn></msup><annotation encoding="application/x-tex">\mathbb R^3</annotation></semantics></math></span> has three coordinates.</p>
+<p>In finance, vectors represent prices, holdings, returns, cash flows, factor sensitivities, and other aligned collections. For example,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐩</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>100</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>50</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>25</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mspace width="1.0em"></mspace><mtext mathvariant="normal">and</mtext><mspace width="1.0em"></mspace><mi>𝐪</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>10</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\mathbf p=\begin{bmatrix}100\\50\\25\end{bmatrix}
+\quad\text{and}\quad
+\mathbf q=\begin{bmatrix}2\\4\\10\end{bmatrix}
+</annotation></semantics></math></span></p>
+<p>might represent three asset prices (currency/share) and holdings (shares). Their order must refer to the same assets.</p>
+<h2 id="2-components-coordinates-and-labels">2. Components, coordinates, and labels</h2>
+<p>Mathematical notation uses positions <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">1,\ldots,n</annotation></semantics></math></span>. Production data uses <strong>labels</strong> such as asset identifiers. For example,</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Asset label</th>
+<th scope="col" style="text-align: right;">Price (USD/share)</th>
+<th scope="col" style="text-align: right;">Holdings (shares)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ALPHA</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td>BETA</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td>GAMMA</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table></div>
+<p>A position-only vector <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>100</mn><mo>,</mo><mn>50</mn><mo>,</mo><mn>25</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(100,50,25)</annotation></semantics></math></span> loses the labels unless an external contract preserves them. A labeled vector pairs an ordered sequence of unique identifiers with a sequence of values. A lookup by identifier preserves the pairing when the display order changes. For example, mathematical <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>1</mn></msub><annotation encoding="application/x-tex">p_1</annotation></semantics></math></span> corresponds to Python index 0 and identifies the price of ALPHA in this table.</p>
+<p><strong>Alignment invariant:</strong> before componentwise operations, the label at every position must identify the same financial instrument, period, scenario, or factor on both sides.</p>
+<h2 id="3-financial-quantities-and-units">3. Financial quantities and units</h2>
+<p>A vector of prices has components measured in currency/share. A vector of holdings has components measured in shares. Multiplying corresponding components yields position market values in currency:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐯</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>100</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>50</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>25</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>10</mn><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>200</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>200</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>250</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> USD</mtext></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf v=
+\begin{bmatrix}
+100(2)\\50(4)\\25(10)
+\end{bmatrix}
+=
+\begin{bmatrix}
+200\\200\\250
+\end{bmatrix}\text{ USD}.
+</annotation></semantics></math></span></p>
+<p>The total is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>200</mn><mo>+</mo><mn>200</mn><mo>+</mo><mn>250</mn><mo>=</mo><menclose notation="box"><mrow><mn>650</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> USD</mtext></mrow></mrow></menclose></mrow><annotation encoding="application/x-tex">200+200+250=\boxed{650\text{ USD}}</annotation></semantics></math></span>. This sum is a preview of an inner product, developed in Section 11.3.</p>
+<p>Never add a price vector directly to a holdings vector: although both may contain three numbers, their units are incompatible.</p>
+<h2 id="4-dimension-and-shape">4. Dimension and shape</h2>
+<p>Two vectors with three components belong to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ℝ</mi><mn>3</mn></msup><annotation encoding="application/x-tex">\mathbb R^3</annotation></semantics></math></span>, but that alone does not make them semantically compatible. Prices for ALPHA/BETA/GAMMA cannot be safely paired by position with holdings ordered GAMMA/ALPHA/BETA.</p>
+<p>A one-dimensional Python sequence does not intrinsically distinguish a mathematical row vector from a column vector. Explicit conventions and validation are required. Later chapters introduce matrices and shape-aware numerical computing.</p>
+<h2 id="5-why-label-alignment-matters">5. Why label alignment matters</h2>
+<p>Suppose the holdings arrive in this order:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Asset</th>
+<th scope="col" style="text-align: right;">Holdings</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GAMMA</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="even">
+<td>ALPHA</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td>BETA</td>
+<td style="text-align: right;">4</td>
+</tr>
+</tbody>
+</table></div>
+<p>Naively multiplying prices and holdings by list position gives</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>10</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>50</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>25</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1200</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">
+100(10)+50(2)+25(4)=1200,
+</annotation></semantics></math></span></p>
+<p>which is <strong>incorrect</strong>. Aligning by asset label restores the correct total of 650. The numerical arithmetic is valid, but the financial interpretation is wrong.</p>
+<p>Use the price labels as the target order. Look up each holding by its asset identifier, moving the label and quantity together.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Target label</th>
+<th scope="col" style="text-align: right;">Source position (one-based)</th>
+<th scope="col" style="text-align: right;">Shares</th>
+<th scope="col" style="text-align: right;">USD value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ALPHA</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">200</td>
+</tr>
+<tr class="even">
+<td>BETA</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">200</td>
+</tr>
+<tr class="odd">
+<td>GAMMA</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">250</td>
+</tr>
+</tbody>
+</table></div>
+<p>A missing holding is unknown. A reported holding of zero is a known position. The lab rejects incomplete or extra label sets instead of filling gaps with zeros. It also rejects duplicates, since a lookup could otherwise silently discard one entry.</p>
+<h2 id="6-returns-and-exposures-as-vectors">6. Returns and exposures as vectors</h2>
+<p>A simple-return vector may be</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐫</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.02</mn><mo>,</mo><mi>−</mi><mn>0.01</mn><mo>,</mo><mn>0.03</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf r=(0.02,-0.01,0.03)^\mathsf T.
+</annotation></semantics></math></span></p>
+<p>Returns are dimensionless ratios. A vector of portfolio weights might be</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐰</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.4</mn><mo>,</mo><mn>0.3</mn><mo>,</mo><mn>0.3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf w=(0.4,0.3,0.3)^\mathsf T.
+</annotation></semantics></math></span></p>
+<p>Weights are also dimensionless, but returns and weights are <strong>not the same kind of quantity</strong>. Assume these are beginning-of-period value weights and same-period simple total returns for the same assets in the same currency and order. With no trading, external flows or fees during the period, the portfolio return is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐰</mi><mi>𝖳</mi></msup><mi>𝐫</mi><mo>=</mo><mn>0.4</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.02</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.3</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>0.01</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.3</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.03</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.014</mn><mo>=</mo><mn>1.4</mn><mi>%</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf w^\mathsf T\mathbf r=0.4(0.02)+0.3(-0.01)+0.3(0.03)=0.014=1.4\%.
+</annotation></semantics></math></span></p>
+<p>Adding each asset’s weight to its return has no usual financial interpretation.</p>
+<p>Risk exposures can use still other units: currency per basis point, factor loading, shares, or delta-equivalent units. Always record the unit and meaning of each vector.</p>
+<h2 id="7-time-and-scenario-axes">7. Time and scenario axes</h2>
+<p>Labels need not be assets. A vector <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>C</mi><mn>1</mn></msub><mo>,</mo><msub><mi>C</mi><mn>2</mn></msub><mo>,</mo><msub><mi>C</mi><mn>3</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(C_1,C_2,C_3)</annotation></semantics></math></span> could represent cash flows at years 1, 2, and 3. In that case, time labels and payment conventions matter. A vector of scenarios may instead be labeled base, stress, and recovery. Never silently mix axes.</p>
+<p><strong>Data contract:</strong> record the axis type, label order, units, valuation timestamp, currency, and missing-data policy.</p>
+<h2 id="8-python-implementation">8. Python implementation</h2>
+<p>The <a href="code/section_11_01.py">companion lab</a> uses immutable labeled vectors and standard-library validation. It implements label-safe reordering, aligned componentwise multiplication, market-value vectors, and a reproducible example. The assessment report includes <code>quantity_metadata</code> for the asset axis and USD/share, shares and USD units beside its ordered labels. The <a href="code/check_section_11_01.py">reference checks</a> verify label invariants, unit checks, duplicate rejection, and the misalignment counterexample.</p>
+<p>Pass labels and values as ordered sequences such as lists or tuples. A bare string can split into characters, and binary data can yield integer byte codes. The lab rejects these inputs as well as sets and mappings. For one asset, use a one-element tuple such as <code>("ALPHA",)</code>. Label comparisons are exact and case-sensitive.</p>
+<p>The frozen record stores tuple snapshots, so editing the original lists leaves the record unchanged. The lab checks the asset axis and the specific USD/share and shares units. The caller must verify that identifiers refer to the same instruments at the same valuation time. The lab does not convert currencies or check timestamps. Values use binary floating point. A product that overflows or rounds a nonzero position to zero raises <code>ValueError</code>.</p>
+<p>Run from <code>chapter-11/code</code></p>
+<pre class="bash"><code>python section_11_01.py
+python check_section_11_01.py</code></pre>
+<h2 id="9-exercises-and-worked-solutions">9. Exercises and worked solutions</h2>
+<p><strong>1.</strong> What is the dimension of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>7</mn><mo>,</mo><mn>9</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(3,5,7,9)</annotation></semantics></math></span>?<br />
+<em>Solution:</em> Four coordinates in <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ℝ</mi><mn>4</mn></msup><annotation encoding="application/x-tex">\mathbb R^4</annotation></semantics></math></span>.</p>
+<p><strong>2.</strong> Write a column vector with components 2, 4, and 6.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>6</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup><annotation encoding="application/x-tex">(2,4,6)^\mathsf T</annotation></semantics></math></span>.</p>
+<p><strong>3.</strong> What does the label ALPHA identify?<br />
+<em>Solution:</em> The asset corresponding to a component; it is not the numeric value.</p>
+<p><strong>4.</strong> What are the units of a stock-price vector?<br />
+<em>Solution:</em> Typically currency/share.</p>
+<p><strong>5.</strong> What are the units of a holdings vector?<br />
+<em>Solution:</em> Shares.</p>
+<p><strong>6.</strong> What are the units of price times holdings?<br />
+<em>Solution:</em> Currency.</p>
+<p><strong>7.</strong> Compute the market value of 2 shares at $100/share.<br />
+<em>Solution:</em> $200.</p>
+<p><strong>8.</strong> Compute the total value of positions 200, 200, and 250 USD.<br />
+<em>Solution:</em> $650.</p>
+<p><strong>9.</strong> Are prices <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>100</mn><mo>,</mo><mn>50</mn><mo>,</mo><mn>25</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(100,50,25)</annotation></semantics></math></span> in ALPHA, BETA, GAMMA order aligned with holdings ordered GAMMA, ALPHA, BETA?<br />
+<em>Solution:</em> No. The first price belongs to ALPHA while the first holding belongs to GAMMA.</p>
+<p><strong>10.</strong> What is the incorrect positional result in the example?<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>10</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>50</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>25</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1200</mn></mrow><annotation encoding="application/x-tex">100(10)+50(2)+25(4)=1200</annotation></semantics></math></span>.</p>
+<p><strong>11.</strong> Why is the incorrect result dangerous?<br />
+<em>Solution:</em> It is numerically plausible while violating asset identity.</p>
+<p><strong>12.</strong> Can price and holdings vectors be added meaningfully?<br />
+<em>Solution:</em> No; their units are incompatible.</p>
+<p><strong>13.</strong> Are simple returns dimensionless?<br />
+<em>Solution:</em> Yes, they are ratios.</p>
+<p><strong>14.</strong> Name two necessary vector metadata fields.<br />
+<em>Solution:</em> Label order and units (also axis type, currency, timestamp, or missing-data policy).</p>
+<h2 id="10-applied-assessment">10. Applied assessment</h2>
+<p>Receive two independent feeds: prices ordered ALPHA/BETA/GAMMA and holdings ordered GAMMA/ALPHA/BETA. Validate unique labels and finite numbers; align by label; calculate position market values and total portfolio value; demonstrate the incorrect positional result; and produce an audit record containing units and ordered labels.</p>
+<p><strong>Acceptance:</strong> correct total of 650 USD; misaligned positional total of 1200 identified as invalid; missing or duplicate labels rejected; immutable source records preserved; Python checks available for independent execution.</p>
+<h2 id="11-completion-checklist">11. Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Vector notation and components introduced</span></li>
+<li><span><strong>Checked</strong> · Labels, dimension, units, and axes distinguished</span></li>
+<li><span><strong>Checked</strong> · Financial misalignment failure demonstrated</span></li>
+<li><span><strong>Checked</strong> · Python lab and reference checks included</span></li>
+<li><span><strong>Checked</strong> · Fourteen exercises with solutions included</span></li>
+<li><span><strong>Checked</strong> · Selected candidate Linux runtime evidence recorded — <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch11-labels-lab-2026-11-23/README.md">scoped label/unit/lab review</a>; independent/platform acceptance remains open</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical/editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next:</strong> <a href="11.02-vector-addition-and-scalar-multiplication.html">11.2 — Vector Addition and Scalar Multiplication</a>.</p>
+<h2 id="references">References</h2>
+<p><a href="https://math.libretexts.org/Bookshelves/Linear_Algebra/Map%3A_Linear_Algebra_%28Waldron_Cherney_and_Denton%29/04%3A_Vectors_in_Space_n-Vectors">Cherney, Denton and Waldron, Vectors in Space, n-Vectors</a> covers ordered coordinates. <a href="https://docs.python.org/3/library/dataclasses.html#frozen-instances">Python dataclasses, frozen instances</a> explains field reassignment restrictions.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 11</a><a href="../chapter-10/10.10-exercises-and-applied-problems.html" rel="prev">← 10.10</a><a href="11.02-vector-addition-and-scalar-multiplication.html" rel="next">11.2 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

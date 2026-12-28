@@ -1,0 +1,92 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "11.9",
+  "title": "Chapter Project \u2014 Vectorized Portfolio Exposure Calculator",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_11_09.py",
+      "return_code": 0,
+      "report": {
+        "assets": [
+          "ALPHA",
+          "BETA",
+          "GAMMA"
+        ],
+        "nav_USD": 100000.0,
+        "supplied_cash_USD": null,
+        "position_values_USD": {
+          "ALPHA": 50000.0,
+          "BETA": -10000.0,
+          "GAMMA": 20000.0
+        },
+        "weights": {
+          "ALPHA": 0.5,
+          "BETA": -0.1,
+          "GAMMA": 0.2
+        },
+        "signed_risky_position_value_USD": 60000.0,
+        "unexplained_nav_difference_USD": 40000.0,
+        "exposures": {
+          "net": 0.6,
+          "gross": 0.8,
+          "long": 0.7,
+          "short": 0.1
+        },
+        "scenarios": {
+          "A": {
+            "pnl_USD": 1900.0,
+            "nav_return_contribution": 0.019
+          },
+          "B": {
+            "pnl_USD": -1900.0,
+            "nav_return_contribution": -0.019
+          }
+        },
+        "policy": {
+          "feasible": true,
+          "breaches": [],
+          "limits": {
+            "gross_cap": 1.0,
+            "absolute_name_cap": 0.6,
+            "max_unexplained_nav_gap_usd": 40000.0
+          },
+          "comparison_tolerances": {
+            "exposure": 1e-10,
+            "nav_gap_USD": 1e-08
+          }
+        },
+        "assumptions": "USD, static holdings and simple returns. NAV is supplied independently. Explicit cash earns zero and is excluded from risky exposures. Any residual gap remains unclassified.",
+        "runtime_certified": false,
+        "independent_review_completed": false
+      }
+    },
+    {
+      "command": "python -B code/check_section_11_09.py",
+      "stdout": "PASS: Section 11.9 independent reference checks",
+      "stderr": "",
+      "return_code": 0
+    }
+  ],
+  "checks": {
+    "exercises": 16,
+    "feed_order_triples": 216,
+    "scenario_results": 432,
+    "cash_cases": 5,
+    "optimized_modes_rejected": [
+      "-O",
+      "-OO"
+    ],
+    "strict_mypy": "Passed for Sections 11.1 through 11.9 and their checkers",
+    "supplementary_command": "python -B validation/ch11-capstone-arithmetic-2026-11-28/review.txt",
+    "supplementary_results": "source c6b1b430840159b4a9b46aaf746359a94d3781a23f7216b56856ff4e2be2ac67\nPASS scenario intermediate overflow\nPASS scenario subnormal aggregation\nPASS final scenario underflow\nPASS position underflow\nPASS weight underflow\nPASS gross cap rounded upward\nPASS name cap rounded upward\nPASS gap cap rounded upward\nPASS ordinary scenario\nSUMMARY 9 0\n"
+  },
+  "sha256": {
+    "11.09-chapter-project-vectorized-portfolio-exposure-calculator.md": "f9bc458584234fa603f06f529a66b4cf8f42ed22b1112e4fa9f01aae4f0e8499",
+    "code/section_11_09.py": "c6b1b430840159b4a9b46aaf746359a94d3781a23f7216b56856ff4e2be2ac67",
+    "code/check_section_11_09.py": "5576e3cbe104ef1a713a8ed2b2d5438f0b405ec8c727bb1fad93451b48df8d26"
+  }
+}

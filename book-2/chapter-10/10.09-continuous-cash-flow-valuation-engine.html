@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>10.9 — Chapter Project — Continuous Cash-Flow Valuation Engine · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 10</a><a href="10.08-discrete-versus-continuous-payments.html" rel="prev">← 10.8</a><a href="10.10-exercises-and-applied-problems.html" rel="next">10.10 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#project-brief">Project brief</a><a href="#1-contract-and-units">1. Contract and units</a><a href="#2-model-families">2. Model families</a><a href="#3-architecture">3. Architecture</a><a href="#4-exact-formulas">4. Exact formulas</a><a href="#5-reference-scenario">5. Reference scenario</a><a href="#6-numerical-accuracy-policy">6. Numerical accuracy policy</a><a href="#7-parallel-shift-sensitivity">7. Parallel-shift sensitivity</a><a href="#8-hands-on-implementation">8. Hands-on implementation</a><a href="#9-troubleshooting-guide">9. Troubleshooting guide</a><a href="#10-acceptance-gates">10. Acceptance gates</a><a href="#11-exercises-and-worked-answers">11. Exercises and worked answers</a><a href="#12-completion-checklist">12. Completion checklist</a><a href="#references">References</a><a href="#earlier-engine-checks">Earlier engine checks</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 10   /   Section 10.9</div><h1 id="109--chapter-project--continuous-cash-flow-valuation-engine">10.9 — Chapter Project — Continuous Cash-Flow Valuation Engine</h1>
+<p><strong>Draft</strong> — <a href="validation/section-10.09.json">Linux execution and reference checks</a>. Windows testing, independent review and canonical approval remain open.</p>
+<p><a href="index.html">Chapter 10 index</a> · <a href="10.08-discrete-versus-continuous-payments.html">Previous section</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<h2 id="project-brief">Project brief</h2>
+<p>Build a transparent, standard-library Python valuation engine for deterministic continuous and discrete cash flows. The engine must support constant, linear, and exponential payment-rate streams; flat and affine instantaneous discount-rate curves; exact formulas when available; composite Simpson quadrature otherwise; irregular dated payments expressed as year fractions; parallel rate shifts; and reconciliation evidence.</p>
+<p><strong>Scope boundary:</strong> This is a teaching and analytical reference engine, not a production pricing library. It assumes deterministic cash flows and discount curves. No credit, liquidity, stochastic, calendar, market-calibration, tax, or accounting treatment is implied.</p>
+<h2 id="1-contract-and-units">1. Contract and units</h2>
+<p>Let <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">c(t)</annotation></semantics></math></span> be a cash-flow rate (currency/year), <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></span> a year fraction, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">q(t)</annotation></semantics></math></span> a deterministic instantaneous discount rate (1/year). Define</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>P</mi><msub><mi>V</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi></mrow></msub><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+D(0,t)=\exp\left(-\int_0^t q(u)\,du\right),
+\qquad
+PV_{\mathrm{continuous}}=\int_0^T c(t)D(0,t)\,dt.
+</annotation></semantics></math></span></p>
+<p>For discrete amounts <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>i</mi></msub><annotation encoding="application/x-tex">A_i</annotation></semantics></math></span> (currency) at times <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>i</mi></msub><annotation encoding="application/x-tex">t_i</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msub><mi>V</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>A</mi><mi>i</mi></msub><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>t</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+PV_{\mathrm{discrete}}=\sum_i A_iD(0,t_i).
+</annotation></semantics></math></span></p>
+<p>If both types occur, total PV is their sum. The horizon T bounds continuous streams; all supplied nonnegative discrete payment dates are valued, including dates beyond T. The caller must filter a schedule to impose a shared cutoff. A continuous rate must <strong>not</strong> be entered as a discrete amount without multiplying by a time interval.</p>
+<p>Discount and exponential growth rates use annual decimal units. The affine slope <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span> has units of inverse years squared. Payment rates use currency per year. A 5% rate is entered as <code>0.05</code>, not <code>5</code>.</p>
+<h2 id="2-model-families">2. Model families</h2>
+<p>The implementation supports:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Model</th>
+<th scope="col">Payment rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">c(t)</annotation></semantics></math></span></th>
+<th scope="col">Parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Constant</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span></td>
+<td>Currency/year</td>
+</tr>
+<tr class="even">
+<td>Linear</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>+</mo><mi>b</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">a+bt</annotation></semantics></math></span></td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></span>: currency/year; <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></span>: currency/year²</td>
+</tr>
+<tr class="odd">
+<td>Exponential</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>0</mn></msub><msup><mi>e</mi><mrow><mi>g</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">C_0e^{gt}</annotation></semantics></math></span></td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mn>0</mn></msub><annotation encoding="application/x-tex">C_0</annotation></semantics></math></span>: currency/year; <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math></span>: 1/year</td>
+</tr>
+</tbody>
+</table></div>
+<p>Discount curves:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Curve</th>
+<th scope="col">Instantaneous rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">q(t)</annotation></semantics></math></span></th>
+<th scope="col">Discount factor <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">D(0,t)</annotation></semantics></math></span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Flat</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span></td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup><annotation encoding="application/x-tex">e^{-rt}</annotation></semantics></math></span></td>
+</tr>
+<tr class="even">
+<td>Affine</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mn>0</mn></msub><mo>+</mo><mi>k</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">r_0+kt</annotation></semantics></math></span></td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>r</mi><mn>0</mn></msub><mi>t</mi><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>k</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></msup><annotation encoding="application/x-tex">e^{-r_0t-\frac12kt^2}</annotation></semantics></math></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>The affine curve is a deterministic pedagogical rate path, not a fitted market term structure.</p>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The companion lab separates:</p>
+<ol type="1">
+<li><strong>Validated model definitions:</strong> immutable dataclasses for cash-flow streams and curves.</li>
+<li><strong>Discount-factor evaluation:</strong> exact integrated rate for each supported curve.</li>
+<li><strong>Analytical valuation:</strong> closed forms for constant, linear, and exponential streams under flat discounting.</li>
+<li><strong>Numerical valuation:</strong> composite Simpson's rule for all supported streams and curves.</li>
+<li><strong>Discrete-payment valuation:</strong> individually discounted amounts at explicit nonnegative year fractions.</li>
+<li><strong>Risk and reconciliation:</strong> parallel rate-shift PV, central-difference sensitivity, and analytic-versus-numeric comparison.</li>
+<li><strong>Audit output:</strong> JSON-compatible reports including units, assumptions, tolerances, and validation status.</li>
+</ol>
+<p>Use finite numeric inputs; reject invalid horizons, negative payment dates, nonpositive quadrature counts, and odd Simpson subinterval counts. Negative cash flows and negative discount rates are permitted: they may be economically meaningful and should not be silently clipped.</p>
+<p>The closed forms apply only to the built-in stream and flat curve. Use numerical valuation for subclasses that override payment or discount behavior. Custom callbacks must return finite values whose products are representable. The built-in models can combine growth and discount exponents before exponentiation.</p>
+<p>The lab accepts up to 10,000 streams, 10,000 discrete payments and 100,000 Simpson subintervals per stream. Each component must fit the report range. Scalar exponential results may round to zero, while the shared Simpson rule rejects a nonzero weighted sum that rounds to zero.</p>
+<h2 id="4-exact-formulas">4. Exact formulas</h2>
+<p>For a flat discount rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>, constant stream <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span>:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msub><mi>V</mi><mi>C</mi></msub><mo>=</mo><mi>C</mi><mfrac><mrow><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>T</mi></mrow></msup></mrow><mi>r</mi></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>r</mi><mo>≠</mo><mn>0</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">
+PV_C=C\frac{1-e^{-rT}}r,\qquad r\ne0,
+</annotation></semantics></math></span></p>
+<p>with zero-rate limit <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">CT</annotation></semantics></math></span>.</p>
+<p>For exponential growth <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>0</mn></msub><msup><mi>e</mi><mrow><mi>g</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">C_0e^{gt}</annotation></semantics></math></span>:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msub><mi>V</mi><mo>exp</mo></msub><mo>=</mo><msub><mi>C</mi><mn>0</mn></msub><mfrac><mrow><msup><mi>e</mi><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>−</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></mrow></msup><mo>−</mo><mn>1</mn></mrow><mrow><mi>g</mi><mo>−</mo><mi>r</mi></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>g</mi><mo>≠</mo><mi>r</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
+PV_{\exp}=C_0\frac{e^{(g-r)T}-1}{g-r},\qquad g\ne r,
+</annotation></semantics></math></span></p>
+<p>with limit <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>0</mn></msub><mi>T</mi></mrow><annotation encoding="application/x-tex">C_0T</annotation></semantics></math></span> when <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">g=r</annotation></semantics></math></span>.</p>
+<p>For linear <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>+</mo><mi>b</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">a+bt</annotation></semantics></math></span>:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msub><mi>V</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>=</mo><mi>a</mi><msub><mi>I</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>b</mi><msub><mi>I</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+PV_{\mathrm{lin}}=aI_0(r,T)+bI_1(r,T),
+</annotation></semantics></math></span></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup><mi>d</mi><mi>t</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>I</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>t</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup><mi>d</mi><mi>t</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+I_0(r,T)=\int_0^T e^{-rt}dt,\qquad
+I_1(r,T)=\int_0^T te^{-rt}dt.
+</annotation></semantics></math></span></p>
+<p>Integration by parts gives</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>T</mi></mrow></msup><mo stretchy="true" form="postfix">]</mo></mrow><mi>/</mi><msup><mi>r</mi><mn>2</mn></msup><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>r</mi><mo>≠</mo><mn>0</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><msup><mi>T</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>r</mi><mo>=</mo><mn>0</mn><mi>.</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+I_1(r,T)=
+\begin{cases}
+[1-(1+rT)e^{-rT}]/r^2,&amp;r\ne0,\\
+T^2/2,&amp;r=0.
+\end{cases}
+</annotation></semantics></math></span></p>
+<p>Near zero the numerator loses precision through cancellation. Expanding the integrand first gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mn>1</mn></msub><mo>=</mo><msup><mi>T</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn><mo>−</mo><mi>r</mi><msup><mi>T</mi><mn>3</mn></msup><mi>/</mi><mn>3</mn><mo>+</mo><msup><mi>r</mi><mn>2</mn></msup><msup><mi>T</mi><mn>4</mn></msup><mi>/</mi><mn>8</mn><mo>+</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>r</mi><mn>3</mn></msup><msup><mi>T</mi><mn>5</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">I_1=T^2/2-rT^3/3+r^2T^4/8+O(r^3T^5)</annotation></semantics></math></span>.</p>
+<p>The time-weighted-factor helper uses a near-zero series. Linear analytical PV combines both terms before final reporting so separately unreportable terms can cancel. For affine discount curves, the engine uses numerical integration rather than claiming a universal elementary antiderivative.</p>
+<h2 id="5-reference-scenario">5. Reference scenario</h2>
+<p>Use a four-year horizon and these cash flows:</p>
+<ul>
+<li>Continuous constant rate: 1000 currency/year.</li>
+<li>Continuous linear rate: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>200</mn><mo>+</mo><mn>50</mn><mi>t</mi></mrow><annotation encoding="application/x-tex">200+50t</annotation></semantics></math></span> currency/year.</li>
+<li>Continuous exponential rate: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>150</mn><msup><mi>e</mi><mrow><mn>0.02</mn><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">150e^{0.02t}</annotation></semantics></math></span> currency/year.</li>
+<li>Discrete payment: 500 currency at year 2.</li>
+<li>Flat discount curve: 5% continuously compounded.</li>
+</ul>
+<p>The total value is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msub><mi>V</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mn>4</mn></msubsup><mrow><mo stretchy="true" form="prefix">[</mo><mn>1000</mn><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>200</mn><mo>+</mo><mn>50</mn><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>150</mn><msup><mi>e</mi><mrow><mn>0.02</mn><mi>t</mi></mrow></msup><mo stretchy="true" form="postfix">]</mo></mrow><msup><mi>e</mi><mrow><mi>−</mi><mn>0.05</mn><mi>t</mi></mrow></msup><mi>d</mi><mi>t</mi><mo>+</mo><mn>500</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.10</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+PV_{\mathrm{total}}=
+\int_0^4[1000+(200+50t)+150e^{0.02t}]e^{-0.05t}dt
++500e^{-0.10}.
+</annotation></semantics></math></span></p>
+<p>Evaluate each stream analytically and numerically, sum the components, and reconcile. Repeat under the affine rate curve <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.03</mn><mo>+</mo><mn>0.005</mn><mi>t</mi></mrow><annotation encoding="application/x-tex">q(t)=0.03+0.005t</annotation></semantics></math></span>, using Simpson's rule for the continuous streams and the corresponding affine discount factor for the discrete payment.</p>
+<h3 id="worked-reconciliation">Worked reconciliation</h3>
+<p>Use 512 equal subintervals for each continuous component. The flat column uses the analytical formulas and agrees with Simpson to the displayed precision. The affine column uses Simpson. Discount the discrete payment separately at year two.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Component</th>
+<th scope="col" style="text-align: right;">Flat PV</th>
+<th scope="col" style="text-align: right;">Affine PV</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Constant</td>
+<td style="text-align: right;">3625.384938</td>
+<td style="text-align: right;">3721.136263</td>
+</tr>
+<tr class="even">
+<td>Linear</td>
+<td style="text-align: right;">1075.538914</td>
+<td style="text-align: right;">1106.448484</td>
+</tr>
+<tr class="odd">
+<td>Exponential</td>
+<td style="text-align: right;">565.397816</td>
+<td style="text-align: right;">580.486593</td>
+</tr>
+<tr class="even">
+<td>Discrete</td>
+<td style="text-align: right;">452.418709</td>
+<td style="text-align: right;">466.196910</td>
+</tr>
+<tr class="odd">
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>5718.740378</strong></td>
+<td style="text-align: right;"><strong>5874.268250</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Sum before rounding. The affine payment is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>500</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.03</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>0.005</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow></msup><mo>=</mo><mn>500</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.07</mn></mrow></msup></mrow><annotation encoding="application/x-tex">500e^{-0.03(2)-0.005(2)^2/2}=500e^{-0.07}</annotation></semantics></math></span>. The affine instantaneous rate stays below 5% until year four, so each positive component has a higher present value under that curve.</p>
+<h2 id="6-numerical-accuracy-policy">6. Numerical accuracy policy</h2>
+<p>For even <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n&gt;0</annotation></semantics></math></span>, step <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mi>T</mi><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">h=T/n</annotation></semantics></math></span> and a smooth integrand, composite Simpson quadrature is formally fourth order.</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>n</mi></msub><mo>=</mo><mfrac><mi>h</mi><mn>3</mn></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>4</mn><munder><mo>∑</mo><mrow><mi>i</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> odd</mtext></mrow><mo>,</mo><mspace width="0.167em"></mspace><mn>0</mn><mo>&lt;</mo><mi>i</mi><mo>&lt;</mo><mi>n</mi></mrow></munder><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>2</mn><munder><mo>∑</mo><mrow><mi>i</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> even</mtext></mrow><mo>,</mo><mspace width="0.167em"></mspace><mn>0</mn><mo>&lt;</mo><mi>i</mi><mo>&lt;</mo><mi>n</mi></mrow></munder><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+S_n=\frac h3\left[f(0)+f(T)+4\sum_{i\text{ odd},\,0&lt;i&lt;n}f(ih)
++2\sum_{i\text{ even},\,0&lt;i&lt;n}f(ih)\right].
+</annotation></semantics></math></span></p>
+<p>The project compares <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>n</mi></msub><annotation encoding="application/x-tex">S_n</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><annotation encoding="application/x-tex">S_{2n}</annotation></semantics></math></span>. A refinement-based error estimate is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>E</mi><mo accent="true">̂</mo></mover><mrow><mn>2</mn><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>S</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><mo>−</mo><msub><mi>S</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mn>15</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat E_{2n}=\frac{|S_{2n}-S_n|}{15}.
+</annotation></semantics></math></span></p>
+<p>This estimate assumes the asymptotic smooth-error regime and does not prove accuracy by itself. For flat-rate models, compare against independent analytic formulas. For affine curves, record the refinement difference and label it as estimated numerical evidence, not a proof.</p>
+<p>Here the flat totals differ by about <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.82</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>12</mn></mrow></msup></mrow><annotation encoding="application/x-tex">1.82\times10^{-12}</annotation></semantics></math></span> currency units, below the absolute tolerance of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><annotation encoding="application/x-tex">10^{-6}</annotation></semantics></math></span>. The affine totals at 256 and 512 subintervals differ by <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.76</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>10</mn></mrow></msup></mrow><annotation encoding="application/x-tex">1.76\times10^{-10}</annotation></semantics></math></span>, giving an estimated fine-grid error of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.18</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>11</mn></mrow></msup></mrow><annotation encoding="application/x-tex">1.18\times10^{-11}</annotation></semantics></math></span>. The checker also integrates a separate power series for each discounted stream and compares the components before aggregation.</p>
+<h2 id="7-parallel-shift-sensitivity">7. Parallel-shift sensitivity</h2>
+<p>For a baseline curve <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">D(0,t)</annotation></semantics></math></span>, define a parallel continuous-rate shift <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></span>:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>h</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>e</mi><mrow><mi>−</mi><mi>h</mi><mi>t</mi></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+D_h(0,t)=D(0,t)e^{-ht}.
+</annotation></semantics></math></span></p>
+<p>A centered finite difference approximates the derivative:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mi>P</mi><mi>V</mi></mrow><mrow><mi>d</mi><mi>h</mi></mrow></mfrac><msub><mo minsize="2.4" maxsize="2.4" stretchy="false" form="prefix">|</mo><mrow><mi>h</mi><mo>=</mo><mn>0</mn></mrow></msub><mo>≈</mo><mfrac><mrow><mi>P</mi><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>δ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>P</mi><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mi>δ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>2</mn><mi>δ</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{dPV}{dh}\bigg|_{h=0}
+\approx\frac{PV(\delta)-PV(-\delta)}{2\delta}.
+</annotation></semantics></math></span></p>
+<p>For the smooth streams here, differentiate the shift factor under the integral and in the discrete sum. With <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math></span> denoting the combined payment rate,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>t</mi><mspace width="0.167em"></mspace><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi><mo>−</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>t</mi><mi>i</mi></msub><msub><mi>A</mi><mi>i</mi></msub><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>t</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+PV&#39;(0)=-\int_0^T t\,c(t)D(0,t)\,dt-\sum_i t_i A_iD(0,t_i).
+</annotation></semantics></math></span></p>
+<p>The year-two payment contributes <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1000</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.10</mn></mrow></msup></mrow><annotation encoding="application/x-tex">-1000e^{-0.10}</annotation></semantics></math></span> on the flat curve. A time-zero payment contributes zero. The derivative is nonpositive for nonnegative flows, and signed flows can change its sign.</p>
+<p>The independent time-weighted calculation gives about −11,342.893787 currency·years. The centered estimate at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>0.0001</mn></mrow><annotation encoding="application/x-tex">\delta=0.0001</annotation></semantics></math></span> per year gives −11,342.893931 currency·years. Multiply the derivative by the shift to estimate the change in PV. A one-basis-point increase therefore reduces PV by about 1.1343 currency units to first order. Halving the bump can reduce truncation error, but very small bumps can lose precision when subtracting nearly equal totals.</p>
+<h2 id="8-hands-on-implementation">8. Hands-on implementation</h2>
+<p>The <a href="code/section_10_09.py">valuation engine</a> is a standard-library Python module requiring the companion <code>section_10_05.py</code>, <code>section_10_07.py</code> and <code>section_10_08.py</code> files in the same directory. The <a href="code/check_section_10_09.py">independent check script</a> tests exact formulas, quadrature reconciliation, mixed-stream valuation, affine curves, parallel-shift sensitivity, and invalid inputs.</p>
+<p>From <code>chapter-10/code</code>:</p>
+<pre class="bash"><code>python section_10_09.py
+python check_section_10_09.py</code></pre>
+<p>The program prints a JSON report with grid resolution, bump size, reconciliation tolerance, model assumptions and a heuristic affine refinement estimate. Linked scoped evidence records actual execution at specified revisions; source existence alone does not imply execution or independent certification.</p>
+<h2 id="9-troubleshooting-guide">9. Troubleshooting guide</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Symptom</th>
+<th scope="col">Likely cause</th>
+<th scope="col">Investigation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PV of future receipts is unexpectedly low</td>
+<td>Percent entered as whole number</td>
+<td>Confirm 5% is <code>0.05</code></td>
+</tr>
+<tr class="even">
+<td>PV rises when all discount rates rise for fixed positive flows</td>
+<td>Discount sign reversed</td>
+<td>Verify <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><msup><mi>e</mi><mrow><mi>−</mi><mo>∫</mo><mi>q</mi></mrow></msup></mrow><annotation encoding="application/x-tex">D=e^{-\int q}</annotation></semantics></math></span></td>
+</tr>
+<tr class="odd">
+<td>Linear stream fails at zero rate</td>
+<td>Division by <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>r</mi><mn>2</mn></msup><annotation encoding="application/x-tex">r^2</annotation></semantics></math></span></td>
+<td>Use continuous limit and series</td>
+</tr>
+<tr class="even">
+<td>Simpson rejects the grid</td>
+<td>Odd subinterval count</td>
+<td>Use even positive <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span></td>
+</tr>
+<tr class="odd">
+<td>Analytic and numeric results disagree</td>
+<td>Incorrect cash-flow units or discount curve</td>
+<td>Print component-level assumptions</td>
+</tr>
+<tr class="even">
+<td>Large shifts overflow</td>
+<td>Exponential outside float range</td>
+<td>Reject nonfinite calculations and narrow scenario</td>
+</tr>
+<tr class="odd">
+<td>PV differs from discrete schedule</td>
+<td>Different payment timing assumptions</td>
+<td>Compare actual payment dates</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="10-acceptance-gates">10. Acceptance gates</h2>
+<p><strong>Functional:</strong> correct PV for all three stream types and discrete payments; correct mixed total; affine-curve support; negative rates and signed payments; zero-horizon handling.</p>
+<p><strong>Mathematical:</strong> analytic flat-rate benchmarks; numerical reconciliation; stable <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r=0</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>g</mi></mrow><annotation encoding="application/x-tex">r=g</annotation></semantics></math></span> limits; consistent sensitivity sign for nonnegative cash flows.</p>
+<p><strong>Engineering:</strong> immutable model inputs, finite validation, explicit numerical resolution, deterministic JSON output, and no silent NaN/Inf.</p>
+<p><strong>Governance:</strong> distinguish source published, runtime validated, independently reviewed, and canonically approved. Publishing files alone establishes only source availability. Linked runtime evidence records selected local execution and does not establish independent acceptance or canonical approval.</p>
+<h2 id="11-exercises-and-worked-answers">11. Exercises and worked answers</h2>
+<p><strong>1.</strong> Define the PV of a continuous stream.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\int_0^T c(t)D(0,t)dt</annotation></semantics></math></span>.</p>
+<p><strong>2.</strong> Define the PV of discrete payments.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>A</mi><mi>i</mi></msub><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>t</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\sum_i A_iD(0,t_i)</annotation></semantics></math></span>.</p>
+<p><strong>3.</strong> What is the discount factor for a flat rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>?<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup><annotation encoding="application/x-tex">e^{-rt}</annotation></semantics></math></span>.</p>
+<p><strong>4.</strong> What is the discount factor for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>r</mi><mn>0</mn></msub><mo>+</mo><mi>k</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">q(t)=r_0+kt</annotation></semantics></math></span>?<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>r</mi><mn>0</mn></msub><mi>t</mi><mo>−</mo><mi>k</mi><msup><mi>t</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow></msup><annotation encoding="application/x-tex">e^{-r_0t-kt^2/2}</annotation></semantics></math></span>.</p>
+<p><strong>5.</strong> Give the PV of constant <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span> at zero rate.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">CT</annotation></semantics></math></span>.</p>
+<p><strong>6.</strong> Give the PV of exponential <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>0</mn></msub><msup><mi>e</mi><mrow><mi>g</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">C_0e^{gt}</annotation></semantics></math></span> when <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>g</mi></mrow><annotation encoding="application/x-tex">r=g</annotation></semantics></math></span>.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>0</mn></msub><mi>T</mi></mrow><annotation encoding="application/x-tex">C_0T</annotation></semantics></math></span>.</p>
+<p><strong>7.</strong> What is the zero-rate PV of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>+</mo><mi>b</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">a+bt</annotation></semantics></math></span>?<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>T</mi><mo>+</mo><mi>b</mi><msup><mi>T</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">aT+bT^2/2</annotation></semantics></math></span>.</p>
+<p><strong>8.</strong> How is a discrete amount at time zero discounted?<br />
+<em>Answer:</em> Its discount factor is one.</p>
+<p><strong>9.</strong> Why is an odd Simpson grid invalid?<br />
+<em>Answer:</em> Composite Simpson panels require pairs of intervals.</p>
+<p><strong>10.</strong> What is the unit of a parallel-rate derivative of PV?<br />
+<em>Answer:</em> Currency·years when rates have inverse-year units.</p>
+<p><strong>11.</strong> What is a 1 bp rate bump?<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.0001</mn><annotation encoding="application/x-tex">0.0001</annotation></semantics></math></span> per year.</p>
+<p><strong>12.</strong> How do you reconcile a mixed portfolio?<br />
+<em>Answer:</em> Sum independently valued continuous components and discounted discrete amounts. Compare the total with the engine output using the stated tolerance.</p>
+<p><strong>13.</strong> Why does <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><mo>−</mo><msub><mi>S</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">S_{2n}-S_n</annotation></semantics></math></span> not prove accuracy?<br />
+<em>Answer:</em> Both estimates may share bias or violate the assumed smooth-error regime.</p>
+<p><strong>14.</strong> What remains before production adoption?<br />
+<em>Answer:</em> Runtime evidence, independent code and model review, calibration, controls, and operational acceptance.</p>
+<h2 id="12-completion-checklist">12. Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Project specification and model boundaries</span></li>
+<li><span><strong>Checked</strong> · Analytical and numerical valuation architecture</span></li>
+<li><span><strong>Checked</strong> · Mixed-stream and rate-shift scenarios</span></li>
+<li><span><strong>Checked</strong> · Python engine and independent check source included</span></li>
+<li><span><strong>Checked</strong> · Fourteen worked exercises and acceptance criteria</span></li>
+<li><span><strong>Checked</strong> · Selected runtime/scenario tests executed with <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch10-engine-assessment-2026-11-23/README.md">V272 evidence</a></span></li>
+<li><span><strong>Checked</strong> · Full pinned compile/check runtime refresh with <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/full-runtime-engine-2026-11-23/README.md">V273 evidence</a></span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical and code review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next</strong> — <a href="10.10-exercises-and-applied-problems.html">Section 10.10, Exercises and Applied Problems</a>.</p>
+<h2 id="references">References</h2>
+<p><a href="https://math.libretexts.org/Bookshelves/Calculus/Calculus_%28OpenStax%29/07%3A_Techniques_of_Integration/7.06%3A_Numerical_Integration">OpenStax §7.6, Numerical Integration</a> · <a href="https://docs.python.org/3/library/math.html">Python math documentation</a>.</p>
+<p>The Decimal report calculations use explicit local arithmetic settings, independent of the process DefaultContext template. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch10-integral-default-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+<h2 id="earlier-engine-checks">Earlier engine checks</h2>
+<ul>
+<li><a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch10-engine-exponential-2026-11-22/README.md">V264 analytic exponential/rate contracts</a></li>
+<li><a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch10-engine-linear-2026-11-22/README.md">V265 complete-value checks</a></li>
+<li><a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch10-engine-stream-curve-2026-11-22/README.md">V266 range/runtime checks</a></li>
+<li><a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch10-engine-simpson-2026-11-22/README.md">V267 weighted/grid/resource contracts</a></li>
+<li><a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch10-engine-integrand-2026-11-22/README.md">V268 combined-product checks</a></li>
+<li><a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch10-engine-discrete-2026-11-22/README.md">V269 signed grouping/iterator contracts</a></li>
+<li><a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch10-engine-portfolio-2026-11-22/README.md">V270 finite report aggregation</a></li>
+<li><a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch10-engine-derivative-2026-11-22/README.md">V271 complete finite-difference quotient/snapshot checks</a></li>
+</ul>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 10</a><a href="10.08-discrete-versus-continuous-payments.html" rel="prev">← 10.8</a><a href="10.10-exercises-and-applied-problems.html" rel="next">10.10 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

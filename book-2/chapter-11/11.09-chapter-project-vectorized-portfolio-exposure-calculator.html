@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>11.9 — Chapter Project — Vectorized Portfolio Exposure Calculator · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 11</a><a href="11.08-shape-broadcasting-and-alignment-checks.html" rel="prev">← 11.8</a><a href="11.10-exercises-and-applied-problems.html" rel="next">11.10 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#project-mission">Project mission</a><a href="#1-input-contract">1. Input contract</a><a href="#2-reference-portfolio">2. Reference portfolio</a><a href="#3-scenario-valuation">3. Scenario valuation</a><a href="#4-constraint-gate">4. Constraint gate</a><a href="#5-workflow-architecture">5. Workflow architecture</a><a href="#6-hands-on-implementation">6. Hands-on implementation</a><a href="#7-failure-scenarios-and-recovery">7. Failure scenarios and recovery</a><a href="#8-exercises-with-worked-answers">8. Exercises with worked answers</a><a href="#9-acceptance-criteria">9. Acceptance criteria</a><a href="#references">References</a><a href="#policy-decision-audit">Policy decision audit</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 11   /   Section 11.9</div><h1 id="119--chapter-project--vectorized-portfolio-exposure-calculator">11.9 — Chapter Project — Vectorized Portfolio Exposure Calculator</h1>
+<p><strong>Draft</strong> — <a href="validation/section-11.09.json">Linux execution and numerical checks</a>. Windows testing, independent review and canonical approval remain pending.</p>
+<p><a href="index.html">Chapter 11 index</a> · <a href="11.08-shape-broadcasting-and-alignment-checks.html">Previous section</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<h2 id="project-mission">Project mission</h2>
+<p>Build an auditable portfolio exposure calculator that accepts labeled prices, signed holdings, an independently supplied NAV, and labeled asset-return scenarios. The calculator must reject silent misalignment, report signed and gross exposures, compute scenario P&amp;L and portfolio return contributions, and evaluate a documented risk-policy gate.</p>
+<p>The calculator uses labeled vectors, inner products, norms and NAV-relative weights. After aligning each scenario to the same asset order, stack the scenario rows conceptually in a matrix <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math></span>. For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span> scenarios and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> assets, the product <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>𝐯</mi></mrow><annotation encoding="application/x-tex">R\mathbf v</annotation></semantics></math></span> has <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span> entries. The standard-library lab evaluates these row products individually. It requires no projection or orthogonality assumption.</p>
+<h2 id="1-input-contract">1. Input contract</h2>
+<p>All prices are USD/share, holdings are signed shares, NAV is USD, and scenario returns are dimensionless <strong>simple returns</strong>. Asset labels must be unique and exactly matched across feeds. A scenario is an asset-labeled return vector for a defined period. Do not mix valuation timestamps, currencies, return horizons, or inconsistent corporate-action adjustments.</p>
+<p>Supply positive total net asset value (NAV) <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></span> in USD, equal to assets less liabilities. If a signed cash balance <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span> is known independently, pass it once as <code>cash_usd</code>, outside the risky asset vectors. The lab assumes zero cash return and excludes this balance from risky exposure limits. A negative balance represents borrowing with financing costs omitted.</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>=</mo><msub><mi>p</mi><mi>i</mi></msub><msub><mi>q</mi><mi>i</mi></msub><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><msub><mi>v</mi><mi>i</mi></msub><mi>/</mi><mi>N</mi><mo>,</mo><mspace width="1.0em"></mspace><mtext mathvariant="normal">unexplained difference</mtext><mo>=</mo><mi>N</mi><mo>−</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>v</mi><mi>i</mi></msub><mo>−</mo><mi>C</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+v_i=p_iq_i,\quad w_i=v_i/N,\quad
+\text{unexplained difference}=N-\sum_i v_i-C.
+</annotation></semantics></math></span></p>
+<p>Omitting cash leaves the full difference between NAV and signed positions unexplained. The report distinguishes an omitted balance (<code>null</code>) from an explicitly supplied zero. Never fill the cash input from the difference itself, since doing so would force reconciliation by construction.</p>
+<h2 id="2-reference-portfolio">2. Reference portfolio</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Asset</th>
+<th scope="col" style="text-align: right;">Price (USD/share)</th>
+<th scope="col" style="text-align: right;">Signed shares</th>
+<th scope="col" style="text-align: right;">Position value (USD)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ALPHA</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">50,000</td>
+</tr>
+<tr class="even">
+<td>BETA</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">-200</td>
+<td style="text-align: right;">-10,000</td>
+</tr>
+<tr class="odd">
+<td>GAMMA</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">800</td>
+<td style="text-align: right;">20,000</td>
+</tr>
+</tbody>
+</table></div>
+<p>Given NAV <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>100000</mn></mrow><annotation encoding="application/x-tex">=100000</annotation></semantics></math></span> USD, the signed position values are</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐯</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>50000</mn><mo>,</mo><mi>−</mi><mn>10000</mn><mo>,</mo><mn>20000</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> USD</mtext></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf v=(50000,-10000,20000)\text{ USD}.
+</annotation></semantics></math></span></p>
+<p>The weights relative to NAV are</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐰</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.5</mn><mo>,</mo><mi>−</mi><mn>0.1</mn><mo>,</mo><mn>0.2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf w=(0.5,-0.1,0.2).
+</annotation></semantics></math></span></p>
+<p>The portfolio's risky-position <strong>net exposure</strong> is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.6</mn><annotation encoding="application/x-tex">0.6</annotation></semantics></math></span>, <strong>gross exposure</strong> is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.8</mn><annotation encoding="application/x-tex">0.8</annotation></semantics></math></span>, <strong>long exposure</strong> is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.7</mn><annotation encoding="application/x-tex">0.7</annotation></semantics></math></span>, and <strong>short exposure magnitude</strong> is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.1</mn><annotation encoding="application/x-tex">0.1</annotation></semantics></math></span>. The risky positions sum to 60000 USD, so the NAV reconciliation difference is 40000 USD. A real accounting system must identify the components of that difference before treating it as cash.</p>
+<h2 id="3-scenario-valuation">3. Scenario valuation</h2>
+<p>For fixed share counts and simple price returns <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>i</mi></msub><annotation encoding="application/x-tex">r_i</annotation></semantics></math></span>, the change in each marked position is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>p</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>r</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><msub><mi>v</mi><mi>i</mi></msub><msub><mi>r</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">q_i[p_i(1+r_i)-p_i]=v_ir_i</annotation></semantics></math></span>. Summing gives the exact price change for the modeled positions under these assumptions.</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>Δ</mi><mi>V</mi><mo>=</mo><msup><mi>𝐯</mi><mi>𝖳</mi></msup><mi>𝐫</mi></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\boxed{\Delta V=\mathbf v^\mathsf T\mathbf r}.
+</annotation></semantics></math></span></p>
+<p>For scenario A, returns <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.02</mn><mo>,</mo><mi>−</mi><mn>0.01</mn><mo>,</mo><mn>0.04</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.02,-0.01,0.04)</annotation></semantics></math></span>, the P&amp;L is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>50000</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.02</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>10000</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>0.01</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>20000</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.04</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1000</mn><mo>+</mo><mn>100</mn><mo>+</mo><mn>800</mn><mo>=</mo><menclose notation="box"><mrow><mn>1900</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> USD</mtext></mrow></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+50000(0.02)+(-10000)(-0.01)+20000(0.04)
+=1000+100+800=\boxed{1900\text{ USD}}.
+</annotation></semantics></math></span></p>
+<p>The short BETA position gains 100 USD when its price falls by 1%. The NAV-normalized return contribution is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1900</mn><mi>/</mi><mn>100000</mn><mo>=</mo><menclose notation="box"><mrow><mn>1.9</mn><mi>%</mi></mrow></menclose></mrow><annotation encoding="application/x-tex">1900/100000=\boxed{1.9\%}</annotation></semantics></math></span>. It is not necessarily the realized total portfolio return because the reconciliation amount, financing, fees, cash flows, and nonmodeled holdings may contribute.</p>
+<p>For scenario B, returns <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>0.03</mn><mo>,</mo><mn>0.02</mn><mo>,</mo><mi>−</mi><mn>0.01</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-0.03,0.02,-0.01)</annotation></semantics></math></span>, the P&amp;L is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1500</mn><mo>−</mo><mn>200</mn><mo>−</mo><mn>200</mn><mo>=</mo><menclose notation="box"><mrow><mi>−</mi><mn>1900</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> USD</mtext></mrow></mrow></menclose></mrow><annotation encoding="application/x-tex">-1500-200-200=\boxed{-1900\text{ USD}}</annotation></semantics></math></span>, or <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1.9</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">-1.9\%</annotation></semantics></math></span> of NAV.</p>
+<h2 id="4-constraint-gate">4. Constraint gate</h2>
+<p>This project's sample policy requires: positive NAV; gross exposure at most <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.0</mn><annotation encoding="application/x-tex">1.0</annotation></semantics></math></span>; absolute individual asset weight at most <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.6</mn><annotation encoding="application/x-tex">0.6</annotation></semantics></math></span>; and an explicitly configured maximum absolute NAV reconciliation difference of 40000 USD. A budget equality <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sum w_i=1</annotation></semantics></math></span> is <strong>not</strong> imposed on the risky positions because their signed sum is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.6</mn><annotation encoding="application/x-tex">0.6</annotation></semantics></math></span>, and the unexplained NAV difference is tracked separately.</p>
+<p>The calculator reports each failed rule rather than silently adjusting holdings. A passing gate is only a check against the specified sample policy, not evidence of investment suitability, liquidity, legal compliance, or production certification.</p>
+<p>In the reference case the maximum absolute weight is 0.5, gross exposure is 0.8, and the absolute gap equals the 40,000 USD limit. All three checks pass. A passing gap check still leaves the balance unexplained.</p>
+<p>As a negative test, reduce the caps to 0.5 gross, 0.4 per name and 100 USD for the gap. Expect all three breaches, in order: <code>gross_cap</code>, <code>absolute_name_cap:ALPHA</code> and <code>unexplained_nav_gap</code>. Invalid data, such as a nonpositive NAV, stops the calculation before a policy report is produced.</p>
+<h2 id="5-workflow-architecture">5. Workflow architecture</h2>
+<ol type="1">
+<li>Validate the asset axes, units, labels, finite values, positive NAV and optional cash amount.</li>
+<li>Align holdings and every return scenario to the price asset order.</li>
+<li>Compute position values and NAV-relative weights.</li>
+<li>Reconcile signed risky positions and any separately supplied cash to NAV.</li>
+<li>Calculate long, short, net, and gross exposure.</li>
+<li>Compute scenario P&amp;L and NAV-normalized return contributions.</li>
+<li>Evaluate individual-name, gross, and reconciliation constraints.</li>
+<li>Export a deterministic JSON report with explicit assumptions and draft validation status.</li>
+</ol>
+<h2 id="6-hands-on-implementation">6. Hands-on implementation</h2>
+<p>The <a href="code/section_11_09.py">Python capstone</a> uses the standard library and explicit labeled data structures. The <a href="code/check_section_11_09.py">independent reference checks</a> cover correct outputs, shuffled labels, shorts, policy breaches, zero NAV, duplicate/missing labels, invalid values, and deterministic results.</p>
+<p>Supply ordered lists or tuples for vector labels and components. The calculator retains the price order and aligns every other vector by asset identifier. Matching timestamps and consistent corporate-action adjustments must be verified upstream. The lab accepts one nonempty dictionary of scenarios. Reject duplicate scenario names before constructing it, since repeated keys overwrite earlier values.</p>
+<p>Run from the chapter’s code directory</p>
+<pre class="bash"><code>python section_11_09.py
+python check_section_11_09.py</code></pre>
+<p>The JSON report includes <code>runtime_certified: false</code> and <code>independent_review_completed: false</code> until evidence supports changing those fields.</p>
+<p>To test the cash calculation, run this example in the same directory. The 25,000 USD balance is a separate hypothetical input.</p>
+<pre class="python"><code>from section_11_09 import Vector, calculate
+
+prices = Vector((&quot;A&quot;,), (100,), &quot;USD/share&quot;)
+holdings = Vector((&quot;A&quot;,), (600,), &quot;shares&quot;)
+scenarios = {&quot;up&quot;: Vector((&quot;A&quot;,), (0.02,), &quot;simple_return&quot;)}
+result = calculate(prices, holdings, 100000, scenarios, cash_usd=25000)
+assert result[&quot;unexplained_nav_difference_USD&quot;] == 15000
+assert result[&quot;scenarios&quot;][&quot;up&quot;][&quot;pnl_USD&quot;] == 1200
+assert result[&quot;exposures&quot;][&quot;gross&quot;] == 0.6</code></pre>
+<h2 id="7-failure-scenarios-and-recovery">7. Failure scenarios and recovery</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Failure</th>
+<th scope="col">Detection</th>
+<th scope="col">Safe response</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Shuffled holdings</td>
+<td>Same label set, different order</td>
+<td>Realign by label</td>
+</tr>
+<tr class="even">
+<td>Missing instrument</td>
+<td>Asset-label mismatch</td>
+<td>Reject calculation</td>
+</tr>
+<tr class="odd">
+<td>Duplicate asset</td>
+<td>Duplicate-label validation</td>
+<td>Reject calculation</td>
+</tr>
+<tr class="even">
+<td>Mixed currencies</td>
+<td>Unit contract mismatch</td>
+<td>Reject; convert upstream with documented FX</td>
+</tr>
+<tr class="odd">
+<td>Zero or negative NAV</td>
+<td>NAV validation</td>
+<td>Reject</td>
+</tr>
+<tr class="even">
+<td>NaN or infinity</td>
+<td>Finite-number validation</td>
+<td>Reject</td>
+</tr>
+<tr class="odd">
+<td>Gross limit exceeded</td>
+<td>Policy breach report</td>
+<td>Flag; do not silently rebalance</td>
+</tr>
+<tr class="even">
+<td>NAV reconciliation gap exceeded</td>
+<td>Reconciliation policy</td>
+<td>Flag; investigate accounting components</td>
+</tr>
+<tr class="odd">
+<td>Scenario missing an asset</td>
+<td>Label mismatch</td>
+<td>Reject the calculation and correct the feed</td>
+</tr>
+<tr class="even">
+<td>Unmatched timestamps</td>
+<td>Input governance check</td>
+<td>Stop; request consistent snapshots</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-exercises-with-worked-answers">8. Exercises with worked answers</h2>
+<p><strong>1.</strong> Calculate ALPHA value for 500 shares at 100 USD/share. <em>Answer:</em> 50000 USD.</p>
+<p><strong>2.</strong> Calculate BETA value for -200 shares at 50 USD/share. <em>Answer:</em> -10000 USD.</p>
+<p><strong>3.</strong> Calculate GAMMA value for 800 shares at 25 USD/share. <em>Answer:</em> 20000 USD.</p>
+<p><strong>4.</strong> Find signed risky-position value. <em>Answer:</em> 60000 USD.</p>
+<p><strong>5.</strong> Find NAV-relative weights. <em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.5</mn><mo>,</mo><mi>−</mi><mn>0.1</mn><mo>,</mo><mn>0.2</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.5,-0.1,0.2)</annotation></semantics></math></span>.</p>
+<p><strong>6.</strong> Find long exposure. <em>Answer:</em> 0.7.</p>
+<p><strong>7.</strong> Find short exposure magnitude. <em>Answer:</em> 0.1.</p>
+<p><strong>8.</strong> Find net exposure. <em>Answer:</em> 0.6.</p>
+<p><strong>9.</strong> Find gross exposure. <em>Answer:</em> 0.8.</p>
+<p><strong>10.</strong> Find NAV reconciliation difference. <em>Answer:</em> 40000 USD.</p>
+<p><strong>11.</strong> Calculate scenario A P&amp;L. <em>Answer:</em> +1900 USD.</p>
+<p><strong>12.</strong> Calculate scenario A NAV-normalized return contribution. <em>Answer:</em> +1.9%.</p>
+<p><strong>13.</strong> Calculate scenario B P&amp;L. <em>Answer:</em> -1900 USD.</p>
+<p><strong>14.</strong> Does the risky portfolio satisfy a 0.6 single-name absolute cap? <em>Answer:</em> Yes; its largest absolute weight is 0.5.</p>
+<p><strong>15.</strong> Why should the reconciliation difference not automatically be called cash? <em>Answer:</em> It may include liabilities, other assets, accruals, or data errors.</p>
+<p><strong>16.</strong> Does passing this policy gate establish production readiness? <em>Answer:</em> No; it is only a defined feasibility check.</p>
+<h2 id="9-acceptance-criteria">9. Acceptance criteria</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Documented data contracts and financial assumptions</span></li>
+<li><span><strong>Checked</strong> · Deterministic label-safe valuation and exposure calculation</span></li>
+<li><span><strong>Checked</strong> · Reconciliation against supplied NAV</span></li>
+<li><span><strong>Checked</strong> · Scenario P&amp;L and NAV-relative contributions</span></li>
+<li><span><strong>Checked</strong> · Constraint breaches with explanatory labels</span></li>
+<li><span><strong>Checked</strong> · Python implementation and independent reference-check source</span></li>
+<li><span><strong>Checked</strong> · Sixteen worked exercises</span></li>
+<li><span><strong>Checked</strong> · Scoped runtime execution and retained evidence (<a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch11-capstone-arithmetic-2026-11-28/README.md">V302</a>), with current <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/publication-review/runtime-ch11.json">chapter results</a></span></li>
+<li><span><strong>Unchecked</strong> · Independent financial/model-risk review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next:</strong> <a href="11.10-exercises-and-applied-problems.html">11.10 — Exercises and Applied Problems</a>.</p>
+<h2 id="references">References</h2>
+<p><a href="https://docs.python.org/3/library/math.html">Python math documentation</a> · <a href="https://www.investor.gov/introduction-investing/investing-basics/glossary/net-asset-value">Investor.gov, Net Asset Value</a> · <a href="https://docs.python.org/3/library/fractions.html">Python rational arithmetic</a>.</p>
+<h2 id="policy-decision-audit">Policy decision audit</h2>
+<p>The <code>policy</code> report retains configured <code>limits</code> and <code>comparison_tolerances</code> alongside feasibility and breach names. Exposure caps use a dimensionless allowance of <code>1e-10</code>; the unexplained NAV gap uses <code>1e-8</code> USD. A breach occurs only when the exact represented-input quantity exceeds the exact configured cap plus allowance; a displayed rounded value may equal a threshold despite an exact breach. Position values, weights, NAV gap and scenario P&amp;L are accumulated using rational represented-float inputs before final reporting. Required nonzero outputs rounded to zero or nonfinite outputs raise ValueError. These illustrative allowances are unchanged and are not an approved business-materiality policy.</p>
+<p>The checker isolates gross-cap, absolute-name-cap and NAV-gap failures and tests exact thresholds and adjacent representable inputs. It also rejects negative/nonfinite/boolean Policy fields and invalid scenario mappings. Retaining policy settings does not supply external policy approval, timestamps or NAV provenance, and the unexplained NAV gap is still not classified as verified cash.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 11</a><a href="11.08-shape-broadcasting-and-alignment-checks.html" rel="prev">← 11.8</a><a href="11.10-exercises-and-applied-problems.html" rel="next">11.10 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

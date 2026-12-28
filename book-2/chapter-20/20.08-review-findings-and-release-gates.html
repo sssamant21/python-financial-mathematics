@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>20.8 — Review Findings and Release Gates · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 20</a><a href="20.07-reproducibility-and-evidence.html" rel="prev">← 20.7</a><a href="20.09-chapter-project-mathematical-model-validation-dossier.html" rel="next">20.9 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#learning-objectives">Learning objectives</a><a href="#1-from-test-results-to-decisions">1. From test results to decisions</a><a href="#2-anatomy-of-a-finding">2. Anatomy of a finding</a><a href="#3-finding-lifecycle">3. Finding lifecycle</a><a href="#4-example-discounting-defect">4. Example: discounting defect</a><a href="#5-a-release-gate">5. A release gate</a><a href="#6-automated-gates-and-human-judgment">6. Automated gates and human judgment</a><a href="#7-twenty-worked-exercises">7. Twenty worked exercises</a><a href="#8-twelve-step-hands-on-lab">8. Twelve-step hands-on lab</a><a href="#9-applied-problems">9. Applied problems</a><a href="#completion-checklist">Completion checklist</a><a href="#source-context">Source context</a><a href="#references">References</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 20   /   Section 20.8</div><h1 id="208--review-findings-and-release-gates">20.8 — Review Findings and Release Gates</h1>
+<p><strong>Draft.</strong> <a href="validation/section-20.08.json">Linux checks recorded</a>. Windows testing, independent review and approval remain pending.</p>
+<p><a href="index.html">Chapter 20</a> · <a href="20.07-reproducibility-and-evidence.html">Previous: Reproducibility and Evidence</a></p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Record a review finding with evidence and an owner; distinguish severity, status, remediation and acceptance; design explicit release gates; and explain why a passing automated check does not replace independent mathematical and business review.</p>
+<h2 id="1-from-test-results-to-decisions">1. From test results to decisions</h2>
+<p>A test result is an observation, not a release decision. A review finding explains a discrepancy or limitation, the affected scope, its potential impact, and the evidence supporting it. A release gate defines what evidence and decisions are required before a particular use is authorized.</p>
+<p>For a financial model, a calculation that produces a number is not necessarily correct, appropriate, reliable, or approved for production. The gate should address the intended use, input domain, assumptions and consequences of failure.</p>
+<h2 id="2-anatomy-of-a-finding">2. Anatomy of a finding</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Field</th>
+<th scope="col">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ID and title</td>
+<td>Identify and summarize the issue</td>
+</tr>
+<tr class="even">
+<td>Evidence and source version</td>
+<td>Make the observation traceable</td>
+</tr>
+<tr class="odd">
+<td>Expected and actual behavior</td>
+<td>Explain the discrepancy</td>
+</tr>
+<tr class="even">
+<td>Impact and affected scope</td>
+<td>State who or what could be affected</td>
+</tr>
+<tr class="odd">
+<td>Severity and rationale</td>
+<td>Support prioritization using an agreed scheme</td>
+</tr>
+<tr class="even">
+<td>Owner and due date</td>
+<td>Assign remediation responsibility</td>
+</tr>
+<tr class="odd">
+<td>Status and resolution</td>
+<td>Track open, remediated, verified or accepted risk</td>
+</tr>
+<tr class="even">
+<td>Reviewer and decision</td>
+<td>Record independent verification and authority</td>
+</tr>
+</tbody>
+</table></div>
+<p>A severity scale is a local policy, not a universal mathematical fact. Define criteria before applying it. For example, an incorrect price within the supported domain may have high impact; a documentation typo may be low impact. Assess materiality and likelihood in the actual context.</p>
+<h2 id="3-finding-lifecycle">3. Finding lifecycle</h2>
+<p>Identify and triage the finding, assign an owner, remediate the issue and obtain independent verification before closing it. If remediation is deferred, an authorized owner may accept a documented risk for a defined scope and expiration under the organization's policy. Acceptance is not a fix, and an exception must not be silently treated as a passing test.</p>
+<p>When code changes, rerun relevant tests and re-evaluate the affected evidence. Link the finding to the new commit and verification result. A change in scope, model assumptions, or input source can invalidate prior approval.</p>
+<h2 id="4-example-discounting-defect">4. Example: discounting defect</h2>
+<p>Let <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span> be a signed payment, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">r&gt;-1</annotation></semantics></math></span> an effective rate per period and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> a nonnegative integer number of periods. Suppose a function calculates <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mi>F</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">PV=F(1+r)^n</annotation></semantics></math></span> where its specification requires <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mi>F</mi><mi>/</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">PV=F/(1+r)^n</annotation></semantics></math></span>. For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>100</mn><mo>,</mo><mi>r</mi><mo>=</mo><mn>0.25</mn><mo>,</mo><mi>n</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">F=100,r=0.25,n=1</annotation></semantics></math></span>, the independent expected value is 80, while the defective result is 125. Record the exact source version, inputs, observed result, financial convention, test output and scope. Assign a knowledgeable owner, correct the formula, and have an independent reviewer verify the fix and its related tests.</p>
+<p>A passing scaling property alone would miss this defect because both formulas are linear in <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span>. A known-value benchmark complements the property test.</p>
+<h2 id="5-a-release-gate">5. A release gate</h2>
+<p>An illustrative gate for a model release may require:</p>
+<ol type="1">
+<li>A versioned specification, intended use, units and domain.</li>
+<li>Independent analytic benchmarks, boundary tests and justified numerical tolerances.</li>
+<li>Reproducible execution evidence tied to the exact source and inputs.</li>
+<li>Independent mathematical and code review, with documented scope.</li>
+<li>Resolution or authorized, time-limited acceptance of findings according to policy.</li>
+<li>Business-owner assessment of intended use and material assumptions.</li>
+<li>Deployment, monitoring and rollback plans where production use is proposed.</li>
+<li>A recorded decision by the person or body authorized to approve that use.</li>
+</ol>
+<p>Each condition needs a named evidence source and decision owner. Missing evidence means the gate is not demonstrated; it is not equivalent to a failed calculation. Treat “pending,” “failed,” and “approved” as different states.</p>
+<h2 id="6-automated-gates-and-human-judgment">6. Automated gates and human judgment</h2>
+<p>Automation can verify that required fields are present or that a check has a passing status. It cannot establish that an independent reviewer is qualified, evidence is authentic, a tolerance is economically acceptable, or the model fits its use. Claims must be verified against authoritative records. The companion code illustrates a conservative evidence-completeness check, not an approval engine.</p>
+<p>A Boolean gate is useful for a narrow checklist, but retain explanatory reasons. Do not infer approval from a successful program exit.</p>
+<h3 id="reading-the-checklist-output">Reading the checklist output</h3>
+<p>The lab checks four records called specification, tests, mathematical_review and business_review. Each needs a status of “complete” and a nonblank reference. A missing record, a malformed entry, a pending review and a failed review produce distinct reasons. The tests record also needs an explicit outcome of “passed”, “failed” or “not run”. If you have an older record with only a completion flag, recover the outcome from its evidence before using it here.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Tests record, with the other three records complete</th>
+<th scope="col">checklist_complete</th>
+<th scope="col">tests_reported_passed</th>
+<th scope="col">release_approved</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Missing</td>
+<td>False</td>
+<td>False</td>
+<td>False</td>
+</tr>
+<tr class="even">
+<td>Pending, not run</td>
+<td>False</td>
+<td>False</td>
+<td>False</td>
+</tr>
+<tr class="odd">
+<td>Complete, not run</td>
+<td>False</td>
+<td>False</td>
+<td>False</td>
+</tr>
+<tr class="even">
+<td>Complete, failed, with reference</td>
+<td>True</td>
+<td>False</td>
+<td>False</td>
+</tr>
+<tr class="odd">
+<td>Complete, passed, with reference</td>
+<td>True</td>
+<td>True</td>
+<td>False</td>
+</tr>
+</tbody>
+</table></div>
+<p>A complete record can document a failure. Conversely, a reported test pass can coexist with a missing review. Inspect both fields and the reasons. For Section 20.7's worker, inspect the benchmark comparison and source observations before recording a test outcome. Exit code zero alone cannot supply that outcome.</p>
+<p>The program checks only these named fields. It does not open references, resolve findings, check exception expiry, verify a release version or evaluate the other conditions in part 5. Record the authorized decision separately. No input can set the returned release approval to true.</p>
+<h2 id="7-twenty-worked-exercises">7. Twenty worked exercises</h2>
+<ol type="1">
+<li>A test failure is an observation that may lead to a finding.</li>
+<li>A finding needs evidence and an affected scope.</li>
+<li>Severity requires a stated local classification rule.</li>
+<li>A named owner is responsible for remediation, not necessarily independent verification.</li>
+<li>An unresolved defect should not be labeled fixed.</li>
+<li>A documented exception is risk acceptance, not remediation.</li>
+<li>An exception should have an authorized owner, scope and expiration.</li>
+<li>A changed formula can require the relevant tests to be rerun.</li>
+<li>A commit identifier links evidence to a source version.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.25</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>80</mn></mrow><annotation encoding="application/x-tex">100/(1.25)=80</annotation></semantics></math></span> for a one-period effective rate of 25%.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.25</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>125</mn></mrow><annotation encoding="application/x-tex">100(1.25)=125</annotation></semantics></math></span> is accumulation, not that discounted value.</li>
+<li>A linearity test alone can miss the defect in exercise 11.</li>
+<li>Missing evidence is different from evidence of a failed test.</li>
+<li>A passing test does not establish mathematical review.</li>
+<li>Mathematical review does not automatically authorize production use.</li>
+<li>A gate needs an intended use.</li>
+<li>A production gate may require rollback and monitoring plans.</li>
+<li>A reviewer should record scope and unresolved findings.</li>
+<li>An approval should identify its authority and version.</li>
+<li>A change in inputs or use can require reassessment.</li>
+</ol>
+<h2 id="8-twelve-step-hands-on-lab">8. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Specify a model's intended use and domain.</li>
+<li>Identify a known-value test and its expected result.</li>
+<li>Record a synthetic discrepancy and its evidence.</li>
+<li>Classify severity with a written rationale.</li>
+<li>Assign an owner and due date.</li>
+<li>Define a remediation and link its source version.</li>
+<li>Record independent verification when available. Otherwise mark it pending and keep the finding open.</li>
+<li>List required gate evidence.</li>
+<li>Distinguish missing, failed and passed checks.</li>
+<li>Record any exception, its scope and expiry under policy.</li>
+<li>Evaluate the illustrative checklist without granting approval.</li>
+<li>Document the authorized release decision separately when made.</li>
+</ol>
+<p>Companion files: <a href="code/section_20_08.py">Gate checklist lab</a> · <a href="code/check_section_20_08.py">Independent reference checks</a>.</p>
+<p>From chapter-20/code:</p>
+<pre><code>python section_20_08.py
+python check_section_20_08.py</code></pre>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/publication-review/runtime-ch20.json">Linux run record</a> shows the missing, failed and passed examples. The checker crosses six states per record (missing, malformed, pending, failed, blank reference and complete) with three test outcomes. This gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>6</mn><mn>4</mn></msup><mo>×</mo><mn>3</mn><mo>=</mo><mn>3888</mn></mrow><annotation encoding="application/x-tex">6^4\times3=3888</annotation></semantics></math></span> combinations, including cases where the tests record is absent and the outcome has no effect. The grid covers this finite design only.</p>
+<h2 id="9-applied-problems">9. Applied problems</h2>
+<ol type="1">
+<li>Write a finding for the discounting defect and identify its financial impact.</li>
+<li>Define an evidence-backed gate for a draft model used only for teaching.</li>
+<li>Explain how an authorized exception differs from a corrected defect.</li>
+<li>Propose a retest plan after a change to the discount convention.</li>
+<li>Identify what automation cannot verify in a reviewer's approval.</li>
+</ol>
+<h3 id="worked-responses">Worked responses</h3>
+<p><strong>1. Synthetic finding D-01 — Accumulation used for discounting</strong></p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Field</th>
+<th scope="col">Teaching example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Scope and evidence</td>
+<td>Synthetic version v1, one payment of 100 due in one period at 25% effective. See the exact-arithmetic test in the companion checker.</td>
+</tr>
+<tr class="even">
+<td>Expected and observed</td>
+<td>Discounting gives 80. Accumulation gives 125. The overstatement is 45, or <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>45</mn><mi>/</mi><mn>80</mn><mo>=</mo><mn>56.25</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">45/80=56.25\%</annotation></semantics></math></span> of the correct PV.</td>
+</tr>
+<tr class="odd">
+<td>Severity</td>
+<td>High under an illustrative rule that a wrong formula in the supported domain blocks classroom distribution. At zero rate or zero horizon the defect is hidden.</td>
+</tr>
+<tr class="even">
+<td>Owner and due date</td>
+<td>In this fictional scenario, the exercise maintainer Mira owns the fix, due 15 January 2027.</td>
+</tr>
+<tr class="odd">
+<td>Proposed remediation</td>
+<td>In synthetic v2, divide by the gross accumulation factor. Attach the actual revision and retest results when available.</td>
+</tr>
+<tr class="even">
+<td>Decision</td>
+<td>Open. Independent verification pending. No exception or approval recorded.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>2. Teaching gate.</strong> Limit the draft to synthetic examples. Require a versioned lesson, worked answers, passing benchmarks and boundary tests, reproducible commands, independent mathematics and editorial review, and a recorded decision by the course owner. The business review here addresses suitability for the class. Production use falls outside this decision.</p>
+<p><strong>3. Exception.</strong> An authorized exception names the residual risk, affected revision, permitted use, controls, owner and expiry. Reassess it when scope changes or the exception expires. Keep the original failure visible. A corrected defect instead needs evidence that the cause was removed and the fix independently verified.</p>
+<p><strong>4. Retest.</strong> When changing from effective to continuous rates, set <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">q=\log(1+r)</annotation></semantics></math></span> per period. Check <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><msup><mi>e</mi><mrow><mi>−</mi><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.25</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msup><mo>=</mo><mn>80</mn></mrow><annotation encoding="application/x-tex">100e^{-\log(1.25)}=80</annotation></semantics></math></span> within a justified rounding tolerance. Include negative rates, zero rates, zero horizons, signed flows, the effective-rate boundary and affected portfolio totals. Rerun downstream examples with the new convention and retain both revisions.</p>
+<p><strong>5. Reviewer authority.</strong> A reference string cannot establish who reviewed the exact revision, whether they were independent or whether their authority covered the proposed use. Check the underlying decision record against the release scope and current delegation of authority.</p>
+<h2 id="completion-checklist">Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Finding lifecycle, remediation, evidence and release gates</span></li>
+<li><span><strong>Checked</strong> · Twenty worked exercises, twelve-step lab, and companion source</span></li>
+<li><span><strong>Checked</strong> · Linux lab, unit tests and checklist combinations</span></li>
+<li><span><strong>Unchecked</strong> · Windows testing</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical/editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next</strong> — <a href="20.09-chapter-project-mathematical-model-validation-dossier.html">20.9 — Chapter Project — Mathematical Model Validation Dossier</a>.</p>
+<h2 id="source-context">Source context</h2>
+<p>The NIST project supplies background on input-space coverage. Federal Reserve SR 26-2 provides context for risk-based model oversight in banking. Neither source prescribes this classroom checklist. The gate is a teaching checklist whose evidence and decision authority must be defined for its intended use.</p>
+<h2 id="references">References</h2>
+<p><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a> · <a href="https://www.federalreserve.gov/supervisionreg/srletters/sr2602.htm">Federal Reserve SR 26-2 — Revised Guidance on Model Risk Management (2026)</a> · <a href="https://csrc.nist.gov/projects/automated-combinatorial-testing-for-software">NIST Combinatorial Methods for Trust and Assurance — software-testing background</a>.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 20</a><a href="20.07-reproducibility-and-evidence.html" rel="prev">← 20.7</a><a href="20.09-chapter-project-mathematical-model-validation-dossier.html" rel="next">20.9 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

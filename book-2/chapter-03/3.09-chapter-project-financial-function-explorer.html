@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>3.9 — Chapter Project: Financial Function Explorer · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 03</a><a href="3.08-function-specifications-and-validation.html" rel="prev">← 3.8</a><a href="3.10-exercises-and-applied-problems.html" rel="next">3.10 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#391-project-overview">3.9.1 Project overview</a><a href="#392-model-and-contracts">3.9.2 Model and contracts</a><a href="#393-milestone-a--baseline-model">3.9.3 Milestone A — Baseline model</a><a href="#394-milestone-b--capacity-expansion-threshold">3.9.4 Milestone B — Capacity expansion threshold</a><a href="#395-milestone-c--generate-and-inspect-graph-ready-coordinates">3.9.5 Milestone C — Generate and inspect graph-ready coordinates</a><a href="#396-milestone-d--run-the-python-lab">3.9.6 Milestone D — Run the Python lab</a><a href="#397-acceptance-criteria">3.9.7 Acceptance criteria</a><a href="#398-independent-exercises">3.9.8 Independent exercises</a><a href="#399-extension-challenges">3.9.9 Extension challenges</a><a href="#3910-completion-checklist">3.9.10 Completion checklist</a><a href="#references">References</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 03   /   Section 3.9</div><h1 id="39--chapter-project-financial-function-explorer">3.9 — Chapter Project: Financial Function Explorer</h1>
+<p><strong>Status:</strong> Draft — Linux reference checks passed. Canonical editorial review pending.</p>
+<p><a href="index.html">Chapter index</a> · <a href="3.08-function-specifications-and-validation.html">Previous: Function Specifications and Validation</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<h2 id="391-project-overview">3.9.1 Project overview</h2>
+<p>Build a <strong>Financial Function Explorer</strong> that converts a documented financial model into exact graph coordinates, evaluates break-even quantities, classifies monotonicity and discrete curvature, and identifies feasible profit extrema. The project integrates domain and range (3.1), graph interpretation (3.2), function composition (3.3), inverse reasoning (3.4), piecewise thresholds (3.5), monotonicity and bounds (3.6), convexity and concavity (3.7), and explicit specifications (3.8).</p>
+<p><strong>Business scenario:</strong> A hypothetical business sells whole items. It has a fixed unit selling price, a fixed variable cost per item, and a fixed operating cost. If quantity exceeds a specified threshold, an additional fixed expansion cost applies. All currency values and model parameters are synthetic.</p>
+<h2 id="392-model-and-contracts">3.9.2 Model and contracts</h2>
+<p>Let <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>Q</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">q\in\{0,1,\ldots,Q\}</annotation></semantics></math></span>, where <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math></span> is a nonnegative integer capacity. Let <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>,</mo><mi>v</mi><mo>,</mo><mi>F</mi><mo>,</mo><mi>E</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p,v,F,E\ge0</annotation></semantics></math></span> be price, variable cost, base fixed cost, and optional expansion cost. Let <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>∈</mo><msub><mi>ℤ</mi><mrow><mo>≥</mo><mn>0</mn></mrow></msub></mrow><annotation encoding="application/x-tex">T\in\mathbb Z_{\ge0}</annotation></semantics></math></span> be the expansion threshold, when enabled.</p>
+<p>Revenue:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>p</mi><mi>q</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">R(q)=pq.</annotation></semantics></math></span></p>
+<p>Cost:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>F</mi><mo>+</mo><mi>v</mi><mi>q</mi><mo>+</mo><mi>E</mi><msub><mn>𝟏</mn><mrow><mo stretchy="false" form="prefix">{</mo><mi>q</mi><mo>&gt;</mo><mi>T</mi><mo stretchy="false" form="postfix">}</mo></mrow></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">C(q)=F+vq+E\mathbf 1_{\{q&gt;T\}},</annotation></semantics></math></span></p>
+<p>where the indicator is 1 if the condition holds and 0 otherwise. Without expansion, set <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">E=0</annotation></semantics></math></span>.</p>
+<p>To express profit as a composition, first map a quantity to the pair <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">H(q)=(R(q),C(q))</annotation></semantics></math></span>. Then apply <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>r</mi><mo>−</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">S(r,c)=r-c</annotation></semantics></math></span> to that pair. This gives</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo>∘</mo><mi>H</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\Pi(q)=(S\circ H)(q)=R(q)-C(q).</annotation></semantics></math></span></p>
+<p>The explorer reports <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo>,</mo><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(q,R(q),C(q),\Pi(q))</annotation></semantics></math></span> for each feasible quantity. Currency outputs use exact rational values, not floats. The threshold convention is explicit: extra cost begins at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mi>T</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">q=T+1</annotation></semantics></math></span>, <strong>not</strong> at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">q=T</annotation></semantics></math></span>.</p>
+<p><strong>Inputs:</strong> Nonnegative exact rational price and costs; nonnegative whole-unit capacity and optional threshold. <strong>Outputs:</strong> Exact coordinates, extrema and their quantities, exact zero-profit quantities, nonnegative-profit quantities, first differences, monotonicity classifications, and finite-grid curvature classifications.</p>
+<p><strong>Input rules.</strong> Use integers, rational strings or <code>Fraction</code> objects. Unsupported types raise <code>TypeError</code>. Invalid numeric values raise <code>ValueError</code>. A positive <code>expansion_cost</code> requires <code>expansion_after</code>. Setting <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T=0</annotation></semantics></math></span> charges expansion from the first item. If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>≥</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">T\ge Q</annotation></semantics></math></span>, no feasible quantity triggers the charge. The charge applies once per modeled operating period whenever production exceeds <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></span>.</p>
+<p><strong>Small capacities.</strong> A single observation satisfies both weak monotonicity tests because it has no neighboring pairs. With fewer than three observations the explorer returns <code>None</code> for each curvature flag. This means there is no second difference to evaluate under the <a href="3.07-convexity-and-concavity-intuition.html">Section 3.7</a> convention.</p>
+<p><strong>Limitations:</strong> The model does not incorporate demand elasticity, taxes, refunds, variable unit prices, inflation, financing, uncertainty, or rounding rules. The explorer stores all <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">Q+1</annotation></semantics></math></span> rows. Use modest capacities because time and storage grow with the number of rows. This is an educational model, not a forecast.</p>
+<h2 id="393-milestone-a--baseline-model">3.9.3 Milestone A — Baseline model</h2>
+<p>Choose <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">p=25</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">v=15</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">F=40</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">Q=8</annotation></semantics></math></span>, with no expansion cost. Then</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>10</mn><mi>q</mi><mo>−</mo><mn>40</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\Pi(q)=10q-40.</annotation></semantics></math></span></p>
+<p>The exact graph coordinates include:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col" style="text-align: right;">Quantity</th>
+<th scope="col" style="text-align: right;">Revenue</th>
+<th scope="col" style="text-align: right;">Cost</th>
+<th scope="col" style="text-align: right;">Profit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">-40</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">160</td>
+<td style="text-align: right;">40</td>
+</tr>
+</tbody>
+</table></div>
+<p>The unique feasible break-even quantity is 4. The minimum profit is -40 at zero quantity, and the maximum is 40 at eight items. Profit increases by exactly 10 currency units per additional item. Since its first differences are constant, the sequence is both discretely convex and discretely concave.</p>
+<p><strong>Independent algebraic check:</strong> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>Π</mi><mo>+</mo><mn>40</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">q=(\Pi+40)/10</annotation></semantics></math></span>; target profit zero implies <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">q=4</annotation></semantics></math></span>, consistent with the explorer's reported zero-profit quantity.</p>
+<h2 id="394-milestone-b--capacity-expansion-threshold">3.9.4 Milestone B — Capacity expansion threshold</h2>
+<p>Add <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">T=5</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">E=30</annotation></semantics></math></span>. Now</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>40</mn><mo>+</mo><mn>15</mn><mi>q</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mn>0</mn><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>q</mi><mo>≤</mo><mn>5</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>30</mn><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>q</mi><mo>&gt;</mo><mn>5</mn><mi>.</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">C(q)=40+15q+\begin{cases}0,&amp;q\le5,\\30,&amp;q&gt;5.\end{cases}</annotation></semantics></math></span></p>
+<p>Consequently,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>10</mn><mi>q</mi><mo>−</mo><mn>40</mn><mo>−</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mn>0</mn><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>q</mi><mo>≤</mo><mn>5</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>30</mn><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>q</mi><mo>&gt;</mo><mn>5</mn><mi>.</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">\Pi(q)=10q-40-\begin{cases}0,&amp;q\le5,\\30,&amp;q&gt;5.\end{cases}</annotation></semantics></math></span></p>
+<p>At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">q=5</annotation></semantics></math></span>, profit is 10. At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">q=6</annotation></semantics></math></span>, profit is -10. The one-item profit difference is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>20</mn></mrow><annotation encoding="application/x-tex">-20</annotation></semantics></math></span>, not the usual <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">+10</annotation></semantics></math></span>: an extra contribution of 10 triggers 30 in expansion cost.</p>
+<p>At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">q=7</annotation></semantics></math></span>, profit returns to zero. Thus the model has <strong>two feasible break-even quantities</strong>, 4 and 7. This shows why applying a single linear inverse formula across a piecewise function is incorrect.</p>
+<p>Solve each branch separately. The first branch gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mi>q</mi><mo>−</mo><mn>40</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">10q-40=0</annotation></semantics></math></span>, so <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">q=4</annotation></semantics></math></span> satisfies <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>≤</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">q\le5</annotation></semantics></math></span>. The second gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mi>q</mi><mo>−</mo><mn>70</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">10q-70=0</annotation></semantics></math></span>, so <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">q=7</annotation></semantics></math></span> satisfies <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>&lt;</mo><mi>q</mi><mo>≤</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">5&lt;q\le8</annotation></semantics></math></span>. Check both the branch condition and capacity before accepting either root.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col" style="text-align: right;">Items</th>
+<th scope="col" style="text-align: right;">Revenue</th>
+<th scope="col" style="text-align: right;">Total cost</th>
+<th scope="col" style="text-align: right;">Profit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">125</td>
+<td style="text-align: right;">115</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">160</td>
+<td style="text-align: right;">-10</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">175</td>
+<td style="text-align: right;">175</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">190</td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table></div>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">Q=8</annotation></semantics></math></span>, the maximum profit is 10 at both <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">q=5</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">q=8</annotation></semantics></math></span>. The nonnegative-profit quantities are <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>7</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{4,5,7,8\}</annotation></semantics></math></span>. Selling at least four items does not guarantee a nonnegative profit because six items incur a loss.</p>
+<p>The first differences around expansion are <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>,</mo><mi>−</mi><mn>20</mn><mo>,</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">10,-20,10</annotation></semantics></math></span>. The second differences include both <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>30</mn></mrow><annotation encoding="application/x-tex">-30</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>30</mn><annotation encoding="application/x-tex">30</annotation></semantics></math></span>, so the sequence is neither discretely convex nor discretely concave. The change in sign of the first differences also rules out monotonicity in either direction.</p>
+<h2 id="395-milestone-c--generate-and-inspect-graph-ready-coordinates">3.9.5 Milestone C — Generate and inspect graph-ready coordinates</h2>
+<p>Use <a href="code/section_3_09.py">section_3_09.py</a> to generate complete exact coordinate tables. Each row supplies a revenue point, a cost point and a profit point at the same quantity. Plot quantity on the horizontal axis and revenue, cost, or profit on the vertical axis, with explicit units.</p>
+<p>Because quantity is whole-valued, use discrete markers. Connecting the points visually is optional and must be labeled as interpolation rather than a claim that fractional quantities are feasible.</p>
+<p>For each row, check the invariant</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">R(q)-C(q)=\Pi(q).</annotation></semantics></math></span></p>
+<p>For each neighboring pair, verify</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\Delta\Pi(q)=\Pi(q+1)-\Pi(q).</annotation></semantics></math></span></p>
+<p>An independent check uses the model parameters. When expansion is enabled and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>q</mi><mo>&lt;</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">0\le q&lt;Q</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>p</mi><mo>−</mo><mi>v</mi><mo>−</mo><mi>E</mi><msub><mn>𝟏</mn><mrow><mo stretchy="false" form="prefix">{</mo><mi>q</mi><mo>=</mo><mi>T</mi><mo stretchy="false" form="postfix">}</mo></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\Delta\Pi(q)=p-v-E\mathbf 1_{\{q=T\}}.</annotation></semantics></math></span></p>
+<p>The difference at index <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></span> measures the move from <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></span> to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">T+1</annotation></semantics></math></span>. Every other increment equals the unit contribution margin.</p>
+<h2 id="396-milestone-d--run-the-python-lab">3.9.6 Milestone D — Run the Python lab</h2>
+<p>From the <code>chapter-03/code</code> directory:</p>
+<pre class="bash"><code>python section_3_09.py
+python check_section_3_09.py</code></pre>
+<p>No third-party packages are required. The reference script prints the baseline and expansion-case coordinate tables and their summary statistics. The check script exercises normal cases, threshold boundaries, exact invariants, capacity zero, constant and decreasing profit, and invalid input types.</p>
+<p>Keep the Section 3.6, 3.7 and 3.8 modules beside the <a href="code/check_section_3_09.py">project checks</a>. The checker compares its results with those earlier functions. The explorer itself runs independently. From the same directory, try this example with assertions enabled.</p>
+<pre class="python"><code>from section_3_09 import explore
+
+report = explore(price=25, unit_cost=15, fixed_cost=40, capacity=8,
+                 expansion_after=5, expansion_cost=30)
+assert report[&quot;break_even&quot;] == (4, 7)
+assert report[&quot;nonnegative_profit&quot;] == (4, 5, 7, 8)
+assert report[&quot;maximum_profit&quot;] == 10 and report[&quot;argmax&quot;] == (5, 8)
+assert report[&quot;increments&quot;][5] == -20</code></pre>
+<p>The <a href="validation/section-3.09.json">Linux execution record</a> includes both tables, their summaries and the checker result.</p>
+<h2 id="397-acceptance-criteria">3.9.7 Acceptance criteria</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Gate</th>
+<th scope="col">Requirement</th>
+<th scope="col">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Input validation</td>
+<td>Reject negative financial parameters and fractional capacities</td>
+<td>Passed on Linux</td>
+</tr>
+<tr class="even">
+<td>Exact arithmetic</td>
+<td>No implicit float conversion</td>
+<td>Passed on Linux</td>
+</tr>
+<tr class="odd">
+<td>Baseline coordinates</td>
+<td>Match <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>25</mn><mi>q</mi></mrow><annotation encoding="application/x-tex">R=25q</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>40</mn><mo>+</mo><mn>15</mn><mi>q</mi></mrow><annotation encoding="application/x-tex">C=40+15q</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mo>=</mo><mn>10</mn><mi>q</mi><mo>−</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">\Pi=10q-40</annotation></semantics></math></span></td>
+<td>Passed on Linux</td>
+</tr>
+<tr class="even">
+<td>Break-even</td>
+<td>Baseline quantity 4; expanded quantities 4 and 7</td>
+<td>Passed on Linux</td>
+</tr>
+<tr class="odd">
+<td>Boundary behavior</td>
+<td>Expansion cost begins only above 5</td>
+<td>Passed on Linux</td>
+</tr>
+<tr class="even">
+<td>Extrema</td>
+<td>Include every maximizing quantity, including ties</td>
+<td>Passed on Linux</td>
+</tr>
+<tr class="odd">
+<td>Invariants</td>
+<td>Verify profit identity and first differences</td>
+<td>Passed on Linux</td>
+</tr>
+<tr class="even">
+<td>Documentation</td>
+<td>State units, domains, and limitations</td>
+<td>Draft complete</td>
+</tr>
+<tr class="odd">
+<td>Runtime</td>
+<td>Execute tests and record reproducible evidence</td>
+<td>Passed on Linux</td>
+</tr>
+<tr class="even">
+<td>Editorial</td>
+<td>Review model, math, code, and exercises</td>
+<td>Section review complete, independent review pending</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="398-independent-exercises">3.9.8 Independent exercises</h2>
+<p><strong>1.</strong> Recompute the baseline break-even quantity if fixed cost increases to 50 and all other baseline parameters remain unchanged.</p>
+<p><strong>2.</strong> With the expansion model, compute profit at quantities 5, 6, 7, and 8.</p>
+<p><strong>3.</strong> Why does the expansion model have two zero-profit quantities?</p>
+<p><strong>4.</strong> What is the maximum feasible profit when the expansion model's capacity is reduced from 8 to 6?</p>
+<p><strong>5.</strong> What is the mathematical difference between reporting the maximum profit and reporting the quantity or quantities at which it occurs?</p>
+<p><strong>6.</strong> Why is testing the expansion threshold itself insufficient?</p>
+<p><strong>7.</strong> Explain why passing the explorer's reference checks does not establish that the business's future revenue will match the model.</p>
+<h3 id="worked-solutions">Worked solutions</h3>
+<ol type="1">
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>10</mn><mi>q</mi><mo>−</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">\Pi(q)=10q-50</annotation></semantics></math></span>; break-even <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">q=5</annotation></semantics></math></span>.</li>
+<li>Profits: 10, -10, 0, and 10.</li>
+<li>Profit reaches zero at 4 before expansion; the additional fixed cost creates a loss at 6, and profit reaches zero again at 7.</li>
+<li>At capacity 6, the maximum is 10 at quantity 5.</li>
+<li>The maximum is an output (currency); an argmax is an input (items). Several quantities may tie.</li>
+<li>The cost jump occurs at the first quantity <strong>above</strong> the threshold, so both sides must be tested.</li>
+<li>Tests establish behavior under the assumed equations; they do not validate real-world demand, costs, or forecasts.</li>
+</ol>
+<h2 id="399-extension-challenges">3.9.9 Extension challenges</h2>
+<p>Add a separate all-units volume-discount revenue function, keeping it distinct from marginal-tier pricing. Add an export function for exact CSV values, with documented fraction formatting. Compare results for several capacities and parameter scenarios. Finally, consider how the model would change if the expansion cost could be incurred more than once; do not reuse the one-time step model without changing its specification.</p>
+<h2 id="3910-completion-checklist">3.9.10 Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Integrated project narrative and mathematical specification</span></li>
+<li><span><strong>Checked</strong> · Python implementation and companion reference checks</span></li>
+<li><span><strong>Checked</strong> · Worked examples, exercises, and acceptance gates</span></li>
+<li><span><strong>Checked</strong> · Execute Linux reference checks and capture results</span></li>
+<li><span><strong>Unchecked</strong> · Independent editorial and technical review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical chapter-project approval</span></li>
+</ul>
+<p><strong>Next:</strong> <a href="3.10-exercises-and-applied-problems.html">Section 3.10 — Exercises and Applied Problems</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li>OpenStax, <a href="https://openstax.org/books/precalculus-2e/pages/1-2-domain-and-range">Precalculus 2e, §1.2</a>, domains and piecewise graphs.</li>
+<li>OpenStax, <a href="https://openstax.org/books/principles-managerial-accounting/pages/2-2-identify-and-apply-basic-cost-behavior-patterns">Principles of Accounting, Volume 2: Managerial Accounting, §2.2</a> and <a href="https://openstax.org/books/principles-managerial-accounting/pages/3-1-explain-contribution-margin-and-calculate-contribution-margin-per-unit-contribution-margin-ratio-and-total-contribution-margin">§3.1</a>, step costs and contribution margin.</li>
+<li>Python documentation, <a href="https://docs.python.org/3.12/library/fractions.html">fractions</a>.</li>
+</ul>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 03</a><a href="3.08-function-specifications-and-validation.html" rel="prev">← 3.8</a><a href="3.10-exercises-and-applied-problems.html" rel="next">3.10 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

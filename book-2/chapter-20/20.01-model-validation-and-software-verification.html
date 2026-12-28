@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>20.1 — Model Validation and Software Verification · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 20</a><a href="../chapter-19/19.10-exercises-and-applied-problems.html" rel="prev">← 19.10</a><a href="20.02-known-value-and-analytic-benchmarks.html" rel="next">20.2 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#learning-objectives">Learning objectives</a><a href="#1-why-a-correct-calculation-can-still-be-wrong">1. Why a correct calculation can still be wrong</a><a href="#2-a-testable-financial-specification">2. A testable financial specification</a><a href="#3-verification-with-independent-references">3. Verification with independent references</a><a href="#4-mathematical-properties">4. Mathematical properties</a><a href="#5-numerical-validation">5. Numerical validation</a><a href="#6-model-validation-and-intended-use">6. Model validation and intended use</a><a href="#7-requirements-to-evidence-traceability">7. Requirements-to-evidence traceability</a><a href="#8-validation-lifecycle">8. Validation lifecycle</a><a href="#9-twelve-step-hands-on-lab">9. Twelve-step hands-on lab</a><a href="#10-twenty-worked-exercises">10. Twenty worked exercises</a><a href="#11-applied-problems">11. Applied problems</a><a href="#12-acceptance-criteria">12. Acceptance criteria</a><a href="#13-completion-checklist">13. Completion checklist</a><a href="#source-context">Source context</a><a href="#references">References</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 20   /   Section 20.1</div><h1 id="201--model-validation-and-software-verification">20.1 — Model Validation and Software Verification</h1>
+<p><strong>Status:</strong> Draft — <a href="validation/section-20.01.json">Linux checks recorded</a>. Windows testing, independent review and approval remain pending.</p>
+<p><a href="index.html">Chapter 20</a> · <a href="../MASTER-TOC.html">Master Table of Contents</a> · <a href="../chapter-19/19.10-exercises-and-applied-problems.html">Previous section</a></p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Distinguish mathematical derivation, software verification, numerical validation, and financial model validation; design independent reference calculations; define traceable requirements and acceptance gates; classify test evidence; and communicate the limitations of unexecuted checks.</p>
+<h2 id="1-why-a-correct-calculation-can-still-be-wrong">1. Why a correct calculation can still be wrong</h2>
+<p>A program can evaluate a formula exactly while the formula represents the wrong financial question. For example, a program that discounts a cash flow by <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><annotation encoding="application/x-tex">(1+r)^T</annotation></semantics></math></span> may be correctly implemented, but inappropriate if <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> is a continuously compounded rate. Conversely, a financially appropriate model may be implemented with an incorrect sign or cash-flow date.</p>
+<p>A defensible workflow distinguishes <strong>four layers</strong>:</p>
+<ol type="1">
+<li><strong>Mathematical formulation:</strong> Is the equation derived correctly from stated assumptions?</li>
+<li><strong>Software verification:</strong> Does the implementation conform to the mathematical specification?</li>
+<li><strong>Numerical validation:</strong> Does the algorithm deliver sufficiently accurate numerical approximations for the intended domain?</li>
+<li><strong>Model validation:</strong> Do the assumptions, inputs, calibration, and boundaries represent the intended real-world financial use?</li>
+</ol>
+<p>The term <em>validation</em> is used differently across industries; always define the scope of a claim.</p>
+<h2 id="2-a-testable-financial-specification">2. A testable financial specification</h2>
+<p>Consider the present value of a future cash flow <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span>, paid after <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></span> years, discounted at a continuously compounded rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>P</mi><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mo>,</mo><mi>r</mi><mo>,</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>F</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>T</mi></mrow></msup></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\boxed{PV(F,r,T)=Fe^{-rT}}.
+</annotation></semantics></math></span></p>
+<p>To derive this price, invest <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span> today at the stated continuous rate. Matching <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msup><mi>e</mi><mrow><mi>r</mi><mi>T</mi></mrow></msup><mo>=</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">Pe^{rT}=F</annotation></semantics></math></span> at maturity gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mi>F</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">P=Fe^{-rT}</annotation></semantics></math></span>. This argument assumes the same rate for borrowing and lending when payments can have either sign.</p>
+<p>State explicitly that <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">PV</annotation></semantics></math></span> are currency, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> is inverse years, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T\ge0</annotation></semantics></math></span> is years. Negative rates may be allowed. The formula assumes deterministic cash flows, a constant continuous discount rate, and no default or liquidity adjustments.</p>
+<p>A specification should identify valid input domains, units, expected outputs, exceptional conditions, and numerical precision requirements. The function must reject nonfinite values rather than return them as apparently valid financial results.</p>
+<h2 id="3-verification-with-independent-references">3. Verification with independent references</h2>
+<p>A known-value benchmark for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r=0</annotation></semantics></math></span> is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">PV=F</annotation></semantics></math></span>. At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T=0</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">PV=F</annotation></semantics></math></span> for any finite <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>. A reference for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>1000</mn><mo>,</mo><mi>r</mi><mo>=</mo><mn>0.05</mn><mo>,</mo><mi>T</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">F=1000,r=0.05,T=2</annotation></semantics></math></span> is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.1</mn></mrow></msup><mo>≈</mo><mn>904.83741803596</mn></mrow><annotation encoding="application/x-tex">1000e^{-0.1}\approx904.83741803596</annotation></semantics></math></span>.</p>
+<p>An independent test should derive its expected value from mathematics, not simply call the function under test with the same inputs and compare the output to itself.</p>
+<p>An important verification strategy is to compare two mathematically equivalent implementations, such as continuous discounting and a nominal-compounding conversion, while ensuring they do not share the same faulty conversion helper.</p>
+<h2 id="4-mathematical-properties">4. Mathematical properties</h2>
+<p>The formula has useful properties:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>F</mi><mn>1</mn></msub><mo>+</mo><msub><mi>F</mi><mn>2</mn></msub><mo>,</mo><mi>r</mi><mo>,</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>P</mi><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>F</mi><mn>1</mn></msub><mo>,</mo><mi>r</mi><mo>,</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>P</mi><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>F</mi><mn>2</mn></msub><mo>,</mo><mi>r</mi><mo>,</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+PV(F_1+F_2,r,T)=PV(F_1,r,T)+PV(F_2,r,T)
+</annotation></semantics></math></span></p>
+<p>and, for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F&gt;0</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T&gt;0</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi>P</mi><mi>V</mi></mrow><mrow><mi>∂</mi><mi>r</mi></mrow></mfrac><mo>=</mo><mi>−</mi><mi>T</mi><mi>F</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>T</mi></mrow></msup><mo>&lt;</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{\partial PV}{\partial r}=-TFe^{-rT}&lt;0.
+</annotation></semantics></math></span></p>
+<p>These give linearity and monotonicity tests. A test must state the conditions under which a property applies: negative cash flows reverse the sign of the monotonicity claim.</p>
+<p>A property-based check complements, rather than replaces, independent known-value benchmarks.</p>
+<h2 id="5-numerical-validation">5. Numerical validation</h2>
+<p>For small <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><mi>r</mi><mi>T</mi><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|rT|</annotation></semantics></math></span>, the exponential discount factor is close to one; direct <code>math.exp(-r*T)</code> is usually appropriate for a simple present value. For differences of nearby exponential values, <code>math.expm1</code> can reduce cancellation. For rate conversion, <code>math.log1p</code> can improve accuracy near zero.</p>
+<p>Overflow and underflow require explicit policies. Underflow to zero may be an acceptable representational limit in some contexts, but must not be confused with a financially exact zero. Rejecting nonfinite outputs is a reasonable educational default.</p>
+<p>Use a documented absolute/relative tolerance pair:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow><mo>+</mo><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>b</mi><mo stretchy="true" form="postfix">|</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+|a-b|\le \mathrm{atol}+\mathrm{rtol}|b|.
+</annotation></semantics></math></span></p>
+<p>Here <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></span> is the reference, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>10</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\mathrm{atol}=10^{-10}</annotation></semantics></math></span> currency units and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>12</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\mathrm{rtol}=10^{-12}</annotation></semantics></math></span>. The checker applies this sum directly. Python's math.isclose uses a maximum and symmetric scaling, so the two rules can disagree. For tiny cash flows even zero might pass the absolute tolerance. The benchmark grid also requires a nonzero result within one floating-point spacing of each finite nonzero reference. These bounds describe numerical error only.</p>
+<p>The lab accepts built-in integers and floats that convert to finite binary64 values, excluding booleans. It uses the converted values, so large integers may lose precision. Callers must supply consistent units. Invalid types raise TypeError. A negative horizon, a nonfinite input or a result that overflows or rounds a nonzero amount to zero raises ValueError. A zero payment returns zero after input validation.</p>
+<p>For instance, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mn>300</mn></msup><msup><mi>e</mi><mrow><mi>−</mi><mn>800</mn></mrow></msup></mrow><annotation encoding="application/x-tex">10^{300}e^{-800}</annotation></semantics></math></span> is about <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.67</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>48</mn></mrow></msup></mrow><annotation encoding="application/x-tex">3.67\times10^{-48}</annotation></semantics></math></span>, although the factor alone rounds to zero in binary64. The <a href="code/_valuation_math.py">shared helper</a> keeps the product of rate and time exact for the converted inputs and scales in decimal arithmetic before rounding the result. The checker independently approximates <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><mi>x</mi><mi>/</mi><mn>4096</mn></mrow></msup><annotation encoding="application/x-tex">e^{x/4096}</annotation></semantics></math></span> by its degree-80 Taylor polynomial and squares twelve times to recover <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mi>x</mi></msup><annotation encoding="application/x-tex">e^x</annotation></semantics></math></span> for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>x</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mn>800</mn></mrow><annotation encoding="application/x-tex">|x|\le 800</annotation></semantics></math></span>.</p>
+<h2 id="6-model-validation-and-intended-use">6. Model validation and intended use</h2>
+<p>A continuously discounted present value may be appropriate for a deterministic benchmark, but insufficient for a security exposed to default, uncertain cash flows, taxes, liquidity effects, or a term structure of interest rates. A valid model review asks whether the rate convention, day count, currency, timing, and risk assumptions match the decision.</p>
+<p>Model validation evidence may include sensitivity analysis, comparison against external data, independent review, and documented limitations. It cannot be established solely through unit tests.</p>
+<h2 id="7-requirements-to-evidence-traceability">7. Requirements-to-evidence traceability</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Requirement</th>
+<th scope="col">Evidence</th>
+<th scope="col">Claim allowed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Correct formula</td>
+<td>Independent symbolic derivation</td>
+<td>Mathematical derivation documented</td>
+</tr>
+<tr class="even">
+<td>Zero-rate and zero-horizon behavior</td>
+<td>Reference test source and recorded execution</td>
+<td>Behavior checked only if executed</td>
+</tr>
+<tr class="odd">
+<td>Finite input and output policy</td>
+<td>Boundary tests</td>
+<td>Guardrails verified only if executed</td>
+</tr>
+<tr class="even">
+<td>Floating-point accuracy</td>
+<td>Benchmark comparisons and tolerance record</td>
+<td>Numerical behavior measured for tested domain</td>
+</tr>
+<tr class="odd">
+<td>Appropriate financial assumptions</td>
+<td>Domain review and approved intended use</td>
+<td>Model validation only after review</td>
+</tr>
+<tr class="even">
+<td>Reproducibility</td>
+<td>Code revision, environment, and outputs</td>
+<td>Reproduction possible when evidence retained</td>
+</tr>
+</tbody>
+</table></div>
+<p>Writing a check script is not the same as executing it. A successful local run is not the same as independent review or production approval.</p>
+<h2 id="8-validation-lifecycle">8. Validation lifecycle</h2>
+<p>A practical staged workflow is: document the specification; derive reference values; author unit, property, and boundary tests; execute tests in a controlled environment; review failures; independently review the mathematics and financial assumptions; record versioned evidence; and approve or reject the release against explicit gates.</p>
+<p>For this section, the Linux execution record supports software verification and selected numerical checks. Financial suitability and publication approval require separate decisions.</p>
+<h2 id="9-twelve-step-hands-on-lab">9. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Write a one-page specification for continuous present value.</li>
+<li>Define currency, time, and rate units.</li>
+<li>Implement a finite-input guard.</li>
+<li>Implement the present-value function.</li>
+<li>Derive zero-rate and zero-horizon reference values.</li>
+<li>Derive an exponential known-value benchmark.</li>
+<li>Test additivity for same-rate, same-time cash flows.</li>
+<li>Test rate monotonicity for positive cash flows.</li>
+<li>Test negative-rate behavior.</li>
+<li>Define a numerical tolerance and failure policy.</li>
+<li>Produce a structured evidence manifest with pending statuses.</li>
+<li>Record review questions and acceptance gates for the later validation phase.</li>
+</ol>
+<p>Companion files: <a href="code/section_20_01.py">Verification Python lab</a> · <a href="code/check_section_20_01.py">Independent reference checks</a>.</p>
+<p>From <code>chapter-20/code</code>:</p>
+<pre class="bash"><code>python section_20_01.py
+python check_section_20_01.py</code></pre>
+<p>Run with assertions enabled. Compare the output with the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/publication-review/runtime-ch20.json">Linux execution record</a>. The lab prints a template. Its pending flags keep execution separate from certification.</p>
+<h2 id="10-twenty-worked-exercises">10. Twenty worked exercises</h2>
+<p><strong>1.</strong> Define software verification.<br />
+<em>Solution:</em> Checking that software implements the stated mathematical specification.</p>
+<p><strong>2.</strong> Define numerical validation.<br />
+<em>Solution:</em> Checking the accuracy and stability of numerical approximations in a stated domain.</p>
+<p><strong>3.</strong> Define model validation.<br />
+<em>Solution:</em> Assessing whether assumptions and inputs are suitable for the intended use.</p>
+<p><strong>4.</strong> Write the continuous-discounting formula.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mi>F</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">PV=Fe^{-rT}</annotation></semantics></math></span>.</p>
+<p><strong>5.</strong> What are the units of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>?<br />
+<em>Solution:</em> Inverse years when <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></span> is years.</p>
+<p><strong>6.</strong> What is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">PV</annotation></semantics></math></span> at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r=0</annotation></semantics></math></span>?<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span>.</p>
+<p><strong>7.</strong> What is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">PV</annotation></semantics></math></span> at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T=0</annotation></semantics></math></span>?<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span>.</p>
+<p><strong>8.</strong> Find <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">PV</annotation></semantics></math></span> for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>1000</mn><mo>,</mo><mi>r</mi><mo>=</mo><mn>0.05</mn><mo>,</mo><mi>T</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">F=1000,r=0.05,T=2</annotation></semantics></math></span>.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.1</mn></mrow></msup><mo>≈</mo><mn>904.83741803596</mn></mrow><annotation encoding="application/x-tex">1000e^{-0.1}\approx904.83741803596</annotation></semantics></math></span>.</p>
+<p><strong>9.</strong> What is the sign of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∂</mi><mi>P</mi><mi>V</mi><mi>/</mi><mi>∂</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">\partial PV/\partial r</annotation></semantics></math></span> for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>,</mo><mi>T</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F,T&gt;0</annotation></semantics></math></span>?<br />
+<em>Solution:</em> Negative.</p>
+<p><strong>10.</strong> State additivity.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>F</mi><mn>1</mn></msub><mo>+</mo><msub><mi>F</mi><mn>2</mn></msub><mo>,</mo><mi>r</mi><mo>,</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>P</mi><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>F</mi><mn>1</mn></msub><mo>,</mo><mi>r</mi><mo>,</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>P</mi><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>F</mi><mn>2</mn></msub><mo>,</mo><mi>r</mi><mo>,</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">PV(F_1+F_2,r,T)=PV(F_1,r,T)+PV(F_2,r,T)</annotation></semantics></math></span>.</p>
+<p><strong>11.</strong> Can negative rates be handled mathematically?<br />
+<em>Solution:</em> Yes, if allowed by the specification.</p>
+<p><strong>12.</strong> Why reject nonfinite inputs?<br />
+<em>Solution:</em> To avoid silently propagating invalid numeric states.</p>
+<p><strong>13.</strong> What is an independent oracle?<br />
+<em>Solution:</em> A separately derived expected result used to assess the implementation.</p>
+<p><strong>14.</strong> Is calling the function twice an independent test?<br />
+<em>Solution:</em> No.</p>
+<p><strong>15.</strong> What is a boundary test?<br />
+<em>Solution:</em> A test at or near a valid-domain boundary.</p>
+<p><strong>16.</strong> State a mixed tolerance rule.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow><mo>+</mo><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>b</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">|a-b|\le\mathrm{atol}+\mathrm{rtol}|b|</annotation></semantics></math></span>.</p>
+<p><strong>17.</strong> Does numerical tolerance measure financial forecast uncertainty?<br />
+<em>Solution:</em> No.</p>
+<p><strong>18.</strong> What distinguishes a drafted check from an executed test?<br />
+<em>Solution:</em> Recorded execution evidence and observed results.</p>
+<p><strong>19.</strong> Can passing unit tests alone validate a financial model's assumptions?<br />
+<em>Solution:</em> No.</p>
+<p><strong>20.</strong> What comes next?<br />
+<em>Solution:</em> 20.2 — Known-Value and Analytic Benchmarks.</p>
+<h2 id="11-applied-problems">11. Applied problems</h2>
+<p><strong>A. Rate conventions:</strong> Compare continuous discounting against nominal monthly discounting after converting rates correctly.</p>
+<p><strong>B. Negative cash flows:</strong> Revisit rate monotonicity for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F&lt;0</annotation></semantics></math></span> and explain the reversed derivative sign.</p>
+<p><strong>C. Numerical limits:</strong> Specify expected behavior for an extremely large positive discount exponent and an underflowing discount factor.</p>
+<p><strong>D. Traceability:</strong> Map each mathematical requirement to a reference, a check, an execution record, and a reviewer.</p>
+<p><strong>E. Release decision:</strong> Explain why a passing local script is insufficient for canonical publication without mathematical and editorial review.</p>
+<h3 id="worked-responses">Worked responses</h3>
+<ul>
+<li><strong>A.</strong> Set the nominal annual rate to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>=</mo><mn>12</mn><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>e</mi><mrow><mi>r</mi><mi>/</mi><mn>12</mn></mrow></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">j=12(e^{r/12}-1)</annotation></semantics></math></span>. For two years, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><mi>/</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>j</mi><mi>/</mi><mn>12</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>24</mn></msup><mo>=</mo><mn>1000</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>2</mn><mi>r</mi></mrow></msup></mrow><annotation encoding="application/x-tex">1000/(1+j/12)^{24}=1000e^{-2r}</annotation></semantics></math></span>. At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">r=0.05</annotation></semantics></math></span> both values round to 904.84.</li>
+<li><strong>B.</strong> For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T&gt;0</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F&lt;0</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>T</mi><mi>F</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>T</mi></mrow></msup><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">-TFe^{-rT}&gt;0</annotation></semantics></math></span>. Raising the rate makes the discounted liability less negative. At zero time the derivative vanishes.</li>
+<li><strong>C.</strong> A factor can overflow while the payment remains representable, as in <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mrow><mi>−</mi><mn>300</mn></mrow></msup><msup><mi>e</mi><mn>800</mn></msup></mrow><annotation encoding="application/x-tex">10^{-300}e^{800}</annotation></semantics></math></span>. Apply the range policy to the scaled payment. Test both this case and the small-factor example in Section 5 above.</li>
+<li><strong>D.</strong> Use the table in part 7 and link the <a href="code/check_section_20_01.py">checker</a> to the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/publication-review/runtime-ch20.json">run record</a>. Assign the derivation and convention checks to a mathematics reviewer and the input, range and reproducibility checks to a software reviewer. Record names and decisions when available. Both assignments remain open.</li>
+<li><strong>E.</strong> Hold approval until a reviewer confirms that the assumptions match the use case and an editor checks the explanation. A passing test can still use the wrong rate convention.</li>
+</ul>
+<h2 id="12-acceptance-criteria">12. Acceptance criteria</h2>
+<p>The source must enforce finite inputs, nonnegative horizons and explicit range handling. The caller must verify units before supplying unlabelled numbers. Reference checks must be derived independently and must not claim execution or certification before evidence exists. The manuscript must separate implementation verification from financial model validation.</p>
+<h2 id="13-completion-checklist">13. Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Four-layer validation taxonomy</span></li>
+<li><span><strong>Checked</strong> · Continuous-present-value specification and derivations</span></li>
+<li><span><strong>Checked</strong> · Requirements-to-evidence traceability</span></li>
+<li><span><strong>Checked</strong> · Twenty worked exercises and twelve-step lab</span></li>
+<li><span><strong>Checked</strong> · Python lab and independent reference-check source</span></li>
+<li><span><strong>Checked</strong> · Linux lab and reference checks</span></li>
+<li><span><strong>Unchecked</strong> · Windows testing</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical/editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next</strong> — <a href="20.02-known-value-and-analytic-benchmarks.html">20.2 — Known-Value and Analytic Benchmarks</a>.</p>
+<h2 id="source-context">Source context</h2>
+<p>SR 26-2 (April 17, 2026) replaces SR 11-7. It provides banking model-risk context; this book's educational checklists do not prescribe regulatory requirements or establish compliance. The guidance's scope and applicability must be assessed separately for an actual institution and use.</p>
+<h2 id="references">References</h2>
+<p><a href="https://docs.python.org/3/library/math.html">Python math module</a> · <a href="https://docs.python.org/3/library/decimal.html">Python decimal arithmetic</a> · <a href="https://dlmf.nist.gov/4.2">NIST Digital Library of Mathematical Functions</a> · <a href="https://www.federalreserve.gov/supervisionreg/srletters/sr2602.htm">Federal Reserve SR 26-2 — Revised Guidance on Model Risk Management (2026)</a>.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 20</a><a href="../chapter-19/19.10-exercises-and-applied-problems.html" rel="prev">← 19.10</a><a href="20.02-known-value-and-analytic-benchmarks.html" rel="next">20.2 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

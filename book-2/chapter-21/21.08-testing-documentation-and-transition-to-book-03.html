@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>21.8 — Testing, Documentation, and Transition to Book 03 · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 21</a><a href="21.07-continuous-time-module-and-scenario-report.html" rel="prev">← 21.7</a><a href="21.09-chapter-project-financial-mathematics-foundations-toolkit.html" rel="next">21.9 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#learning-objectives">Learning objectives</a><a href="#1-testing-the-integrated-toolkit">1. Testing the integrated toolkit</a><a href="#2-layers-of-checks">2. Layers of checks</a><a href="#3-capstone-validation-examples">3. Capstone validation examples</a><a href="#4-tolerances-and-failures">4. Tolerances and failures</a><a href="#5-documentation-contract">5. Documentation contract</a><a href="#6-evidence-and-release-status">6. Evidence and release status</a><a href="#7-transition-to-book-03">7. Transition to Book 03</a><a href="#8-twenty-worked-exercises">8. Twenty worked exercises</a><a href="#9-twelve-step-lab">9. Twelve-step lab</a><a href="#10-applied-problems">10. Applied problems</a><a href="#completion-checklist">Completion checklist</a><a href="#references">References</a><a href="#cf-04-mathematical-identity-and-floating-point-acceptance">CF-04: mathematical identity and floating-point acceptance</a><a href="#int-01-equivalent-rate-factors-after-conversion">INT-01: equivalent-rate factors after conversion</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 21   /   Section 21.8</div><h1 id="218--testing-documentation-and-transition-to-book-03">21.8 — Testing, Documentation, and Transition to Book 03</h1>
+<p><strong>Status:</strong> Draft — Linux checks passed. Windows testing, independent review and approval remain pending.</p>
+<p><a href="index.html">Chapter 21</a> · <a href="21.07-continuous-time-module-and-scenario-report.html">Previous: Continuous-Time Module and Scenario Report</a></p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Design a layered test strategy for the capstone, document model contracts and evidence, distinguish execution from independent review, and explain the transition from deterministic models to probability and stochastic modeling.</p>
+<h2 id="1-testing-the-integrated-toolkit">1. Testing the integrated toolkit</h2>
+<p>The capstone combines cash-flow valuation, rate conversions, sensitivity, replication, optimization and continuous-time scenarios. Each module needs its own contract and independent checks. Integration tests then verify that data and units pass correctly between modules. A successful integration test does not replace mathematical review or validate every assumption.</p>
+<p>Use synthetic inputs with known expected results. Record the source version, environment, inputs, command, actual output, tolerance and exit status. The existence of a test file is not evidence that it ran.</p>
+<h2 id="2-layers-of-checks">2. Layers of checks</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Layer</th>
+<th scope="col">Purpose</th>
+<th scope="col">Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Known value</td>
+<td>Compare with an independent analytic result</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><msup><mi>e</mi><mrow><mi>−</mi><mo>ln</mo><mn>2</mn></mrow></msup><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">100e^{-\ln2}=50</annotation></semantics></math></span></td>
+</tr>
+<tr class="even">
+<td>Boundary and invalid input</td>
+<td>Check explicit domain and errors</td>
+<td>Zero time; negative time rejected</td>
+</tr>
+<tr class="odd">
+<td>Property</td>
+<td>Verify a conditional relation</td>
+<td>Same-date cash-flow splitting</td>
+</tr>
+<tr class="even">
+<td>Numerical</td>
+<td>Assess error and diagnostics</td>
+<td>Derivative against analytic benchmark</td>
+</tr>
+<tr class="odd">
+<td>Integration</td>
+<td>Check contracts across modules</td>
+<td>Rate conversion followed by valuation</td>
+</tr>
+<tr class="even">
+<td>Review</td>
+<td>Assess assumptions and intended use</td>
+<td>Independent mathematical review</td>
+</tr>
+</tbody>
+</table></div>
+<p>Property checks must state their assumptions; a function that always returns zero can satisfy scaling while being incorrect. Use multiple forms of evidence.</p>
+<h2 id="3-capstone-validation-examples">3. Capstone validation examples</h2>
+<p>For a constant continuous annual rate, a one-year payment of 100 at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mo>ln</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">r=\ln2</annotation></semantics></math></span> has PV 50. The equivalent annual effective rate is 1, since <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><mo>ln</mo><mn>2</mn></mrow></msup><mo>−</mo><mn>1</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">e^{\ln2}-1=1</annotation></semantics></math></span>; under the stated annual-effective power convention the factor is also <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math></span>.</p>
+<p>For a continuous account with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r=0</annotation></semantics></math></span>, initial 1000, annual flow 200 and horizon 3, the balance is 1600. For the allocation example with targets <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0.7</mn><mo>,</mo><mi>b</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">a=0.7,b=0.2</annotation></semantics></math></span>, the optimal weights are <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.75</mn><mo>,</mo><mn>0.25</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.75,0.25)</annotation></semantics></math></span> for the specific squared-distance objective and long-only full-investment constraints. For sensitivity, differentiating <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>2</mn><mi>r</mi></mrow></msup></mrow><annotation encoding="application/x-tex">100e^{-2r}</annotation></semantics></math></span> once and twice at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r=0</annotation></semantics></math></span> gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>200</mn></mrow><annotation encoding="application/x-tex">-200</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>400</mn><annotation encoding="application/x-tex">400</annotation></semantics></math></span> per unit annual rate and per squared unit rate respectively. For replication, the rows <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,1)</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,2)</annotation></semantics></math></span> applied to holdings <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><annotation encoding="application/x-tex">(1,2)^T</annotation></semantics></math></span> give the target <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><annotation encoding="application/x-tex">(3,5)^T</annotation></semantics></math></span>. The section checker exercises these examples alongside the six catalog cases.</p>
+<h2 id="4-tolerances-and-failures">4. Tolerances and failures</h2>
+<p>A tolerance should follow the quantity's units, numerical scale, algorithmic error and intended use. Near zero, use a justified absolute tolerance. A tolerance selected for an educational synthetic example is not automatically suitable for real valuation.</p>
+<p>Distinguish invalid input, numerical overflow, solver nonconvergence, failed checks and missing evidence. Do not turn exceptions into plausible values. Capture failures with their inputs and environment; investigate before changing thresholds.</p>
+<h2 id="5-documentation-contract">5. Documentation contract</h2>
+<p>Each module should document:</p>
+<ul>
+<li>Purpose, formula, units, conventions, assumptions and exclusions.</li>
+<li>Input types, domain, output meaning, exceptions and numerical limits.</li>
+<li>Small reproducible examples and independent expected results.</li>
+<li>Dependencies, commands and environment needed to run checks.</li>
+<li>Evidence status, known limitations, findings and review scope.</li>
+</ul>
+<p>A scenario report should associate each result with its specific input and assumptions. Sensitive data and credentials do not belong in public examples.</p>
+<h2 id="6-evidence-and-release-status">6. Evidence and release status</h2>
+<p>Keep <strong>authored</strong>, <strong>executed</strong>, <strong>reviewed</strong> and <strong>approved</strong> distinct. A failed test is an execution result; pending means no result has been established. An independent reviewer assesses a stated scope; an authorized owner decides whether a specific use is acceptable. Approval cannot be inferred from a generated report or a green unit-test suite.</p>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/publication-review/sections.md">current tracker</a> links the section reviews. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/PROGRESS.md">historical record</a> preserves earlier runs. Creating a plan always returns a fresh copy marked “not run”. The separate checker executes fixtures and records results outside the plan. A passing run leaves independent review and approval pending.</p>
+<h2 id="7-transition-to-book-03">7. Transition to Book 03</h2>
+<p>Book 02 emphasizes deterministic relationships: the same model inputs determine the same output. Probability introduces uncertainty through random variables, distributions and expectations; stochastic processes describe random evolution over time. A deterministic formula can be used as a building block or conditional model, but adding randomness requires new assumptions, calibration, validation and interpretation.</p>
+<p>For example, treating a future cash flow as a random variable raises questions about its distribution, dependence, information and risk treatment. Discounting its expectation under a chosen measure is not automatically a market price. Later models must state their probability measure and assumptions.</p>
+<p>The transition also changes validation: simulation requires attention to sampling error, random generators, seeds, convergence, dependence and reproducibility. A fixed seed supports replay under documented conditions but does not establish statistical validity.</p>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/README.md">series roadmap</a> lists Book 03, <em>Probability, Statistics, and Stochastic Processes for Finance with Python</em>, as planned. To see what changes, replace the fixed payment of 100 by a payment <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math></span> of 80 or 120 with equal probabilities. Keep the one-year discount factor fixed at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math></span>. The discounted outcomes are 40 and 60, so</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>X</mi><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>50</mn><mo>,</mo><mspace width="2.0em"></mspace><mo>Var</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>40</mn><mo>−</mo><mn>50</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>60</mn><mo>−</mo><mn>50</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>100</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+E[X/2]=50,\qquad \operatorname{Var}(X/2)=\tfrac12(40-50)^2+\tfrac12(60-50)^2=100.
+</annotation></semantics></math></span></p>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> independent draws from this distribution the sample mean has standard error <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">10/\sqrt n</annotation></semantics></math></span> in currency units. Increasing the sample from 100 to 400 halves that error from 1 to 0.5. This describes variability across samples, not a bound on any single run. Record the generator, seed, library version, draw order and sample size when reproducing a run.</p>
+<h2 id="8-twenty-worked-exercises">8. Twenty worked exercises</h2>
+<ol type="1">
+<li>A known-value check uses an independently justified expected result.</li>
+<li>A boundary check tests a domain edge.</li>
+<li>An invalid-input check verifies an error contract.</li>
+<li>A metamorphic check tests a relation between transformed inputs and outputs.</li>
+<li>A zero-valued implementation can pass scaling while being wrong.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><msup><mi>e</mi><mrow><mi>−</mi><mo>ln</mo><mn>2</mn></mrow></msup><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">100e^{-\ln2}=50</annotation></semantics></math></span>.</li>
+<li>The effective annual rate equivalent to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\ln2</annotation></semantics></math></span> is 1.</li>
+<li>A zero-rate account with 1000 initial, flow 200 and three years ends at 1600.</li>
+<li>Weights <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.75</mn><mo>,</mo><mn>0.25</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.75,0.25)</annotation></semantics></math></span> solve the stated two-weight example for targets 0.7 and 0.2.</li>
+<li>A small residual does not guarantee an accurate solution for an ill-conditioned system.</li>
+<li>Feasibility does not alone prove optimality.</li>
+<li>A tolerance has a scale and, for absolute errors, units.</li>
+<li>Near-zero comparisons generally need an absolute tolerance.</li>
+<li>A test source can exist without having been executed.</li>
+<li>A passing test does not prove economic suitability.</li>
+<li>A commit alone omits uncommitted changes and external data.</li>
+<li>An authorized release decision is separate from a test result.</li>
+<li>A random variable describes an uncertain quantity under a probability model.</li>
+<li>A fixed seed does not prove that a simulation is statistically valid.</li>
+<li>An expected discounted cash flow is not automatically a market price.</li>
+</ol>
+<h2 id="9-twelve-step-lab">9. Twelve-step lab</h2>
+<ol type="1">
+<li>Inventory the capstone modules and contracts.</li>
+<li>Select an independent known value for each calculation.</li>
+<li>Define valid boundaries and rejected inputs.</li>
+<li>Identify one property and its assumptions.</li>
+<li>Specify an integration check across rate conversion and valuation.</li>
+<li>Document tolerances and numerical diagnostics.</li>
+<li>Record source version and synthetic inputs.</li>
+<li>Define commands and the required execution environment.</li>
+<li>Execute checks when the planned validation phase begins.</li>
+<li>Retain outputs and classify failures.</li>
+<li>Obtain independent review of assumptions and results.</li>
+<li>Document new probability and simulation assumptions for Book 03.</li>
+</ol>
+<p>Companion files: <a href="code/section_21_08.py">Validation-plan lab</a> · <a href="code/check_section_21_08.py">Independent reference checks</a>.</p>
+<p>From chapter-21/code:</p>
+<pre><code>python section_21_08.py
+python check_section_21_08.py</code></pre>
+<p>The first command prints the plan summary. The second runs 21 tests, including one named test for each case ID. The helper missing_case_fields checks only the ID, layer and description. The checker separately inspects acceptance criteria and exercises the calculations. For wider coverage run the following from the same directory.</p>
+<pre><code>python check_splitting_property.py
+python check_equivalent_factor_property.py</code></pre>
+<p><a href="validation/section-21.08.json">Section evidence</a> records the Linux results, commands and supplemental checker hashes. <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/publication-review/runtime-ch21.json">Chapter output</a> records the script hashes and captured output. Independent review in step 11 remains open.</p>
+<h2 id="10-applied-problems">10. Applied problems</h2>
+<ol type="1">
+<li>Create a test matrix for the cash-flow and rate interfaces.</li>
+<li>Define an integration test between rate conversion and discounting.</li>
+<li>Write a module documentation entry specifying units, domain and failure behavior.</li>
+<li>Explain why random sampling introduces uncertainty beyond deterministic rounding error.</li>
+<li>Identify the additional assumptions needed before interpreting an expected cash flow as a price.</li>
+</ol>
+<h3 id="check-your-results">Check your results</h3>
+<ol type="1">
+<li><p>Use this matrix to connect written expectations with executable cases. One ULP here means the spacing to the next larger representable value at the positive benchmark.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Case</th>
+<th scope="col">Fixture</th>
+<th scope="col">Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CF-01</td>
+<td>100 in one year at continuous rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\ln 2</annotation></semantics></math></span></td>
+<td>Within one ULP of 50</td>
+</tr>
+<tr class="even">
+<td>CF-02</td>
+<td>100 today at continuous rate 0.05</td>
+<td>Exactly 100</td>
+</tr>
+<tr class="odd">
+<td>CF-03</td>
+<td>100 at time −1 at continuous rate 0.05</td>
+<td>ValueError</td>
+</tr>
+<tr class="even">
+<td>CF-04</td>
+<td>Two smallest positive binary64 payments in one year at effective rate 2</td>
+<td>Split value zero, merged value one smallest positive float, within the bound below</td>
+</tr>
+<tr class="odd">
+<td>INT-01</td>
+<td>Convert effective rate 1 and discount for one year</td>
+<td>Check conversion, both factors and both payment values separately</td>
+</tr>
+<tr class="even">
+<td>CT-01</td>
+<td>Start at 1,000 and contribute 200 per year for three years at zero rate</td>
+<td>Exactly 1,600</td>
+</tr>
+</tbody>
+</table></div></li>
+<li><p>For INT-01 the exact continuous rate is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\ln 2</annotation></semantics></math></span>. Check the conversion against this value, then compare both one-year factors with 0.5 and both valuations of 100 with 50. Allow one ULP at each benchmark for this fixture. The propagation rule below covers the wider factor comparisons.</p></li>
+<li><p>The present_value function takes signed currency amounts paired with nonnegative times in years. Supply a finite decimal annual rate and the convention “continuous” or “effective_annual”. An effective rate must exceed −1. The result is in the original currency. A Boolean amount raises TypeError, an invalid horizon raises ValueError, and an unrepresentable large discounted term raises OverflowError.</p></li>
+<li><p>Even with exact arithmetic, different samples can contain different numbers of high payments. Averaging independent draws reduces sampling variability. Replaying the same draws tests reproducibility.</p></li>
+<li><p>Specify the payment date and currency, available information, pricing measure and associated discounting rule. Explain why that measure and rule apply to the modeled market. If the discount factor <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math></span> is random, dependence matters because <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>D</mi><mi>X</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>D</mi><mo stretchy="true" form="postfix">]</mo></mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>X</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>D</mi><mo>,</mo><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">E[DX]=E[D]E[X]+\operatorname{Cov}(D,X)</annotation></semantics></math></span> for square-integrable variables. The example in Section 7 gives an expectation under its assumed probabilities.</p></li>
+</ol>
+<h2 id="completion-checklist">Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Testing layers, documentation, evidence and transition to probability</span></li>
+<li><span><strong>Checked</strong> · Twenty worked exercises, twelve-step lab, and companion source</span></li>
+<li><span><strong>Checked</strong> · Linux runtime and strict section type checks</span></li>
+<li><span><strong>Unchecked</strong> · Windows runtime validation</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical/editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next</strong> — <a href="21.09-chapter-project-financial-mathematics-foundations-toolkit.html">21.9 — Chapter Project — Financial Mathematics Foundations Toolkit</a>.</p>
+<h2 id="references">References</h2>
+<p><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a> · <a href="https://docs.python.org/3/library/random.html#notes-on-reproducibility">Python random reproducibility</a> · <a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python floating-point tutorial</a> · <a href="https://www.federalreserve.gov/supervisionreg/srletters/sr2602.htm">Federal Reserve SR 26-2 — Revised Guidance on Model Risk Management (2026)</a>.</p>
+<h2 id="cf-04-mathematical-identity-and-floating-point-acceptance">CF-04: mathematical identity and floating-point acceptance</h2>
+<p>At a common date, discounting is mathematically linear. The numerical check requires that the exact sum of the normalized split float amounts equals the merged float amount, and that every discounted term and both returned portfolio values are finite. The implementation rounds each discounted monetary term before summing the represented terms; it does not combine same-date amounts before discounting.</p>
+<p>CF-04 therefore compares an absolute rounding bound, not unconditional float equality. In the selected checks, independently evaluated terms are rounded to float and the allowance is one-half ULP for every split discounted term, the merged discounted term, and the split final value. The triangle inequality supplies this allowance when those term values are correctly rounded. The checks verify the selected outputs against high-precision references; this is not a proof that every finite input is correctly rounded.</p>
+<p>Compute half-ULP allowances as exact fractions when testing subnormals. Halving the smallest positive float in binary64 would erase the allowance. Subnormal splits may return zero while a merged payment returns the least positive float. Signed cancellation can also exceed an ordinary fixed relative/absolute tolerance while remaining inside the rounding bound. Individual-term overflow excludes the comparison even when a pre-combined payment would be finite. The aggregation policy is unchanged. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-21-splitting-property-followup.md">CF-04 boundary evidence</a>, including the retained initial test assumption and corrected fixture.</p>
+<h2 id="int-01-equivalent-rate-factors-after-conversion">INT-01: equivalent-rate factors after conversion</h2>
+<p>Let <code>c = log1p(i)</code> be the mathematical continuous rate for the represented effective rate <code>i</code>, and let <code>c_hat</code> be the returned float conversion. At horizon <code>T</code>, the factor ratio before final rounding is <code>exp(-(c_hat-c)*T)</code>. INT-01 therefore allows the effective factor multiplied by <code>abs(expm1(-(c_hat-c)*T))</code>, plus one-half ULP for each returned factor. The comparison domain requires a finite converted rate and finite positive factors.</p>
+<p>The selected checker independently evaluates the conversion and each convention with high-precision logarithms and exponentials, and then checks that propagation allowance. It separately checks the conversion against its oracle; a wrong conversion is not accepted merely because its error makes the allowance larger. Underflow to zero, overflow and invalid effective-rate endpoints are boundaries, not successful equivalence comparisons. This adds no financial-suitability or universal correctly-rounded-library claim. <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-21-equivalent-factor-property-followup.md">INT-01 evidence</a> retains the baseline policy gap and runnable checks; the valuation and conversion helpers are unchanged.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 21</a><a href="21.07-continuous-time-module-and-scenario-report.html" rel="prev">← 21.7</a><a href="21.09-chapter-project-financial-mathematics-foundations-toolkit.html" rel="next">21.9 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

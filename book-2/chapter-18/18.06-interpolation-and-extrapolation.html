@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>18.6 — Interpolation and Extrapolation · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 18</a><a href="18.05-multiple-roots-and-cash-flow-equations.html" rel="prev">← 18.5</a><a href="18.07-numerical-differentiation-and-integration.html" rel="next">18.7 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#learning-objectives">Learning objectives</a><a href="#1-interpolation-versus-extrapolation">1. Interpolation versus extrapolation</a><a href="#2-linear-interpolation">2. Linear interpolation</a><a href="#3-linear-interpolation-error">3. Linear interpolation error</a><a href="#4-piecewise-linear-interpolation">4. Piecewise linear interpolation</a><a href="#5-polynomial-interpolation">5. Polynomial interpolation</a><a href="#6-stable-implementation-considerations">6. Stable implementation considerations</a><a href="#7-interpolating-rates-versus-discount-factors">7. Interpolating rates versus discount factors</a><a href="#8-extrapolation-risk">8. Extrapolation risk</a><a href="#9-independent-validation">9. Independent validation</a><a href="#10-twelve-step-hands-on-lab">10. Twelve-step hands-on lab</a><a href="#11-twenty-worked-exercises">11. Twenty worked exercises</a><a href="#12-applied-assessment">12. Applied assessment</a><a href="#13-completion-checklist">13. Completion checklist</a><a href="#references">References</a><a href="#implementation-range-policy-and-validation-follow-up">Implementation range policy and validation follow-up</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 18   /   Section 18.6</div><h1 id="186--interpolation-and-extrapolation">18.6 — Interpolation and Extrapolation</h1>
+<p><strong>Status:</strong> Draft — <a href="validation/section-18.06.json">Linux examples checked</a>. Windows testing, independent review and approval remain pending.</p>
+<p><a href="index.html">Chapter 18</a> · <a href="18.05-multiple-roots-and-cash-flow-equations.html">Previous: Multiple Roots and Cash-Flow Equations</a></p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Distinguish interpolation from extrapolation, derive linear and polynomial interpolation, estimate interpolation error under smoothness assumptions, recognize instability from high-degree polynomial fits, and apply interpolation to discount factors and financial yield curves without treating estimated market values as observations.</p>
+<h2 id="1-interpolation-versus-extrapolation">1. Interpolation versus extrapolation</h2>
+<p>Given distinct observations <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x_i,y_i)</annotation></semantics></math></span>, <strong>interpolation</strong> estimates values inside the observed <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>-range, while <strong>extrapolation</strong> evaluates beyond it. Neither establishes that the chosen functional form represents the economic mechanism. Interpolated points are model-derived, not newly observed data.</p>
+<p>In finance, interpolation may estimate discount factors at intermediate maturities, while extrapolation might estimate values beyond the last liquid market quote. Extrapolation is especially sensitive to assumptions.</p>
+<h2 id="2-linear-interpolation">2. Linear interpolation</h2>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>&lt;</mo><msub><mi>x</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">x_0&lt;x_1</annotation></semantics></math></span>, define</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub></mrow><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>y</mi><mn>0</mn></msub><mo>+</mo><mi>t</mi><msub><mi>y</mi><mn>1</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+t=\frac{x-x_0}{x_1-x_0},\qquad
+L(x)=(1-t)y_0+ty_1.
+</annotation></semantics></math></span></p>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>x</mi><mn>0</mn></msub><mo>,</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">x\in[x_0,x_1]</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>t</mi><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0\le t\le1</annotation></semantics></math></span>; the estimate is a convex combination of endpoint values. Outside the interval, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t&lt;0</annotation></semantics></math></span> or <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t&gt;1</annotation></semantics></math></span>, so the same formula is an extrapolation and no longer preserves endpoint bounds.</p>
+<p><strong>Example:</strong> Observed annual effective zero rates are 4% at one year and 5% at three years. Linear interpolation of the quoted rates at two years gives 4.5%. This is an <strong>assumed interpolation convention</strong>, not an arbitrage-free yield-curve construction.</p>
+<h2 id="3-linear-interpolation-error">3. Linear interpolation error</h2>
+<p>If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math></span> is twice continuously differentiable on <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>x</mi><mn>0</mn></msub><mo>,</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[x_0,x_1]</annotation></semantics></math></span>, then for each interior <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>, some <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ξ</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>,</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\xi\in(x_0,x_1)</annotation></semantics></math></span> satisfies</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>ξ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+f(x)-L(x)=\frac{f&#39;&#39;(\xi)}{2}(x-x_0)(x-x_1).
+</annotation></semantics></math></span></p>
+<p>If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">|f&#39;&#39;(x)|\le M</annotation></semantics></math></span>, the absolute interpolation error is bounded by</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mfrac><mi>M</mi><mn>8</mn></mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+|f(x)-L(x)|\le \frac{M}{8}(x_1-x_0)^2.
+</annotation></semantics></math></span></p>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">f(x)=1+x^2</annotation></semantics></math></span> on <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[1,2]</annotation></semantics></math></span>, the endpoint values are 2 and 5. The linear midpoint is 3.5, while <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>3.25</mn></mrow><annotation encoding="application/x-tex">f(1.5)=3.25</annotation></semantics></math></span>. Since <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">f&#39;&#39;(x)=2</annotation></semantics></math></span>, the error of 0.25 attains the bound <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">2(2-1)^2/8</annotation></semantics></math></span>. On <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>,</mo><mn>1.5</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[1,1.5]</annotation></semantics></math></span> the midpoint error drops to 0.0625. A quadratic interpolant through the three knots at 0, 1 and 2 recovers the function exactly.</p>
+<p>This bound is conditional on the smoothness and curvature bound. It does not cover quote error or economic-model misspecification.</p>
+<h2 id="4-piecewise-linear-interpolation">4. Piecewise linear interpolation</h2>
+<p>For increasing knots <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>&lt;</mo><mi>⋯</mi><mo>&lt;</mo><msub><mi>x</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">x_0&lt;\cdots&lt;x_n</annotation></semantics></math></span>, locate the interval containing the query and apply linear interpolation to that segment. A piecewise-linear curve is continuous but generally has discontinuous slopes at knots.</p>
+<p>Duplicate maturities, unsorted data, nonfinite values, and unsupported extrapolation requests must be handled explicitly. Do not silently interpolate across incompatible instruments or quote conventions.</p>
+<h2 id="5-polynomial-interpolation">5. Polynomial interpolation</h2>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n+1</annotation></semantics></math></span> distinct nodes, there is a unique polynomial of degree at most <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> passing through the observations. In Lagrange form,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>n</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mi>n</mi></munderover><msub><mi>y</mi><mi>i</mi></msub><munderover><mo>∏</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mrow><mi>j</mi><mo>≠</mo><mi>i</mi></mrow></mtd></mtr></mtable><mi>n</mi></munderover><mfrac><mrow><mi>x</mi><mo>−</mo><msub><mi>x</mi><mi>j</mi></msub></mrow><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>x</mi><mi>j</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+P_n(x)=\sum_{i=0}^n y_i
+\prod_{\substack{j=0\\j\ne i}}^n\frac{x-x_j}{x_i-x_j}.
+</annotation></semantics></math></span></p>
+<p>For sufficiently smooth <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math></span>, the error at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span> has the form</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>P</mi><mi>n</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><msup><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>ξ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>!</mi></mrow></mfrac><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mi>n</mi></munderover><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+f(x)-P_n(x)=\frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{i=0}^n(x-x_i)
+</annotation></semantics></math></span></p>
+<p>for a suitable <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ξ</mi><annotation encoding="application/x-tex">\xi</annotation></semantics></math></span> in the interval spanning all nodes <strong>and the query</strong>, assuming <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math></span> has <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n+1</annotation></semantics></math></span> continuous derivatives there. Outside the knots, a derivative bound measured only over the observed interval may no longer apply. Higher degree is not automatically better: equally spaced high-degree interpolation can oscillate near interval boundaries (Runge phenomenon).</p>
+<p>For production numerical work, barycentric formulations or established interpolation libraries are often preferable to direct Lagrange products.</p>
+<h2 id="6-stable-implementation-considerations">6. Stable implementation considerations</h2>
+<p>When interpolating between nearby <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>-values, use the local segment to limit unnecessary arithmetic. Reject duplicate nodes to avoid division by zero. For high-degree polynomial interpolation, the simple reference implementation is educational and not a general numerical-stability guarantee.</p>
+<p>Avoid comparing results with arbitrary exact equality. Use independent analytic benchmarks, carefully selected absolute/relative tolerances, and scale-aware checks.</p>
+<h2 id="7-interpolating-rates-versus-discount-factors">7. Interpolating rates versus discount factors</h2>
+<p>A zero rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">z(T)</annotation></semantics></math></span> under an annual effective compounding convention corresponds to</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>z</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mi>T</mi></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>z</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>&gt;</mo><mi>−</mi><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+D(T)=(1+z(T))^{-T},\qquad z(T)&gt;-1.
+</annotation></semantics></math></span></p>
+<p><strong>Interpolating zero rates</strong>, <strong>interpolating discount factors</strong>, and <strong>interpolating log discount factors</strong> generally produce different intermediate results.</p>
+<p>For example, given one-year rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.04</mn><annotation encoding="application/x-tex">0.04</annotation></semantics></math></span> and three-year rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.05</mn><annotation encoding="application/x-tex">0.05</annotation></semantics></math></span>, let</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mn>1</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.04</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>D</mi><mn>3</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>3</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+D_1=(1.04)^{-1},\qquad D_3=(1.05)^{-3}.
+</annotation></semantics></math></span></p>
+<p>At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">T=2</annotation></semantics></math></span>:</p>
+<ul>
+<li>Linear zero-rate interpolation: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>2</mn></msub><mo>=</mo><mn>0.045</mn></mrow><annotation encoding="application/x-tex">z_2=0.045</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mn>2</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.045</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">D_2=(1.045)^{-2}</annotation></semantics></math></span>.</li>
+<li>Linear discount-factor interpolation: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mn>2</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>D</mi><mn>1</mn></msub><mo>+</mo><msub><mi>D</mi><mn>3</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">D_2=(D_1+D_3)/2</annotation></semantics></math></span>.</li>
+<li>Linear log-discount interpolation: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mn>2</mn></msub><mo>=</mo><msqrt><mrow><msub><mi>D</mi><mn>1</mn></msub><msub><mi>D</mi><mn>3</mn></msub></mrow></msqrt></mrow><annotation encoding="application/x-tex">D_2=\sqrt{D_1D_3}</annotation></semantics></math></span>.</li>
+</ul>
+<p>For a single payment of 1,000 currency units at year two, multiply each discount factor by 1,000.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Interpolated quantity</th>
+<th scope="col" style="text-align: right;">Two-year discount factor</th>
+<th scope="col" style="text-align: right;">Present value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Annual effective zero rate</td>
+<td style="text-align: right;">0.9157299512</td>
+<td style="text-align: right;">915.73</td>
+</tr>
+<tr class="even">
+<td>Discount factor</td>
+<td style="text-align: right;">0.9126880300</td>
+<td style="text-align: right;">912.69</td>
+</tr>
+<tr class="odd">
+<td>Log discount factor</td>
+<td style="text-align: right;">0.9113797647</td>
+<td style="text-align: right;">911.38</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last two factors are the arithmetic and geometric means of positive, unequal endpoint factors. The arithmetic mean must be larger. Across all three conventions the spread is about 4.35 currency units. This measures sensitivity to the modeling choice. Neither the spread nor the quadratic example supplies a bound on the market value.</p>
+<p>These are distinct modeling conventions. No-arbitrage properties and curve construction require additional assumptions and constraints.</p>
+<h2 id="8-extrapolation-risk">8. Extrapolation risk</h2>
+<p>A linear extrapolation can become negative, violate monotonicity, or imply implausible long-term rates. Under the stated finite-rate convention, every discount factor must be strictly positive, and some curve shapes may imply economically inappropriate forward rates.</p>
+<p>Always label extrapolated outputs, disclose the extrapolation policy, and perform scenario and sensitivity analysis. Both <code>piecewise_linear</code> and <code>lagrange</code> <strong>disable extrapolation by default</strong>. Pass <code>allow_extrapolation=True</code> to extend the nearest segment or the full polynomial, respectively. The flag must be Boolean. The four-year extrapolation extends the rate slope of 0.5 percentage points per year from year three to give 5.5%. This is a scenario beyond the observed maturities.</p>
+<h2 id="9-independent-validation">9. Independent validation</h2>
+<p>An independent checker should verify:</p>
+<ol type="1">
+<li>Exact recovery of supplied knots.</li>
+<li>The linear midpoint identity.</li>
+<li>A known quadratic polynomial benchmark.</li>
+<li>Differences among rate, discount-factor, and log-discount conventions.</li>
+<li>Explicit rejection of duplicate nodes and unauthorized extrapolation.</li>
+<li>Appropriate finite-value and domain handling.</li>
+</ol>
+<p>Matching interpolation nodes is necessary but not sufficient for a financially credible curve.</p>
+<h2 id="10-twelve-step-hands-on-lab">10. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Declare knot maturities, units, and quote conventions.</li>
+<li>Derive the two-point linear interpolation formula.</li>
+<li>Evaluate a two-year zero-rate estimate.</li>
+<li>Implement piecewise linear interpolation.</li>
+<li>Verify exact knot recovery.</li>
+<li>Reject unsorted and duplicate knots.</li>
+<li>Implement a small educational Lagrange interpolator.</li>
+<li>Verify a quadratic analytic benchmark.</li>
+<li>Convert quoted zero rates to discount factors.</li>
+<li>Compare three interpolation conventions.</li>
+<li>Test extrapolation refusal and explicit opt-in.</li>
+<li>Run independent reference checks and archive evidence for review.</li>
+</ol>
+<p>Companion files: <a href="code/section_18_06.py">Interpolation and extrapolation Python lab</a> · <a href="code/check_section_18_06.py">Independent reference checks</a>.</p>
+<p>Keep the Section 18.1 present-value module alongside the lab. Run these commands from the chapter code directory.</p>
+<pre class="bash"><code>python section_18_06.py
+python check_section_18_06.py</code></pre>
+<h2 id="11-twenty-worked-exercises">11. Twenty worked exercises</h2>
+<p><strong>1.</strong> Define interpolation.<br />
+<em>Solution:</em> Estimation within the observed independent-variable range.</p>
+<p><strong>2.</strong> Define extrapolation.<br />
+<em>Solution:</em> Estimation beyond that range.</p>
+<p><strong>3.</strong> State the linear interpolation weight.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">t=(x-x_0)/(x_1-x_0)</annotation></semantics></math></span>.</p>
+<p><strong>4.</strong> State the linear interpolant.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>y</mi><mn>0</mn></msub><mo>+</mo><mi>t</mi><msub><mi>y</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">L(x)=(1-t)y_0+ty_1</annotation></semantics></math></span>.</p>
+<p><strong>5.</strong> What is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></span> at the midpoint?<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math></span>.</p>
+<p><strong>6.</strong> Interpolate 4% at one year and 5% at three years to two years.<br />
+<em>Solution:</em> 4.5%.</p>
+<p><strong>7.</strong> Does linear interpolation necessarily preserve endpoint bounds?<br />
+<em>Solution:</em> Yes inside the segment, for scalar values, because it is a convex combination.</p>
+<p><strong>8.</strong> Does linear extrapolation preserve those bounds?<br />
+<em>Solution:</em> Not generally.</p>
+<p><strong>9.</strong> State the conditional linear error bound.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">M(x_1-x_0)^2/8</annotation></semantics></math></span> when <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>f</mi><mi>″</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">|f&#39;&#39;|\le M</annotation></semantics></math></span>.</p>
+<p><strong>10.</strong> What happens when the segment width is halved, under the same curvature bound?<br />
+<em>Solution:</em> The bound is reduced by a factor of four.</p>
+<p><strong>11.</strong> What is a piecewise-linear curve?<br />
+<em>Solution:</em> A curve formed by linear interpolation on consecutive knot intervals.</p>
+<p><strong>12.</strong> Is its derivative generally continuous at knots?<br />
+<em>Solution:</em> No.</p>
+<p><strong>13.</strong> How many distinct knots determine a polynomial of degree at most two?<br />
+<em>Solution:</em> Three.</p>
+<p><strong>14.</strong> State the Lagrange interpolation basis.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∏</mo><mrow><mi>j</mi><mo>≠</mo><mi>i</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\prod_{j\ne i}(x-x_j)/(x_i-x_j)</annotation></semantics></math></span>.</p>
+<p><strong>15.</strong> Why reject duplicate knots?<br />
+<em>Solution:</em> They make the interpolation formula singular and the input ambiguous.</p>
+<p><strong>16.</strong> Is a higher polynomial degree always more accurate?<br />
+<em>Solution:</em> No; oscillation and conditioning can worsen.</p>
+<p><strong>17.</strong> Define the annual-effective zero-rate discount factor.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>z</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">D(T)=(1+z(T))^{-T}</annotation></semantics></math></span>.</p>
+<p><strong>18.</strong> Are interpolated zero rates and interpolated discount factors equivalent?<br />
+<em>Solution:</em> Not generally.</p>
+<p><strong>19.</strong> Why label extrapolated values?<br />
+<em>Solution:</em> They depend on assumptions outside the observed domain.</p>
+<p><strong>20.</strong> What comes next?<br />
+<em>Solution:</em> 18.7 — Numerical Differentiation and Integration.</p>
+<h2 id="12-applied-assessment">12. Applied assessment</h2>
+<p>Construct three two-year discount-factor estimates from the same one- and three-year inputs using linear zero-rate, linear discount-factor, and linear log-discount interpolation. Compare their outputs and explain the modeling assumptions. Include a quadratic interpolation benchmark, a curvature-based error estimate, and a documented extrapolation policy.</p>
+<p><strong>Acceptance:</strong> correct formulas and units, exact knot recovery, explicit method labeling, independent benchmarks, domain and invalid-input tests, and no unsupported runtime-certification claims.</p>
+<h2 id="13-completion-checklist">13. Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Linear and polynomial interpolation</span></li>
+<li><span><strong>Checked</strong> · Conditional interpolation error bounds</span></li>
+<li><span><strong>Checked</strong> · Financial yield and discount-factor examples</span></li>
+<li><span><strong>Checked</strong> · Twenty worked exercises and twelve-step lab</span></li>
+<li><span><strong>Checked</strong> · Python lab and independent reference-check source</span></li>
+<li><span><strong>Unchecked</strong> · Comprehensive runtime validation</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical/editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next</strong> — <a href="18.07-numerical-differentiation-and-integration.html">18.7 — Numerical Differentiation and Integration</a>.</p>
+<h2 id="references">References</h2>
+<p><a href="https://docs.python.org/3/library/math.html">Python math module</a> · <a href="https://docs.scipy.org/doc/scipy/reference/interpolate.html">SciPy interpolation</a> · <a href="https://dlmf.nist.gov/3.3">NIST Digital Library of Mathematical Functions</a> · <a href="https://docs.scipy.org/doc/scipy/tutorial/interpolate/extrapolation_examples.html">SciPy extrapolation policies</a>.</p>
+<h2 id="implementation-range-policy-and-validation-follow-up">Implementation range policy and validation follow-up</h2>
+<p>For represented finite inputs, the lab evaluates the complete affine expression and the Lagrange polynomial with exact rational arithmetic before one conversion to float. This prevents intermediate differences, basis products or cancelling terms from destroying a representable answer. An exact zero is valid; final overflow and a nonzero value that rounds to zero raise ValueError. This is an arithmetic range policy, not a guarantee of good conditioning or financial suitability. Rational polynomial evaluation uses O(n²) basis steps and is intended for small educational data sets.</p>
+<p>The Section 18.10 two-point helper shares the low-level affine formula and still permits mathematical extrapolation. The explicit opt-in applies to the two higher-level Section 18.6 interpolators. The discount-factor helper uses Section 18.1 to value a unit payment. A positive factor too small to survive conversion to binary64 raises <code>ValueError</code>, as does overflow.</p>
+<p><a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-18-linear-range-followup.md">Affine regression evidence</a> and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-18-polynomial-range-followup.md">known-polynomial reference checks</a> preserve initial failures, corrected runs and scope limits. <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/runtime-refresh-2026-10-31-r2.md">V-53</a> records candidate Linux execution, not independent reviewer or release approval.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 18</a><a href="18.05-multiple-roots-and-cash-flow-equations.html" rel="prev">← 18.5</a><a href="18.07-numerical-differentiation-and-integration.html" rel="next">18.7 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

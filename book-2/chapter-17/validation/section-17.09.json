@@ -1,0 +1,189 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "17.9",
+  "title": "Chapter Project \u2014 Constrained Allocation Decision Engine",
+  "runtime_status": "PASS",
+  "editorial_status": "Draft",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_17_09.py",
+      "return_code": 0,
+      "report": {
+        "report_schema_version": 1,
+        "model": {
+          "asset_order": [
+            "asset_1",
+            "asset_2"
+          ],
+          "covariance": [
+            [
+              0.04,
+              0.01
+            ],
+            [
+              0.01,
+              0.09
+            ]
+          ],
+          "expected_returns": [
+            0.08,
+            0.05
+          ],
+          "period": "annual",
+          "data_provenance": "synthetic fixed manuscript coefficients; no market data ingested",
+          "objective": "minimum variance; return and transaction cost excluded"
+        },
+        "allocation": {
+          "caps": [
+            0.6,
+            1.0
+          ],
+          "feasible_interval": [
+            0.0,
+            0.6
+          ],
+          "weights": [
+            0.6,
+            0.4
+          ],
+          "variance": 0.0336,
+          "lambda": -0.084,
+          "multipliers": [
+            0.0,
+            0.0,
+            0.028000000000000004,
+            0.0
+          ],
+          "certificate": {
+            "inputs": {
+              "weights": [
+                0.6,
+                0.4
+              ],
+              "lambda": -0.084,
+              "multipliers": [
+                0.0,
+                0.0,
+                0.028000000000000004,
+                0.0
+              ],
+              "caps": [
+                0.6,
+                1.0
+              ]
+            },
+            "gradient": [
+              0.056,
+              0.084
+            ],
+            "positive_definite": true,
+            "tolerance": 1e-09,
+            "tolerance_policy": "single absolute threshold across all four residual norms",
+            "residual_units": {
+              "primal_violation": "portfolio weight",
+              "dual_violation": "variance per unit weight",
+              "stationarity_norm": "variance per unit weight",
+              "complementarity_norm": "variance"
+            },
+            "equality_residual": 0.0,
+            "inequality_residuals": [
+              -0.6,
+              -0.4,
+              0.0,
+              -0.6
+            ],
+            "stationarity": [
+              -2.498001805406602e-18,
+              -1.6653345369377347e-18
+            ],
+            "complementarity": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "primal_violation": 0.0,
+            "dual_violation": 0.0,
+            "stationarity_norm": 2.498001805406602e-18,
+            "complementarity_norm": 0.0,
+            "objective": 0.0336,
+            "passes": true
+          }
+        },
+        "financial_report": {
+          "inputs": {
+            "target_weights": [
+              0.6,
+              0.4
+            ],
+            "current_weights": [
+              0.5,
+              0.5
+            ],
+            "capital": 1000000.0,
+            "cost_bps": 10.0
+          },
+          "weight_sum_tolerance": 1e-10,
+          "expected_returns": [
+            0.08,
+            0.05
+          ],
+          "return_period": "annual",
+          "monetary_unit": "same unspecified currency as capital",
+          "expected_return": 0.068,
+          "signed_trades": [
+            99999.99999999997,
+            -99999.99999999997
+          ],
+          "gross_turnover": 0.19999999999999996,
+          "gross_traded_notional": 199999.99999999994,
+          "modeled_transaction_cost": 199.99999999999994,
+          "cost_funding": "external to invested capital",
+          "cost_convention": "bps of gross traded notional",
+          "taxes_included": false,
+          "market_impact_included": false
+        },
+        "runtime_certified": false,
+        "independent_review_completed": false
+      }
+    },
+    {
+      "command": "python -B code/check_section_17_09.py",
+      "return_code": 0,
+      "stdout": "PASS: Section 17.9 independent analytic reference checks\n",
+      "stderr": ""
+    }
+  ],
+  "optimized_modes_rejected": [
+    "-O",
+    "-OO"
+  ],
+  "strict_mypy": "2.5.0 passed module and checker",
+  "worked_answers": 20,
+  "lab_steps": 12,
+  "feasible_cap_pairs": 561,
+  "infeasible_cap_pairs": 528,
+  "single_cap_checks": 33,
+  "report_contract": {
+    "canonical_json_roundtrip": true,
+    "certificate_policy_cases": 6,
+    "financial_input_sets": 4,
+    "independent_financial_fields": 24,
+    "scope": "selected fixed synthetic model; no external data validation",
+    "separate_process_outputs": 2
+  },
+  "scipy_check": {
+    "source": "import numpy as np\nimport scipy\nfrom scipy.optimize import minimize\nfrom section_17_09 import optimize as allocation\ndef optimize(u,v,S):\n r=minimize(lambda w:w@S@w,[(1-v+u)/2,(1+v-u)/2],jac=lambda w:2*S@w,\n            method='SLSQP',bounds=[(0,u),(0,v)],\n            constraints={'type':'eq','fun':lambda w:w.sum()-1,'jac':lambda w:np.ones(2)},\n            options={'ftol':1e-14})\n assert r.success,(u,v,r.message)\n return r\nerrors=[]\nfor i in range(33):\n for j in range(32-i,33):\n  u,v=i/32,j/32\n  r=optimize(u,v,np.array([[.04,.01],[.01,.09]]))\n  s=allocation(u,v)\n  errors.append((max(abs(r.x-s[\"weights\"])),abs(r.fun-s[\"variance\"])))\nw,z=np.max(errors,axis=0)\nprint(scipy.__version__,len(errors),'SLSQP cases, max weight and variance errors',w,z)\nassert w<1e-10 and z<1e-12\n",
+    "stdout": "1.17.0 561 SLSQP cases, max weight and variance errors 2.220446049250313e-16 2.0816681711721685e-17\n"
+  },
+  "sha256": {
+    "17.09-chapter-project-constrained-allocation-decision-engine.md": "99b8935654b2d76820aa41df49f97422e8277116e85aa5dd0c91def181d46b4b",
+    "code/check_section_17_09.py": "3584f4b2460d5622b6012ba607e3da53fdb1557709b03f06a23ddbc84c3bf541",
+    "code/section_17_09.py": "26f3cd0ff6533b483f510a0f3958223c1af516f2e662febcedb8cee700f2697e",
+    "code/section_17_07.py": "b34f3987349453aff64b87fbff2ee544e9aaf6c974a40d5153e79d1cf8947722",
+    "code/section_17_08.py": "29ccd9edbce5350433c49e39601e0eed57e818cea2a28abdcb0b777ea99fdc9c",
+    "code/check_report_contract.py": "1028e16f2706c7b2b537baa46f9c5598cb2d01e1b7e095164ceef290b8a5b24b"
+  }
+}

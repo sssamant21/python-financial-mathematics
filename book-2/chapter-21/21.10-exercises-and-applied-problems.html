@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>21.10 — Exercises and Applied Problems · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 21</a><a href="21.09-chapter-project-financial-mathematics-foundations-toolkit.html" rel="prev">← 21.9</a><a href="../MASTER-TOC.html" rel="next">Contents →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#objectives">Objectives</a><a href="#part-a--requirements-and-interfaces">Part A — Requirements and interfaces</a><a href="#part-b--cash-flows-and-rates">Part B — Cash flows and rates</a><a href="#part-c--sensitivity">Part C — Sensitivity</a><a href="#part-d--linear-algebra-and-optimization">Part D — Linear algebra and optimization</a><a href="#part-e--continuous-time-accounts">Part E — Continuous-time accounts</a><a href="#part-f--validation-evidence-and-applied-capstone">Part F — Validation, evidence, and applied capstone</a><a href="#twelve-step-final-lab">Twelve-step final lab</a><a href="#completion-checklist">Completion checklist</a><a href="#references">References</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 21   /   Section 21.10</div><h1 id="2110--exercises-and-applied-problems">21.10 — Exercises and Applied Problems</h1>
+<p><strong>Status:</strong> Draft — Linux checks passed. Windows testing, independent review and approval remain pending.</p>
+<p><a href="index.html">Chapter 21</a> · <a href="21.09-chapter-project-financial-mathematics-foundations-toolkit.html">Previous: Financial Mathematics Foundations Toolkit</a> · <a href="solutions/21.10-solutions-and-reference-implementations.html">Companion solutions</a></p>
+<h2 id="objectives">Objectives</h2>
+<p>Apply the capstone's deterministic cash-flow, sensitivity, replication, optimization, continuous-time and validation concepts. State assumptions and units, derive results independently, and distinguish a mathematical result from an authorized production decision.</p>
+<p>Unless stated otherwise, amounts are signed currency units, times are nonnegative years, rates are decimals per year, and all data are synthetic.</p>
+<h2 id="part-a--requirements-and-interfaces">Part A — Requirements and interfaces</h2>
+<ol type="1">
+<li>State the capstone's intended use.</li>
+<li>List three financial effects outside the basic cash-flow model.</li>
+<li>Explain why a rate convention belongs in an interface contract.</li>
+<li>Specify the units of a continuous annual rate and a horizon.</li>
+<li>Explain why reporting should be separate from valuation mathematics.</li>
+<li>Identify four fields in an interface contract.</li>
+<li>Explain why a generated report is not a model approval.</li>
+<li>Explain why Boolean values deserve explicit treatment in Python numeric validation.</li>
+</ol>
+<h2 id="part-b--cash-flows-and-rates">Part B — Cash flows and rates</h2>
+<p>Use <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mo>,</mo><mi>r</mi><mo>,</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>F</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">P(F,r,T)=Fe^{-rT}</annotation></semantics></math></span> for a constant continuous rate.</p>
+<ol start="9" type="1">
+<li>Evaluate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>100</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(100,0,2)</annotation></semantics></math></span>.</li>
+<li>Evaluate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>100</mn><mo>,</mo><mo>ln</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(100,\ln2,1)</annotation></semantics></math></span>.</li>
+<li>Evaluate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>25</mn><mo>,</mo><mn>0.05</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(-25,0.05,0)</annotation></semantics></math></span>.</li>
+<li>State whether negative continuous rates are mathematically permitted.</li>
+<li>Explain the significance of a discount factor above one.</li>
+<li>State the contract's behavior for an empty cash-flow stream.</li>
+<li>Calculate the zero-rate value of 100 at year one and 200 at year two.</li>
+<li>Find the one-year PV of 125 at a 25% annual effective rate.</li>
+<li>Express the continuous rate equivalent to an effective annual rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">i&gt;-1</annotation></semantics></math></span>.</li>
+<li>Express the effective annual rate equivalent to continuous rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>.</li>
+<li>Explain why numerically equal effective and continuous rates generally differ.</li>
+<li>Explain the mathematical and implementation issues near the effective-rate boundary <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">i=-1</annotation></semantics></math></span>.</li>
+</ol>
+<h2 id="part-c--sensitivity">Part C — Sensitivity</h2>
+<ol start="21" type="1">
+<li>Derive the first derivative of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span> with respect to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>.</li>
+<li>Derive its second derivative.</li>
+<li>Evaluate both derivatives for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>100</mn><mo>,</mo><mi>T</mi><mo>=</mo><mn>2</mn><mo>,</mo><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F=100,T=2,r=0</annotation></semantics></math></span>.</li>
+<li>Estimate the change for a one-basis-point increase in exercise 23.</li>
+<li>Calculate first- and second-order approximations at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>+</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">r+h</annotation></semantics></math></span> for exercise 23 when <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">h=0.01</annotation></semantics></math></span>.</li>
+<li>Compare them with exact revaluation <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>0.02</mn></mrow></msup></mrow><annotation encoding="application/x-tex">100e^{-0.02}</annotation></semantics></math></span>.</li>
+<li>Describe central-difference truncation and rounding tradeoffs.</li>
+<li>State the sign of rate sensitivity for a negative cash flow and positive horizon.</li>
+</ol>
+<h2 id="part-d--linear-algebra-and-optimization">Part D — Linear algebra and optimization</h2>
+<ol start="29" type="1">
+<li>Solve <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">x_1+x_2=3</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">x_1+2x_2=5</annotation></semantics></math></span>.</li>
+<li>Compute the exact residual for your solution.</li>
+<li>Calculate the cost of those positions at prices 10 and 20.</li>
+<li>Give a singular consistent two-equation system.</li>
+<li>Give a singular inconsistent system using the same coefficient rows.</li>
+<li>Explain why a small residual need not imply a small solution error.</li>
+<li>Define the long-only, fully invested feasible set for two weights.</li>
+<li>Determine the equality residual and long-only violation for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.2</mn><mo>,</mo><mi>−</mi><mn>0.2</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1.2,-0.2)</annotation></semantics></math></span>.</li>
+<li>For the objective <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>w</mi><mn>1</mn></msub><mo>−</mo><mn>0.7</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>w</mi><mn>2</mn></msub><mo>−</mo><mn>0.2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(w_1-0.7)^2+(w_2-0.2)^2</annotation></semantics></math></span>, find the constrained optimum.</li>
+<li>Calculate its objective value.</li>
+<li>Show that <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.5</mn><mo>,</mo><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.5,0.5)</annotation></semantics></math></span> is feasible but not optimal for that objective.</li>
+<li>Explain why the specific clipping solution from Section 21.6 cannot be applied blindly to other optimization problems.</li>
+</ol>
+<h2 id="part-e--continuous-time-accounts">Part E — Continuous-time accounts</h2>
+<ol start="41" type="1">
+<li>Write the solution of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>′</mi><mo>=</mo><mi>r</mi><mi>A</mi><mo>+</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">A&#39;=rA+u</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>A</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">A(0)=A_0</annotation></semantics></math></span>, for constant nonzero <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>.</li>
+<li>State the zero-rate solution.</li>
+<li>Calculate the ending balance for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mn>0</mn></msub><mo>=</mo><mn>1000</mn><mo>,</mo><mi>r</mi><mo>=</mo><mn>0</mn><mo>,</mo><mi>u</mi><mo>=</mo><mn>200</mn><mo>,</mo><mi>T</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">A_0=1000,r=0,u=200,T=3</annotation></semantics></math></span>.</li>
+<li>Calculate the ending balance for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mn>0</mn></msub><mo>=</mo><mn>1000</mn><mo>,</mo><mi>r</mi><mo>=</mo><mo>ln</mo><mn>2</mn><mo>,</mo><mi>u</mi><mo>=</mo><mn>0</mn><mo>,</mo><mi>T</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">A_0=1000,r=\ln2,u=0,T=1</annotation></semantics></math></span>.</li>
+<li>Find the unconstrained balance for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mn>0</mn></msub><mo>=</mo><mn>100</mn><mo>,</mo><mi>r</mi><mo>=</mo><mn>0</mn><mo>,</mo><mi>u</mi><mo>=</mo><mi>−</mi><mn>60</mn><mo>,</mo><mi>T</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">A_0=100,r=0,u=-60,T=2</annotation></semantics></math></span>.</li>
+<li>Find its first zero-crossing time.</li>
+<li>Explain why clipping only the final balance is not a complete depletion policy.</li>
+</ol>
+<h2 id="part-f--validation-evidence-and-applied-capstone">Part F — Validation, evidence, and applied capstone</h2>
+<ol start="48" type="1">
+<li>Give two independent known-value checks for the toolkit.</li>
+<li>Give a metamorphic relation and its assumptions.</li>
+<li>Explain how an always-zero implementation can pass a property test.</li>
+<li>Specify a tolerance and its units for a synthetic currency-valued check; explain why it is not universal.</li>
+<li>List the evidence needed to reproduce a test run.</li>
+<li>Distinguish authored, executed, reviewed and approved.</li>
+<li>Explain why a fixed random seed does not prove statistical validity.</li>
+<li>Design a report that includes one result from each capstone module, limitations and pending review status.</li>
+<li>Write a finding for an incorrect rate convention and describe remediation and independent verification.</li>
+<li>A test suite passes but mathematical review is pending. State an appropriate release status.</li>
+<li>Explain one additional modeling question that arises when a future cash flow is random.</li>
+</ol>
+<h2 id="twelve-step-final-lab">Twelve-step final lab</h2>
+<ol type="1">
+<li>Inventory all module contracts and assumptions.</li>
+<li>Define synthetic inputs and their units.</li>
+<li>Derive analytic reference values.</li>
+<li>Check rate conversion and cash-flow value.</li>
+<li>Compare analytic and numerical sensitivities.</li>
+<li>Solve and inspect a replication residual.</li>
+<li>Check allocation feasibility and objective.</li>
+<li>Evaluate a continuous-account scenario.</li>
+<li>Test boundary and invalid inputs.</li>
+<li>Record versions, commands, tolerances and outputs when execution occurs.</li>
+<li>Document findings and independent review.</li>
+<li>Prepare a decision record for the intended use.</li>
+</ol>
+<p>Use the <a href="code/section_21_09.py">integrated project</a> and <a href="code/check_section_21_10.py">reference checks</a>. From chapter-21/code:</p>
+<pre><code>python check_section_21_10.py</code></pre>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/assessment-21-10-crosswalk/README.md">historical candidate run</a> covered 12 tests. The <a href="validation/section-21.10.json">current Linux run</a> covers 23 section tests and separate checks for exercise numbering, approximation errors, incorrect valuation methods and the worked submission. These tests sample the 58 exercises. Assess the written reasoning and release decision separately.</p>
+<h3 id="final-lab-decision">Final lab decision</h3>
+<p>Keep the toolkit in draft for educational review. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/publication-review/runtime-ch21.json">captured report</a> contains five separate examples. The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/assessment-decision-example/README.md">worked submission</a> documents how a wrong rate convention changes the result. Independent review, book-wide regression, Windows testing and approval remain open.</p>
+<h2 id="completion-checklist">Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Fifty-eight exercises and applied problems</span></li>
+<li><span><strong>Checked</strong> · Companion solutions and reference-check source</span></li>
+<li><span><strong>Checked</strong> · Twelve-step lab</span></li>
+<li><span><strong>Checked</strong> · Linux runtime and strict Chapter 21 type checks</span></li>
+<li><span><strong>Unchecked</strong> · Windows runtime validation</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical/editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<h2 id="references">References</h2>
+<p><a href="https://docs.python.org/3/library/math.html">Python math</a> · <a href="https://docs.python.org/3/library/unittest.html">Python unittest</a> · <a href="https://www.federalreserve.gov/supervisionreg/srletters/sr2602.htm">Federal Reserve SR 26-2 — Revised Guidance on Model Risk Management (2026)</a>.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 21</a><a href="21.09-chapter-project-financial-mathematics-foundations-toolkit.html" rel="prev">← 21.9</a><a href="../MASTER-TOC.html" rel="next">Contents →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

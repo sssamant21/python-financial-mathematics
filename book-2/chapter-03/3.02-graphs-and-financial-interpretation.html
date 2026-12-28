@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>3.2 — Graphs and Financial Interpretation · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 03</a><a href="3.01-inputs-outputs-domain-and-range.html" rel="prev">← 3.1</a><a href="3.03-composition-of-functions.html" rel="next">3.3 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#321-learning-objectives">3.2.1 Learning objectives</a><a href="#322-from-a-function-to-a-graph">3.2.2 From a function to a graph</a><a href="#323-three-related-financial-graphs">3.2.3 Three related financial graphs</a><a href="#324-intercepts-and-their-meaning">3.2.4 Intercepts and their meaning</a><a href="#325-slopes-as-rates-of-change">3.2.5 Slopes as rates of change</a><a href="#326-discrete-versus-continuous-visualization">3.2.6 Discrete versus continuous visualization</a><a href="#327-how-graphs-can-mislead">3.2.7 How graphs can mislead</a><a href="#328-python-lab-generate-exact-coordinates">3.2.8 Python lab: generate exact coordinates</a><a href="#329-worked-comparison-negative-contribution-margin">3.2.9 Worked comparison: negative contribution margin</a><a href="#3210-exercises">3.2.10 Exercises</a><a href="#3211-acceptance-and-editorial-gates">3.2.11 Acceptance and editorial gates</a><a href="#references">References</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 03   /   Section 3.2</div><h1 id="32--graphs-and-financial-interpretation">3.2 — Graphs and Financial Interpretation</h1>
+<p><strong>Status:</strong> Draft — Linux reference checks passed. Canonical editorial review pending.</p>
+<p><a href="index.html">Chapter index</a> · <a href="3.01-inputs-outputs-domain-and-range.html">Previous: Inputs, Outputs, Domain, and Range</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<p>A graph is a visual representation of a mathematical relationship, not a substitute for stating the model. In finance, graphs can make break-even thresholds, unit economics, and sensitivity to quantity easier to interpret—provided that the axes, domain, and assumptions are correct.</p>
+<h2 id="321-learning-objectives">3.2.1 Learning objectives</h2>
+<p>After this section you should be able to identify inputs and outputs on labeled axes; calculate and interpret intercepts and slopes; distinguish discrete attainable points from continuous curves; locate intersections of revenue and cost; recognize how scaling an axis can change visual impressions; and generate and independently validate graph coordinates in Python.</p>
+<h2 id="322-from-a-function-to-a-graph">3.2.2 From a function to a graph</h2>
+<p>For a function <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>:</mo><mi>D</mi><mo>→</mo><mi>ℝ</mi></mrow><annotation encoding="application/x-tex">f:D\to\mathbb R</annotation></semantics></math></span>, its graph is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>f</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>:</mo><mi>x</mi><mo>∈</mo><mi>D</mi><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">G_f=\{(x,f(x)):x\in D\}.</annotation></semantics></math></span></p>
+<p>A graph consists of <strong>ordered pairs</strong>. The horizontal axis normally represents the independent variable and the vertical axis its output. The horizontal and vertical units should be explicit.</p>
+<p>For example, if <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></span> is items sold and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">R(q)</annotation></semantics></math></span> is revenue, the point <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo>,</mo><mn>100</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(4,100)</annotation></semantics></math></span> means <em>four items correspond to 100 currency units of revenue</em>. It does not mean four currency units or 100 items.</p>
+<p>The graph depends on the domain. If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">D=\{0,1,\ldots,6\}</annotation></semantics></math></span>, the mathematical graph contains seven points. Connecting them with a line is a visualization convention or an additional continuous-model assumption; it does not make fractional items attainable.</p>
+<h2 id="323-three-related-financial-graphs">3.2.3 Three related financial graphs</h2>
+<p>Consider a hypothetical one-product business with:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Parameter</th>
+<th scope="col" style="text-align: right;">Value</th>
+<th scope="col">Units</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Unit selling price <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></span></td>
+<td style="text-align: right;">25</td>
+<td>currency/item</td>
+</tr>
+<tr class="even">
+<td>Variable cost <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math></span></td>
+<td style="text-align: right;">15</td>
+<td>currency/item</td>
+</tr>
+<tr class="odd">
+<td>Fixed cost <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span></td>
+<td style="text-align: right;">40</td>
+<td>currency</td>
+</tr>
+<tr class="even">
+<td>Quantity <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></span></td>
+<td style="text-align: right;"><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">0,1,\ldots,6</annotation></semantics></math></span></td>
+<td>items</td>
+</tr>
+</tbody>
+</table></div>
+<p>Define revenue, total cost, and profit:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>25</mn><mi>q</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">R(q)=25q,</annotation></semantics></math></span></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>40</mn><mo>+</mo><mn>15</mn><mi>q</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">C(q)=40+15q,</annotation></semantics></math></span></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>10</mn><mi>q</mi><mo>−</mo><mn>40</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\Pi(q)=R(q)-C(q)=10q-40.</annotation></semantics></math></span></p>
+<p><img src="graph-3-02.svg" alt="Discrete revenue, total cost and profit for zero through six items. At four items, revenue equals cost at 100 and profit is zero." /></p>
+<p><a href="graph-3-02.svg">Open the full-size break-even graph</a></p>
+<p><strong>Reading the graph.</strong> At three items the cost square sits 10 currency units above the revenue circle. The profit diamond is therefore at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">-10</annotation></semantics></math></span>. At four items the square sits inside the circle. Their vertical separation is zero. At five items revenue exceeds cost by 10, so the profit diamond is above the zero line.</p>
+<p>The table lists every plotted value.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col" style="text-align: right;">Quantity</th>
+<th scope="col" style="text-align: right;">Revenue</th>
+<th scope="col" style="text-align: right;">Total cost</th>
+<th scope="col" style="text-align: right;">Profit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">-40</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">55</td>
+<td style="text-align: right;">-30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">-20</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">-10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">125</td>
+<td style="text-align: right;">115</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">130</td>
+<td style="text-align: right;">20</td>
+</tr>
+</tbody>
+</table></div>
+<p>The vertical units in each output column are currency. Every row must satisfy <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Pi(q)=R(q)-C(q)</annotation></semantics></math></span>; this is a useful graph-data invariant.</p>
+<h2 id="324-intercepts-and-their-meaning">3.2.4 Intercepts and their meaning</h2>
+<p>An <strong>output-axis intercept</strong> is the output at input zero, provided zero belongs to the domain.</p>
+<ul>
+<li>Revenue intercept: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">R(0)=0</annotation></semantics></math></span>. No units sold means no sales revenue in this simplified model.</li>
+<li>Cost intercept: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">C(0)=40</annotation></semantics></math></span>. The model incurs 40 currency units of fixed cost even at zero sales.</li>
+<li>Profit intercept: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>40</mn></mrow><annotation encoding="application/x-tex">\Pi(0)=-40</annotation></semantics></math></span>. This is the period's loss at zero sales.</li>
+</ul>
+<p>An <strong>input-axis intercept</strong> is an input where the output equals zero. For profit,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mi>q</mi><mo>−</mo><mn>40</mn><mo>=</mo><mn>0</mn><mspace width="1.0em"></mspace><mo>⇒</mo><mspace width="1.0em"></mspace><mi>q</mi><mo>=</mo><mn>4</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">10q-40=0\quad\Longrightarrow\quad q=4.</annotation></semantics></math></span></p>
+<p>At four items, revenue and total cost are both 100, so profit is zero. This is the <strong>break-even point</strong>. A revenue–cost intersection and a profit zero are two representations of the same equation:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>⇔</mo><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">R(q)=C(q)\iff R(q)-C(q)=0.</annotation></semantics></math></span></p>
+<p>If the algebraic break-even quantity were fractional while the domain contained only whole items, the line could cross the horizontal axis between points without the discrete profit graph containing a zero-profit point.</p>
+<h2 id="325-slopes-as-rates-of-change">3.2.5 Slopes as rates of change</h2>
+<p>For two distinct quantities <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mn>1</mn></msub><annotation encoding="application/x-tex">q_1</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mn>2</mn></msub><annotation encoding="application/x-tex">q_2</annotation></semantics></math></span>, the secant slope of a function is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><msub><mi>q</mi><mn>2</mn></msub><mo>−</mo><msub><mi>q</mi><mn>1</mn></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{f(q_2)-f(q_1)}{q_2-q_1}.</annotation></semantics></math></span></p>
+<p>For a linear function <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>a</mi><mi>q</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">f(q)=aq+b</annotation></semantics></math></span>, this slope equals <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></span> for any two distinct inputs.</p>
+<p>In the example:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>4</mn><mo>−</mo><mn>0</mn></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>100</mn><mo>−</mo><mn>0</mn></mrow><mn>4</mn></mfrac><mo>=</mo><mn>25</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">\frac{R(4)-R(0)}{4-0}=\frac{100-0}{4}=25,</annotation></semantics></math></span></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>4</mn><mo>−</mo><mn>0</mn></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>100</mn><mo>−</mo><mn>40</mn></mrow><mn>4</mn></mfrac><mo>=</mo><mn>15</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">\frac{C(4)-C(0)}{4-0}=\frac{100-40}{4}=15,</annotation></semantics></math></span></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>4</mn><mo>−</mo><mn>0</mn></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>0</mn><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>40</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mn>4</mn></mfrac><mo>=</mo><mn>10</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{\Pi(4)-\Pi(0)}{4-0}=\frac{0-(-40)}{4}=10.</annotation></semantics></math></span></p>
+<p>These slopes have units <strong>currency per item</strong>. They describe marginal changes in this <em>linear model</em>, not necessarily the prices or costs of an actual business at all volumes.</p>
+<p>For discrete quantities, the one-item difference <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(q+1)-f(q)</annotation></semantics></math></span> is often the most operationally meaningful quantity. Derivatives will be introduced in later chapters.</p>
+<h2 id="326-discrete-versus-continuous-visualization">3.2.6 Discrete versus continuous visualization</h2>
+<p>The domain <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{0,1,\ldots,6\}</annotation></semantics></math></span> yields seven attainable profit points. A plotted straight line through those points represents the continuous extension</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>Π</mi><mo accent="true">̃</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>10</mn><mi>q</mi><mo>−</mo><mn>40</mn><mo>,</mo><mspace width="2.0em"></mspace><mn>0</mn><mo>≤</mo><mi>q</mi><mo>≤</mo><mn>6</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\widetilde\Pi(q)=10q-40,\qquad 0\le q\le6.</annotation></semantics></math></span></p>
+<p>The extension is mathematically valid but may not be financially meaningful for a half-item sale. A good graph caption states whether connecting lines are interpolations or part of the actual domain.</p>
+<p>For large discrete domains, points may appear visually connected. This is a rendering effect, not a change in the underlying domain.</p>
+<h2 id="327-how-graphs-can-mislead">3.2.7 How graphs can mislead</h2>
+<p><strong>Truncated axes.</strong> A vertical axis starting near a data point can exaggerate differences. Always check the scale before interpreting steepness.</p>
+<p><strong>Mixed units.</strong> Plotting revenue in thousands of currency units and costs in single currency units on an unlabeled common axis makes comparisons invalid.</p>
+<p><strong>Unequal axis scaling.</strong> The <em>visual angle</em> of a line depends on the axis scales; its numerical slope is defined by the underlying units and coordinate differences.</p>
+<p><strong>Unlabeled assumptions.</strong> The cost line here assumes constant variable cost per item and unchanged fixed cost throughout the displayed range. Capacity constraints, bulk discounts, fixed-cost steps, taxes, and nonlinear demand can invalidate extrapolation.</p>
+<p><strong>Extrapolation.</strong> A line that fits quantities 0–6 does not establish that the same unit economics hold at 60,000 items.</p>
+<p><strong>False precision.</strong> Plotting software can draw smooth curves from sparse data; smoothness does not create evidence for unobserved outcomes.</p>
+<h2 id="328-python-lab-generate-exact-coordinates">3.2.8 Python lab: generate exact coordinates</h2>
+<p>The companion <a href="code/section_3_02.py">implementation</a> uses Python's standard-library <code>Fraction</code> class. It does not require a graphical plotting package. Instead, it creates exact graph coordinates that can be inspected, tested, and later supplied to plotting tools.</p>
+<pre class="python"><code>from fractions import Fraction
+from section_3_02 import coordinates, break_even, slope_between, whole_break_even
+
+rows = coordinates(25, 15, 40, 6)
+assert rows[4] == (4, 100, 100, 0)
+assert break_even(25, 15, 40) == (&quot;unique&quot;, 4)
+assert slope_between((0, -40), (4, 0)) == 10
+assert whole_break_even(25, 15, 40, 6) == (4,)
+assert whole_break_even(25, 15, 40, 3) == ()
+assert break_even(30, 18, 90) == (&quot;unique&quot;, Fraction(15, 2))
+assert whole_break_even(30, 18, 90, 10) == ()</code></pre>
+<p>The <code>coordinates</code> function returns <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo>,</mo><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(q,R(q),C(q),\Pi(q))</annotation></semantics></math></span> tuples. The <code>break_even</code> function considers nonnegative real quantities without a capacity limit. It distinguishes a unique nonnegative solution, an excluded negative solution, no solution, and infinitely many solutions. For a small graph, <code>whole_break_even</code> lists all whole quantities from zero through capacity where revenue equals cost. An empty tuple means no exact intersection. A root can exceed capacity or fall between two whole quantities. The first quantity with nonnegative profit is a separate question, as in <a href="../chapter-02/2.09-chapter-project-break-even-and-formula-rearrangement-analyzer.html">Section 2.9</a>.</p>
+<p>Pass each point to <code>slope_between</code> as a two-element tuple or list. Equal horizontal coordinates give a zero denominator. Supply exact values as integers, rational strings or <code>Fraction</code> objects. The lab rejects floats and booleans.</p>
+<p>From the <code>chapter-03/code</code> directory:</p>
+<pre class="bash"><code>python section_3_02.py
+python check_section_3_02.py</code></pre>
+<p>The <a href="code/check_section_3_02.py">reference checks</a> verify point values, algebraic invariants, slope values, break-even classifications, input validation, and degenerate cases. See the <a href="validation/section-3.02.json">execution record</a>.</p>
+<h2 id="329-worked-comparison-negative-contribution-margin">3.2.9 Worked comparison: negative contribution margin</h2>
+<p>Suppose price is 5, unit variable cost is 10, and fixed cost is 40. Then</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>5</mn><mi>q</mi><mo>−</mo><mn>40</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\Pi(q)=-5q-40.</annotation></semantics></math></span></p>
+<p>The algebraic zero is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mi>−</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">q=-8</annotation></semantics></math></span>, outside the nonnegative quantity domain. The graph begins at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>−</mi><mn>40</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,-40)</annotation></semantics></math></span> and moves downward as quantity increases. A line crossing zero at a <em>negative</em> input does not establish a feasible business break-even point.</p>
+<p>When price equals unit variable cost and fixed cost is zero, profit is identically zero: every nonnegative quantity is a break-even quantity. When price equals unit variable cost but fixed cost is positive, profit is a constant negative value and there is no break-even quantity.</p>
+<h2 id="3210-exercises">3.2.10 Exercises</h2>
+<p><strong>1.</strong> For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>30</mn><mi>q</mi></mrow><annotation encoding="application/x-tex">R(q)=30q</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>90</mn><mo>+</mo><mn>18</mn><mi>q</mi></mrow><annotation encoding="application/x-tex">C(q)=90+18q</annotation></semantics></math></span>, and whole-item <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q\ge0</annotation></semantics></math></span>, derive profit, find its output-axis intercept and slope, and calculate its algebraic break-even quantity.</p>
+<p><strong>2.</strong> For the same model, identify the minimum whole-unit quantity required for nonnegative profit. Explain why it differs from the algebraic break-even value.</p>
+<p><strong>3.</strong> Calculate revenue, cost, and profit at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q=0</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">q=7</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">q=8</annotation></semantics></math></span>. Verify the profit identity in every row.</p>
+<p><strong>4.</strong> For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>12</mn><mi>q</mi><mo>−</mo><mn>90</mn></mrow><annotation encoding="application/x-tex">\Pi(q)=12q-90</annotation></semantics></math></span> on <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>10</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">D=\{0,1,\ldots,10\}</annotation></semantics></math></span>, does the graph contain the point <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>7.5</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(7.5,0)</annotation></semantics></math></span>? Explain.</p>
+<p><strong>5.</strong> Express the profit slope from Exercise 1 in thousands of currency units per item. If the tick marks stay in place and only their labels change to thousands, does the line look flatter? What happens if you keep the same number of pixels per numerical unit on the vertical axis instead? Keep the horizontal scale fixed.</p>
+<p><strong>6.</strong> If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>20</mn><mi>q</mi></mrow><annotation encoding="application/x-tex">R(q)=20q</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>20</mn><mi>q</mi><mo>+</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">C(q)=20q+50</annotation></semantics></math></span>, classify the intersection of revenue and cost for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q\ge0</annotation></semantics></math></span>.</p>
+<h3 id="companion-answers">Companion answers</h3>
+<ol type="1">
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>12</mn><mi>q</mi><mo>−</mo><mn>90</mn></mrow><annotation encoding="application/x-tex">\Pi(q)=12q-90</annotation></semantics></math></span>; intercept <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>90</mn></mrow><annotation encoding="application/x-tex">-90</annotation></semantics></math></span> currency; slope 12 currency/item; algebraic break-even <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>7.5</mn></mrow><annotation encoding="application/x-tex">q=7.5</annotation></semantics></math></span>.</li>
+<li>The minimum whole-item quantity with nonnegative profit is 8. The exact zero at 7.5 is not attainable in a whole-item domain.</li>
+<li>At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q=0</annotation></semantics></math></span>: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><mo>,</mo><mi>C</mi><mo>,</mo><mi>Π</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>90</mn><mo>,</mo><mi>−</mi><mn>90</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(R,C,\Pi)=(0,90,-90)</annotation></semantics></math></span>; at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">q=7</annotation></semantics></math></span>: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>210</mn><mo>,</mo><mn>216</mn><mo>,</mo><mi>−</mi><mn>6</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(210,216,-6)</annotation></semantics></math></span>; at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">q=8</annotation></semantics></math></span>: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>240</mn><mo>,</mo><mn>234</mn><mo>,</mo><mn>6</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(240,234,6)</annotation></semantics></math></span>. Each satisfies <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>−</mo><mi>C</mi><mo>=</mo><mi>Π</mi></mrow><annotation encoding="application/x-tex">R-C=\Pi</annotation></semantics></math></span>.</li>
+<li>No. The domain contains only integer quantities; <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>7.5</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(7.5,0)</annotation></semantics></math></span> belongs to a continuous extension, not the original discrete graph.</li>
+<li>Divide by 1,000 to get <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.012</mn><annotation encoding="application/x-tex">0.012</annotation></semantics></math></span> thousand currency units per item. Relabeling the same tick positions leaves the angle unchanged. Keeping the same pixels per numerical unit makes each vertical rise one thousandth as tall, so the line appears flatter. Either way, profit rises by 12 currency units per item.</li>
+<li>No intersection: cost exceeds revenue by 50 currency units at every quantity.</li>
+</ol>
+<h2 id="3211-acceptance-and-editorial-gates">3.2.11 Acceptance and editorial gates</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Definitions, graph interpretation, and financial worked examples written</span></li>
+<li><span><strong>Checked</strong> · Python coordinate generator and reference checks supplied</span></li>
+<li><span><strong>Checked</strong> · Exercises and companion answers supplied</span></li>
+<li><span><strong>Checked</strong> · Linux runtime execution evidence recorded</span></li>
+<li><span><strong>Checked</strong> · Technical, mathematical, and source review completed</span></li>
+<li><span><strong>Unchecked</strong> · Production and copyright review completed</span></li>
+<li><span><strong>Unchecked</strong> · Canonical designation approved</span></li>
+</ul>
+<p><strong>Next:</strong> <a href="3.03-composition-of-functions.html">Section 3.3 — Composition of Functions</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li>OpenStax, <a href="https://openstax.org/books/precalculus-2e/pages/1-3-rates-of-change-and-behavior-of-graphs">Precalculus 2e, §1.3, Rates of Change and Behavior of Graphs</a>.</li>
+<li>Python standard library, <a href="https://docs.python.org/3/library/fractions.html">fractions</a> — exact rational values.</li>
+<li>OpenStax, <a href="https://openstax.org/books/principles-managerial-accounting/pages/3-2-calculate-a-break-even-point-in-units-and-dollars">Principles of Accounting, Volume 2: Managerial Accounting, §3.2</a> — contribution margin and cost-volume-profit analysis.</li>
+</ul>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 03</a><a href="3.01-inputs-outputs-domain-and-range.html" rel="prev">← 3.1</a><a href="3.03-composition-of-functions.html" rel="next">3.3 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

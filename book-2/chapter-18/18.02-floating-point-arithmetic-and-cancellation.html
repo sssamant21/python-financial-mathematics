@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>18.2 — Floating-Point Arithmetic and Cancellation · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 18</a><a href="18.01-error-taxonomy.html" rel="prev">← 18.1</a><a href="18.03-bracketing-and-bisection.html" rel="next">18.3 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#learning-objectives">Learning objectives</a><a href="#1-binary-floating-point">1. Binary floating-point</a><a href="#2-a-conditional-rounding-model">2. A conditional rounding model</a><a href="#3-catastrophic-cancellation">3. Catastrophic cancellation</a><a href="#4-stable-financial-growth-calculations">4. Stable financial growth calculations</a><a href="#5-stable-discount-factors">5. Stable discount factors</a><a href="#6-stable-aggregation-and-summation">6. Stable aggregation and summation</a><a href="#7-cancellation-in-financial-annuities">7. Cancellation in financial annuities</a><a href="#8-decimal-money-versus-binary-floating-point">8. Decimal money versus binary floating point</a><a href="#9-comparison-and-tolerance-discipline">9. Comparison and tolerance discipline</a><a href="#10-limits-of-stability">10. Limits of stability</a><a href="#11-twelve-step-hands-on-lab">11. Twelve-step hands-on lab</a><a href="#12-twenty-worked-exercises">12. Twenty worked exercises</a><a href="#13-applied-assessment">13. Applied assessment</a><a href="#14-completion-checklist">14. Completion checklist</a><a href="#references">References</a><a href="#selected-small-rate-reference-evidence">Selected small-rate reference evidence</a><a href="#annuity-result-range">Annuity result range</a><a href="#compound-result-range-in-the-lab">Compound result range in the lab</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 18   /   Section 18.2</div><h1 id="182--floating-point-arithmetic-and-cancellation">18.2 — Floating-Point Arithmetic and Cancellation</h1>
+<p><strong>Status:</strong> Draft — <a href="validation/section-18.02.json">Linux examples checked</a>. Windows testing, independent review and approval remain pending.</p>
+<p><a href="index.html">Chapter 18</a> · <a href="18.01-error-taxonomy.html">Previous: Error Taxonomy</a></p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Explain IEEE 754 binary64 rounding, distinguish machine epsilon from unit roundoff, identify catastrophic cancellation, use numerically stable Python primitives, derive stable compound-interest and discount-factor calculations, and build independent numerical checks.</p>
+<h2 id="1-binary-floating-point">1. Binary floating-point</h2>
+<p>Python's ordinary <code>float</code> is generally IEEE 754 binary64, with a 53-bit significand and an 11-bit exponent field. Many decimal fractions, including <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.1</mn><annotation encoding="application/x-tex">0.1</annotation></semantics></math></span>, do not have finite binary representations. Python prints a short decimal that round-trips to the stored binary value; this does not imply the stored value is mathematically exact.</p>
+<p>For a normal binary64 number, spacing depends on magnitude. <code>sys.float_info.epsilon</code> is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mi>−</mi><mn>52</mn></mrow></msup><annotation encoding="application/x-tex">2^{-52}</annotation></semantics></math></span>, the distance between <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span> and the next larger representable number. Under round-to-nearest, the unit roundoff is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msup><mn>2</mn><mrow><mi>−</mi><mn>53</mn></mrow></msup></mrow><annotation encoding="application/x-tex">u=2^{-53}</annotation></semantics></math></span>. Neither is a universal absolute-error bound for every operation or magnitude.</p>
+<h2 id="2-a-conditional-rounding-model">2. A conditional rounding model</h2>
+<p>For many correctly rounded basic operations, away from exceptional overflow, underflow, and other special cases, the standard relative-error model is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>fl</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>∘</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>∘</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>δ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mrow><mo stretchy="true" form="prefix">|</mo><mi>δ</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mi>u</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{fl}(a\circ b)=(a\circ b)(1+\delta),\qquad |\delta|\le u.
+</annotation></semantics></math></span></p>
+<p>This is an analysis tool, not a promise that arbitrary expressions have relative error at most <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math></span>. Error may accumulate across operations, and subtraction can be highly sensitive when operands are nearly equal.</p>
+<h2 id="3-catastrophic-cancellation">3. Catastrophic cancellation</h2>
+<p>When <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>≈</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a\approx b</annotation></semantics></math></span>, computing <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>−</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a-b</annotation></semantics></math></span> can discard leading significant digits. Even if the subtraction is itself correctly rounded, small representation errors in <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></span> may dominate the tiny true difference.</p>
+<p>For small <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mi>x</mi></msup><mo>−</mo><mn>1</mn><mo>=</mo><mi>x</mi><mo>+</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mn>3</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+e^x-1=x+\tfrac12x^2+O(x^3).
+</annotation></semantics></math></span></p>
+<p>Directly evaluating <code>math.exp(x)-1</code> may lose precision. Use <code>math.expm1(x)</code>, which is designed to compute <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mi>x</mi></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">e^x-1</annotation></semantics></math></span> accurately for small <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>.</p>
+<p>Likewise, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\log(1+x)</annotation></semantics></math></span> should usually be evaluated with <code>math.log1p(x)</code> when <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span> is small.</p>
+<h2 id="4-stable-financial-growth-calculations">4. Stable financial growth calculations</h2>
+<p>For periodic return <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">r&gt;-1</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> periods, the compound growth factor is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+G=(1+r)^n.
+</annotation></semantics></math></span></p>
+<p>When <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> is tiny, forming <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">1+r</annotation></semantics></math></span> can round to exactly one. For finite, in-range results, a stable alternative is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>G</mi><mo>=</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{G=\exp(n\log(1+r))}
+</annotation></semantics></math></span></p>
+<p>implemented as <code>math.exp(n*math.log1p(r))</code>. To calculate the <em>growth increment</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">G-1</annotation></semantics></math></span> accurately, use</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mo>expm1</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>log1p</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\boxed{\operatorname{expm1}(n\operatorname{log1p}(r))}.
+</annotation></semantics></math></span></p>
+<p>The latter avoids subtracting nearly equal growth factors. These formulas still require overflow, underflow, and domain checks.</p>
+<h2 id="5-stable-discount-factors">5. Stable discount factors</h2>
+<p>A discount factor for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> periods is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mi>n</mi></mrow></msup></mrow><annotation encoding="application/x-tex">D=(1+r)^{-n}</annotation></semantics></math></span>. For tiny <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>, evaluate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mi>n</mi><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\exp(-n\log(1+r))</annotation></semantics></math></span> using <code>math.log1p</code>. To compute the <em>discount change</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">D-1</annotation></semantics></math></span>, use <code>math.expm1(-n*math.log1p(r))</code> rather than subtracting one from a nearly unit discount factor.</p>
+<p>For large negative exponents, underflow can produce zero. A zero result should not automatically be interpreted as a mathematically exact zero.</p>
+<h2 id="6-stable-aggregation-and-summation">6. Stable aggregation and summation</h2>
+<p>Adding a small quantity to a much larger one may lose the smaller quantity. In binary64, the neighbors around <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>16</mn></msup><annotation encoding="application/x-tex">10^{16}</annotation></semantics></math></span> are two units apart. Adding one lands at a midpoint and ties-to-even rounds back to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>16</mn></msup><annotation encoding="application/x-tex">10^{16}</annotation></semantics></math></span>. A loop that then adds <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msup><mn>10</mn><mn>16</mn></msup></mrow><annotation encoding="application/x-tex">-10^{16}</annotation></semantics></math></span> ends at zero.</p>
+<p>Python 3.12 changed the summation algorithm for floats on most builds. Here are the observed results on the lab's Linux CPython 3.12.16 build. Mixed numeric types can change the behavior, so record the input types and interpreter version.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Calculation</th>
+<th scope="col" style="text-align: right;">Observed result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Explicit left-to-right loop over <code>[1e16, 1.0, -1e16]</code></td>
+<td style="text-align: right;">0.0</td>
+</tr>
+<tr class="even">
+<td><code>sum([1e16, 1.0, -1e16])</code></td>
+<td style="text-align: right;">1.0</td>
+</tr>
+<tr class="odd">
+<td><code>sum([1e16, 1, -1e16])</code></td>
+<td style="text-align: right;">0.0</td>
+</tr>
+<tr class="even">
+<td><code>math.fsum([1e16, 1.0, -1e16])</code></td>
+<td style="text-align: right;">1.0</td>
+</tr>
+</tbody>
+</table></div>
+<p>The mathematical sum is one in every row. For cancellation-prone cash-flow totals, <code>math.fsum</code> tracks partial sums to reduce the loss of low-order digits.</p>
+<h2 id="7-cancellation-in-financial-annuities">7. Cancellation in financial annuities</h2>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> end-of-period payments of amount <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span>, at periodic rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r\ne0</annotation></semantics></math></span>, the present value is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mi>C</mi><mfrac><mrow><mn>1</mn><mo>−</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mi>n</mi></mrow></msup></mrow><mi>r</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+PV=C\frac{1-(1+r)^{-n}}{r}.
+</annotation></semantics></math></span></p>
+<p>For tiny <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>, the numerator subtracts two values close to one. A more stable form is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mi>C</mi><mfrac><mrow><mi>−</mi><mo>expm1</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mi>n</mi><mo>log1p</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>r</mi></mfrac></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\boxed{PV=C\frac{-\operatorname{expm1}(-n\operatorname{log1p}(r))}{r}}.
+</annotation></semantics></math></span></p>
+<p>At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r=0</annotation></semantics></math></span>, the continuous limit is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mi>C</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">PV=Cn</annotation></semantics></math></span>. For extremely small nonzero <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>, further relative-accuracy analysis or a local series may be appropriate; the stable form substantially reduces the most obvious cancellation.</p>
+<h3 id="when-twelve-payments-appear-to-be-worth-zero">When twelve payments appear to be worth zero</h3>
+<p>Take <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">C=100</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">n=12</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><msup><mn>2</mn><mrow><mi>−</mi><mn>55</mn></mrow></msup></mrow><annotation encoding="application/x-tex">r=2^{-55}</annotation></semantics></math></span>. In binary64, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">1+r</annotation></semantics></math></span> rounds to one. The naive numerator becomes zero, so the direct formula loses the entire annuity. Put <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>n</mi><mo>log1p</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">z=n\operatorname{log1p}(r)</annotation></semantics></math></span>. The stable calculation uses <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>C</mi><mo>expm1</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">-C\operatorname{expm1}(-z)/r</annotation></semantics></math></span>.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Quantity</th>
+<th scope="col" style="text-align: right;">Direct</th>
+<th scope="col" style="text-align: right;">Stable</th>
+<th scope="col" style="text-align: right;">Stable absolute error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Growth increment</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.3306691</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>16</mn></mrow></msup></mrow><annotation encoding="application/x-tex">3.3306691\times10^{-16}</annotation></semantics></math></span></td>
+<td style="text-align: right;"><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.54</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>33</mn></mrow></msup></mrow><annotation encoding="application/x-tex">1.54\times10^{-33}</annotation></semantics></math></span></td>
+</tr>
+<tr class="even">
+<td>Discount change</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>3.3306691</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>16</mn></mrow></msup></mrow><annotation encoding="application/x-tex">-3.3306691\times10^{-16}</annotation></semantics></math></span></td>
+<td style="text-align: right;"><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.08</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>32</mn></mrow></msup></mrow><annotation encoding="application/x-tex">1.08\times10^{-32}</annotation></semantics></math></span></td>
+</tr>
+<tr class="odd">
+<td>Annuity PV</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1199.9999999999998</td>
+<td style="text-align: right;"><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.09</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>14</mn></mrow></msup></mrow><annotation encoding="application/x-tex">1.09\times10^{-14}</annotation></semantics></math></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>The first two rows are dimensionless. The last uses currency units. The lab computes the errors against exact rational values before rounding for display. For the annuity, it sums all twelve discounted payments independently. The stable PV agrees with the rounded reference even though the exact error is positive.</p>
+<h2 id="8-decimal-money-versus-binary-floating-point">8. Decimal money versus binary floating point</h2>
+<p>Binary floats are appropriate for many scientific calculations, but accounting rules may require decimal quantization and a specified rounding convention. Python's <code>decimal.Decimal</code> can represent finite decimal inputs exactly when constructed from strings. It does not automatically correct an invalid financial formula or guarantee accuracy for transcendental approximations.</p>
+<p>Do not construct <code>Decimal</code> from an already rounded binary float when the original decimal text is available and exact decimal interpretation is required.</p>
+<h2 id="9-comparison-and-tolerance-discipline">9. Comparison and tolerance discipline</h2>
+<p>Avoid exact equality for results of independent floating-point calculations unless exactness is guaranteed by the algorithm. <code>math.isclose</code> uses relative and absolute tolerances; select these based on units, scaling, and the financial decision threshold.</p>
+<p>For comparisons against zero, an explicit absolute tolerance is often essential. A tolerance is not a substitute for checking domain restrictions, monotonicity, or independent mathematical benchmarks.</p>
+<h2 id="10-limits-of-stability">10. Limits of stability</h2>
+<p>Stable formulas do not remove economic model error, estimation uncertainty, or ill-conditioning. Even a stable algorithm may return a result with large forward error when the underlying problem is sensitive to tiny input changes.</p>
+<p>The goal is to avoid <em>avoidable</em> numerical error and make remaining limitations visible.</p>
+<h2 id="11-twelve-step-hands-on-lab">11. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Inspect <code>sys.float_info.epsilon</code> and the binary64 unit roundoff.</li>
+<li>Demonstrate the representation of <code>0.1+0.2</code>.</li>
+<li>Compare direct and stable <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mi>x</mi></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">e^x-1</annotation></semantics></math></span> for small <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>.</li>
+<li>Compare <code>math.log(1+x)</code> with <code>math.log1p(x)</code>.</li>
+<li>Evaluate a small-rate growth increment.</li>
+<li>Evaluate the corresponding discount-factor change.</li>
+<li>Compute annuity present value with the stable formula.</li>
+<li>Verify the zero-rate annuity limit.</li>
+<li>Compare a manual loop, built-in summation with float and mixed inputs, and <code>math.fsum</code> for a cancellation-prone sequence.</li>
+<li>Quantize a decimal monetary amount under a declared rounding rule.</li>
+<li>Reject invalid rates, nonfinite inputs, and invalid period counts.</li>
+<li>Run independent reference checks and retain results for review.</li>
+</ol>
+<p>Companion files: <a href="code/section_18_02.py">Floating-point and cancellation lab</a> · <a href="code/check_section_18_02.py">Independent reference checks</a>.</p>
+<p>From <code>chapter-18/code</code>:</p>
+<pre class="bash"><code>python section_18_02.py
+python check_section_18_02.py</code></pre>
+<h2 id="12-twenty-worked-exercises">12. Twenty worked exercises</h2>
+<p><strong>1.</strong> How many significant binary digits does binary64 provide?<br />
+<em>Solution:</em> 53, including the implicit leading bit for normal values.</p>
+<p><strong>2.</strong> What is machine epsilon near one?<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mi>−</mi><mn>52</mn></mrow></msup><annotation encoding="application/x-tex">2^{-52}</annotation></semantics></math></span>.</p>
+<p><strong>3.</strong> What is unit roundoff under round-to-nearest?<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mi>−</mi><mn>53</mn></mrow></msup><annotation encoding="application/x-tex">2^{-53}</annotation></semantics></math></span>.</p>
+<p><strong>4.</strong> Is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.1</mn><annotation encoding="application/x-tex">0.1</annotation></semantics></math></span> represented exactly in binary64?<br />
+<em>Solution:</em> No.</p>
+<p><strong>5.</strong> Define catastrophic cancellation.<br />
+<em>Solution:</em> Loss of relative accuracy when subtracting nearly equal values.</p>
+<p><strong>6.</strong> Give a stable expression for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mi>x</mi></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">e^x-1</annotation></semantics></math></span>.<br />
+<em>Solution:</em> <code>math.expm1(x)</code>.</p>
+<p><strong>7.</strong> Give a stable expression for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\log(1+x)</annotation></semantics></math></span>.<br />
+<em>Solution:</em> <code>math.log1p(x)</code>.</p>
+<p><strong>8.</strong> Why can <code>1+r</code> be problematic for tiny <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>?<br />
+<em>Solution:</em> It can round to exactly one, losing the increment.</p>
+<p><strong>9.</strong> Give a stable growth factor.<br />
+<em>Solution:</em> <code>math.exp(n*math.log1p(r))</code>.</p>
+<p><strong>10.</strong> Give a stable growth increment.<br />
+<em>Solution:</em> <code>math.expm1(n*math.log1p(r))</code>.</p>
+<p><strong>11.</strong> Give a stable discount factor.<br />
+<em>Solution:</em> <code>math.exp(-n*math.log1p(r))</code>.</p>
+<p><strong>12.</strong> Give a stable discount-factor change.<br />
+<em>Solution:</em> <code>math.expm1(-n*math.log1p(r))</code>.</p>
+<p><strong>13.</strong> State the annuity PV formula for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r\ne0</annotation></semantics></math></span>.<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>−</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mi>n</mi></mrow></msup><mo stretchy="true" form="postfix">]</mo></mrow><mi>/</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">C[1-(1+r)^{-n}]/r</annotation></semantics></math></span>.</p>
+<p><strong>14.</strong> Give its stable numerator.<br />
+<em>Solution:</em> <code>-math.expm1(-n*math.log1p(r))</code>.</p>
+<p><strong>15.</strong> What is the annuity PV at zero rate?<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">Cn</annotation></semantics></math></span>.</p>
+<p><strong>16.</strong> What is the exact mathematical sum of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mn>16</mn></msup><mo>+</mo><mn>1</mn><mo>−</mo><msup><mn>10</mn><mn>16</mn></msup></mrow><annotation encoding="application/x-tex">10^{16}+1-10^{16}</annotation></semantics></math></span>?<br />
+<em>Solution:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span>.</p>
+<p><strong>17.</strong> Which Python summation routine often handles cancellation better?<br />
+<em>Solution:</em> <code>math.fsum</code>.</p>
+<p><strong>18.</strong> Why use <code>Decimal("0.1")</code> instead of <code>Decimal(0.1)</code> for exact decimal intent?<br />
+<em>Solution:</em> The string preserves the intended decimal fraction rather than importing its binary approximation.</p>
+<p><strong>19.</strong> Can numerical stability fix a wrong compounding convention?<br />
+<em>Solution:</em> No.</p>
+<p><strong>20.</strong> What comes next?<br />
+<em>Solution:</em> 18.3 — Bracketing and Bisection.</p>
+<h2 id="13-applied-assessment">13. Applied assessment</h2>
+<p>Implement stable compound-growth, discount-change, and annuity calculations. For each, identify the cancellation-prone naive expression and provide an independent benchmark. Report relative or absolute errors with suitable units, and explain where overflow, underflow, input uncertainty, or conditioning still limits confidence.</p>
+<p><strong>Acceptance:</strong> mathematically consistent formulas, explicit domains, meaningful negative tests, independent numerical references, and no unsupported runtime-certification claims.</p>
+<h2 id="14-completion-checklist">14. Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Binary64 precision and rounding model</span></li>
+<li><span><strong>Checked</strong> · Cancellation and stable elementary functions</span></li>
+<li><span><strong>Checked</strong> · Financial growth, discounting, and annuity applications</span></li>
+<li><span><strong>Checked</strong> · Twenty worked exercises and twelve-step lab</span></li>
+<li><span><strong>Checked</strong> · Python lab and independent reference-check source</span></li>
+<li><span><strong>Unchecked</strong> · Comprehensive runtime validation</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical/editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next</strong> — <a href="18.03-bracketing-and-bisection.html">18.3 — Bracketing and Bisection</a>.</p>
+<h2 id="references">References</h2>
+<p><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python Floating-Point Arithmetic</a> · <a href="https://docs.python.org/3/library/functions.html#sum">Python sum and version history</a> · <a href="https://docs.python.org/3/library/math.html">Python math module</a> · <a href="https://docs.python.org/3/library/decimal.html">Python decimal module</a>.</p>
+<h2 id="selected-small-rate-reference-evidence">Selected small-rate reference evidence</h2>
+<p><a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-18-discount-change-followup.md">Discount-change accuracy checks</a> compare 59 selected represented-input cases with 1200-digit direct compound powers, independently of log1p/expm1. The helper agrees within four ulps, including selected subnormal rates; the naive expression returns 46 false zeros. Fractional periods in these checks describe an analytic formula extension, not a payment-timing convention. These examples do not establish all-range accuracy or replace annuity scaling and model review. <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/runtime-refresh-2026-10-31-r3.md">V-54 runtime evidence</a> records candidate Linux execution, not independent reviewer approval.</p>
+<h2 id="annuity-result-range">Annuity result range</h2>
+<p>The lab computes the complete annuity expression in wider decimal arithmetic before converting to float. Zero payment or zero periods returns zero after validation. A positive value that rounds to zero or infinity raises <code>ValueError</code>. Fractional periods are an analytic extension, not a discrete payment schedule. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-18-annuity-range-followup.md">annuity range checks</a> for independently derived references, initial failures and the corrected run.</p>
+<h2 id="compound-result-range-in-the-lab">Compound result range in the lab</h2>
+<p>The log1p/expm1 formulas explain stable evaluation near zero. For the lab's boundary cases, the compound helpers evaluate the power and any subtraction in a wider decimal context before converting to float. Overflow and a nonzero result rounding to zero raise <code>ValueError</code>. A change may correctly round to −1 even when its underlying factor is positive. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-18-growth-discount-range-followup.md">range checks</a> for independent references, initial failures and the rerun.</p>
+<p>The decimal-text cent formatter uses half-even rounding in a private context. Its rounded output may have at most 26 integer digits; invalid text, nonfinite amounts, and a result beyond that limit raise <code>ValueError</code>. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-18-decimal-text-cents-followup.md">decimal-text rounding checks</a>.</p>
+<p>The Decimal numerical and cents reports use explicit local arithmetic settings independent of the process DefaultContext template. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch18-default-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 18</a><a href="18.01-error-taxonomy.html" rel="prev">← 18.1</a><a href="18.03-bracketing-and-bisection.html" rel="next">18.3 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

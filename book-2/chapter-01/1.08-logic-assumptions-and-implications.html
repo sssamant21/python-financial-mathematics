@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>1.8 — Logic, Assumptions, and Implications · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 01</a><a href="1.07-inequalities-and-financial-constraints.html" rel="prev">← 1.7</a><a href="1.09-definitions-propositions-and-counterexamples.html" rel="next">1.9 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#181-learning-objectives">1.8.1 Learning Objectives</a><a href="#182-propositions-predicates-and-domains">1.8.2 Propositions, Predicates, and Domains</a><a href="#183-combining-conditions">1.8.3 Combining Conditions</a><a href="#184-what-an-implication-says">1.8.4 What an Implication Says</a><a href="#185-a-financial-implication-with-explicit-assumptions">1.8.5 A Financial Implication with Explicit Assumptions</a><a href="#186-necessary-sufficient-and-equivalent-conditions">1.8.6 Necessary, Sufficient, and Equivalent Conditions</a><a href="#187-converse-inverse-and-contrapositive">1.8.7 Converse, Inverse, and Contrapositive</a><a href="#188-negation-and-quantifiers">1.8.8 Negation and Quantifiers</a><a href="#189-empty-collections-and-missing-evidence">1.8.9 Empty Collections and Missing Evidence</a><a href="#1810-python-truth-values-and-guarded-evaluation">1.8.10 Python Truth Values and Guarded Evaluation</a><a href="#1811-worked-python-lab--assumptions-before-acceptance">1.8.11 Worked Python Lab — Assumptions Before Acceptance</a><a href="#1812-practice-problems">1.8.12 Practice Problems</a><a href="#1813-worked-answers">1.8.13 Worked Answers</a><a href="#1814-common-mistakes-summary-and-sources">1.8.14 Common Mistakes, Summary, and Sources</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 01   /   Section 1.8</div><h1 id="18--logic-assumptions-and-implications">1.8 — Logic, Assumptions, and Implications</h1>
+<p><strong>Book:</strong> Mathematical Foundations for Finance with Python<br />
+<strong>Chapter 1:</strong> Mathematical Language, Notation, and Reasoning<br />
+<strong>Prerequisites:</strong> Sections 1.1–1.7 and Python comparisons, dictionaries and functions.<br />
+<strong>Status:</strong> Draft — executable examples validated; canonical editorial review pending.</p>
+<p><a href="index.html">Chapter 01</a> · <a href="1.07-inequalities-and-financial-constraints.html">Previous: 1.7 — Inequalities and Financial Constraints</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<h2 id="181-learning-objectives">1.8.1 Learning Objectives</h2>
+<p>By the end of this section, you should be able to distinguish a proposition from a predicate, combine conditions with logical operators, and interpret an implication without assuming its converse. You should also be able to identify necessary and sufficient conditions, state a model's assumptions explicitly, negate quantified statements, and translate a finite checklist into Python without silently accepting missing evidence.</p>
+<p>The central skill is reading a financial statement as a conditional claim. A formula does not carry its assumptions along automatically. A computer can evaluate an expression successfully even when the interpretation attached to that expression is unjustified.</p>
+<p>Our examples use hypothetical quantities and deliberately small models. They illustrate reasoning about stated conditions, rather than recommendations about actual investments.</p>
+<h2 id="182-propositions-predicates-and-domains">1.8.2 Propositions, Predicates, and Domains</h2>
+<p>A <strong>proposition</strong> is a declarative statement with a truth value in the setting under discussion. “The account balance is nonnegative” becomes a proposition once the account, observation time, and balance are specified. “The balance should be higher” is not a precise mathematical proposition until “should” and the comparison are defined.</p>
+<p>A <strong>predicate</strong> contains variables. For example,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>:</mo><mi>x</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P(x): x\geq 0</annotation></semantics></math></span></p>
+<p>is a predicate on a chosen domain. Substituting the real number 120 gives a true proposition; substituting −20 gives a false one. Asking whether a missing database value satisfies the intended real-number predicate requires an input policy first. Missing data is not a newly discovered negative number.</p>
+<p>Domains matter even before truth is evaluated. The expression <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>x</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1/x&gt;0</annotation></semantics></math></span> is defined for nonzero real <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>. At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x=0</annotation></semantics></math></span>, division is undefined; the expression is not simply a false inequality. Either restrict the domain or formulate a guarded statement that checks the domain before evaluating the expression.</p>
+<p>In practice, record three things together: the predicate, its mathematical domain, and the meaning of the observed input. A number labeled “rate” is incomplete without a period and a convention. Logic organizes well-defined statements; it cannot supply omitted definitions.</p>
+<h2 id="183-combining-conditions">1.8.3 Combining Conditions</h2>
+<p>For propositions <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math></span>, conjunction <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>∧</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">P\land Q</annotation></semantics></math></span> means both hold. Disjunction <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>∨</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">P\lor Q</annotation></semantics></math></span> means at least one holds, including the case where both hold. Negation <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>¬</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">\neg P</annotation></semantics></math></span> reverses a truth value.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">P</th>
+<th scope="col">Q</th>
+<th scope="col">P and Q</th>
+<th scope="col">P or Q</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>True</td>
+<td>True</td>
+<td>True</td>
+<td>True</td>
+</tr>
+<tr class="even">
+<td>True</td>
+<td>False</td>
+<td>False</td>
+<td>True</td>
+</tr>
+<tr class="odd">
+<td>False</td>
+<td>True</td>
+<td>False</td>
+<td>True</td>
+</tr>
+<tr class="even">
+<td>False</td>
+<td>False</td>
+<td>False</td>
+<td>False</td>
+</tr>
+</tbody>
+</table></div>
+<p>Suppose a proposed transaction must be nonnegative and stay within an available cash amount <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span>. Its amount <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span> must satisfy</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>≥</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>∧</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>≤</mo><mi>C</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">(x\geq0)\land(x\leq C).</annotation></semantics></math></span></p>
+<p>Checking only the upper bound can admit negative amounts. Checking only nonnegativity can admit amounts above the budget. The conjunction expresses the complete pair of stated restrictions.</p>
+<p>“In cash or in a bond” can mean different things in ordinary language. Mathematical <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∨</mi><annotation encoding="application/x-tex">\lor</annotation></semantics></math></span> is inclusive. If a specification requires exactly one of two alternatives, write that explicitly as</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mo>∨</mo><mi>Q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∧</mo><mo>¬</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mo>∧</mo><mi>Q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">(P\lor Q)\land\neg(P\land Q).</annotation></semantics></math></span></p>
+<p>Parentheses help when a rule combines several operators. Write the grouping that represents the policy before translating it into code; do not use operator precedence as a substitute for deciding what the policy means.</p>
+<h2 id="184-what-an-implication-says">1.8.4 What an Implication Says</h2>
+<p>The implication</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>⇒</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">P\Rightarrow Q</annotation></semantics></math></span></p>
+<p>states that whenever <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span> holds, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math></span> holds. Here <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span> is the antecedent and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math></span> is the consequent. In classical two-valued logic,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>⇒</mo><mi>Q</mi><mspace width="1.0em"></mspace><mtext mathvariant="normal">is equivalent to</mtext><mspace width="1.0em"></mspace><mo>¬</mo><mi>P</mi><mo>∨</mo><mi>Q</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">P\Rightarrow Q\quad\text{is equivalent to}\quad\neg P\lor Q.</annotation></semantics></math></span></p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">P</th>
+<th scope="col">Q</th>
+<th scope="col">P implies Q</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>True</td>
+<td>True</td>
+<td>True</td>
+</tr>
+<tr class="even">
+<td>True</td>
+<td>False</td>
+<td>False</td>
+</tr>
+<tr class="odd">
+<td>False</td>
+<td>True</td>
+<td>True</td>
+</tr>
+<tr class="even">
+<td>False</td>
+<td>False</td>
+<td>True</td>
+</tr>
+</tbody>
+</table></div>
+<p>Only a true antecedent paired with a false consequent contradicts the implication. When the antecedent is false, the implication is true in this formal sense, sometimes called vacuous truth. This does <strong>not</strong> establish the antecedent or certify an input.</p>
+<p>For example, a rule might say: “If all required checks pass, accept the record.” An incomplete record can fail the antecedent while the implication remains true. If your program asks only whether the implication is true, it has not asked whether the record passed its checks.</p>
+<p>Let <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span> mean “all required checks pass” and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></span> mean “the record is accepted.” The rule <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>⇒</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">C\Rightarrow A</annotation></semantics></math></span> makes passing sufficient. It leaves acceptance unspecified when a check fails. To forbid accepting a failing record, also require <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>⇒</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">A\Rightarrow C</annotation></semantics></math></span>. When these checks are the entire decision rule, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>⇔</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">A\iff C</annotation></semantics></math></span>, so the program can assign the conjunction directly to the acceptance flag.</p>
+<h2 id="185-a-financial-implication-with-explicit-assumptions">1.8.5 A Financial Implication with Explicit Assumptions</h2>
+<p>Consider one-period simple interest</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mi>P</mi><mi>r</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">I=Pr,</annotation></semantics></math></span></p>
+<p>where <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span> is principal and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> is the rate for that period. For real <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mo>&gt;</mo><mn>0</mn><mo>∧</mo><mi>r</mi><mo>&gt;</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>⇒</mo><mi>I</mi><mo>&gt;</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">(P&gt;0\land r&gt;0)\Rightarrow I&gt;0.</annotation></semantics></math></span></p>
+<p>For example, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">P=1{,}000</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.04</mn></mrow><annotation encoding="application/x-tex">r=0.04</annotation></semantics></math></span> give <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mn>40</mn><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">I=40&gt;0</annotation></semantics></math></span>. Multiplication of two positive real numbers establishes the conclusion; the numerical example illustrates the claim but does not prove it for every principal and rate.</p>
+<p>The assumptions identify the scope of the assertion. If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P=0</annotation></semantics></math></span>, then <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">I=0</annotation></semantics></math></span>, even when <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r&gt;0</annotation></semantics></math></span>. Replacing <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P&gt;0</annotation></semantics></math></span> with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P\geq0</annotation></semantics></math></span> while keeping the strict conclusion would make the claim false.</p>
+<p>The relationship also assumes that the specified formula describes the quantity called interest. Fees, taxes, default, and changes in purchasing power are outside this model. A positive modeled interest amount does not establish a positive net or real return.</p>
+<p>Notice the difference between a mathematical deduction and an empirical premise. Algebra establishes the sign of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">Pr</annotation></semantics></math></span> after the inputs and formula have been fixed. It does not establish that a quoted rate will be realized. The implication is a statement about the model, not a forecast.</p>
+<h2 id="186-necessary-sufficient-and-equivalent-conditions">1.8.6 Necessary, Sufficient, and Equivalent Conditions</h2>
+<p>If <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>⇒</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">P\Rightarrow Q</annotation></semantics></math></span>, then <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span> is a <strong>sufficient</strong> condition for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math></span> is a <strong>necessary</strong> condition for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span>. The terminology describes the direction of the implication, not how important a condition sounds.</p>
+<p>In the previous example, positive principal together with positive rate is sufficient for positive simple interest. Positive interest is necessary for that pair of strict positivity conditions to hold under the formula. The pair is not necessary for positive interest over all real inputs: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mi>−</mi><mn>100</mn></mrow><annotation encoding="application/x-tex">P=-100</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>−</mi><mn>0.10</mn></mrow><annotation encoding="application/x-tex">r=-0.10</annotation></semantics></math></span> also yield <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mn>10</mn><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">I=10&gt;0</annotation></semantics></math></span>. Whether negative principal has an appropriate financial interpretation is a separate domain decision.</p>
+<p>If the domain is restricted to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P&gt;0</annotation></semantics></math></span>, then</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>&gt;</mo><mn>0</mn><mo>⇔</mo><mi>r</mi><mo>&gt;</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">I&gt;0\iff r&gt;0.</annotation></semantics></math></span></p>
+<p>The symbol <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⇔</mo><annotation encoding="application/x-tex">\iff</annotation></semantics></math></span> means “if and only if”: both directions hold. Dividing by the strictly positive principal preserves the inequality, connecting this result to Section 1.7.</p>
+<p>Equivalence must be read with its background assumptions. At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P=0</annotation></semantics></math></span>, a positive rate does not produce positive interest. Writing <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>&gt;</mo><mn>0</mn><mo>⇔</mo><mi>r</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">I&gt;0\iff r&gt;0</annotation></semantics></math></span> without stating <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P&gt;0</annotation></semantics></math></span> loses a condition essential to the result.</p>
+<p>A useful editing habit is to underline each “only if.” “Accept only if checks pass” means acceptance implies passing; it does not by itself say every passing record must be accepted.</p>
+<h2 id="187-converse-inverse-and-contrapositive">1.8.7 Converse, Inverse, and Contrapositive</h2>
+<p>Starting from <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>⇒</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">P\Rightarrow Q</annotation></semantics></math></span>, three related statements are easy to confuse:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Statement</th>
+<th scope="col">Form</th>
+<th scope="col">Equivalent to original?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Converse</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>⇒</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">Q\Rightarrow P</annotation></semantics></math></span></td>
+<td>Not in general</td>
+</tr>
+<tr class="even">
+<td>Inverse</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>¬</mo><mi>P</mi><mo>⇒</mo><mo>¬</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">\neg P\Rightarrow\neg Q</annotation></semantics></math></span></td>
+<td>Not in general</td>
+</tr>
+<tr class="odd">
+<td>Contrapositive</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>¬</mo><mi>Q</mi><mo>⇒</mo><mo>¬</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">\neg Q\Rightarrow\neg P</annotation></semantics></math></span></td>
+<td>Yes, in classical logic</td>
+</tr>
+</tbody>
+</table></div>
+<p>Take <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span> to mean “both principal and rate are positive” and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math></span> to mean “simple interest is positive,” over real inputs with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mi>P</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">I=Pr</annotation></semantics></math></span>. Here the letter <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span> labels a proposition. In the interest formula it denotes a principal amount. The negative-principal, negative-rate example disproves the converse. It also disproves the inverse: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span> is false but <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math></span> is true.</p>
+<p>The contrapositive says that if interest is not positive, principal and rate cannot both be positive. It does not say both must be nonpositive. Negating a conjunction produces an alternative: principal is not positive <strong>or</strong> rate is not positive.</p>
+<p>Contraposition is useful for identifying inconsistent claims. If a report asserts positive principal, positive rate, and nonpositive simple interest under this formula, at least one assertion or the formula's applicability needs correction. Logic identifies the conflict; it does not identify which data field is wrong.</p>
+<h2 id="188-negation-and-quantifiers">1.8.8 Negation and Quantifiers</h2>
+<p>De Morgan's laws state</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>¬</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mo>∧</mo><mi>Q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>⇔</mo><mrow><mo stretchy="true" form="prefix">(</mo><mo>¬</mo><mi>P</mi><mo>∨</mo><mo>¬</mo><mi>Q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mo>¬</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mo>∨</mo><mi>Q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>⇔</mo><mrow><mo stretchy="true" form="prefix">(</mo><mo>¬</mo><mi>P</mi><mo>∧</mo><mo>¬</mo><mi>Q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\neg(P\land Q)\iff(\neg P\lor\neg Q),
+\qquad
+\neg(P\lor Q)\iff(\neg P\land\neg Q).</annotation></semantics></math></span></p>
+<p>Thus “not both limits passed” means at least one limit failed, not necessarily both. An error message that changes “at least one” into “all” misrepresents the evidence.</p>
+<p>Quantifiers extend statements across a domain. For payments <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>c</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">c_1,\ldots,c_n</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∀</mo><mi>i</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>n</mi><mo stretchy="false" form="postfix">}</mo><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>c</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\forall i\in\{1,\ldots,n\},\ c_i&gt;0</annotation></semantics></math></span></p>
+<p>means every listed payment is positive. Its negation is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∃</mo><mi>i</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>n</mi><mo stretchy="false" form="postfix">}</mo><mo>:</mo><msub><mi>c</mi><mi>i</mi></msub><mo>≤</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\exists i\in\{1,\ldots,n\}: c_i\leq0.</annotation></semantics></math></span></p>
+<p>A single zero payment disproves strict positivity. It does not establish that every payment is nonpositive. The complement <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>i</mi></msub><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c_i\leq0</annotation></semantics></math></span> is appropriate here because each <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>i</mi></msub><annotation encoding="application/x-tex">c_i</annotation></semantics></math></span> is a real number.</p>
+<p>Negating “there exists a negative payment” yields “every payment is nonnegative.” Keep the domain fixed while taking the negation. Changing the list or silently dropping missing observations changes the claim being assessed.</p>
+<p>A finite scan can establish a universal statement about the entire explicitly supplied finite list. It cannot establish a statement about all possible future payment schedules. A collection of examples is not a proof over an unrestricted domain.</p>
+<h2 id="189-empty-collections-and-missing-evidence">1.8.9 Empty Collections and Missing Evidence</h2>
+<p>A universal statement over an empty domain is true in classical logic. There is no element that contradicts it. Correspondingly, Python's <code>all([])</code> is <code>True</code>; <code>any([])</code> is <code>False</code>.</p>
+<p>That behavior is mathematically consistent but can surprise a financial data pipeline. Suppose a record is supposed to carry three checks. If a loading error produces an empty list, <code>all(checks)</code> says nothing about whether those three required checks were obtained.</p>
+<p>Separate these questions:</p>
+<ol type="1">
+<li>Are the required checks present exactly once under the expected names?</li>
+<li>Are their results actual Boolean values?</li>
+<li>Are all those results true?</li>
+</ol>
+<p>An empty checklist can be appropriate for a deliberately empty mathematical domain. It is inappropriate when the application requires a nonempty checklist. The lab explicitly requires a nonempty schema and rejects missing or unexpected keys.</p>
+<p>A dictionary retains a single value per key. For example, <code>dict([("rate", False), ("rate", True)])</code> keeps only the passing result. By then the earlier failure cannot be detected from the dictionary. Use <code>review_pairs</code> on the original sequence of name–result pairs to reject duplicates before conversion. Use <code>review_checks</code> when the input is already a dictionary. Both report failures in the order of the declared requirements.</p>
+<p>Even this schema is an assumption because a program cannot prove that its author listed every economically relevant condition. A schema provides completeness relative to a declared specification. Review of that specification remains a separate responsibility.</p>
+<h2 id="1810-python-truth-values-and-guarded-evaluation">1.8.10 Python Truth Values and Guarded Evaluation</h2>
+<p>Python accepts many objects in a Boolean context. Nonempty strings are truthy, so the string <code>"False"</code> does not behave like the Boolean <code>False</code>. Integers also participate in truth testing, and <code>bool</code> is a subclass of <code>int</code>. For a function intended to receive logical propositions, this section deliberately requires <code>type(value) is bool</code>.</p>
+<p>Python's <code>and</code> and <code>or</code> short-circuit and return selected operands, which need not be Boolean values. Use them directly as logical operators when the operands are explicitly Boolean predicates. Do not assume an arbitrary expression involving them returns a Boolean.</p>
+<p>Short-circuiting also permits domain guards: a type and finiteness check can run before an ordering comparison. The lab uses this to avoid comparing <code>None</code> or strings with numbers. For principal and rate it accepts only built-in integers and floats supported by <code>math.isfinite</code>. An integer too large for that conversion fails the check. The period count uses a separate nonnegative integer check without float conversion. This is a documented software boundary, not a limitation of mathematical integers.</p>
+<p>A floating-point NaN needs special attention. For NaN, both <code>x &gt;= 0</code> and <code>x &lt; 0</code> are false. Therefore replacing <code>not (x &gt;= 0)</code> by <code>x &lt; 0</code> is justified over real numbers, but not over arbitrary Python floats. Restricting to finite supported inputs preserves the intended domain of the comparison.</p>
+<h2 id="1811-worked-python-lab--assumptions-before-acceptance">1.8.11 Worked Python Lab — Assumptions Before Acceptance</h2>
+<p>For a later discrete-growth calculation, declare these input requirements: principal is nonnegative, period rate exceeds −1, and the number of periods is a nonnegative integer. These are illustrative requirements for that model. They are not universal restrictions on every financial formula. The lab checks the inputs; it does not calculate growth or establish a future return.</p>
+<p>Use Python 3.10 or later. The <code>TypeGuard</code> annotation tells a type checker which numeric types remain after a successful guard. The <code>TypedDict</code> declarations describe the report fields. The explicit tests in the functions enforce the input rules.</p>
+<p>Save the following as <a href="code/section_1_08.py">code/section_1_08.py</a>:</p>
+<pre class="python"><code>&quot;&quot;&quot;Classical implication and explicit finite input-check schemas.&quot;&quot;&quot;
+
+import math
+from collections.abc import Iterable
+from typing import TypedDict, TypeGuard
+
+
+class Review(TypedDict):
+    passed: bool
+    failed: tuple[str, ...]
+
+
+class GrowthReview(Review):
+    conditions: dict[str, bool]
+
+
+def implies(p: object, q: object) -&gt; bool:
+    if type(p) is not bool or type(q) is not bool:
+        raise TypeError(&quot;implication requires two Boolean values&quot;)
+    return (not p) or q
+
+
+def supported_finite(value: object) -&gt; TypeGuard[int | float]:
+    if type(value) is not int and type(value) is not float:
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def review_checks(checks: object, *, required: object) -&gt; Review:
+    if (type(required) is not tuple and type(required) is not list) or not required:
+        raise ValueError(&quot;declare a nonempty list or tuple of required names&quot;)
+    if any(type(name) is not str or not name for name in required):
+        raise ValueError(&quot;required names must be nonempty strings&quot;)
+    if len(set(required)) != len(required):
+        raise ValueError(&quot;required names must be unique&quot;)
+    if type(checks) is not dict:
+        raise TypeError(&quot;checks must be a dictionary&quot;)
+    if any(type(name) is not str for name in checks):
+        raise ValueError(&quot;observed names must be built-in strings&quot;)
+    if set(checks) != set(required):
+        raise ValueError(&quot;check names must exactly match the schema&quot;)
+    if any(type(checks[name]) is not bool for name in required):
+        raise TypeError(&quot;check results must be Boolean values&quot;)
+    return {
+        &quot;passed&quot;: all(checks[name] for name in required),
+        &quot;failed&quot;: tuple(name for name in required if not checks[name]),
+    }
+
+
+def review_pairs(pairs: Iterable[tuple[object, object]], *, required: object) -&gt; Review:
+    &quot;&quot;&quot;Check each incoming name before a later result can overwrite it.&quot;&quot;&quot;
+    checks: dict[str, object] = {}
+    for name, result in pairs:
+        if type(name) is not str or not name:
+            raise ValueError(&quot;observed names must be nonempty strings&quot;)
+        if name in checks:
+            raise ValueError(f&quot;duplicate check: {name}&quot;)
+        checks[name] = result
+    return review_checks(checks, required=required)
+
+
+def growth_inputs_report(
+    *, principal: object, period_rate: object, periods: object
+) -&gt; GrowthReview:
+    conditions = {
+        &quot;principal_domain&quot;: supported_finite(principal) and principal &gt;= 0,
+        &quot;rate_domain&quot;: supported_finite(period_rate) and period_rate &gt; -1,
+        &quot;period_domain&quot;: type(periods) is int and periods &gt;= 0,
+    }
+    report = review_checks(
+        conditions,
+        required=(&quot;principal_domain&quot;, &quot;rate_domain&quot;, &quot;period_domain&quot;),
+    )
+    return {&quot;conditions&quot;: conditions, **report}
+
+
+def main() -&gt; None:
+    for p, q in [(True, True), (True, False), (False, True), (False, False)]:
+        print(f&quot;{p} -&gt; {q}: {implies(p, q)}&quot;)
+    valid = growth_inputs_report(principal=1000, period_rate=0.04, periods=3)
+    invalid = growth_inputs_report(principal=1000, period_rate=-1, periods=3)
+    print(f&quot;Valid inputs: {valid[&#39;passed&#39;]}&quot;)
+    print(f&quot;Invalid inputs accepted: {invalid[&#39;passed&#39;]}&quot;)
+    print(f&quot;Failed conditions: {invalid[&#39;failed&#39;]}&quot;)
+    print(f&quot;all([]): {all([])}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()</code></pre>
+<p>Expected output:</p>
+<pre class="text"><code>True -&gt; True: True
+True -&gt; False: False
+False -&gt; True: True
+False -&gt; False: True
+Valid inputs: True
+Invalid inputs accepted: False
+Failed conditions: (&#39;rate_domain&#39;,)
+all([]): True</code></pre>
+<p>The failed rate requirement is reported by name. It is not replaced with a repaired rate or a default. If <code>principal=None</code>, the principal-domain predicate returns false because the observation is unsupported; this does not claim that the unknown mathematical principal is negative.</p>
+<p>From the chapter directory, run <code>python code/section_1_08.py</code> and <code>python code/check_section_1_08.py</code>. The companion checks exhaust the Boolean truth tables, test schema failures and domain boundaries, and compare sign implications against exact rational arithmetic. <a href="validation/section-1.08.json">Validation evidence</a> records the runtime and file hashes. Assertions must be enabled for the check script; do not run it with <code>python -O</code>.</p>
+<h2 id="1812-practice-problems">1.8.12 Practice Problems</h2>
+<ol type="1">
+<li>Let <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span> mean “amount is nonnegative” and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math></span> mean “amount does not exceed cash.” Write the acceptance rule and its negation.</li>
+<li>Under <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mi>P</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">I=Pr</annotation></semantics></math></span> over real inputs, disprove <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>&gt;</mo><mn>0</mn><mo>⇒</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mo>&gt;</mo><mn>0</mn><mo>∧</mo><mi>r</mi><mo>&gt;</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">I&gt;0\Rightarrow(P&gt;0\land r&gt;0)</annotation></semantics></math></span>. What added domain restriction makes <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>&gt;</mo><mn>0</mn><mo>⇔</mo><mi>r</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">I&gt;0\iff r&gt;0</annotation></semantics></math></span> valid?</li>
+<li>A record is accepted only if its required checks pass. Is passing sufficient for acceptance under that statement alone? Write its implication.</li>
+<li>Negate “every payment in the supplied schedule is strictly positive.” Does one zero payment establish that all payments are nonpositive?</li>
+<li>Explain why <code>all([])</code> cannot establish that three required observations arrived. What should a validator check first?</li>
+<li>The lab receives principal 500, period rate −1, and periods <code>True</code>. Which conditions fail? Explain why the positive principal does not rescue the record.</li>
+</ol>
+<h2 id="1813-worked-answers">1.8.13 Worked Answers</h2>
+<ol type="1">
+<li>Acceptance is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>∧</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">P\land Q</annotation></semantics></math></span>. Its negation is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>¬</mo><mi>P</mi><mo>∨</mo><mo>¬</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">\neg P\lor\neg Q</annotation></semantics></math></span>: at least one restriction fails. For finite real cash and amount this is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&lt;</mo><mn>0</mn><mo>∨</mo><mi>x</mi><mo>&gt;</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">x&lt;0\lor x&gt;C</annotation></semantics></math></span>.</li>
+<li>Choose <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mi>−</mi><mn>100</mn></mrow><annotation encoding="application/x-tex">P=-100</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>−</mi><mn>0.10</mn></mrow><annotation encoding="application/x-tex">r=-0.10</annotation></semantics></math></span>, giving <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">I=10</annotation></semantics></math></span>. Both positivity conditions fail. Restricting principal to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P&gt;0</annotation></semantics></math></span> permits division by a positive number and proves the stated equivalence.</li>
+<li>Write <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>⇒</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">A\Rightarrow C</annotation></semantics></math></span>, with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></span> acceptance and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span> passing checks. Passing is necessary under the sentence; it is not sufficient unless an additional rule establishes <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>⇒</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">C\Rightarrow A</annotation></semantics></math></span>. Other requirements could still prevent acceptance.</li>
+<li>There exists at least one payment that is nonpositive. A zero payment is enough to disprove strict positivity of every payment. It gives no conclusion about the signs of the remaining payments.</li>
+<li><code>all</code> evaluates the supplied iterable and finds no false element in an empty one. Reject duplicate names before building a dictionary. Verify that the observed names match the nonempty schema, validate the Boolean results, then evaluate their conjunction. This establishes completeness relative to the schema.</li>
+<li>The rate-domain condition fails because −1 is excluded. The period-domain condition also fails: this interface requires a built-in integer and explicitly excludes Boolean values. Acceptance requires all three conditions, so a passing principal condition cannot compensate for either failure.</li>
+</ol>
+<h2 id="1814-common-mistakes-summary-and-sources">1.8.14 Common Mistakes, Summary, and Sources</h2>
+<p>Common mistakes include asserting a converse without proof, omitting a strict positivity assumption when dividing an inequality, treating “not all” as “none,” and accepting an empty checklist as evidence of data completeness. Another is using the truth of an implication to conclude its premise holds. A conditional can be true while its antecedent is false.</p>
+<p>Before trusting a financial conclusion, identify the domain, state the assumptions, verify the direction of the implication, and distinguish observed evidence from assumptions about a model. In code, make required inputs explicit and keep input acceptance separate from the conditional claims you study.</p>
+<p>This section uses classical two-valued logic for well-defined propositions. Missing observations require a separate data policy. Passing the lab's declared checks establishes only those checks; it does not establish a model's economic suitability, computational accuracy for a later calculation, or predictive validity.</p>
+<p>Sources and further reading:</p>
+<ul>
+<li><a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/pages/readings/">MIT OpenCourseWare — Mathematics for Computer Science, readings</a>, including the <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/mit6_042js15_textbook.pdf#page=54">textbook discussion of logical formulas</a>.</li>
+<li><a href="https://docs.python.org/3/library/stdtypes.html#boolean-operations-and-or-not">Python documentation — Boolean operations</a>: short-circuiting and operand-return behavior.</li>
+<li><a href="https://docs.python.org/3/library/functions.html#all">Python documentation — all</a> and <a href="https://docs.python.org/3/library/functions.html#any">any</a>: iterable and empty-input behavior.</li>
+<li><a href="https://docs.python.org/3/library/math.html#math.isfinite">Python documentation — math.isfinite</a>: finiteness checks.</li>
+<li><a href="https://docs.python.org/3/library/stdtypes.html#dict">Python documentation — Dictionary construction</a> explains how repeated keys are handled.</li>
+<li><a href="https://docs.python.org/3/library/typing.html">Python documentation — Type guards and typed dictionaries</a> describes annotations used in the lab.</li>
+</ul>
+<p><strong>Next:</strong> <a href="1.09-definitions-propositions-and-counterexamples.html">1.9 — Definitions, Propositions, and Counterexamples</a>.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 01</a><a href="1.07-inequalities-and-financial-constraints.html" rel="prev">← 1.7</a><a href="1.09-definitions-propositions-and-counterexamples.html" rel="next">1.9 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

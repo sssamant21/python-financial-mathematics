@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>13.9 — Chapter Project — Least-Squares Replication Analyzer · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 13</a><a href="13.08-rank-deficiency-and-regularization.html" rel="prev">← 13.8</a><a href="13.10-exercises-and-applied-problems.html" rel="next">13.10 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#project-brief">Project brief</a><a href="#learning-outcomes">Learning outcomes</a><a href="#analysis-steps">Analysis steps</a><a href="#dataset-and-business-scenario">Dataset and business scenario</a><a href="#core-mathematical-checks">Core mathematical checks</a><a href="#implementation">Implementation</a><a href="#ten-project-tasks-with-expected-answers">Ten project tasks with expected answers</a><a href="#advanced-extensions">Advanced extensions</a><a href="#completion-checklist">Completion checklist</a><a href="#references">References</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 13   /   Section 13.9</div><h1 id="139--chapter-project--least-squares-replication-analyzer">13.9 — Chapter Project — Least-Squares Replication Analyzer</h1>
+<p><strong>Status:</strong> Draft — <a href="validation/section-13.09.json">Linux checks passed</a>. Windows testing, independent review and production certification remain pending.</p>
+<p><a href="index.html">Chapter 13</a> · <a href="13.08-rank-deficiency-and-regularization.html">Previous: 13.8</a></p>
+<h2 id="project-brief">Project brief</h2>
+<p>Build a small, reproducible analyzer that compares a target risk-factor exposure vector against the span of a set of available financial instruments. Compute a least-squares replication portfolio, report signed residuals, assess factor-specific hard limits, and preserve sufficient evidence for review.</p>
+<p><strong>Boundary:</strong> This is an educational, unconstrained, full-column-rank analyzer. It does not execute trades, estimate real market sensitivities, or certify an economically acceptable hedge.</p>
+<h2 id="learning-outcomes">Learning outcomes</h2>
+<p>Integrate the chapter's ideas of span, independence, rank, column space, projection, least squares, QR, unit normalization, and risk governance into a coherent pipeline. Explain why an optimizer's numerical success is not the same as risk-policy approval.</p>
+<h2 id="analysis-steps">Analysis steps</h2>
+<ol type="1">
+<li>Check the ordered factor and instrument labels, matrix dimensions, units and finite inputs.</li>
+<li>Check column independence on the original matrix. Divide each row and the corresponding target by the same positive factor scale.</li>
+<li>Solve the standardized problem by Householder QR as in Section 13.6. Reject underdetermined systems, dependent columns and small scaled pivots.</li>
+<li>Recompute exposures and signed residuals in the original units at the returned positions. Calculate the weighted objective and gradient.</li>
+<li>Compare each absolute residual with its own inclusive hard limit and retain the inputs alongside the decision.</li>
+</ol>
+<h2 id="dataset-and-business-scenario">Dataset and business scenario</h2>
+<p>A fictional portfolio has three standardized exposure factors (RATE, CREDIT, LIQUIDITY) and two hypothetical instruments (BOND_A and BOND_B). Rows are factors, columns are instruments:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>b</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>6</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A=\begin{bmatrix}
+1&amp;0\\
+0&amp;1\\
+1&amp;1
+\end{bmatrix},
+\quad b=\begin{bmatrix}2\\3\\6\end{bmatrix}.
+</annotation></semantics></math></span></p>
+<p>The model cannot replicate the target exactly because every attainable vector satisfies LIQUIDITY = RATE + CREDIT, while the target does not.</p>
+<p>With factor scales <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">s=(1,1,1)</annotation></semantics></math></span>, the weighted objective reduces to ordinary least squares:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><msub><mi>b</mi><mi>i</mi></msub><mo>−</mo><msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>i</mi></msub></mrow><msub><mi>s</mi><mi>i</mi></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+J(x)=\tfrac12\sum_i\left(\frac{b_i-(Ax)_i}{s_i}\right)^2.
+</annotation></semantics></math></span></p>
+<p>The expected solution is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mo>*</mo></msup><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>7</mn><mi>/</mi><mn>3</mn><mo>,</mo><mn>10</mn><mi>/</mi><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>A</mi><msup><mi>x</mi><mo>*</mo></msup><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>7</mn><mi>/</mi><mn>3</mn><mo>,</mo><mn>10</mn><mi>/</mi><mn>3</mn><mo>,</mo><mn>17</mn><mi>/</mi><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+x^*=(7/3,10/3),\quad Ax^*=(7/3,10/3,17/3),
+</annotation></semantics></math></span></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>b</mi><mo>−</mo><mi>A</mi><msup><mi>x</mi><mo>*</mo></msup><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>3</mn><mo>,</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>3</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><msup><mi>J</mi><mo>*</mo></msup><mo>=</mo><mn>1</mn><mi>/</mi><mn>6</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+r=b-Ax^*=(-1/3,-1/3,1/3),\quad J^*=1/6.
+</annotation></semantics></math></span></p>
+<p>Set hard residual limits RATE <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.40</mn><annotation encoding="application/x-tex">0.40</annotation></semantics></math></span>, CREDIT <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.40</mn><annotation encoding="application/x-tex">0.40</annotation></semantics></math></span>, and LIQUIDITY <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.25</mn><annotation encoding="application/x-tex">0.25</annotation></semantics></math></span>. RATE and CREDIT pass, but LIQUIDITY fails. The project must report <strong>REJECT</strong>, even though the least-squares optimum is mathematically correct.</p>
+<h3 id="verify-the-solution-independently">Verify the solution independently</h3>
+<p>The normal to the attainable plane is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup></mrow><annotation encoding="application/x-tex">n=(-1,-1,1)^\mathsf T</annotation></semantics></math></span>. For unit scales the residual is parallel to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span>. Since <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>n</mi><mi>𝖳</mi></msup><mi>A</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n^\mathsf TA=0</annotation></semantics></math></span>, we have <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>n</mi><mi>𝖳</mi></msup><mi>r</mi><mo>=</mo><msup><mi>n</mi><mi>𝖳</mi></msup><mi>b</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n^\mathsf Tr=n^\mathsf Tb=1</annotation></semantics></math></span>. Thus <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>n</mi><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">r=n/3</annotation></semantics></math></span>, and the first two components of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>−</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">b-r</annotation></semantics></math></span> give the positions.</p>
+<p>For unequal scales, let <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">D=\operatorname{diag}(s_i)</annotation></semantics></math></span>. Weighted stationarity makes <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>D</mi><mrow><mi>−</mi><mn>2</mn></mrow></msup><mi>r</mi></mrow><annotation encoding="application/x-tex">D^{-2}r</annotation></semantics></math></span> parallel to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span>. Hence</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><msup><mi>D</mi><mn>2</mn></msup><mi>n</mi><mspace width="0.167em"></mspace><mfrac><mrow><msup><mi>n</mi><mi>𝖳</mi></msup><mi>b</mi></mrow><mrow><msup><mi>n</mi><mi>𝖳</mi></msup><msup><mi>D</mi><mn>2</mn></msup><mi>n</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+r=D^2n\,\frac{n^\mathsf Tb}{n^\mathsf TD^2n}.
+</annotation></semantics></math></span></p>
+<p>This formula gives an independent check for this plane, including the non-unit scales used in the tests.</p>
+<h3 id="what-the-rejection-means">What the rejection means</h3>
+<p>The decision applies to the returned positions. Consider <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>2.375</mn><mo>,</mo><mn>3.375</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2.375,3.375)</annotation></semantics></math></span>, which achieves <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>2.375</mn><mo>,</mo><mn>3.375</mn><mo>,</mo><mn>5.75</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2.375,3.375,5.75)</annotation></semantics></math></span>. Its residual is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>0.375</mn><mo>,</mo><mi>−</mi><mn>0.375</mn><mo>,</mo><mn>0.25</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-0.375,-0.375,0.25)</annotation></semantics></math></span>, so all three limits hold. The objective rises from <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">1/6</annotation></semantics></math></span> to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11</mn><mi>/</mi><mn>64</mn></mrow><annotation encoding="application/x-tex">11/64</annotation></semantics></math></span>. The analyzer checks the unconstrained solution only. Finding a portfolio subject to hard limits is a separate optimization problem.</p>
+<h2 id="core-mathematical-checks">Core mathematical checks</h2>
+<ol type="1">
+<li><strong>Rank:</strong> two independent instrument columns are required for this educational solver.</li>
+<li><strong>Projection:</strong> the achieved exposure lies in <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>col</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{col}(A)</annotation></semantics></math></span>.</li>
+<li><strong>Residual:</strong> report <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>b</mi><mo>−</mo><mi>A</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">r=b-Ax</annotation></semantics></math></span>, not an unsigned mismatch.</li>
+<li><strong>Optimality:</strong> standardized residuals satisfy <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover><mi>A</mi><mo accent="true">̃</mo></mover><mi>𝖳</mi></msup><mover><mi>r</mi><mo accent="true">̃</mo></mover><mo>≈</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\widetilde A^\mathsf T\widetilde r\approx0</annotation></semantics></math></span>, where <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>A</mi><mo accent="true">̃</mo></mover><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>A</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>/</mi><msub><mi>s</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\widetilde A_{ij}=A_{ij}/s_i</annotation></semantics></math></span>.</li>
+<li><strong>Objective:</strong> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false" form="postfix">∥</mo><mover><mi>r</mi><mo accent="true">̃</mo></mover><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">J=\frac12\|\widetilde r\|_2^2</annotation></semantics></math></span>.</li>
+<li><strong>Policy:</strong> check each <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>r</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><msub><mi>L</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">|r_i|\le L_i</annotation></semantics></math></span> independently; the weighted objective is not a substitute for hard limits.</li>
+</ol>
+<h2 id="implementation">Implementation</h2>
+<p><a href="code/section_13_09.py">Analyzer source</a> · <a href="code/check_section_13_09.py">Independent acceptance checks</a></p>
+<p>Run from <code>chapter-13/code</code>:</p>
+<pre class="bash"><code>python section_13_09.py
+python check_section_13_09.py</code></pre>
+<p>Keep the <a href="code/section_13_02.py">Section 13.2 validation helpers</a> and <a href="code/section_13_06.py">Section 13.6 Householder solver</a> alongside the analyzer. These modules use only the Python standard library. Supply ordered factor and instrument sequences and a row-major matrix. Supply the target, scales, limits and units as factor-keyed mappings.</p>
+<h3 id="report-contract">Report contract</h3>
+<p>The JSON report includes:</p>
+<ul>
+<li>Factor and instrument order, input matrix, target, scales, units, hard limits and QR pivot tolerance.</li>
+<li>Instrument quantities, achieved exposures, and target-minus-achieved residuals.</li>
+<li>Dimensionless standardized residuals and weighted least-squares objective.</li>
+<li>Weighted first-order gradient by instrument.</li>
+<li>Per-factor PASS/FAIL booleans and aggregate ACCEPT/REJECT.</li>
+<li>A solver identifier and explicit <code>runtime_certified: false</code> flag.</li>
+</ul>
+<h3 id="operational-guardrails">Operational guardrails</h3>
+<p>Reject missing or duplicated labels, nonfinite values, invalid shapes, zero or negative scales, negative hard limits, inconsistent factor units, and rank-deficient systems. The sensitivity units are the common convention unless separate target, scale and limit unit maps are supplied. The analyzer rejects conflicting declarations. It cannot detect mislabeled values. When changing units, convert the entire factor row, target, scale and hard limit together as in Section 13.7.</p>
+<h3 id="numerical-acceptance-tolerance">Numerical acceptance tolerance</h3>
+<p>The QR solver returns floating-point quantities. The analyzer uses rational arithmetic on those represented quantities and the original represented inputs before rounding report fields. For example, with sensitivity 3 and target 1, the returned binary64 approximation to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">1/3</annotation></semantics></math></span> leaves a residual of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mi>−</mi><mn>54</mn></mrow></msup><annotation encoding="application/x-tex">2^{-54}</annotation></semantics></math></span>. The displayed achieved exposure rounds to 1, but the position fails a zero limit. A permitted numerical comparison tolerance never widens a hard limit.</p>
+<p>The analyzer rejects overflow or nonzero standardized inputs that round to zero. It flags gradient components that round to zero and rejects unreportable nonzero losses. The weighted gradient is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msup><mi>A</mi><mi>𝖳</mi></msup><msup><mi>D</mi><mrow><mi>−</mi><mn>2</mn></mrow></msup><mi>r</mi></mrow><annotation encoding="application/x-tex">-A^\mathsf TD^{-2}r</annotation></semantics></math></span>. Check its magnitude relative to the problem scale before interpreting the result.</p>
+<p>The educational reference case is small and well-scaled. Acceptance checks compare positions, exposures, objective, and gradient to independently derived fractions using a numerical tolerance. Production use requires additional condition-number monitoring, rank-revealing decomposition, input governance, scenario testing, and independent risk approval.</p>
+<h2 id="ten-project-tasks-with-expected-answers">Ten project tasks with expected answers</h2>
+<p><strong>1.</strong> Identify the matrix dimensions.<br />
+<em>Answer:</em> Three factors by two instruments.</p>
+<p><strong>2.</strong> Determine the model's rank.<br />
+<em>Answer:</em> Two.</p>
+<p><strong>3.</strong> Explain why the target is not exactly attainable.<br />
+<em>Answer:</em> Target LIQUIDITY 6 differs from RATE + CREDIT = 5.</p>
+<p><strong>4.</strong> Calculate the optimal BOND_A quantity.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">7/3</annotation></semantics></math></span>.</p>
+<p><strong>5.</strong> Calculate the optimal BOND_B quantity.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">10/3</annotation></semantics></math></span>.</p>
+<p><strong>6.</strong> Calculate achieved LIQUIDITY exposure.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>17</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">17/3</annotation></semantics></math></span>.</p>
+<p><strong>7.</strong> Calculate the residual vector.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>3</mn><mo>,</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>3</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-1/3,-1/3,1/3)</annotation></semantics></math></span>.</p>
+<p><strong>8.</strong> Calculate the weighted objective with unit scales.<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">1/6</annotation></semantics></math></span>.</p>
+<p><strong>9.</strong> Identify the policy breach.<br />
+<em>Answer:</em> LIQUIDITY residual magnitude <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>3</mn><mo>&gt;</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">1/3&gt;0.25</annotation></semantics></math></span>.</p>
+<p><strong>10.</strong> State the overall decision.<br />
+<em>Answer:</em> REJECT.</p>
+<h2 id="advanced-extensions">Advanced extensions</h2>
+<ul>
+<li>Extend the conversion and SVD comparisons to portfolios with additional factors and wider scale ranges.</li>
+<li>Add rank-deficient instrument columns and implement a documented regularization strategy.</li>
+<li>Add no-short, concentration, and gross-notional constraints using an appropriate constrained optimizer.</li>
+<li>Produce scenario-based stability diagnostics and a reproducible model-governance record.</li>
+</ul>
+<h2 id="completion-checklist">Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · End-to-end project specification</span></li>
+<li><span><strong>Checked</strong> · Closed-form financial reference case</span></li>
+<li><span><strong>Checked</strong> · Unit-aware QR-based analyzer source</span></li>
+<li><span><strong>Checked</strong> · Independent acceptance-check source</span></li>
+<li><span><strong>Checked</strong> · Risk-policy separation and operational guardrails</span></li>
+<li><span><strong>Checked</strong> · <a href="validation/section-13.09.json">Linux runtime evidence</a></span></li>
+<li><span><strong>Unchecked</strong> · Windows execution</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical and application-owner review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next:</strong> <a href="13.10-exercises-and-applied-problems.html">13.10 — Exercises and Applied Problems</a>.</p>
+<h2 id="references">References</h2>
+<p><a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html">NumPy least-squares documentation</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.qr.html">NumPy QR documentation</a>.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 13</a><a href="13.08-rank-deficiency-and-regularization.html" rel="prev">← 13.8</a><a href="13.10-exercises-and-applied-problems.html" rel="next">13.10 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

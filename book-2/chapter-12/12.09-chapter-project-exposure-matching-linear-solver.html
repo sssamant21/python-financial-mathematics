@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>12.9 — Chapter Project — Exposure Matching Linear Solver · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 12</a><a href="12.08-residuals-and-financial-interpretation.html" rel="prev">← 12.8</a><a href="12.10-exercises-and-applied-problems.html" rel="next">12.10 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#project-mission">Project mission</a><a href="#learning-outcomes">Learning outcomes</a><a href="#1-business-scenario-and-data-contract">1. Business scenario and data contract</a><a href="#2-functional-requirements">2. Functional requirements</a><a href="#3-mathematical-method">3. Mathematical method</a><a href="#4-reference-solution">4. Reference solution</a><a href="#5-required-negative-cases">5. Required negative cases</a><a href="#6-architecture">6. Architecture</a><a href="#7-python-implementation">7. Python implementation</a><a href="#8-operational-runbook">8. Operational runbook</a><a href="#9-acceptance-matrix">9. Acceptance matrix</a><a href="#10-twenty-applied-questions-and-answers">10. Twenty applied questions and answers</a><a href="#11-definition-of-done">11. Definition of done</a><a href="#numerical-references">Numerical references</a><a href="#factor-limit-audit-follow-up">Factor-limit audit follow-up</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 12   /   Section 12.9</div><h1 id="129--chapter-project--exposure-matching-linear-solver">12.9 — Chapter Project — Exposure Matching Linear Solver</h1>
+<p><strong>Draft</strong> — <a href="validation/section-12.09.json">Linux execution and numerical checks</a>. Windows testing, independent review and canonical approval remain pending.</p>
+<p><a href="index.html">Chapter 12 index</a> · <a href="12.08-residuals-and-financial-interpretation.html">Previous section</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<h2 id="project-mission">Project mission</h2>
+<p>Build a transparent, label-safe financial exposure matching solver. Given instrument sensitivities <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></span>, target factor exposures <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></span>, and factor-specific tolerances, calculate instrument quantities <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>, verify <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">Ax</annotation></semantics></math></span>, assess numerical conditioning, and produce an auditable accept/reject decision. This is an <strong>educational</strong> project, not an executable trading recommendation or production risk engine.</p>
+<h2 id="learning-outcomes">Learning outcomes</h2>
+<p>Integrate the methods from Sections 12.1–12.8, including matrix dimensions, axis labels, multiplication, elimination, rank, inverse/determinant, condition numbers, and residual-based financial acceptance.</p>
+<h2 id="1-business-scenario-and-data-contract">1. Business scenario and data contract</h2>
+<p>A treasury risk desk wants to match RATE and CREDIT standardized factor exposures using two hypothetical instruments.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Factor</th>
+<th scope="col" style="text-align: right;">BOND_A</th>
+<th scope="col" style="text-align: right;">BOND_B</th>
+<th scope="col" style="text-align: right;">Target</th>
+<th scope="col" style="text-align: right;">Tolerance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>RATE</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.15</td>
+</tr>
+<tr class="even">
+<td>CREDIT</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.10</td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>b</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>5</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A=\begin{bmatrix}2&amp;1\\1&amp;-1\end{bmatrix},\qquad
+b=\begin{bmatrix}5\\1\end{bmatrix}.
+</annotation></semantics></math></span></p>
+<p>Rows identify factor equations, columns identify instruments, and all values use explicitly declared standardized teaching units. The solver must <strong>never infer alignment from positions alone</strong>: factor and instrument names are part of the contract.</p>
+<h2 id="2-functional-requirements">2. Functional requirements</h2>
+<ol type="1">
+<li>Validate finite real numeric values (reject booleans), rectangular matrix shapes, unique labels, compatible units, and nonnegative factor tolerances.</li>
+<li>Align targets and tolerances by factor label, preserving the coefficient matrix's factor order.</li>
+<li>Solve a square, full-rank system using Gaussian elimination with partial pivoting; fail closed for singular or numerically unresolved pivots.</li>
+<li>Estimate the infinity-norm condition number using a teaching-scale inverse-column solve, and expose warnings for fragile systems.</li>
+<li>Calculate achieved exposures, signed residuals <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>b</mi><mo>−</mo><mi>A</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">r=b-Ax</annotation></semantics></math></span>, infinity-norm residual, and normwise backward-error indicator.</li>
+<li>Evaluate factor-specific tolerance limits and a configurable condition-number limit (default 1,000).</li>
+<li>Produce structured JSON with decision, metrics, factor results, and explicit draft/certification status.</li>
+</ol>
+<p><strong>Non-goals:</strong> optimization under trading constraints, least squares for inconsistent systems, production calibration, currency conversion, SVD-based rank certification, and live execution.</p>
+<h2 id="3-mathematical-method">3. Mathematical method</h2>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> factors and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> instruments,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi><mo>=</mo><mi>b</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>r</mi><mo>=</mo><mi>b</mi><mo>−</mo><mi>A</mi><mi>x</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+Ax=b,\qquad r=b-Ax.
+</annotation></semantics></math></span></p>
+<p>Gaussian elimination transforms <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></span> into an upper-triangular matrix; back-substitution obtains <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>. The implementation uses partial pivoting. After searching the remaining rows, a zero pivot indicates singularity. The solver also stops when a nonzero pivot satisfies <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>p</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mi>τ</mi><msub><mo>max</mo><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">|p|\le\tau\max_{ij}|a_{ij}|</annotation></semantics></math></span>, using the original coefficients and a default <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>12</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\tau=10^{-12}</annotation></semantics></math></span>. This second case alone does not establish singularity.</p>
+<p>For nonsingular <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></span>, compute a teaching-scale condition estimate</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>κ</mi><mi>∞</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo stretchy="false" form="postfix">∥</mo><mi>A</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>∞</mi></msub><mo stretchy="false" form="postfix">∥</mo><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><msub><mo stretchy="false" form="postfix">∥</mo><mi>∞</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\kappa_\infty(A)=\|A\|_\infty\|A^{-1}\|_\infty.
+</annotation></semantics></math></span></p>
+<p>The inverse norm is estimated by solving <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>y</mi><mi>j</mi></msub><mo>=</mo><msub><mi>e</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">Ay_j=e_j</annotation></semantics></math></span> for each canonical basis vector <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mi>j</mi></msub><annotation encoding="application/x-tex">e_j</annotation></semantics></math></span>, <strong>without explicitly using the inverse to solve the financial target</strong>. This is intentionally costly and suitable only for small lab systems; production code should use established factorization and condition-estimation routines.</p>
+<p>Define the normwise backward-error indicator</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>η</mi><mi>∞</mi></msub><mo>=</mo><mfrac><mrow><mo stretchy="false" form="postfix">∥</mo><mi>b</mi><mo>−</mo><mi>A</mi><mi>x</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>∞</mi></msub></mrow><mrow><mo stretchy="false" form="postfix">∥</mo><mi>A</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>∞</mi></msub><mo stretchy="false" form="postfix">∥</mo><mi>x</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>∞</mi></msub><mi>+</mi><mo stretchy="false" form="postfix">∥</mo><mi>b</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>∞</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\eta_\infty=
+\frac{\|b-Ax\|_\infty}
+{\|A\|_\infty\|x\|_\infty+\|b\|_\infty}.
+</annotation></semantics></math></span></p>
+<p>For a zero target and zero solution the lab reports a zero indicator by convention. A small residual does not guarantee a stable or economically acceptable allocation.</p>
+<h2 id="4-reference-solution">4. Reference solution</h2>
+<p>The determinant is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">-3</annotation></semantics></math></span>, so the reference matrix is invertible. The unique solution is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>x</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\boxed{x=(2,1)^\mathsf T}.
+</annotation></semantics></math></span></p>
+<p>Achieved exposures are RATE <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">=5</annotation></semantics></math></span>, CREDIT <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">=1</annotation></semantics></math></span>. Both residuals are zero; both factor tolerances pass. The infinity-norm condition number is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math></span>. With a condition guardrail of 1,000, the reference case is accepted.</p>
+<h2 id="5-required-negative-cases">5. Required negative cases</h2>
+<p><strong>Redundant instruments:</strong> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">A=\begin{bmatrix}1&amp;2\\2&amp;4\end{bmatrix}</annotation></semantics></math></span>. The matrix is singular and must be rejected before any allocation is issued.</p>
+<p><strong>Near-duplicate instruments:</strong> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1.0001</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">A=\begin{bmatrix}1&amp;1\\1&amp;1.0001\end{bmatrix}</annotation></semantics></math></span>. Use targets <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>2.0001</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup><annotation encoding="application/x-tex">(2,2.0001)^\mathsf T</annotation></semantics></math></span> and a tolerance of 0.01 on each factor. In exact decimal arithmetic the matching quantities are <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup><annotation encoding="application/x-tex">(1,1)^\mathsf T</annotation></semantics></math></span>. Both factors pass. The matrix is invertible but has <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>κ</mi><mi>∞</mi></msub><mo>≈</mo><mn>40004.0001</mn></mrow><annotation encoding="application/x-tex">\kappa_\infty\approx40004.0001</annotation></semantics></math></span>, exceeding the illustrative 1,000 guardrail. The system should report a <strong>condition_guardrail_exceeded</strong> rejection, not claim that the system is singular.</p>
+<p><strong>Label permutation:</strong> A target vector arriving CREDIT/RATE must produce the same result as RATE/CREDIT.</p>
+<p><strong>Input integrity:</strong> Duplicate labels, missing factor targets, ragged rows, nonfinite values, negative tolerances, and invalid unit contracts must fail closed.</p>
+<h2 id="6-architecture">6. Architecture</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Stage</th>
+<th scope="col">Output</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Validate inputs and align labels</td>
+<td>Ordered target and tolerance vectors</td>
+</tr>
+<tr class="even">
+<td>Solve and check conditioning</td>
+<td>Candidate quantities and infinity-norm condition number</td>
+</tr>
+<tr class="odd">
+<td>Recompute exposures from reported quantities</td>
+<td>Signed residuals and backward-error indicator</td>
+</tr>
+<tr class="even">
+<td>Apply limits</td>
+<td>Per-factor results, condition check and overall decision</td>
+</tr>
+</tbody>
+</table></div>
+<p>Invalid data raises <code>TypeError</code> or <code>ValueError</code>. A singular system, unresolved pivot or unreportable output raises <code>NumericalFailure</code>, a subclass of <code>ValueError</code>. Catch the subclass first when recording failures. Neither path returns a candidate report.</p>
+<p>A policy rejection returns a report. The positions in it are diagnostic. Check both <code>condition_pass</code> and <code>factor_pass</code>. When both checks fail, the primary reason is <code>condition_guardrail_exceeded</code>. The factor results still identify every breached limit.</p>
+<h2 id="7-python-implementation">7. Python implementation</h2>
+<p><a href="code/section_12_09.py">Capstone solver</a> · <a href="code/check_section_12_09.py">Independent reference checks</a></p>
+<p>Run from <code>chapter-12/code</code>:</p>
+<pre class="bash"><code>python section_12_09.py
+python check_section_12_09.py</code></pre>
+<p>The solver uses only the Python standard library. Supply ordered lists or tuples. The report records the sensitivity matrix, both ordered axes, unit tags, aligned targets and limits, and the draft status. Gross and net quantities assume comparable standardized instruments. They do not measure dollar exposure. The reference-check source includes a direct reference solution, a near-singular condition case, label permutation invariance, and fail-closed input tests. Scoped candidate runtime and numerical evidence is recorded in the validation tracker; independent review and production acceptance remain pending.</p>
+<h2 id="8-operational-runbook">8. Operational runbook</h2>
+<p><strong>Before execution:</strong> Verify source data timestamp, factor definitions, sensitivity units, instrument universe, and risk policy version. Capture a stable snapshot; never silently mix inputs from different valuation dates.</p>
+<p><strong>During execution:</strong> Validate all labels and values. Record pivot tolerance, estimated condition number, residuals, gross and net positions, and factor-specific pass/fail decisions.</p>
+<p><strong>On rejection:</strong> Do not emit an approved allocation. Preserve the reason: invalid data, unresolved singularity, condition guardrail, or factor tolerance failure. Escalate near-dependent hedges to risk-model owners rather than automatically relaxing controls.</p>
+<p><strong>After execution:</strong> Store an immutable, appropriately access-controlled audit artifact and independently reconcile achieved exposures. Avoid logging secrets or sensitive account data.</p>
+<h2 id="9-acceptance-matrix">9. Acceptance matrix</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Test</th>
+<th scope="col">Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Reference exposure match</td>
+<td>BOND_A=2, BOND_B=1</td>
+</tr>
+<tr class="even">
+<td>Reference condition number</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td>Reference residual</td>
+<td>Zero within numerical tolerance</td>
+</tr>
+<tr class="even">
+<td>Reordered target factor labels</td>
+<td>Same allocation</td>
+</tr>
+<tr class="odd">
+<td>Singular sensitivities</td>
+<td>Explicit numerical rejection</td>
+</tr>
+<tr class="even">
+<td>Near-duplicate hedges</td>
+<td>Condition guardrail rejection</td>
+</tr>
+<tr class="odd">
+<td>Negative factor tolerance</td>
+<td>Input validation rejection</td>
+</tr>
+<tr class="even">
+<td>Missing factor</td>
+<td>Input validation rejection</td>
+</tr>
+<tr class="odd">
+<td>Nonfinite coefficient</td>
+<td>Input validation rejection</td>
+</tr>
+<tr class="even">
+<td>Runtime certification</td>
+<td>False until independently validated</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="10-twenty-applied-questions-and-answers">10. Twenty applied questions and answers</h2>
+<p><strong>1.</strong> What is the shape of the reference coefficient matrix?<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2\times2</annotation></semantics></math></span>.</p>
+<p><strong>2.</strong> What do its rows represent?<br />
+<em>Answer:</em> RATE and CREDIT factor equations.</p>
+<p><strong>3.</strong> What do its columns represent?<br />
+<em>Answer:</em> BOND_A and BOND_B quantities.</p>
+<p><strong>4.</strong> What is the reference determinant?<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">-3</annotation></semantics></math></span>.</p>
+<p><strong>5.</strong> Is the reference matrix invertible?<br />
+<em>Answer:</em> Yes.</p>
+<p><strong>6.</strong> What is the reference allocation?<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2,1)</annotation></semantics></math></span>.</p>
+<p><strong>7.</strong> What RATE exposure does it achieve?<br />
+<em>Answer:</em> 5.</p>
+<p><strong>8.</strong> What CREDIT exposure does it achieve?<br />
+<em>Answer:</em> 1.</p>
+<p><strong>9.</strong> What is the signed residual convention?<br />
+<em>Answer:</em> Target minus achieved exposure.</p>
+<p><strong>10.</strong> What is the reference residual?<br />
+<em>Answer:</em> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0)</annotation></semantics></math></span>.</p>
+<p><strong>11.</strong> What is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>κ</mi><mi>∞</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\kappa_\infty(A)</annotation></semantics></math></span>?<br />
+<em>Answer:</em> 3.</p>
+<p><strong>12.</strong> Why align factors by label?<br />
+<em>Answer:</em> To prevent silent target-to-equation misassignment.</p>
+<p><strong>13.</strong> Why use partial pivoting?<br />
+<em>Answer:</em> To avoid poor pivots and reduce roundoff amplification in floating-point implementations. The teaching version uses exact rational arithmetic and retains the pivot cutoff as a numerical policy.</p>
+<p><strong>14.</strong> Why reject a singular matrix?<br />
+<em>Answer:</em> A unique exact allocation cannot be determined from the equations.</p>
+<p><strong>15.</strong> What is the near-duplicate matrix's approximate condition number?<br />
+<em>Answer:</em> 40004.0001.</p>
+<p><strong>16.</strong> Does a near-duplicate matrix necessarily have determinant zero?<br />
+<em>Answer:</em> No.</p>
+<p><strong>17.</strong> What is the purpose of a condition guardrail?<br />
+<em>Answer:</em> To flag fragile solutions whose allocations are sensitive to input changes.</p>
+<p><strong>18.</strong> Is a small residual sufficient for trading approval?<br />
+<em>Answer:</em> No; economic constraints and input quality also matter.</p>
+<p><strong>19.</strong> What does <code>runtime_certified=false</code> mean? <em>Answer:</em> The lab has not been accepted as runtime-certified.</p>
+<p><strong>20.</strong> Can an accepted lab result authorize a trade?<br />
+<em>Answer:</em> No. It covers the specified numerical and factor limits only. Calibration, data freshness, trading constraints and approval remain separate checks.</p>
+<h2 id="11-definition-of-done">11. Definition of done</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Mathematical formulation and reference answers</span></li>
+<li><span><strong>Checked</strong> · Labeled input contract and validation requirements</span></li>
+<li><span><strong>Checked</strong> · Solver, conditioning, residual, and policy source code</span></li>
+<li><span><strong>Checked</strong> · Independent reference-check source</span></li>
+<li><span><strong>Checked</strong> · Failure and acceptance scenarios</span></li>
+<li><span><strong>Checked</strong> · Operational runbook</span></li>
+<li><span><strong>Checked</strong> · Twenty applied questions</span></li>
+<li><span><strong>Checked</strong> · Linux execution and <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch12-project-crosswalk-2026-11-29/README.md">worked-answer checks</a></span></li>
+<li><span><strong>Unchecked</strong> · Independent security/application-owner review</span></li>
+<li><span><strong>Unchecked</strong> · Production unit calibration and risk-policy approval</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next</strong> — <a href="12.10-exercises-and-applied-problems.html">12.10, Exercises and Applied Problems</a>.</p>
+<h2 id="numerical-references">Numerical references</h2>
+<p><a href="https://netlib.org/lapack/double/dgesv.f">LAPACK DGESV</a> describes an LU solve with partial pivoting. <a href="https://netlib.org/lapack/explore-html/d4/daf/group__gecon_ga4f9b830e19e12c7f082ddb497a57af18.html">LAPACK DGECON</a> estimates the reciprocal condition number from an existing factorization. The lab instead repeats elimination for each basis vector.</p>
+<h2 id="factor-limit-audit-follow-up">Factor-limit audit follow-up</h2>
+<p>The report retains the aligned factor limits in <code>factor_tolerances</code>, alongside each signed target-minus-achieved residual and <code>factor_pass</code> decision. Factor equality uses <code>abs(residual) &lt;= configured_limit</code>; condition equality uses <code>condition_number_inf &lt;= condition_limit</code>. Retaining a configured limit documents this numerical decision and does not establish an approved business policy.</p>
+<p>For an ordinary solve with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">A=\operatorname{diag}(3,1)</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup></mrow><annotation encoding="application/x-tex">b=(1,1)^\mathsf T</annotation></semantics></math></span>, the first reported quantity is the nearest binary float to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">1/3</annotation></semantics></math></span>. The exact residual of that stored quantity is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mi>−</mi><mn>54</mn></mrow></msup><annotation encoding="application/x-tex">2^{-54}</annotation></semantics></math></span>. A zero factor tolerance fails, while a limit of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mi>−</mi><mn>54</mn></mrow></msup><annotation encoding="application/x-tex">2^{-54}</annotation></semantics></math></span> passes. Reducing the condition limit to 2 also rejects this system because its condition number is 3.</p>
+<p>The checker deliberately injects one imperfect target solve while leaving inverse-column solves unchanged, so it can independently verify the factor-rejection reason, achieved exposure, residual and backward-error fields. This is a controlled reporting-path test, not evidence that the ordinary solver produced the injected error. Separate constructor/guardrail tests cover nonfinite coefficients, booleans, wrong units, rectangular matching systems and invalid numerical settings.</p>
+<h3 id="scoped-solver-arithmetic-evidence">Scoped solver arithmetic evidence</h3>
+<p>The teaching partial-pivot Gaussian elimination and inverse-column condition calculation now use exact rational representations of finite float inputs, retaining the global relative pivot cutoff. The final solution and condition reports are rounded separately; nonzero final quantities rounding to zero and out-of-range results are rejected. Exact rational arithmetic is costly and intended only for small educational systems. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch12-project-solver-2026-11-29/README.md">solver evidence</a>.</p>
+<p>The project computes achieved and residual values from the reported rounded positions using exact represented-input arithmetic, with separate rounding of achieved and residual reports. Factor tolerance and condition guardrail comparisons precede display rounding: equality of displayed condition and limit alone does not establish acceptance. The backward-error normalizer is evaluated before final rounding and need not itself be representable as a float. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch12-project-report-2026-11-29/README.md">report and guardrail evidence</a>.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 12</a><a href="12.08-residuals-and-financial-interpretation.html" rel="prev">← 12.8</a><a href="12.10-exercises-and-applied-problems.html" rel="next">12.10 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>1.1 — Why Mathematical Foundations Matter in Finance · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 01</a><a href="../index.html" rel="prev">← Home</a><a href="1.02-mathematical-objects-and-number-systems.html" rel="next">1.2 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#111-learning-objectives">1.1.1 Learning Objectives</a><a href="#112-begin-with-the-question">1.1.2 Begin with the Question</a><a href="#113-identify-the-quantities-before-calculating">1.1.3 Identify the Quantities Before Calculating</a><a href="#114-derive-one-period-growth">1.1.4 Derive One-Period Growth</a><a href="#115-derive-multiple-period-growth">1.1.5 Derive Multiple-Period Growth</a><a href="#116-timing-changes-the-model">1.1.6 Timing Changes the Model</a><a href="#117-move-values-to-a-common-date">1.1.7 Move Values to a Common Date</a><a href="#118-three-different-ways-to-be-wrong">1.1.8 Three Different Ways to Be Wrong</a><a href="#119-implement-a-small-explicit-model">1.1.9 Implement a Small, Explicit Model</a><a href="#1110-validate-more-than-one-property">1.1.10 Validate More Than One Property</a><a href="#1111-hands-on-lab">1.1.11 Hands-On Lab</a><a href="#1112-practice-problems">1.1.12 Practice Problems</a><a href="#1113-common-mistakes">1.1.13 Common Mistakes</a><a href="#1114-summary-and-connection-to-the-next-section">1.1.14 Summary and Connection to the Next Section</a><a href="#references-and-source-notes">References and Source Notes</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 01   /   Section 1.1</div><h1 id="11--why-mathematical-foundations-matter-in-finance">1.1 — Why Mathematical Foundations Matter in Finance</h1>
+<p><strong>Book:</strong> Mathematical Foundations for Finance with Python<br />
+<strong>Chapter 1:</strong> Mathematical Language, Notation, and Reasoning<br />
+<strong>Status:</strong> Draft — mathematical examples and Python execution checked; canonical editorial review pending.<br />
+<strong>Prerequisites:</strong> Basic arithmetic and the Python variables, functions, loops, and assertions introduced in Book 01.</p>
+<h2 id="111-learning-objectives">1.1.1 Learning Objectives</h2>
+<p>By the end of this section, you should be able to:</p>
+<ul>
+<li>Explain how a financial question becomes a mathematical model and a Python calculation.</li>
+<li>Identify inputs, outputs, assumptions, units, timing, and domain restrictions in a simple model.</li>
+<li>Derive a compound-growth formula rather than rely only on memorization.</li>
+<li>Distinguish a mathematical error, an implementation error, and an inappropriate model assumption.</li>
+<li>Check a result with a known value, a boundary case, and an inverse relationship.</li>
+<li>Interpret a calculated value without claiming more than its assumptions support.</li>
+</ul>
+<p>Book 01 introduced tools for computing financial quantities. Book 02 examines why the formulas work, when they apply, and how to recognize misleading answers. The same Python expression can be correct for one question and inappropriate for another.</p>
+<h2 id="112-begin-with-the-question">1.1.2 Begin with the Question</h2>
+<p>Suppose someone asks:</p>
+<blockquote>
+<p>If I place 1,000 currency units into an account earning 5% per year, what will I have after two years?</p>
+</blockquote>
+<p>The numbers alone do not determine a unique answer. We must clarify whether the rate is effective annually, whether earned interest remains invested, whether fees apply, and whether any additional deposits or withdrawals occur.</p>
+<p>For this first example, choose a simple specification:</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Item</th>
+<th scope="col">Assumption</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Initial principal</td>
+<td>1,000 units of a single currency</td>
+</tr>
+<tr class="even">
+<td>Rate</td>
+<td>Constant 5% effective per year, represented as 0.05</td>
+</tr>
+<tr class="odd">
+<td>Horizon</td>
+<td>Two complete annual periods</td>
+</tr>
+<tr class="even">
+<td>Interest treatment</td>
+<td>Retained and included in the next year's balance</td>
+</tr>
+<tr class="odd">
+<td>Other cash flows</td>
+<td>None</td>
+</tr>
+<tr class="even">
+<td>Fees and tax</td>
+<td>Excluded</td>
+</tr>
+<tr class="odd">
+<td>Payment certainty</td>
+<td>Deterministic scenario; no default or market uncertainty modeled</td>
+</tr>
+<tr class="even">
+<td>Rounding</td>
+<td>Keep calculation precision; round only the displayed result</td>
+</tr>
+</tbody>
+</table></div>
+<p>These choices define the question we will actually answer. If a real account uses a different convention, its model must change.</p>
+<p>A useful working sequence is:</p>
+<p><strong>Question → Assumptions → Mathematical relationship → Python implementation → Checks → Interpretation.</strong></p>
+<p>Each stage can fail independently. Reliable computation requires attention to all of them.</p>
+<h2 id="113-identify-the-quantities-before-calculating">1.1.3 Identify the Quantities Before Calculating</h2>
+<p>Let:</p>
+<ul>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span> denote initial principal, in currency units.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> denote the effective rate per modeled period, as a decimal.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> denote the number of complete periods.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>n</mi></msub><annotation encoding="application/x-tex">V_n</annotation></semantics></math></span> denote the value at the end of period <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span>.</li>
+</ul>
+<p>For the example, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">P=1000</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">r=0.05</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n=2</annotation></semantics></math></span>.</p>
+<p>The rate must correspond to the period count. Here both use years. A monthly period count cannot be combined directly with an annual effective rate as though it were a monthly rate.</p>
+<p>The symbols also make the model reusable. A formula written with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> explains an entire family of questions. The numerical example is one member of that family.</p>
+<p>For now, use the domain:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>≥</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>r</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>n</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mi>…</mi><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">P\geq 0,\qquad r&gt;-1,\qquad n\in\{0,1,2,\ldots\}.</annotation></semantics></math></span></p>
+<p>All numerical inputs must be finite. The growth-factor condition <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>r</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1+r&gt;0</annotation></semantics></math></span> keeps the model within a conventional positive-factor interpretation. A finite integer-power expression may exist for some excluded rates, but those cases are outside this financial specification.</p>
+<h2 id="114-derive-one-period-growth">1.1.4 Derive One-Period Growth</h2>
+<p>Interest earned during the first period is:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mn>1</mn></msub><mo>=</mo><mi>P</mi><mi>r</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">I_1=Pr.</annotation></semantics></math></span></p>
+<p>The ending balance combines starting principal and earned interest:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>1</mn></msub><mo>=</mo><mi>P</mi><mo>+</mo><mi>P</mi><mi>r</mi><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">V_1=P+Pr=P(1+r).</annotation></semantics></math></span></p>
+<p>For the chosen inputs:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mn>1</mn></msub><mo>=</mo><mn>1000</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>50</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">I_1=1000(0.05)=50,</annotation></semantics></math></span></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>1</mn></msub><mo>=</mo><mn>1000</mn><mo>+</mo><mn>50</mn><mo>=</mo><mn>1050</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">V_1=1000+50=1050.</annotation></semantics></math></span></p>
+<p>The derivation explains the meaning of the growth factor <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">1+r</annotation></semantics></math></span>. The <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span> preserves the existing principal; the <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> adds the period's proportional change.</p>
+<p>This also provides a units check. Principal has currency units, and the effective rate for one period is dimensionless. Their product is a monetary amount. Adding <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>+</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">P+r</annotation></semantics></math></span> would combine incompatible quantities even though Python can evaluate the numbers.</p>
+<h2 id="115-derive-multiple-period-growth">1.1.5 Derive Multiple-Period Growth</h2>
+<p>At the beginning of the second period, the balance is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mn>1</mn></msub><annotation encoding="application/x-tex">V_1</annotation></semantics></math></span>, not the original principal. Under the same rate and reinvestment assumption:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><msub><mi>V</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">V_2=V_1(1+r).</annotation></semantics></math></span></p>
+<p>Substitute the first-period expression:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">V_2=P(1+r)(1+r)=P(1+r)^2.</annotation></semantics></math></span></p>
+<p>Continuing the same argument for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> periods gives:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>n</mi></msub><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">V_n=P(1+r)^n.</annotation></semantics></math></span></p>
+<p>Equivalently, the model is a recurrence:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>0</mn></msub><mo>=</mo><mi>P</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>V</mi><mi>k</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>V</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mspace width="1.0em"></mspace><mrow><mtext mathvariant="normal">for </mtext><mspace width="0.333em"></mspace></mrow><mi>k</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>n</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">V_0=P,\qquad V_k=(1+r)V_{k-1}\quad\text{for }k=1,\ldots,n.</annotation></semantics></math></span></p>
+<p>The recurrence explains the mechanism. The closed form calculates the same value directly. Chapter 05 develops this connection in detail, and Chapter 04 develops the relevant exponential functions. See Reference 1 for an independent treatment of exponential growth and compound interest.</p>
+<p>For two years:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><mn>1000</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>1102.5</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">V_2=1000(1.05)^2=1102.5.</annotation></semantics></math></span></p>
+<p>The first year's interest is 50. The second year's interest is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1050</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>52.5</mn></mrow><annotation encoding="application/x-tex">1050(0.05)=52.5</annotation></semantics></math></span>. Total interest is therefore 102.5.</p>
+<p>Under simple interest, the alternative assumption that each period's interest is calculated only on the original principal gives:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>s</mi><mi>i</mi><mi>m</mi><mi>p</mi><mi>l</mi><mi>e</mi></mrow></msub><mo>=</mo><mi>P</mi><mo>+</mo><mi>n</mi><mi>P</mi><mi>r</mi><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>n</mi><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1100</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">V_{simple}=P+nPr=P(1+nr)=1100.</annotation></semantics></math></span></p>
+<p>The two outputs differ because the models differ. Neither result can be selected correctly without knowing the intended interest treatment.</p>
+<h2 id="116-timing-changes-the-model">1.1.6 Timing Changes the Model</h2>
+<p>Now add a fee of 10. Two possible schedules are:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Fee timing</th>
+<th scope="col">One-year expression</th>
+<th scope="col" style="text-align: right;">Ending value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Deducted at year end</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">1000(1.05)-10</annotation></semantics></math></span></td>
+<td style="text-align: right;">1040.00</td>
+</tr>
+<tr class="even">
+<td>Deducted before growth</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1000</mn><mo>−</mo><mn>10</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.05</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(1000-10)(1.05)</annotation></semantics></math></span></td>
+<td style="text-align: right;">1039.50</td>
+</tr>
+</tbody>
+</table></div>
+<p>The difference is 0.50, the interest that the upfront fee would otherwise earn.</p>
+<p>More generally:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>F</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>−</mo><mrow><mo stretchy="true" form="prefix">[</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mo>−</mo><mi>F</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>F</mi><mi>r</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">[P(1+r)-F]-[(P-F)(1+r)]=Fr.</annotation></semantics></math></span></p>
+<p>This identity follows by expanding both expressions. It is valid algebraically; interpreting it as an account comparison additionally requires a suitable fee and principal policy. For example, a no-borrowing account would normally require <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>F</mi><mo>≤</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">0\leq F\leq P</annotation></semantics></math></span> for an upfront fee.</p>
+<p>A fee amount without a payment date is incomplete information. Mathematical foundations help us notice the missing timing before implementing an apparently reasonable subtraction.</p>
+<h2 id="117-move-values-to-a-common-date">1.1.7 Move Values to a Common Date</h2>
+<p>Compounding moves an amount forward in time under the assumed growth rule. Discounting reverses that operation under the same convention.</p>
+<p>Starting with:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>n</mi></msub><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">V_n=P(1+r)^n,</annotation></semantics></math></span></p>
+<p>solve for <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span>:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mfrac><msub><mi>V</mi><mi>n</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">P=\frac{V_n}{(1+r)^n}.</annotation></semantics></math></span></p>
+<p>A payment of 110 one year from now has a present equivalent of:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mfrac><mn>110</mn><mn>1.1</mn></mfrac><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">P=\frac{110}{1.1}=100</annotation></semantics></math></span></p>
+<p>when the effective annual interest rate is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">r=0.10</annotation></semantics></math></span>. The interest of 10 is measured against the starting balance of 100.</p>
+<p>An effective annual <strong>discount</strong> rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></span> measures that same 10 against the ending balance of 110. Thus <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>10</mn><mi>/</mi><mn>110</mn><mo>=</mo><mi>r</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">d=10/110=r/(1+r)</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>d</mi><mo>=</mo><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1-d=1/(1+r)</annotation></semantics></math></span> (Reference 6). If the quoted rate were instead <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">d=0.10</annotation></semantics></math></span>, the present value would be <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>110</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>0.10</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>99</mn></mrow><annotation encoding="application/x-tex">110(1-0.10)=99</annotation></semantics></math></span>. Always identify the base of the percentage.</p>
+<p>Multiplying 110 by 1.1 instead would move that future amount another period forward, producing 121. That is a valid arithmetic calculation answering a different time question.</p>
+<p>The phrase “present equivalent” is conditional on the chosen rate and assumptions. The formula does not prove that a counterparty will pay, that 10% is the appropriate discount rate, or that a particular transaction should be undertaken.</p>
+<h2 id="118-three-different-ways-to-be-wrong">1.1.8 Three Different Ways to Be Wrong</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Error category</th>
+<th scope="col">Example</th>
+<th scope="col">What detects it?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mathematical relationship</td>
+<td>Claiming <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>+</mo><mn>2</mn><mi>r</mi></mrow><annotation encoding="application/x-tex">(1+r)^2=1+2r</annotation></semantics></math></span> for every rate</td>
+<td>Algebraic expansion or a counterexample</td>
+</tr>
+<tr class="even">
+<td>Implementation</td>
+<td>Translating <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>/</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">P/(1+r)^n</annotation></semantics></math></span> with the wrong parentheses</td>
+<td>Code review and a known-value check</td>
+</tr>
+<tr class="odd">
+<td>Model specification</td>
+<td>Using annual compounding for a contract with different terms</td>
+<td>Assumption, timeline, and convention review</td>
+</tr>
+</tbody>
+</table></div>
+<p>The missing term in the first example is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>r</mi><mn>2</mn></msup><annotation encoding="application/x-tex">r^2</annotation></semantics></math></span>:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>+</mo><mn>2</mn><mi>r</mi><mo>+</mo><msup><mi>r</mi><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">(1+r)^2=1+2r+r^2.</annotation></semantics></math></span></p>
+<p>At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">r=0.05</annotation></semantics></math></span>, ignoring it understates the growth factor by 0.0025 and the value of a 1000 principal by 2.50.</p>
+<p>A more accurate implementation cannot repair a wrong assumption. More decimal places cannot turn a simple-interest contract into a compound-interest contract. Conversely, a well-specified mathematical model can still be implemented incorrectly.</p>
+<p>This separation will remain important when the later chapters introduce numerical solvers. A tiny equation residual measures one property of the computation; it does not establish that the underlying question was specified correctly.</p>
+<h2 id="119-implement-a-small-explicit-model">1.1.9 Implement a Small, Explicit Model</h2>
+<p>The following program uses only Python's standard library. It intentionally models complete periods. Fractional-time conventions and numerically stable exponential evaluation are developed later.</p>
+<p>Save it as <a href="code/section_1_01.py">code/section_1_01.py</a>, or copy the complete block into a local Python file.</p>
+<pre class="python"><code>from decimal import Context, Decimal, DecimalException, localcontext
+from math import isclose, isfinite
+
+
+def compound_value(principal: float, period_rate: float, periods: int) -&gt; float:
+    &quot;&quot;&quot;Fixed effective period rate; whole periods; no intermediate cash flows.
+
+    Built-in int/float money and rate inputs only; bool is rejected.
+    This is a teaching kernel, not a contractual rounding implementation.
+    &quot;&quot;&quot;
+    for name, value in ((&quot;principal&quot;, principal), (&quot;period_rate&quot;, period_rate)):
+        if type(value) not in (int, float):
+            raise TypeError(f&quot;{name} must be a built-in real numeric input&quot;)
+        try:
+            finite = isfinite(value)
+        except OverflowError as exc:
+            raise ValueError(f&quot;{name} exceeds the supported range&quot;) from exc
+        if not finite:
+            raise ValueError(f&quot;{name} must be finite&quot;)
+    if type(periods) is not int:
+        raise TypeError(&quot;periods must be a built-in integer, excluding bool&quot;)
+    if principal &lt; 0 or period_rate &lt;= -1 or periods &lt; 0:
+        raise ValueError(&quot;require principal&gt;=0, period_rate&gt;-1, periods&gt;=0&quot;)
+    if principal == 0:
+        return 0.0
+    if periods == 0 or period_rate == 0:
+        return float(principal)
+    # Keep small rates when adding one and scale before converting to float.
+    try:
+        with localcontext(Context(prec=360)):
+            factor = (Decimal(1) + Decimal(period_rate)) ** periods
+            result = float(Decimal(principal) * factor)
+    except (DecimalException, OverflowError) as exc:
+        raise ArithmeticError(&quot;result exceeds supported numeric range&quot;) from exc
+    if not isfinite(result) or result == 0:
+        raise ArithmeticError(&quot;nonzero value overflowed or underflowed&quot;)
+    return result
+
+
+def main() -&gt; None:
+    principal, rate, periods = 1000.0, 0.05, 2
+    compound = compound_value(principal, rate, periods)
+    simple = principal * (1 + rate * periods)
+    recovered = compound / (1 + rate)**periods
+    end_fee = compound_value(1000, rate, 1) - 10
+    upfront_fee = compound_value(990, rate, 1)
+    assert isclose(compound, 1102.5, rel_tol=1e-12)
+    assert isclose(simple, 1100.0, rel_tol=1e-12)
+    assert isclose(recovered, principal, rel_tol=1e-12)
+    assert isclose(end_fee, 1040.0, rel_tol=1e-12)
+    assert isclose(upfront_fee, 1039.5, rel_tol=1e-12)
+    print(f&quot;Compound value: {compound:.2f}&quot;)
+    print(f&quot;Simple-interest value: {simple:.2f}&quot;)
+    print(f&quot;Recovered principal: {recovered:.2f}&quot;)
+    print(f&quot;Fee at year end: {end_fee:.2f}&quot;)
+    print(f&quot;Fee before growth: {upfront_fee:.2f}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()</code></pre>
+<p>Expected output:</p>
+<pre class="text"><code>Compound value: 1102.50
+Simple-interest value: 1100.00
+Recovered principal: 1000.00
+Fee at year end: 1040.00
+Fee before growth: 1039.50</code></pre>
+<p>The code separates input admissibility from formula evaluation. It accepts a valid negative rate, such as -0.02, but rejects a rate of -1. It also distinguishes a finite mathematical specification from an output outside its supported numerical range.</p>
+<p>The financial rule is still <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">P(1+r)^n</annotation></semantics></math></span>. The extra precision is a computational safeguard. In ordinary binary64 arithmetic, <code>1 + 1e-16</code> rounds to 1. Repeating that rounded factor would erase all growth. The local decimal context uses 360 significant digits to retain even a rate near <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>324</mn></mrow></msup></mrow><annotation encoding="application/x-tex">5 \times 10^{-324}</annotation></semantics></math></span> when adding one, with extra digits for the power. Converting a float to <code>Decimal</code> preserves its stored value, including input rounding. The program converts to float only after multiplying by principal, since a factor alone may exceed the float range even when the balance fits. This is an approximation for teaching (References 4 and 5).</p>
+<p>The type policy is deliberately narrow: strings, booleans, Decimal, Fraction, and NumPy scalar types are outside this interface. That does not make those representations mathematically invalid; it makes the example's software contract explicit.</p>
+<h2 id="1110-validate-more-than-one-property">1.1.10 Validate More Than One Property</h2>
+<p>Start with independent hand-calculated values:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Check</th>
+<th scope="col">Expected relationship</th>
+<th scope="col">Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>One period</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1050</mn></mrow><annotation encoding="application/x-tex">1000(1.05)=1050</annotation></semantics></math></span></td>
+<td>Known-value benchmark</td>
+</tr>
+<tr class="even">
+<td>Two periods</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>1102.5</mn></mrow><annotation encoding="application/x-tex">1000(1.05)^2=1102.5</annotation></semantics></math></span></td>
+<td>Exponent and reinvestment</td>
+</tr>
+<tr class="odd">
+<td>Zero periods</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>0</mn></msup><mo>=</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">P(1+r)^0=P</annotation></semantics></math></span></td>
+<td>Initial condition</td>
+</tr>
+<tr class="even">
+<td>Zero rate</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mo>=</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">P(1+0)^n=P</annotation></semantics></math></span></td>
+<td>No-growth boundary</td>
+</tr>
+<tr class="odd">
+<td>Negative rate</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.98</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>980</mn></mrow><annotation encoding="application/x-tex">1000(0.98)=980</annotation></semantics></math></span></td>
+<td>Valid decline scenario</td>
+</tr>
+<tr class="even">
+<td>Inverse operation</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>n</mi></msub><mi>/</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mo>=</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">V_n/(1+r)^n=P</annotation></semantics></math></span></td>
+<td>Growth/discount consistency</td>
+</tr>
+<tr class="odd">
+<td>Invalid boundary</td>
+<td>Reject <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">r=-1</annotation></semantics></math></span></td>
+<td>Domain enforcement</td>
+</tr>
+<tr class="even">
+<td>Fee timing</td>
+<td>Difference equals <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">Fr</annotation></semantics></math></span></td>
+<td>Schedule interpretation</td>
+</tr>
+</tbody>
+</table></div>
+<p>The companion <a href="code/check_section_1_01.py">reference checks</a> execute these ideas, compare iterative growth with the closed form, and investigate invalid inputs.</p>
+<p>An inverse check alone is insufficient. Two functions using the same incorrect period convention may still reverse each other. Pair inverse relationships with known values and an independent reading of the timeline.</p>
+<p>Finite-precision arithmetic introduces another distinction. Algebraically equivalent expressions need not produce bit-for-bit identical floating-point outputs. Use a justified tolerance rather than expecting arbitrary real-valued calculations to compare exactly. References 3 and 4 explain Python's comparison behavior and binary floating-point representation.</p>
+<p>For these moderate-sized examples, relative tolerance <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>12</mn></mrow></msup><annotation encoding="application/x-tex">10^{-12}</annotation></semantics></math></span> is far smaller than a cent at the displayed monetary scale. Where a reference value can be zero, the reference checks also use absolute tolerance <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>10</mn></mrow></msup><annotation encoding="application/x-tex">10^{-10}</annotation></semantics></math></span> in currency units. These choices suit this demonstration; a production accounting policy needs its own materiality and rounding specification.</p>
+<h2 id="1111-hands-on-lab">1.1.11 Hands-On Lab</h2>
+<p>From the repository root, run:</p>
+<pre class="text"><code>python books/book-02-mathematical-foundations-for-finance-with-python/chapter-01/code/section_1_01.py
+python books/book-02-mathematical-foundations-for-finance-with-python/chapter-01/code/check_section_1_01.py</code></pre>
+<p>If your Windows installation uses the <code>py</code> launcher, replace <code>python</code> with <code>py</code>. Do not use optimized execution (<code>-O</code>), which disables assertions. No package installation, Docker service, credentials, or market-data connection is needed.</p>
+<p>For the investigations, import <code>compound_value</code> from the example in a separate script in the same directory. Leave the fixed assertions in <code>main()</code> unchanged.</p>
+<ol type="1">
+<li>Change the rate to zero. Predict both one-period and two-period values before running the program.</li>
+<li>Set rate to -0.02 for one year. Explain why 980 is valid under the domain.</li>
+<li>Try rate=-1, periods=-1, and periods=1.5 separately. Identify whether the failure is a domain or interface restriction.</li>
+<li>Use a fee of 20 for both schedules at 5% for one year. Calculate the difference between upfront and year-end fee schedules algebraically and numerically.</li>
+<li>Compare the direct compound formula with a loop applying one year's growth at a time for five years.</li>
+<li>Change the rate from 0.05 to 5. Explain why a resulting value of 6000 after one period is an input-convention mistake even though the arithmetic is valid.</li>
+</ol>
+<p>Record prediction, actual result, explanation, and relevant assumptions. Restore the published demonstration inputs before running its fixed reference assertions again.</p>
+<h2 id="1112-practice-problems">1.1.12 Practice Problems</h2>
+<p><strong>Problem 1 — Derivation.</strong> Starting with principal 2000 and a fixed 3% effective annual rate, derive and calculate the two-year balance. State the reinvestment assumption.</p>
+<p><strong>Problem 2 — Fee schedule.</strong> For principal 500, rate 4%, and fee 5, compare a fee deducted before one year's growth with the same fee deducted at year end.</p>
+<p><strong>Problem 3 — Valuation date.</strong> Find today's equivalent of 121 due in two years at a 10% effective annual interest rate. Explain what multiplying 121 by <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>1.1</mn><mn>2</mn></msup><annotation encoding="application/x-tex">1.1^2</annotation></semantics></math></span> would calculate instead.</p>
+<p><strong>Problem 4 — Counterexample.</strong> Disprove the assertion that a 10% gain followed by a 10% loss returns an account to its initial value.</p>
+<p><strong>Problem 5 — Limits of a result.</strong> A correctly executed program returns 1102.50 for the opening example. List three assumptions that would need review before comparing this number with a real account statement.</p>
+<h3 id="worked-answers">Worked Answers</h3>
+<ol type="1">
+<li>First year: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2000</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.03</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2060</mn></mrow><annotation encoding="application/x-tex">2000(1.03)=2060</annotation></semantics></math></span>. Second year: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2060</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.03</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2121.8</mn></mrow><annotation encoding="application/x-tex">2060(1.03)=2121.8</annotation></semantics></math></span>. Equivalently, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2000</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.03</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>2121.8</mn></mrow><annotation encoding="application/x-tex">2000(1.03)^2=2121.8</annotation></semantics></math></span>. Interest remains invested; the same effective annual rate applies in both periods; no other cash flows occur.</li>
+<li>Upfront fee: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>500</mn><mo>−</mo><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.04</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>514.8</mn></mrow><annotation encoding="application/x-tex">(500-5)(1.04)=514.8</annotation></semantics></math></span>. Year-end fee: <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>500</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.04</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>5</mn><mo>=</mo><mn>515</mn></mrow><annotation encoding="application/x-tex">500(1.04)-5=515</annotation></semantics></math></span>. The difference is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.04</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">5(0.04)=0.2</annotation></semantics></math></span>.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mn>121</mn><mi>/</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">PV=121/(1.1)^2=100</annotation></semantics></math></span>. Multiplying instead gives 146.41, the amount at year four obtained by growing the already-year-two payment for two additional years under the same assumption.</li>
+<li>Starting at 100, the ending value is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.9</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>99</mn></mrow><annotation encoding="application/x-tex">100(1.1)(0.9)=99</annotation></semantics></math></span>. Percentage changes use different intermediate bases, so equal opposite percentage changes do not cancel.</li>
+<li>Examples include rate convention, payment timing, actual fees, tax treatment, intervening deposits or withdrawals, realized rate changes, and contractual rounding. Any three with an explanation are acceptable. Computation under the chosen model does not establish that the model matches the account.</li>
+</ol>
+<p>These section exercises are separate from the chapter-wide problems in Section 1.15.</p>
+<h2 id="1113-common-mistakes">1.1.13 Common Mistakes</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Mistake</th>
+<th scope="col">Consequence</th>
+<th scope="col">Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Entering 5 for a formula expecting 5% as 0.05</td>
+<td>A 500% period rate is used</td>
+<td>Convert the quoted percentage deliberately</td>
+</tr>
+<tr class="even">
+<td>Treating annual effective rate as monthly effective rate</td>
+<td>Growth periods and rate basis differ</td>
+<td>Match or convert conventions first</td>
+</tr>
+<tr class="odd">
+<td>Forgetting reinvestment</td>
+<td>Simple and compound models are confused</td>
+<td>State how interest is treated</td>
+</tr>
+<tr class="even">
+<td>Omitting the date of a fee</td>
+<td>Two different schedules appear identical</td>
+<td>Place every amount on the timeline</td>
+</tr>
+<tr class="odd">
+<td>Adding nominal amounts from different dates</td>
+<td>Values are combined without date alignment</td>
+<td>Choose a common valuation date</td>
+</tr>
+<tr class="even">
+<td>Using one successful test as proof</td>
+<td>Other inputs or assumptions remain unchecked</td>
+<td>Combine derivation and independent checks</td>
+</tr>
+<tr class="odd">
+<td>Rounding each intermediate value without a policy</td>
+<td>The computed model changes</td>
+<td>Keep precision or implement the stated contract rule</td>
+</tr>
+<tr class="even">
+<td>Interpreting scenario output as a forecast</td>
+<td>Conclusions exceed the model</td>
+<td>Keep interpretation conditional on assumptions</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1114-summary-and-connection-to-the-next-section">1.1.14 Summary and Connection to the Next Section</h2>
+<p>Mathematical foundations make the reasoning behind a financial calculation explicit. We identify quantities, define relationships, derive formulas, preserve units and timing, implement the model, and check its consequences.</p>
+<p>The example <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>n</mi></msub><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">V_n=P(1+r)^n</annotation></semantics></math></span> is useful because its assumptions are visible. Its derivation explains reinvestment; its inverse explains discounting; its boundary cases support validation; and its fee variations show why timing matters.</p>
+<p><strong>Next</strong> — <a href="1.02-mathematical-objects-and-number-systems.html">1.2 — Mathematical Objects and Number Systems</a>. We will examine the numbers and mathematical objects used in financial models, including the distinction between exact mathematical values and their computational representations.</p>
+<h2 id="references-and-source-notes">References and Source Notes</h2>
+<ol type="1">
+<li><a href="https://openstax.org/books/college-algebra-2e/pages/6-1-exponential-functions">OpenStax — College Algebra 2e, 6.1: Exponential Functions</a>. Reference for exponential growth and compound-interest relationships; the examples and derivations above are independently written.</li>
+<li><a href="https://openstax.org/books/college-algebra-2e/pages/3-1-functions-and-function-notation">OpenStax — College Algebra 2e, 3.1: Functions and Function Notation</a>. Reference for inputs, outputs, domains, and function interpretation; later sections develop these topics formally.</li>
+<li><a href="https://docs.python.org/3/library/math.html">Python documentation — math.isclose and math.isfinite</a>. Reference for finite-value checks and approximate comparisons used in the implementation.</li>
+<li><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python tutorial — Floating-Point Arithmetic: Issues and Limitations</a>. Reference for binary representation and the distinction between stored values and formatted displays.</li>
+<li><a href="https://docs.python.org/3/library/decimal.html">Python documentation — decimal</a>. Local contexts, conversion from float and exponentiation.</li>
+<li><a href="https://departments.central.edu/wp-content/uploads/sites/7/files/2011/08/Exam_FM_Study_GuideFinan.pdf#page=57">Finan — Exam FM Study Guide, §8, Interest in Advance</a>. Effective interest and discount conventions.</li>
+</ol>
+<p>All examples use hypothetical inputs. Exposition, exercises, derivations, and code were created for this section; no external data, code, or figures are reproduced. Sources were consulted for relevance and software behavior. Execution details are recorded in <a href="validation/section-1.01.json">validation/section-1.01.json</a>. Canonical designation remains pending the repository's full editorial review.</p>
+<p><a href="index.html">Chapter index</a> · <a href="../index.html">Book index</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 01</a><a href="../index.html" rel="prev">← Home</a><a href="1.02-mathematical-objects-and-number-systems.html" rel="next">1.2 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

@@ -1,0 +1,623 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "10.3",
+  "title": "The Fundamental Theorem of Calculus",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_10_03.py",
+      "stdout": "{\n  \"accumulated_0_to_3\": 2025.0,\n  \"balance_at_3\": 3025.0,\n  \"instantaneous_rate_at_2\": 700.0,\n  \"numeric_rate_at_2\": 700.0000000015987,\n  \"rolling_amount_at_2\": 675.0,\n  \"rolling_derivative_at_2\": 50.0,\n  \"variable_endpoint_derivative\": 26.0\n}",
+      "stderr": "",
+      "return_code": 0
+    },
+    {
+      "command": "python -B code/check_section_10_03.py",
+      "stdout": "PASS: Section 10.3 independent reference checks",
+      "stderr": "",
+      "return_code": 0
+    }
+  ],
+  "checks": {
+    "accumulation_balance_endpoint_comparisons": 972,
+    "rolling_comparisons": 486,
+    "exponential_derivatives": 4,
+    "optimized_modes_rejected": [
+      "-O",
+      "-OO"
+    ],
+    "supplementary": "V-231 to V-233 replay with local paths. Test predicates unchanged.",
+    "rows": {
+      "polynomial": [
+        {
+          "name": "ordinary linear rate",
+          "actual": 700.0,
+          "expected": "700",
+          "kind": "selected polynomial contract",
+          "passed": true
+        },
+        {
+          "name": "ordinary linear accumulation",
+          "actual": 2025.0,
+          "expected": "2025",
+          "kind": "selected polynomial contract",
+          "passed": true
+        },
+        {
+          "name": "reverse amount",
+          "actual": -16.0,
+          "expected": "-16",
+          "kind": "selected polynomial contract",
+          "passed": true
+        },
+        {
+          "name": "signed cancellation",
+          "actual": 0.0,
+          "expected": "0",
+          "kind": "selected polynomial contract",
+          "passed": true
+        },
+        {
+          "name": "one pass value",
+          "actual": 11.0,
+          "expected": "11",
+          "kind": "selected polynomial contract",
+          "passed": true
+        },
+        {
+          "name": "one pass accumulation",
+          "actual": 28.0,
+          "expected": "28",
+          "kind": "selected polynomial contract",
+          "passed": true
+        },
+        {
+          "name": "value tiny coefficient large power",
+          "actual": 9.999999999999999e+91,
+          "expected": "99999999999999984879286976226919171930328528129628013471704022339838932413530352417438171136",
+          "kind": "selected finite-result range extension",
+          "passed": true
+        },
+        {
+          "name": "zero coefficient overflowing power",
+          "actual": 1.0,
+          "expected": "1",
+          "kind": "selected polynomial contract",
+          "passed": true
+        },
+        {
+          "name": "value complete term cancellation",
+          "actual": {
+            "exception": "ValueError",
+            "message": "nonfinite polynomial"
+          },
+          "expected": "ValueError",
+          "kind": "true final overflow policy",
+          "passed": true
+        },
+        {
+          "name": "value overflowing products cancel",
+          "actual": 0.0,
+          "expected": "0",
+          "kind": "selected finite-result range extension",
+          "passed": true
+        },
+        {
+          "name": "small endpoint difference preserved",
+          "actual": 2.220446049250313e+292,
+          "expected": "22204460492503131052256817966405031792407844743422594987871817130011283892823457439194740676512360466401674245977820313504922441204123570630170505335187157942849292991501337010284420281267205653139203850569005899912444240976260351778235601247037380306444724935973503733353374232796867032252416",
+          "kind": "selected polynomial contract",
+          "passed": true
+        },
+        {
+          "name": "zero width avoids primitive overflow",
+          "actual": 0.0,
+          "expected": "0",
+          "kind": "selected polynomial contract",
+          "passed": true
+        },
+        {
+          "name": "primitive overflowing products cancel",
+          "actual": 0.0,
+          "expected": "0",
+          "kind": "selected finite-result range extension",
+          "passed": true
+        },
+        {
+          "name": "small coefficient large primitive",
+          "actual": 4.9999999999999995e+91,
+          "expected": "49999999999999992439643488113459585965164264064814006735852011169919466206765176208719085568",
+          "kind": "selected finite-result range extension",
+          "passed": true
+        },
+        {
+          "name": "zero primitive coefficient skipped",
+          "actual": 1e+200,
+          "expected": "1e+200",
+          "kind": "selected polynomial contract",
+          "passed": true
+        },
+        {
+          "name": "empty coefficients including zero width",
+          "actual": {
+            "exception": "ValueError",
+            "message": "at least one coefficient required"
+          },
+          "expected": "ValueError",
+          "kind": "selected polynomial contract",
+          "passed": true
+        },
+        {
+          "name": "bool coefficient",
+          "actual": {
+            "exception": "TypeError",
+            "message": "coefficient must be numeric, excluding bool"
+          },
+          "expected": "TypeError",
+          "kind": "selected polynomial contract",
+          "passed": true
+        },
+        {
+          "name": "nonfinite coefficient",
+          "actual": {
+            "exception": "ValueError",
+            "message": "coefficient must be finite"
+          },
+          "expected": "ValueError",
+          "kind": "selected polynomial contract",
+          "passed": true
+        },
+        {
+          "name": "unreportable final primitive",
+          "actual": {
+            "exception": "ValueError",
+            "message": "nonfinite accumulation"
+          },
+          "expected": "ValueError",
+          "kind": "selected polynomial contract",
+          "passed": true
+        },
+        {
+          "name": "primitive underflow zero allowed",
+          "actual": 0.0,
+          "expected": "0",
+          "kind": "selected polynomial contract",
+          "passed": true
+        },
+        {
+          "name": "CLI accumulated_0_to_3",
+          "actual": 2025.0,
+          "expected": "2025",
+          "kind": "ordinary CLI field",
+          "passed": true
+        },
+        {
+          "name": "CLI balance_at_3",
+          "actual": 3025.0,
+          "expected": "3025",
+          "kind": "ordinary CLI field",
+          "passed": true
+        },
+        {
+          "name": "CLI instantaneous_rate_at_2",
+          "actual": 700.0,
+          "expected": "700",
+          "kind": "ordinary CLI field",
+          "passed": true
+        },
+        {
+          "name": "CLI rolling_amount_at_2",
+          "actual": 675.0,
+          "expected": "675",
+          "kind": "ordinary CLI field",
+          "passed": true
+        },
+        {
+          "name": "CLI rolling_derivative_at_2",
+          "actual": 50.0,
+          "expected": "50",
+          "kind": "ordinary CLI field",
+          "passed": true
+        },
+        {
+          "name": "CLI variable_endpoint_derivative",
+          "actual": 26.0,
+          "expected": "26",
+          "kind": "ordinary CLI field",
+          "passed": true
+        },
+        {
+          "name": "CLI numeric derivative",
+          "actual": 700.0000000015987,
+          "expected": "700",
+          "kind": "ordinary finite-difference tolerance",
+          "passed": true
+        }
+      ],
+      "composition": [
+        {
+          "name": "ordinary balance",
+          "actual": 3025.0,
+          "expected": "3025",
+          "kind": "composition contract",
+          "passed": true
+        },
+        {
+          "name": "balance whole expression",
+          "actual": 0.5,
+          "expected": "1/2",
+          "kind": "composition contract",
+          "passed": true
+        },
+        {
+          "name": "balance primitive range cancellation",
+          "actual": 1e+308,
+          "expected": "100000000000000001097906362944045541740492309677311846336810682903157585404911491537163328978494688899061249669721172515611590283743140088328307009198146046031271664502933027185697489699588559043338384466165001178426897626212945177628091195786707458122783970171784415105291802893207873272974885715430223118336",
+          "kind": "selected complete-expression range extension",
+          "passed": true
+        },
+        {
+          "name": "balance true final overflow",
+          "actual": {
+            "exception": "ValueError",
+            "message": "nonfinite balance"
+          },
+          "expected": "ValueError",
+          "kind": "composition contract",
+          "passed": true
+        },
+        {
+          "name": "one pass balance",
+          "actual": 38.0,
+          "expected": "38",
+          "kind": "composition contract",
+          "passed": true
+        },
+        {
+          "name": "ordinary endpoint signs",
+          "actual": 26.0,
+          "expected": "26",
+          "kind": "composition contract",
+          "passed": true
+        },
+        {
+          "name": "one pass endpoint",
+          "actual": 26.0,
+          "expected": "26",
+          "kind": "composition contract",
+          "passed": true
+        },
+        {
+          "name": "endpoint complete product cancellation",
+          "actual": 0.0,
+          "expected": "0",
+          "kind": "selected complete-expression range extension",
+          "passed": true
+        },
+        {
+          "name": "endpoint polynomial range cancellation",
+          "actual": 0.0,
+          "expected": "0",
+          "kind": "selected complete-expression range extension",
+          "passed": true
+        },
+        {
+          "name": "endpoint true final overflow",
+          "actual": {
+            "exception": "ValueError",
+            "message": "nonfinite endpoint derivative"
+          },
+          "expected": "ValueError",
+          "kind": "composition contract",
+          "passed": true
+        },
+        {
+          "name": "endpoint zero rates validate coefficients",
+          "actual": {
+            "exception": "ValueError",
+            "message": "at least one coefficient required"
+          },
+          "expected": "ValueError",
+          "kind": "composition contract",
+          "passed": true
+        },
+        {
+          "name": "endpoint bool rate",
+          "actual": {
+            "exception": "TypeError",
+            "message": "upper_rate must be numeric, excluding bool"
+          },
+          "expected": "TypeError",
+          "kind": "composition contract",
+          "passed": true
+        },
+        {
+          "name": "ordinary rolling amount",
+          "actual": 675.0,
+          "expected": "675",
+          "kind": "composition contract",
+          "passed": true
+        },
+        {
+          "name": "ordinary rolling derivative",
+          "actual": 50.0,
+          "expected": "50",
+          "kind": "composition contract",
+          "passed": true
+        },
+        {
+          "name": "one pass rolling derivative",
+          "actual": 50.0,
+          "expected": "50",
+          "kind": "composition contract",
+          "passed": true
+        },
+        {
+          "name": "rolling amount preserves exact window",
+          "actual": 1.0,
+          "expected": "1",
+          "kind": "composition contract",
+          "passed": true
+        },
+        {
+          "name": "rolling derivative preserves exact window",
+          "actual": 1.0,
+          "expected": "1",
+          "kind": "composition contract",
+          "passed": true
+        },
+        {
+          "name": "rolling tiny nonzero window",
+          "actual": 5e-324,
+          "expected": "5e-324",
+          "kind": "composition contract",
+          "passed": true
+        },
+        {
+          "name": "rolling negative time",
+          "actual": -2.5,
+          "expected": "-5/2",
+          "kind": "composition contract",
+          "passed": true
+        },
+        {
+          "name": "rolling primitive cancellation",
+          "actual": 1.0,
+          "expected": "59418788842699360651808861378813089797541728108707399489486696614434950214988837829336614598903484822950132764959799221178433502519043081743603863867605214254872968077434853322577972092580479873202278168471961851192989912000078442810875744714018024293139622585119003362270813240067903650035917382746437368946240041550147702540422736208433598610755079898282279238305763123579815971120887689919890595511469260283837973085577885067847/59418788842699363513810810410075173890709349027824210913980298839525080795343881557271766095429447401456068089218037505160830881024033620026931794266412896601422282596642939883885269890651535547530842459257085075164504300012961843621772906071581094128712169683287649793753447308616298076573249122983815975161185817698397494043522795416920324833345403997278589243804791817714311947379341825845139053036433452151443637972515210395648",
+          "kind": "selected complete-expression range extension",
+          "passed": true
+        },
+        {
+          "name": "rolling derivative true final overflow",
+          "actual": {
+            "exception": "ValueError",
+            "message": "nonfinite rolling derivative"
+          },
+          "expected": "ValueError",
+          "kind": "composition contract",
+          "passed": true
+        },
+        {
+          "name": "rolling invalid zero window",
+          "actual": {
+            "exception": "ValueError",
+            "message": "window must be positive"
+          },
+          "expected": "ValueError",
+          "kind": "composition contract",
+          "passed": true
+        },
+        {
+          "name": "rolling nonfinite window",
+          "actual": {
+            "exception": "ValueError",
+            "message": "window must be finite"
+          },
+          "expected": "ValueError",
+          "kind": "composition contract",
+          "passed": true
+        },
+        {
+          "name": "rolling underflow allowed",
+          "actual": 0.0,
+          "expected": "0",
+          "kind": "composition contract",
+          "passed": true
+        }
+      ],
+      "centered": [
+        {
+          "name": "linear ordinary",
+          "actual": 3.0,
+          "expected": "3",
+          "kind": "existing callback/input contract",
+          "passed": true
+        },
+        {
+          "name": "quadratic symmetric stencil",
+          "actual": 4.0,
+          "expected": "4",
+          "kind": "existing callback/input contract",
+          "passed": true
+        },
+        {
+          "name": "cubic finite difference is not exact derivative",
+          "actual": 3.25,
+          "expected": "3.25",
+          "kind": "existing callback/input contract",
+          "passed": true
+        },
+        {
+          "name": "constant",
+          "actual": 0.0,
+          "expected": "0",
+          "kind": "existing callback/input contract",
+          "passed": true
+        },
+        {
+          "name": "actual rounded span affine identity",
+          "actual": 1.0,
+          "expected": "1",
+          "kind": "explicit actual-span secant policy",
+          "passed": true
+        },
+        {
+          "name": "denominator overflow finite quotient",
+          "actual": 1.0,
+          "expected": "1",
+          "kind": "selected complete-quotient range extension",
+          "passed": true
+        },
+        {
+          "name": "numerator overflow finite quotient",
+          "actual": 1e+308,
+          "expected": "1e+308",
+          "kind": "selected complete-quotient range extension",
+          "passed": true
+        },
+        {
+          "name": "true quotient overflow",
+          "actual": {
+            "exception": "ValueError",
+            "message": "nonfinite derivative estimate"
+          },
+          "expected": "ValueError",
+          "kind": "existing callback/input contract",
+          "passed": true
+        },
+        {
+          "name": "subnormal stencil affine identity",
+          "actual": 1.0,
+          "expected": "1",
+          "kind": "existing callback/input contract",
+          "passed": true
+        },
+        {
+          "name": "final underflow allowed",
+          "actual": 0.0,
+          "expected": "0",
+          "kind": "existing callback/input contract",
+          "passed": true
+        },
+        {
+          "name": "overflowing stencil rejected before callback",
+          "actual": {
+            "exception": "ValueError",
+            "message": "finite distinct stencil points required"
+          },
+          "expected": "ValueError",
+          "kind": "explicit finite-stencil preflight policy",
+          "passed": true
+        },
+        {
+          "name": "invalid stencil no callback effects",
+          "actual": [],
+          "expected": "[]",
+          "kind": "explicit finite-stencil preflight policy",
+          "passed": true
+        },
+        {
+          "name": "rounded-away step rejected",
+          "actual": {
+            "exception": "ValueError",
+            "message": "finite distinct stencil points required"
+          },
+          "expected": "ValueError",
+          "kind": "existing callback/input contract",
+          "passed": true
+        },
+        {
+          "name": "rounded-away no callback effects",
+          "actual": [],
+          "expected": "[]",
+          "kind": "existing callback/input contract",
+          "passed": true
+        },
+        {
+          "name": "callback order result",
+          "actual": 1.0,
+          "expected": "1",
+          "kind": "existing callback/input contract",
+          "passed": true
+        },
+        {
+          "name": "callback order right then left",
+          "actual": [
+            2.5,
+            1.5
+          ],
+          "expected": "[2.5, 1.5]",
+          "kind": "existing callback/input contract",
+          "passed": true
+        },
+        {
+          "name": "callback exception preserved",
+          "actual": {
+            "exception": "LookupError",
+            "message": "caller sentinel"
+          },
+          "expected": "LookupError",
+          "kind": "existing callback/input contract",
+          "passed": true
+        },
+        {
+          "name": "nonfinite callback",
+          "actual": {
+            "exception": "ValueError",
+            "message": "function must be finite"
+          },
+          "expected": "ValueError",
+          "kind": "existing callback/input contract",
+          "passed": true
+        },
+        {
+          "name": "bool callback",
+          "actual": {
+            "exception": "TypeError",
+            "message": "function must be numeric, excluding bool"
+          },
+          "expected": "TypeError",
+          "kind": "existing callback/input contract",
+          "passed": true
+        },
+        {
+          "name": "noncallable",
+          "actual": {
+            "exception": "TypeError",
+            "message": "function must be callable"
+          },
+          "expected": "TypeError",
+          "kind": "existing callback/input contract",
+          "passed": true
+        },
+        {
+          "name": "negative step",
+          "actual": {
+            "exception": "ValueError",
+            "message": "step must be positive and representable"
+          },
+          "expected": "ValueError",
+          "kind": "existing callback/input contract",
+          "passed": true
+        },
+        {
+          "name": "bool step",
+          "actual": {
+            "exception": "TypeError",
+            "message": "step must be numeric, excluding bool"
+          },
+          "expected": "TypeError",
+          "kind": "existing callback/input contract",
+          "passed": true
+        }
+      ]
+    }
+  },
+  "sha256": {
+    "10.03-fundamental-theorem-of-calculus.md": "6f514dd3bfc59fd05bf842383283a2f89ca2b5487d7124fbeb4ce7e7e9fa775f",
+    "code/section_10_03.py": "4e352d3452ed2cc32ac9befc8eb819d0430f112a01cde42a8dd5dd872545cdfa",
+    "code/check_section_10_03.py": "7f536b5e0f92425dcbb6444bbd7d82bf31f370bec57fce9a36b51fcae30a842a"
+  }
+}

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>20.9 — Chapter Project — Mathematical Model Validation Dossier · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 20</a><a href="20.08-review-findings-and-release-gates.html" rel="prev">← 20.8</a><a href="20.10-exercises-and-applied-problems.html" rel="next">20.10 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#project-objective">Project objective</a><a href="#1-model-specification">1. Model specification</a><a href="#2-independent-benchmarks">2. Independent benchmarks</a><a href="#3-boundary-and-property-plan">3. Boundary and property plan</a><a href="#4-evidence-and-findings">4. Evidence and findings</a><a href="#5-gate-and-decision">5. Gate and decision</a><a href="#6-deliverables">6. Deliverables</a><a href="#7-worked-examples">7. Worked examples</a><a href="#8-twelve-step-project-lab">8. Twelve-step project lab</a><a href="#9-assessment-rubric">9. Assessment rubric</a><a href="#completion-checklist">Completion checklist</a><a href="#references">References</a><a href="#project-valuation-range">Project valuation range</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 20   /   Section 20.9</div><h1 id="209--chapter-project--mathematical-model-validation-dossier">20.9 — Chapter Project — Mathematical Model Validation Dossier</h1>
+<p><strong>Draft.</strong> <a href="validation/section-20.09.json">Linux project dossier</a> recorded. Windows testing, independent review and approval remain pending.</p>
+<p><a href="index.html">Chapter 20</a> · <a href="20.08-review-findings-and-release-gates.html">Previous: Review Findings and Release Gates</a></p>
+<h2 id="project-objective">Project objective</h2>
+<p>Build a reproducible, evidence-backed validation dossier for a deterministic discounted cash-flow model. Combine an explicit specification, independent known values, boundaries, mathematical properties, numerical tolerances, findings, and a release decision record. The dossier is an educational draft and does not certify a model for production.</p>
+<h2 id="1-model-specification">1. Model specification</h2>
+<p>For signed cash flows <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>i</mi></msub><annotation encoding="application/x-tex">C_i</annotation></semantics></math></span> at nonnegative times <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>i</mi></msub><annotation encoding="application/x-tex">t_i</annotation></semantics></math></span>, measured in years, and a constant continuously compounded annual rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+V=\sum_{i=1}^m C_i e^{-rt_i}.
+</annotation></semantics></math></span></p>
+<p>Assume finite real inputs and a finite sequence of paired amounts and times. The empty portfolio has value zero in this educational contract. Negative rates and signed cash flows are permitted; negative times and non-finite inputs are rejected. This model excludes default risk, stochastic rates, taxes, costs, currency conversion and intraday conventions. All amounts share a currency. A valid mathematical input may still exceed floating-point range.</p>
+<p>Amounts, times and rates must implement numbers.Real, excluding booleans. The companion converts each to binary64. Wrong types raise TypeError. Nonfinite values, conversion overflow, nonzero inputs that round to zero and negative times raise ValueError. The rate is validated even for an empty iterable. A one-shot iterator is consumed, so save the original pairs before replaying a transformation.</p>
+<h2 id="2-independent-benchmarks">2. Independent benchmarks</h2>
+<p>At zero rate, two payments of 100 and 200 have value 300 regardless of their nonnegative times. With <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mo>ln</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">r=\ln 2</annotation></semantics></math></span>, a payment of 100 at year one has value 50. A payment at time zero is unchanged. These benchmarks derive from the formula and provide anchors independent of a property test.</p>
+<p>A defective implementation that returns zero can preserve scaling and permutation; the nonzero benchmark exposes it. Known values and properties serve different purposes.</p>
+<h2 id="3-boundary-and-property-plan">3. Boundary and property plan</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Check</th>
+<th scope="col">Input or transformation</th>
+<th scope="col">Expected behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Empty</td>
+<td>No cash flows</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>Time zero</td>
+<td>Any finite cash flow at 0</td>
+<td>Cash flow unchanged</td>
+</tr>
+<tr class="odd">
+<td>Negative time</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t&lt;0</annotation></semantics></math></span></td>
+<td>Reject</td>
+</tr>
+<tr class="even">
+<td>Non-finite</td>
+<td>NaN or infinity</td>
+<td>Reject</td>
+</tr>
+<tr class="odd">
+<td>Permutation</td>
+<td>Reorder amount-time pairs</td>
+<td>Same value within tolerance</td>
+</tr>
+<tr class="even">
+<td>Split</td>
+<td>Split a cash flow at the same time</td>
+<td>Same value within tolerance</td>
+</tr>
+<tr class="odd">
+<td>Scale</td>
+<td>Multiply all amounts by a constant</td>
+<td>Value scales by that constant</td>
+</tr>
+<tr class="even">
+<td>Rate change</td>
+<td>Increase rate for positive cash flow and positive time</td>
+<td>Value decreases</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a portfolio, the sensitivity is <span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi>V</mi></mrow><mrow><mi>∂</mi><mi>r</mi></mrow></mfrac><mo>=</mo><mi>−</mi><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>t</mi><mi>i</mi></msub><msub><mi>C</mi><mi>i</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{\partial V}{\partial r}=-\sum_i t_i C_i e^{-rt_i}.
+</annotation></semantics></math></span> All nonnegative payments give a strict decrease when at least one positive payment occurs at positive time. With mixed signs the direction can change. For example, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi></mrow></msup><mo>−</mo><mn>100</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>2</mn><mi>r</mi></mrow></msup></mrow><annotation encoding="application/x-tex">100e^{-r}-100e^{-2r}</annotation></semantics></math></span> increases below <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mo>log</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">r=\log 2</annotation></semantics></math></span> and decreases above it. The checker exercises both sides of this turning point.</p>
+<p>Floating-point results are compared using a documented tolerance. The lab uses math.isclose with relative tolerance <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>12</mn></mrow></msup><annotation encoding="application/x-tex">10^{-12}</annotation></semantics></math></span> and absolute tolerance <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>9</mn></mrow></msup><annotation encoding="application/x-tex">10^{-9}</annotation></semantics></math></span> currency units as illustrative thresholds, not universal financial materiality limits.</p>
+<p>For split and scale checks the absolute floor covers rounding near cancellation. At 100 currency units it allows at most one billionth of a unit. The relative term dominates above 1,000 units. These allowances exceed the few rounding steps in the small examples, so the separate benchmark grid uses a stricter check.</p>
+<p>The grid combines six signed or zero amounts, six rates and four times. Each case adds payments of −40 at year two and 75 today. The independent reference evaluates each exponential using the degree-100 Taylor polynomial at 100 decimal digits. On <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>x</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">|x|\le2</annotation></semantics></math></span>, the mathematical truncation error is at most <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mn>2</mn></msup><msup><mn>2</mn><mn>101</mn></msup><mi>/</mi><mn>101</mn><mi>!</mi></mrow><annotation encoding="application/x-tex">e^2 2^{101}/101!</annotation></semantics></math></span>. This bound excludes arithmetic rounding. The checker rounds each reference payment to binary64, sums with math.fsum and requires exact agreement for these 144 portfolios in both orders. This selected grid does not establish general correct rounding.</p>
+<h2 id="4-evidence-and-findings">4. Evidence and findings</h2>
+<p>Record source commit and dirty state, input and assumptions, environment, command, execution time, exit code, expected and actual outcomes, tolerance and review scope. Store sensitive inputs securely. A hash can identify exact input bytes but does not prove authenticity or anonymize guessable data.</p>
+<p>Each finding should include an ID, evidence, expected and actual behavior, impact, severity rationale, owner, status and verification. An authorized exception must identify scope and expiry; it is not a correction.</p>
+<h2 id="5-gate-and-decision">5. Gate and decision</h2>
+<p>A proposed release gate should require the specification, reproducible executed checks, independent mathematical and software review, resolution or authorized acceptance of findings, business review and a decision by an authorized owner. Production use may additionally require monitoring, operational controls and rollback. A script cannot establish that reviews or approvals are authentic.</p>
+<p>The supplied dossier starts with execution and review pending. Never change those fields to passed merely because the source exists. If a test fails, retain the failure and do not label the dossier approved.</p>
+<h2 id="6-deliverables">6. Deliverables</h2>
+<ol type="1">
+<li>Model specification and assumptions.</li>
+<li>Synthetic scenarios and independent expected values.</li>
+<li>Boundary, property and known-value checks.</li>
+<li>Evidence manifest linking source, input and environment.</li>
+<li>Findings register with owners and dispositions.</li>
+<li>Release recommendation and authorized decision, recorded separately.</li>
+</ol>
+<p>The companion returns a fresh pending template on each call. Its empty findings list means no entries have been supplied. The separate <a href="validation/section-20.09.json">worked dossier</a> records a Linux run, six scenarios, source hashes, findings and a recommendation. Use a fresh template for a different revision or environment.</p>
+<h2 id="7-worked-examples">7. Worked examples</h2>
+<ol type="1">
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">[</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>100</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>200</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">V[(100,1),(200,2)]</annotation></semantics></math></span> at zero rate equals 300.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">[</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>100</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">V[(100,1)]</annotation></semantics></math></span> at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mo>ln</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">r=\ln 2</annotation></semantics></math></span> equals 50.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">[</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>75</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">V[(75,0)]</annotation></semantics></math></span> equals 75 for any finite rate.</li>
+<li>At zero rate a signed pair 100 and -40 totals 60.</li>
+<li>An empty sequence returns 0 by contract.</li>
+<li>A negative horizon is rejected.</li>
+<li>A NaN amount is rejected.</li>
+<li>Reversing pairs preserves the mathematical total.</li>
+<li>Splitting 100 into 40 and 60 at the same date preserves value.</li>
+<li>Scaling amounts by -2 scales value by -2.</li>
+<li>For a positive payment at positive time, a higher rate reduces value.</li>
+<li>For a single negative payment at positive time, the direction reverses.</li>
+<li>A zero implementation passes scaling but fails example 2.</li>
+<li>A test result must name the source version.</li>
+<li>A seed must be accompanied by generator and version information.</li>
+<li>A hash is not independent approval.</li>
+<li>A dirty working tree must be recorded.</li>
+<li>Missing execution evidence remains pending.</li>
+<li>A finding accepted as risk remains a finding.</li>
+<li>A passing checklist is not itself a release approval.</li>
+</ol>
+<h2 id="8-twelve-step-project-lab">8. Twelve-step project lab</h2>
+<ol type="1">
+<li>Record intended use, units and exclusions.</li>
+<li>Specify the formula and admissible domain.</li>
+<li>Implement the valuation function.</li>
+<li>Derive independent known-value cases.</li>
+<li>Check zero-rate and zero-horizon boundaries.</li>
+<li>Check rejection of negative time and non-finite values.</li>
+<li>Test permutation and same-date splitting.</li>
+<li>Test scaling and conditional monotonicity.</li>
+<li>Choose and justify tolerances.</li>
+<li>Record exact code, environment, command and output during execution.</li>
+<li>Document findings and independent review.</li>
+<li>Present the gate evidence and authorized decision separately.</li>
+</ol>
+<p>Companion files: <a href="code/section_20_09.py">Project implementation and dossier template</a> · <a href="code/check_section_20_09.py">Independent reference checks</a>.</p>
+<p>From chapter-20/code:</p>
+<pre><code>python section_20_09.py
+python check_section_20_09.py</code></pre>
+<h3 id="worked-dossier-and-decision">Worked dossier and decision</h3>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Item</th>
+<th scope="col">Recorded evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Intended use</td>
+<td>Synthetic classroom examples in one currency</td>
+</tr>
+<tr class="even">
+<td>Source</td>
+<td>Match the script and helper hashes in the dossier. The base commit identifies the revision before editing. The scratch workspace had no Git working-tree status.</td>
+</tr>
+<tr class="odd">
+<td>Benchmark</td>
+<td>At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mo>ln</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">r=\ln 2</annotation></semantics></math></span>, the payments <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>100</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>40</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>80</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(100,1),(-40,2),(80,3)</annotation></semantics></math></span> give <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>50</mn><mo>−</mo><mn>10</mn><mo>+</mo><mn>10</mn><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">50-10+10=50</annotation></semantics></math></span>. All six pair orderings passed.</td>
+</tr>
+<tr class="even">
+<td>Finding 20.9-F1</td>
+<td>A time of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msup><mn>2</mn><mrow><mi>−</mi><mn>1075</mn></mrow></msup></mrow><annotation encoding="application/x-tex">-2^{-1075}</annotation></semantics></math></span> converted to negative zero, so a payment of 100 was valued at 100 instead of being rejected. The same conversion could erase a rate or amount.</td>
+</tr>
+<tr class="odd">
+<td>Disposition</td>
+<td>The input guard now rejects conversion loss. Regression checks passed. An independent verifier has yet to be assigned.</td>
+</tr>
+<tr class="even">
+<td>Execution</td>
+<td><a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/publication-review/runtime-ch20.json">Chapter run log</a> and <a href="validation/section-20.09.json">project run record</a></td>
+</tr>
+<tr class="odd">
+<td>Recommendation</td>
+<td>Hold release while Windows testing and independent reviews remain pending.</td>
+</tr>
+<tr class="even">
+<td>Authorized decision</td>
+<td>Pending. No approval has been granted.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="9-assessment-rubric">9. Assessment rubric</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Criterion</th>
+<th scope="col" style="text-align: right;">Points</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Model specification, domains, assumptions</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td>Independent benchmarks and boundary cases</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="odd">
+<td>Properties and justified tolerances</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td>Reproducibility and evidence</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="odd">
+<td>Findings and independent review plan</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="even">
+<td>Gate and limitations</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="odd">
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>100</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>A score is a teaching aid, not a release authorization.</p>
+<h2 id="completion-checklist">Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Dossier requirements, model, examples and assessment rubric</span></li>
+<li><span><strong>Checked</strong> · Twenty worked examples, twelve-step lab, and companion source</span></li>
+<li><span><strong>Checked</strong> · Linux project checks, independent numerical grid and range audit</span></li>
+<li><span><strong>Unchecked</strong> · Windows testing</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical/editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next</strong> — <a href="20.10-exercises-and-applied-problems.html">20.10 — Exercises and Applied Problems</a>.</p>
+<h2 id="references">References</h2>
+<p><a href="https://docs.python.org/3/library/math.html">Python math</a> · <a href="https://docs.python.org/3/library/unittest.html">Python unittest</a> · <a href="https://www.federalreserve.gov/supervisionreg/srletters/sr2602.htm">Federal Reserve SR 26-2 — Revised Guidance on Model Risk Management (2026)</a>.</p>
+<h2 id="project-valuation-range">Project valuation range</h2>
+<p>The companion evaluates each complete scaled cash flow before rounding the term, then sums the represented terms before the final float conversion. A discount factor alone need not fit in a float. Genuine term and total overflow raise OverflowError; true underflow may return zero. The helper does not combine individually unrepresentable terms before rounding or establish exact unrounded mathematical valuation. A nonzero final term may round to zero even though conversion loss on input is rejected. Each pair is validated before its valuation.</p>
+<p><a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-20-project-valuation-range-followup.md">Project range and delegation evidence</a> retains independent term and aggregate references, baseline failures and the corrected rerun. The pending dossier still makes no execution, provenance, independent review or approval claim.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 20</a><a href="20.08-review-findings-and-release-gates.html" rel="prev">← 20.8</a><a href="20.10-exercises-and-applied-problems.html" rel="next">20.10 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

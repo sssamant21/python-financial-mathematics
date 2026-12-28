@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>4.9 — Chapter Project: Growth and Rate Conversion Explorer · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 04</a><a href="4.08-numerical-conditioning-and-model-limits.html" rel="prev">← 4.8</a><a href="4.10-exercises-and-applied-problems.html" rel="next">4.10 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#491-project-brief">4.9.1 Project brief</a><a href="#492-requirements-and-acceptance-criteria">4.9.2 Requirements and acceptance criteria</a><a href="#493-mathematical-model">4.9.3 Mathematical model</a><a href="#494-worked-scenario">4.9.4 Worked scenario</a><a href="#495-command-line-interface">4.9.5 Command-line interface</a><a href="#496-implementation-design">4.9.6 Implementation design</a><a href="#497-sensitivity-experiment">4.9.7 Sensitivity experiment</a><a href="#498-testing-and-evidence">4.9.8 Testing and evidence</a><a href="#499-student-extensions">4.9.9 Student extensions</a><a href="#4910-review-questions-and-answers">4.9.10 Review questions and answers</a><a href="#4911-acceptance-gates">4.9.11 Acceptance gates</a><a href="#references">References</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 04   /   Section 4.9</div><h1 id="49--chapter-project-growth-and-rate-conversion-explorer">4.9 — Chapter Project: Growth and Rate Conversion Explorer</h1>
+<p><strong>Status:</strong> Draft — examples validated. Independent review and canonical approval remain pending.</p>
+<p><a href="index.html">Chapter 04 index</a> · <a href="4.08-numerical-conditioning-and-model-limits.html">Previous section</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<h2 id="491-project-brief">4.9.1 Project brief</h2>
+<p>Build a standard-library Python command-line explorer for periodic and continuous compounding. The program should compute effective annual rates, equivalent rate conventions, future and present values, and rate sensitivity. It should validate inputs, report units and conventions, and avoid unnecessary floating-point cancellation.</p>
+<p>This project integrates Sections 4.1–4.8. It is an educational calculator, not a production settlement, tax, or investment-advice system.</p>
+<h2 id="492-requirements-and-acceptance-criteria">4.9.2 Requirements and acceptance criteria</h2>
+<p>The application must:</p>
+<ol type="1">
+<li>Accept a principal, a nominal annual rate, an integer frequency, and a nonnegative integer number of completed periods.</li>
+<li>Calculate periodic future value, present value, effective annual rate, and equivalent continuously compounded rate.</li>
+<li>Accept a continuous annual rate and a nonnegative real-valued horizon in years.</li>
+<li>Calculate continuous future value, present value, and equivalent effective annual rate.</li>
+<li>Convert an EAR into an equivalent nominal annual rate at a specified frequency.</li>
+<li>Calculate an approximate future-value sensitivity to a rate change.</li>
+<li>Reject nonfinite numbers, invalid frequencies, negative horizons, negative principal amounts, and nonpositive periodic factors.</li>
+<li>Provide reproducible reference checks with positive, zero, and negative rates, round-trip conversions, and invalid-input cases.</li>
+</ol>
+<h2 id="493-mathematical-model">4.9.3 Mathematical model</h2>
+<p>For periodic compounding, with nominal annual rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></span>, frequency <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>∈</mo><msub><mi>ℤ</mi><mrow><mo>&gt;</mo><mn>0</mn></mrow></msub></mrow><annotation encoding="application/x-tex">m\in\mathbb Z_{&gt;0}</annotation></semantics></math></span>, and completed periods <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>∈</mo><msub><mi>ℤ</mi><mrow><mo>≥</mo><mn>0</mn></mrow></msub></mrow><annotation encoding="application/x-tex">n\in\mathbb Z_{\ge0}</annotation></semantics></math></span>:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>p</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mfrac><mi>j</mi><mi>m</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>F</mi><msub><mi>V</mi><mi>p</mi></msub><mo>=</mo><mi>P</mi><msub><mi>A</mi><mi>p</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>P</mi><msub><mi>V</mi><mi>p</mi></msub><mo>=</mo><mfrac><mrow><mi>F</mi><msub><mi>V</mi><mi>p</mi></msub></mrow><msub><mi>A</mi><mi>p</mi></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A_p=\left(1+\frac jm\right)^n,\qquad
+FV_p=P A_p,\qquad PV_p=\frac{FV_p}{A_p}.
+</annotation></semantics></math></span></p>
+<p>Require <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>j</mi><mi>/</mi><mi>m</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1+j/m&gt;0</annotation></semantics></math></span>. A completed-period model does not silently interpolate between interest-crediting dates.</p>
+<p>The effective annual rate is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>A</mi><msub><mi>R</mi><mi>p</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mfrac><mi>j</mi><mi>m</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>m</mi></msup><mo>−</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+EAR_p=\left(1+\frac jm\right)^m-1.
+</annotation></semantics></math></span></p>
+<p>The equivalent continuously compounded annual rate is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>c</mi></msub><mo>=</mo><mi>m</mi><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>j</mi><mi>/</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+r_c=m\ln(1+j/m).
+</annotation></semantics></math></span></p>
+<p>For continuous compounding at annual rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> over <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t\ge0</annotation></semantics></math></span> years:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>c</mi></msub><mo>=</mo><msup><mi>e</mi><mrow><mi>r</mi><mi>t</mi></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>F</mi><msub><mi>V</mi><mi>c</mi></msub><mo>=</mo><mi>P</mi><msub><mi>A</mi><mi>c</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>P</mi><msub><mi>V</mi><mi>c</mi></msub><mo>=</mo><mi>F</mi><msub><mi>V</mi><mi>c</mi></msub><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>t</mi></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A_c=e^{rt},\qquad FV_c=P A_c,\qquad PV_c=FV_c e^{-rt}.
+</annotation></semantics></math></span></p>
+<p>The corresponding EAR is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mi>r</mi></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">e^r-1</annotation></semantics></math></span>. Given EAR <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">i&gt;-1</annotation></semantics></math></span>, the equivalent nominal annual rate at frequency <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span> is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>=</mo><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mi>m</mi></mrow></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+j=m\left((1+i)^{1/m}-1\right).
+</annotation></semantics></math></span></p>
+<p>Use <code>log1p</code> and <code>expm1</code> to evaluate small-rate expressions.</p>
+<h2 id="494-worked-scenario">4.9.4 Worked scenario</h2>
+<p>Assume a starting balance of 10,000 currency units and a nominal annual rate of 6%, compounded monthly, for 36 completed months.</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mn>10000</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>0.06</mn><mi>/</mi><mn>12</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>36</mn></msup><mo>=</mo><mn>10000</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.005</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>36</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+FV=10000(1+0.06/12)^{36}
+=10000(1.005)^{36}.
+</annotation></semantics></math></span></p>
+<p>The corresponding EAR is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.005</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>12</mn></msup><mo>−</mo><mn>1</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">
+(1.005)^{12}-1,
+</annotation></semantics></math></span></p>
+<p>and the equivalent continuous annual rate is</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.005</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+12\ln(1.005).
+</annotation></semantics></math></span></p>
+<p>The EAR is about 6.167781% and the equivalent continuously compounded annual rate is about 5.985050%. Because <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mi>n</mi><mi>/</mi><mi>m</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">t=n/m=3</annotation></semantics></math></span>, substituting <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>c</mi></msub><annotation encoding="application/x-tex">r_c</annotation></semantics></math></span> gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><mn>3</mn><msub><mi>r</mi><mi>c</mi></msub></mrow></msup><mo>=</mo><msup><mi>e</mi><mrow><mn>36</mn><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.005</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msup><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.005</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>36</mn></msup></mrow><annotation encoding="application/x-tex">e^{3r_c}=e^{36\ln(1.005)}=(1.005)^{36}</annotation></semantics></math></span>.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Annual quote</th>
+<th scope="col" style="text-align: right;">Three-year future value</th>
+<th scope="col" style="text-align: right;">Recovered present value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>6% nominal, monthly</td>
+<td style="text-align: right;">11,966.81</td>
+<td style="text-align: right;">10,000.00</td>
+</tr>
+<tr class="even">
+<td>Equivalent continuous rate, full precision</td>
+<td style="text-align: right;">11,966.81</td>
+<td style="text-align: right;">10,000.00</td>
+</tr>
+<tr class="odd">
+<td>6% continuous</td>
+<td style="text-align: right;">11,972.17</td>
+<td style="text-align: right;">10,000.00</td>
+</tr>
+</tbody>
+</table></div>
+<p>The third quote earns about 5.37 more currency units, calculated before display rounding. Discounting each future value with its own growth factor checks the calculation. The recovered value is the original principal by construction.</p>
+<h2 id="495-command-line-interface">4.9.5 Command-line interface</h2>
+<p>The <a href="code/section_4_09.py">Python project</a> exposes three subcommands. Keep the Section 4.2 and 4.4 modules beside the script and run the examples from <code>chapter-04/code</code>.</p>
+<h3 id="periodic-accumulation">Periodic accumulation</h3>
+<pre class="bash"><code>python section_4_09.py periodic --principal 10000 --nominal-rate 0.06 --frequency 12 --periods 36</code></pre>
+<p>The program reports the future value, recovered present value, EAR, and equivalent continuous annual rate.</p>
+<h3 id="continuous-accumulation">Continuous accumulation</h3>
+<p>Use the equivalent rate from the periodic report to reproduce its balance.</p>
+<pre class="bash"><code>python section_4_09.py continuous --principal 10000 --continuous-rate 0.059850498132468885 --years 3</code></pre>
+<p>Now keep the numerical quote at 6% and change the compounding convention.</p>
+<pre class="bash"><code>python section_4_09.py continuous --principal 10000 --continuous-rate 0.06 --years 3</code></pre>
+<p>The program reports the future value, recovered present value, EAR, and local sensitivity to a 10-basis-point rate change.</p>
+<h3 id="rate-conversion">Rate conversion</h3>
+<pre class="bash"><code>python section_4_09.py convert --ear 0.05 --frequency 12</code></pre>
+<p>For a 5% EAR, the equivalent nominal annual rate with monthly compounding is about 4.888949%, and the continuous annual rate is about 4.879016%.</p>
+<p>Rates are decimal fractions. Enter 0.06 for 6%. For a negative rate in scientific notation, use the form <code>--ear=-1e-16</code>. All amounts are in the same unspecified currency unit. No cash flows, fees, taxes, or period-by-period monetary rounding are modeled.</p>
+<h2 id="496-implementation-design">4.9.6 Implementation design</h2>
+<p>The program separates validated mathematical functions from CLI argument parsing and JSON output. It computes periodic accumulation through</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ln</mo><msub><mi>A</mi><mi>p</mi></msub><mo>=</mo><mi>n</mi><mo>log1p</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>j</mi><mi>/</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\ln A_p=n\operatorname{log1p}(j/m),
+</annotation></semantics></math></span></p>
+<p>then exponentiates when the result is representable. It uses <code>math.expm1</code> for EAR and conversion calculations, and catches domain and overflow errors with user-readable messages. JSON output is machine-readable for later integration into automated lab checks.</p>
+<p><strong>Report limits.</strong> The explorer needs a finite positive factor to divide the calculated future value back to present value. It rejects a zero or overflowing factor, a nonfinite balance, a recovered principal outside relative tolerance <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>12</mn></mrow></msup><annotation encoding="application/x-tex">10^{-12}</annotation></semantics></math></span>, or an EAR rounded to −1. Counts and frequencies are capped at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mn>53</mn></msup><annotation encoding="application/x-tex">2^{53}</annotation></semantics></math></span> as in Section 4.4. These limits apply to the combined report. A standalone scaled valuation from Section 4.4 can still succeed when a separate factor cannot be represented.</p>
+<p>On success the command writes one JSON object to standard output and exits with status 0. Invalid arguments and unsupported numerical results produce an error on standard error, exit status 2 and no JSON. All rate and sensitivity fields use decimal fractions. The two relative change fields are <code>null</code> for a zero principal because the baseline future value is zero.</p>
+<h2 id="497-sensitivity-experiment">4.9.7 Sensitivity experiment</h2>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><msup><mi>e</mi><mrow><mi>r</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">FV=Pe^{rt}</annotation></semantics></math></span>,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi>F</mi><mi>V</mi></mrow><mrow><mi>∂</mi><mi>r</mi></mrow></mfrac><mo>=</mo><mi>t</mi><mi>F</mi><mi>V</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{\partial FV}{\partial r}=tFV.
+</annotation></semantics></math></span></p>
+<p>For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P&gt;0</annotation></semantics></math></span>, the relative first-order change for a small annual rate perturbation <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">\Delta r</annotation></semantics></math></span> is approximately <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mi>Δ</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">t\Delta r</annotation></semantics></math></span>.</p>
+<p>For the worked three-year horizon and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>r</mi><mo>=</mo><mn>0.001</mn></mrow><annotation encoding="application/x-tex">\Delta r=0.001</annotation></semantics></math></span>, the predicted relative future-value change is approximately 0.003, or 0.3%. Compare this approximation with the exact ratio <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><mi>t</mi><mi>Δ</mi><mi>r</mi></mrow></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">e^{t\Delta r}-1</annotation></semantics></math></span>. The exact increase is about 0.300450%. A decrease of 10 basis points gives about −0.299550%. The continuous report shows the positive shock. The reference checks compare both directions.</p>
+<h2 id="498-testing-and-evidence">4.9.8 Testing and evidence</h2>
+<p>The <a href="code/check_section_4_09.py">reference checks</a> exercise rate-conversion round trips, continuous/periodic equivalence, zero-rate invariants, negative-rate behavior, invalid domains, and the command-line parser.</p>
+<p>From <code>chapter-04/code</code>:</p>
+<pre class="bash"><code>python section_4_09.py periodic --principal 10000 --nominal-rate 0.06 --frequency 12 --periods 36
+python section_4_09.py continuous --principal 10000 --continuous-rate 0.06 --years 3
+python section_4_09.py convert --ear 0.05 --frequency 12
+python check_section_4_09.py</code></pre>
+<p><a href="validation/section-4.09.json">Current execution evidence</a> · <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/coverage-sections-04-09-10.md">Historical coverage map</a> · <a href="code/check_growth_recovery_boundaries.py">Recovery checks</a></p>
+<h2 id="499-student-extensions">4.9.9 Student extensions</h2>
+<ol type="1">
+<li>Add a side-by-side comparison for annual, quarterly, monthly, and continuous compounding at a fixed nominal rate.</li>
+<li>Add a command that solves for an implied rate from positive beginning and ending values.</li>
+<li>Add a whole-period threshold calculator that distinguishes target crossing from exact equality.</li>
+<li>Add a table of rate perturbations and compare analytic versus finite-difference sensitivities.</li>
+<li>Add an explicit day-count convention and document how it changes the horizon.</li>
+<li>Add <code>Decimal</code> output rounding with a declared currency policy, without confusing display rounding with interest-posting rules.</li>
+</ol>
+<h2 id="4910-review-questions-and-answers">4.9.10 Review questions and answers</h2>
+<p><strong>Q1.</strong> Why must the periodic factor be positive?</p>
+<p><strong>A1.</strong> The real logarithm used in stable accumulation requires a positive argument, and the positive-valued compounding model assumes a positive growth factor.</p>
+<p><strong>Q2.</strong> Are a nominal annual rate and an effective annual rate interchangeable?</p>
+<p><strong>A2.</strong> No. A nominal rate requires a compounding frequency. The EAR measures the one-year fractional return. The growth factor is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>E</mi><mi>A</mi><mi>R</mi></mrow><annotation encoding="application/x-tex">1+EAR</annotation></semantics></math></span>.</p>
+<p><strong>Q3.</strong> Why is the number of completed periods an integer?</p>
+<p><strong>A3.</strong> The project models discrete interest postings. Fractional-period accrual requires a separately stated convention.</p>
+<p><strong>Q4.</strong> What does a round-trip test demonstrate?</p>
+<p><strong>A4.</strong> It verifies that two implemented conversions are mutually consistent within a chosen numerical tolerance. It does not independently prove that the underlying financial model is suitable.</p>
+<p><strong>Q5.</strong> Can higher numerical precision fix missing fees or cash flows?</p>
+<p><strong>A5.</strong> No. Those are model omissions, not rounding errors.</p>
+<p><strong>Q6.</strong> What is the expected relative sensitivity of a 30-year continuous accumulation to a 10-basis-point annual rate change?</p>
+<p><strong>A6.</strong> Approximately <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>×</mo><mn>0.001</mn><mo>=</mo><mn>0.03</mn></mrow><annotation encoding="application/x-tex">30\times0.001=0.03</annotation></semantics></math></span>, or 3%, to first order.</p>
+<h2 id="4911-acceptance-gates">4.9.11 Acceptance gates</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Requirements, formulas, and worked scenario documented</span></li>
+<li><span><strong>Checked</strong> · Python command-line implementation supplied</span></li>
+<li><span><strong>Checked</strong> · Reference checks and extension exercises supplied</span></li>
+<li><span><strong>Checked</strong> · Rate conventions, domain rules, and limitations stated</span></li>
+<li><span><strong>Checked</strong> · Scoped reference-check execution evidence recorded</span></li>
+<li><span><strong>Unchecked</strong> · Independent code, mathematical, and editorial review completed</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval granted</span></li>
+</ul>
+<p><a href="4.10-exercises-and-applied-problems.html">Next — Section 4.10, Exercises and Applied Problems</a></p>
+<h2 id="references">References</h2>
+<ul>
+<li>Python 3.12, <a href="https://docs.python.org/3.12/library/argparse.html">argparse</a>, <a href="https://docs.python.org/3.12/library/math.html">math</a> and <a href="https://docs.python.org/3.12/library/json.html">json</a>.</li>
+<li>OpenStax, <a href="https://openstax.org/books/precalculus-2e/pages/4-1-exponential-functions">Precalculus 2e §4.1, Exponential Functions</a>, periodic and continuous compounding.</li>
+</ul>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 04</a><a href="4.08-numerical-conditioning-and-model-limits.html" rel="prev">← 4.8</a><a href="4.10-exercises-and-applied-problems.html" rel="next">4.10 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

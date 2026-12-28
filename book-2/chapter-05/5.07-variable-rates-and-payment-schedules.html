@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>5.7 — Variable Rates and Payment Schedules · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 05</a><a href="5.06-convergence-and-stability.html" rel="prev">← 5.6</a><a href="5.08-withdrawal-and-depletion-boundaries.html" rel="next">5.8 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#learning-objectives">Learning objectives</a><a href="#1-the-variable-rate-recurrence">1. The variable-rate recurrence</a><a href="#2-general-weighted-cash-flow-formula">2. General weighted-cash-flow formula</a><a href="#3-worked-ledger">3. Worked ledger</a><a href="#4-reconciliation">4. Reconciliation</a><a href="#5-scheduling-choices-and-boundaries">5. Scheduling choices and boundaries</a><a href="#6-python-lab">6. Python lab</a><a href="#7-exercises">7. Exercises</a><a href="#8-acceptance-gates">8. Acceptance gates</a><a href="#references">References</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 05   /   Section 5.7</div><h1 id="57--variable-rates-and-payment-schedules">5.7 — Variable Rates and Payment Schedules</h1>
+<p><strong>Status:</strong> Draft — Linux examples checked. Independent review remains pending.</p>
+<p><a href="index.html">Chapter index</a> · <a href="5.06-convergence-and-stability.html">Previous section</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Build balance models with changing rates and irregular signed cash flows, distinguish payment timing, derive the weighted cash-flow representation, reconcile balances, and verify results in Python.</p>
+<h2 id="1-the-variable-rate-recurrence">1. The variable-rate recurrence</h2>
+<p>Let <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">B_{n-1}</annotation></semantics></math></span> denote the opening balance, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>i</mi><mi>n</mi></msub><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">i_n&gt;-1</annotation></semantics></math></span> the return for period <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>n</mi></msub><annotation encoding="application/x-tex">C_n</annotation></semantics></math></span> the signed cash flow. Deposits are positive. Withdrawals are negative. If the cash flow arrives <strong>at the end</strong> of the period,</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>B</mi><mi>n</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>i</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>B</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>C</mi><mi>n</mi></msub><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{B_n=(1+i_n)B_{n-1}+C_n.}
+</annotation></semantics></math></span></p>
+<p>Set <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>n</mi></msub><mo>=</mo><mn>1</mn><mo>+</mo><msub><mi>i</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">q_n=1+i_n</annotation></semantics></math></span>. Expanding two periods:</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mn>1</mn></msub><mo>=</mo><msub><mi>q</mi><mn>1</mn></msub><msub><mi>B</mi><mn>0</mn></msub><mo>+</mo><msub><mi>C</mi><mn>1</mn></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>B</mi><mn>2</mn></msub><mo>=</mo><msub><mi>q</mi><mn>2</mn></msub><msub><mi>q</mi><mn>1</mn></msub><msub><mi>B</mi><mn>0</mn></msub><mo>+</mo><msub><mi>q</mi><mn>2</mn></msub><msub><mi>C</mi><mn>1</mn></msub><mo>+</mo><msub><mi>C</mi><mn>2</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+B_1=q_1B_0+C_1,\qquad
+B_2=q_2q_1B_0+q_2C_1+C_2.
+</annotation></semantics></math></span></p>
+<p>Rates must match the modeled period duration. A quoted annual rate is not automatically a monthly rate.</p>
+<h2 id="2-general-weighted-cash-flow-formula">2. General weighted-cash-flow formula</h2>
+<p>Repeated substitution yields</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>B</mi><mi>N</mi></msub><mo>=</mo><msub><mi>B</mi><mn>0</mn></msub><munderover><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>q</mi><mi>j</mi></msub><mo>+</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>C</mi><mi>k</mi></msub><munderover><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>q</mi><mi>j</mi></msub><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{B_N=B_0\prod_{j=1}^{N}q_j+
+\sum_{k=1}^{N}C_k\prod_{j=k+1}^{N}q_j.}
+</annotation></semantics></math></span></p>
+<p>An empty product is one. The final end-of-period payment <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>N</mi></msub><annotation encoding="application/x-tex">C_N</annotation></semantics></math></span> earns no additional return before <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>N</mi></msub><annotation encoding="application/x-tex">B_N</annotation></semantics></math></span> is measured. Earlier cash flows experience only the returns credited after their arrival.</p>
+<p>For <strong>beginning-of-period</strong> payments, the recurrence and its expansion become</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>n</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>B</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>C</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>q</mi><mi>n</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+B_n=(B_{n-1}+C_n)q_n,
+</annotation></semantics></math></span></p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>B</mi><mi>N</mi></msub><mo>=</mo><msub><mi>B</mi><mn>0</mn></msub><munderover><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>q</mi><mi>j</mi></msub><mo>+</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>C</mi><mi>k</mi></msub><munderover><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mi>k</mi></mrow><mi>N</mi></munderover><msub><mi>q</mi><mi>j</mi></msub><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{B_N=B_0\prod_{j=1}^{N}q_j+
+\sum_{k=1}^{N}C_k\prod_{j=k}^{N}q_j.}
+</annotation></semantics></math></span></p>
+<p>Here each payment participates in its own period’s return. Measure <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mn>0</mn></msub><annotation encoding="application/x-tex">B_0</annotation></semantics></math></span> before the first payment. In either formula, extending the horizon by one period multiplies all existing terms by <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mrow><mi>N</mi><mo>+</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">q_{N+1}</annotation></semantics></math></span>. The new payment contributes <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mrow><mi>N</mi><mo>+</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">C_{N+1}</annotation></semantics></math></span> at the end or <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mrow><mi>N</mi><mo>+</mo><mn>1</mn></mrow></msub><msub><mi>C</mi><mrow><mi>N</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">q_{N+1}C_{N+1}</annotation></semantics></math></span> at the beginning. This proves the formulas by induction from the empty schedule, whose balance is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mn>0</mn></msub><annotation encoding="application/x-tex">B_0</annotation></semantics></math></span>.</p>
+<h2 id="3-worked-ledger">3. Worked ledger</h2>
+<p>Starting from <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mn>0</mn></msub><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">B_0=1000</annotation></semantics></math></span>, use rates <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>%</mi><mo>,</mo><mi>−</mi><mn>1</mn><mi>%</mi><mo>,</mo><mn>3</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">2\%,-1\%,3\%</annotation></semantics></math></span> and end-of-period cash flows <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>100</mn><mo>,</mo><mi>−</mi><mn>50</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">+100,-50,0</annotation></semantics></math></span>.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th scope="col">Period</th>
+<th scope="col" style="text-align: right;">Opening</th>
+<th scope="col" style="text-align: right;">Rate</th>
+<th scope="col" style="text-align: right;">Interest</th>
+<th scope="col" style="text-align: right;">Cash flow</th>
+<th scope="col" style="text-align: right;">Closing</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">1000.000</td>
+<td style="text-align: right;">2%</td>
+<td style="text-align: right;">20.000</td>
+<td style="text-align: right;">+100</td>
+<td style="text-align: right;">1120.000</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">1120.000</td>
+<td style="text-align: right;">-1%</td>
+<td style="text-align: right;">-11.200</td>
+<td style="text-align: right;">-50</td>
+<td style="text-align: right;">1058.800</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">1058.800</td>
+<td style="text-align: right;">3%</td>
+<td style="text-align: right;">31.764</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1090.564</td>
+</tr>
+</tbody>
+</table></div>
+<p>Thus <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mn>3</mn></msub><mo>=</mo><mn>1090.564</mn></mrow><annotation encoding="application/x-tex">B_3=1090.564</annotation></semantics></math></span>. For beginning-of-period flows with identical rates and cash amounts, the balances are <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1122</mn><annotation encoding="application/x-tex">1122</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1061.28</mn><annotation encoding="application/x-tex">1061.28</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1093.1184</mn><annotation encoding="application/x-tex">1093.1184</annotation></semantics></math></span>. The opening deposit earns an extra 2 in period 1. Withdrawing 50 before the 1% loss saves another 0.50 in period 2. The final difference is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>×</mo><mn>0.99</mn><mo>+</mo><mn>0.50</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>×</mo><mn>1.03</mn><mo>=</mo><mn>2.5544</mn></mrow><annotation encoding="application/x-tex">(2\times0.99+0.50)\times1.03=2.5544</annotation></semantics></math></span>.</p>
+<h2 id="4-reconciliation">4. Reconciliation</h2>
+<p>Define period interest <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>n</mi></msub><mo>=</mo><msub><mi>i</mi><mi>n</mi></msub><msub><mi>B</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">I_n=i_nB_{n-1}</annotation></semantics></math></span> for end-of-period flows and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>n</mi></msub><mo>=</mo><msub><mi>i</mi><mi>n</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>B</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>C</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">I_n=i_n(B_{n-1}+C_n)</annotation></semantics></math></span> for beginning-of-period flows. Both models satisfy</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>B</mi><mi>N</mi></msub><mo>−</mo><msub><mi>B</mi><mn>0</mn></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>I</mi><mi>n</mi></msub><mo>+</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>C</mi><mi>n</mi></msub><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{B_N-B_0=\sum_{n=1}^{N}I_n+\sum_{n=1}^{N}C_n.}
+</annotation></semantics></math></span></p>
+<p>In the worked end-of-period ledger, net cash flow is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>50</mn><annotation encoding="application/x-tex">50</annotation></semantics></math></span>, total interest is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>40.564</mn><annotation encoding="application/x-tex">40.564</annotation></semantics></math></span>, and balance change is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>90.564</mn><annotation encoding="application/x-tex">90.564</annotation></semantics></math></span>. With beginning payments, interest totals <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>22</mn><mo>−</mo><mn>10.72</mn><mo>+</mo><mn>31.8384</mn><mo>=</mo><mn>43.1184</mn></mrow><annotation encoding="application/x-tex">22-10.72+31.8384=43.1184</annotation></semantics></math></span>, giving a change of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>93.1184</mn><annotation encoding="application/x-tex">93.1184</annotation></semantics></math></span>. Both ledgers reconcile. To check timing, compare each row with the original payment dates and rates.</p>
+<h2 id="5-scheduling-choices-and-boundaries">5. Scheduling choices and boundaries</h2>
+<p>A schedule can represent changing monthly contributions, seasonal withdrawals, rate scenarios, or a planned contribution holiday. The model assumes abstract equal-length periods and period-specific effective rates. Actual dates, day-count conventions, compounding frequencies, transaction-level rounding, taxes, and fees require additional rules.</p>
+<p>A negative computed balance is mathematically valid but may violate account restrictions. Decide explicitly whether to permit borrowing or reject an overdraft. The Python lab supports an optional no-negative-balance constraint.</p>
+<p>Separate deposits and withdrawals from investment returns. An arithmetic mean of rates generally cannot reproduce a variable-rate path with irregular cash flows, because the order of returns matters.</p>
+<p>Start with 100 and deposit 100 at the end of period 1. With returns of 10% then 0%, the final balance is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.10</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>100</mn><mo>=</mo><mn>210</mn></mrow><annotation encoding="application/x-tex">100(1.10)+100=210</annotation></semantics></math></span>. Reversing the returns gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>100</mn><mo>+</mo><mn>100</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.10</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>220</mn></mrow><annotation encoding="application/x-tex">(100+100)(1.10)=220</annotation></semantics></math></span>. The initial 100 earns the same total return either way. Only the deposit changes value.</p>
+<h2 id="6-python-lab">6. Python lab</h2>
+<p>The <a href="code/section_5_07.py">implementation</a> calculates period ledgers, beginning- and end-of-period schedules, a product/sum reference result, and reconciliation. The <a href="code/check_section_5_07.py">reference checks</a> cover timing, zero rates, invalid schedules, overdrafts, and numerical identities.</p>
+<p>The lab converts inputs to floats and carries their exact binary values as fractions across periods. It checks overdrafts before rounding the displayed balances. This can differ from Section 5.3, which rounds each update. For example, a float entered as 0.1 differs slightly from one tenth. Long schedules can require large fractions. For contractual calculations, specify decimal input and rounding rules separately.</p>
+<p>Each row records a <code>rounding_adjustment</code> for the difference between its displayed change and its displayed interest plus cash flow. Reconciliation checks row continuity and includes these residuals in the component total. Compare totals with a tolerance. The residuals do not represent payments. The independent check uses Section 5.4’s backward product calculation for end payments.</p>
+<p>From the <code>chapter-05/code</code> directory:</p>
+<pre class="bash"><code>python section_5_07.py
+python check_section_5_07.py</code></pre>
+<p><strong>Validation status:</strong> <a href="validation/section-5.07.json">Linux execution evidence</a> is available. Windows testing and independent review remain pending.</p>
+<h2 id="7-exercises">7. Exercises</h2>
+<p><strong>1.</strong> Write the end-of-period variable-rate recurrence.</p>
+<p><strong>2.</strong> For end payments, expand <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mn>2</mn></msub><annotation encoding="application/x-tex">B_2</annotation></semantics></math></span> in terms of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mn>0</mn></msub><mo>,</mo><msub><mi>q</mi><mn>1</mn></msub><mo>,</mo><msub><mi>q</mi><mn>2</mn></msub><mo>,</mo><msub><mi>C</mi><mn>1</mn></msub><mo>,</mo><msub><mi>C</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">B_0,q_1,q_2,C_1,C_2</annotation></semantics></math></span>.</p>
+<p><strong>3.</strong> Why does the final end-of-period cash flow have a factor of one?</p>
+<p><strong>4.</strong> Find <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mn>1</mn></msub><annotation encoding="application/x-tex">B_1</annotation></semantics></math></span> from <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mn>0</mn></msub><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">B_0=1000</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>i</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">i_1=2\%</annotation></semantics></math></span>, and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>1</mn></msub><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">C_1=100</annotation></semantics></math></span>, for end-of-period timing.</p>
+<p><strong>5.</strong> Recompute Exercise 4 with beginning-of-period timing.</p>
+<p><strong>6.</strong> Compute the final balance of the three-period worked example using end payments.</p>
+<p><strong>7.</strong> Verify its reconciliation identity.</p>
+<p><strong>8.</strong> Explain why the order of variable rates can affect the final balance when cash flows occur between periods.</p>
+<h3 id="worked-solutions">Worked solutions</h3>
+<ol type="1">
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>n</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>i</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>B</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>C</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">B_n=(1+i_n)B_{n-1}+C_n</annotation></semantics></math></span>.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mn>2</mn></msub><mo>=</mo><msub><mi>q</mi><mn>2</mn></msub><msub><mi>q</mi><mn>1</mn></msub><msub><mi>B</mi><mn>0</mn></msub><mo>+</mo><msub><mi>q</mi><mn>2</mn></msub><msub><mi>C</mi><mn>1</mn></msub><mo>+</mo><msub><mi>C</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">B_2=q_2q_1B_0+q_2C_1+C_2</annotation></semantics></math></span>.</li>
+<li>No future period remains in which that payment can earn interest.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1120</mn><annotation encoding="application/x-tex">1120</annotation></semantics></math></span>.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1122</mn><annotation encoding="application/x-tex">1122</annotation></semantics></math></span>.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1090.564</mn><annotation encoding="application/x-tex">1090.564</annotation></semantics></math></span>.</li>
+<li><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1090.564</mn><mo>−</mo><mn>1000</mn><mo>=</mo><mn>40.564</mn><mo>+</mo><mn>50</mn><mo>=</mo><mn>90.564</mn></mrow><annotation encoding="application/x-tex">1090.564-1000=40.564+50=90.564</annotation></semantics></math></span>.</li>
+<li>An end payment receives only later returns. Moving a 10% return from before a deposit of 100 to after it raises the final balance by 10 in the two-period example.</li>
+</ol>
+<h2 id="8-acceptance-gates">8. Acceptance gates</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Variable-rate recurrence and weighted cash-flow expansion</span></li>
+<li><span><strong>Checked</strong> · Beginning/end payment timing distinguished</span></li>
+<li><span><strong>Checked</strong> · Ledger reconciliation and worked examples</span></li>
+<li><span><strong>Checked</strong> · Modeling assumptions and account boundaries documented</span></li>
+<li><span><strong>Checked</strong> · Python lab and reference checks supplied</span></li>
+<li><span><strong>Checked</strong> · Eight exercises with worked solutions</span></li>
+<li><span><strong>Checked</strong> · Linux runtime execution evidence</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical and editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next:</strong> <a href="5.08-withdrawal-and-depletion-boundaries.html">Section 5.8 — Withdrawal and Depletion Boundaries</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://openstax.org/books/principles-finance/pages/8-2-annuities">OpenStax, Principles of Finance §8.2</a> explains beginning and end payment timing. Section 2 above derives the variable-rate extension.</li>
+<li><a href="https://docs.python.org/3.12/library/fractions.html">Python 3.12, fractions</a> explains exact conversion of floats to rational numbers.</li>
+</ul>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 05</a><a href="5.06-convergence-and-stability.html" rel="prev">← 5.6</a><a href="5.08-withdrawal-and-depletion-boundaries.html" rel="next">5.8 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>20.4 — Boundary and Invalid Inputs · Book 2</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><b>Financial Mathematics <i>/</i> Python</b><span>Review draft</span></div>
+<nav aria-label="Book navigation"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 20</a><a href="20.03-financial-and-mathematical-invariants.html" rel="prev">← 20.3</a><a href="20.05-floating-point-tolerances.html" rel="next">20.5 →</a></nav></header>
+<div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page"><a href="#learning-objectives">Learning objectives</a><a href="#1-why-boundaries-matter">1. Why boundaries matter</a><a href="#2-present-value-contract">2. Present-value contract</a><a href="#3-removable-singularity-ordinary-annuity">3. Removable singularity: ordinary annuity</a><a href="#4-classes-of-inputs">4. Classes of inputs</a><a href="#5-test-design">5. Test design</a><a href="#6-other-financial-and-mathematical-domains">6. Other financial and mathematical domains</a><a href="#7-exceptions-and-safeguards">7. Exceptions and safeguards</a><a href="#8-twenty-worked-exercises">8. Twenty worked exercises</a><a href="#9-twelve-step-hands-on-lab">9. Twelve-step hands-on lab</a><a href="#10-applied-problems">10. Applied problems</a><a href="#11-completion-checklist">11. Completion checklist</a><a href="#references">References</a><a href="#discrete-result-range-checks">Discrete result-range checks</a></nav></details></aside>
+<main id="main" tabindex="-1"><div class="label">Chapter 20   /   Section 20.4</div><h1 id="204--boundary-and-invalid-inputs">20.4 — Boundary and Invalid Inputs</h1>
+<p><strong>Draft.</strong> <a href="validation/section-20.04.json">Linux checks recorded</a>. Windows testing, independent review and approval remain pending.</p>
+<p><a href="index.html">Chapter 20</a> · <a href="20.03-financial-and-mathematical-invariants.html">Previous: Financial and Mathematical Invariants</a></p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>Specify input contracts; distinguish valid boundaries from invalid values; derive limiting cases; design tests at, inside, and outside domains; and interpret numerical failures.</p>
+<h2 id="1-why-boundaries-matter">1. Why boundaries matter</h2>
+<p>A model can work for typical inputs but fail at zero, an endpoint, or a nearly singular denominator. A boundary is a point at or near the edge of an explicitly defined domain. Invalid inputs violate the contract; exceptional but valid inputs deserve a meaningful result or a documented numerical failure.</p>
+<p>State units, types, admissible ranges, missing-value policy, output behavior, and financial conventions. Passing tests does not establish that a contract fits a business use case.</p>
+<h2 id="2-present-value-contract">2. Present-value contract</h2>
+<p>For annual effective rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>, integer horizon <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n\ge0</annotation></semantics></math></span>, and finite signed cash flow <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span>, define</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mo>,</mo><mi>r</mi><mo>,</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mi>F</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>r</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+PV(F,r,n)=\frac{F}{(1+r)^n},\qquad r&gt;-1.
+</annotation></semantics></math></span></p>
+<p>This contract requires a positive accumulation factor even at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n=0</annotation></semantics></math></span>. Negative rates above <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></span> are valid and can produce a discount factor greater than one. Enter 5% as 0.05. Sections 20.1–20.3 used continuous rates. For the same annual growth, a continuous rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></span> corresponds to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><msup><mi>e</mi><mi>q</mi></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">r=e^q-1</annotation></semantics></math></span> here. Signed amounts represent receipts or payments. Other models may use different domains.</p>
+<p>At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n=0</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">PV=F</annotation></semantics></math></span>; at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r=0</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">PV=F</annotation></semantics></math></span>. At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">r=-1</annotation></semantics></math></span>, the denominator vanishes for positive <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span>, so reject it consistently. As <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>→</mo><mi>−</mi><msup><mn>1</mn><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">r\to-1^+</annotation></semantics></math></span>, PV for a positive cash flow and positive horizon grows without bound; admissible inputs may overflow floating-point representation.</p>
+<h2 id="3-removable-singularity-ordinary-annuity">3. Removable singularity: ordinary annuity</h2>
+<p>For payment <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span> at the end of each of <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> periods, use the effective rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">r&gt;-1</annotation></semantics></math></span> <strong>per payment period</strong>. For monthly payments with annual effective rate <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math></span>, set <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mn>12</mn></mrow></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">r=(1+R)^{1/12}-1</annotation></semantics></math></span>. Then</p>
+<p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>C</mi><mo>,</mo><mi>r</mi><mo>,</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>C</mi><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mi>k</mi></mrow></msup><mo>=</mo><mi>C</mi><mfrac><mrow><mn>1</mn><mo>−</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mi>n</mi></mrow></msup></mrow><mi>r</mi></mfrac><mo>,</mo><mspace width="1.0em"></mspace><mi>r</mi><mo>≠</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A(C,r,n)=C\sum_{k=1}^n(1+r)^{-k}
+=C\frac{1-(1+r)^{-n}}{r},\quad r\ne0.
+</annotation></semantics></math></span></p>
+<p>At <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r=0</annotation></semantics></math></span>, the sum gives <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>C</mi><mo>,</mo><mn>0</mn><mo>,</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>C</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">A(C,0,n)=Cn</annotation></semantics></math></span>, including <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n=0</annotation></semantics></math></span>. Division by zero in the closed form is removable; rejecting zero would exclude a meaningful case. Near zero use numerically stable log1p and expm1 functions, while recognizing that conditioning and floating-point range still limit accuracy. A tiny nonzero rate is not automatically zero.</p>
+<h2 id="4-classes-of-inputs">4. Classes of inputs</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Class</th>
+<th scope="col">Example</th>
+<th scope="col">Behavior under this lab's contract</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Typical valid</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.05</mn><mo>,</mo><mi>n</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">r=0.05,n=3</annotation></semantics></math></span></td>
+<td>Calculate if representable</td>
+</tr>
+<tr class="even">
+<td>Valid endpoint</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n=0</annotation></semantics></math></span></td>
+<td>Return the amount for PV and zero for the annuity</td>
+</tr>
+<tr class="odd">
+<td>Interior special case</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r=0</annotation></semantics></math></span></td>
+<td>Use the zero-rate identity</td>
+</tr>
+<tr class="even">
+<td>Near boundary valid</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>−</mi><mn>0.999</mn></mrow><annotation encoding="application/x-tex">r=-0.999</annotation></semantics></math></span></td>
+<td>Calculate if representable or report overflow</td>
+</tr>
+<tr class="odd">
+<td>Outside domain</td>
+<td><span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">r=-1</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">n=-1</annotation></semantics></math></span></td>
+<td>Raise ValueError</td>
+</tr>
+<tr class="even">
+<td>Wrong type</td>
+<td>string, Boolean, fractional period</td>
+<td>Raise TypeError</td>
+</tr>
+<tr class="odd">
+<td>Missing or non-finite</td>
+<td>None, NaN, infinity</td>
+<td>Reject; never silently replace</td>
+</tr>
+<tr class="even">
+<td>Numerically extreme</td>
+<td>enormous valid horizon</td>
+<td>Detect overflow; underflow may yield zero</td>
+</tr>
+</tbody>
+</table></div>
+<p>A finite result does not establish economic validity. Underflow may erase a small positive value; applications requiring detection need a stronger policy, log-domain output, or higher precision. The lab is illustrative, not production-ready.</p>
+<h2 id="5-test-design">5. Test design</h2>
+<p>For each boundary, test the endpoint and values on each admissible side. For floating-point inputs, use representable neighbors such as math.nextafter(-1.0, math.inf), rather than assuming a decimal perturbation survives rounding. Also cover invalid types, empty inputs, mismatched lengths, and non-finite elements where applicable.</p>
+<p>Record test ID, contract, input, independent expected result or exception, tolerance, actual result, environment, and review status. Check error types; avoid fragile full-message assertions unless messages are part of the public API.</p>
+<h2 id="6-other-financial-and-mathematical-domains">6. Other financial and mathematical domains</h2>
+<ul>
+<li><strong>Log return:</strong> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mn>1</mn></msub><mi>/</mi><msub><mi>P</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\log(P_1/P_0)</annotation></semantics></math></span> requires strictly positive prices under the usual real-valued convention. Zero and negative prices require a different model, not silent clipping.</li>
+<li><strong>Weights:</strong> an empty vector is not a portfolio; equal lengths, finite entries and explicit leverage or short-sale rules are necessary. A sum of one is a constraint, not proof of optimality.</li>
+<li><strong>Matrices:</strong> a linear system requires compatible dimensions; a singular matrix can have no solution or multiple solutions. An ill-conditioned matrix can produce unstable results even if invertible.</li>
+<li><strong>Solvers:</strong> define endpoints, convergence limits, tolerances and failure policy. Check endpoints separately. A sign change supports existence only under continuity; it does not guarantee uniqueness.</li>
+<li><strong>Dates:</strong> specify day-count convention, relevant time zone, ordering, and whether same-day cash flows are allowed.</li>
+</ul>
+<h2 id="7-exceptions-and-safeguards">7. Exceptions and safeguards</h2>
+<p>Validate before computing. Distinguish type errors, domain errors, and numerical overflow. Do not clamp a negative rate to zero, replace NaN with zero, or catch every exception and return a plausible price. Record rejected input safely without exposing sensitive data. Validation rules should be consistent across interfaces.</p>
+<p>The accompanying functions use Python floats and the standard library. Python's bool is a subclass of int, so it is explicitly rejected. Amounts and rates must implement numbers.Real. This includes int, float and Fraction and excludes Decimal, strings and complex values. Counts must be nonnegative Python integers. Wrong types raise TypeError. The lab converts amounts and rates to binary64 before testing the rate domain. A nonfinite value, conversion overflow, a nonzero input converted to zero or an invalid domain value raises ValueError. Other rounding can occur, so a rate just above <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></span> that converts to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></span> is rejected.</p>
+<p>For example, the exact fraction <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mi>−</mi><mn>1075</mn></mrow></msup><annotation encoding="application/x-tex">2^{-1075}</annotation></semantics></math></span> rounds to zero on input. Discounting it one year at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.5</mn></mrow><annotation encoding="application/x-tex">-0.5</annotation></semantics></math></span> would give <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mi>−</mi><mn>1074</mn></mrow></msup><annotation encoding="application/x-tex">2^{-1074}</annotation></semantics></math></span>, a representable result. Rejecting the lost input avoids reporting a false zero. By contrast, starting with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mi>−</mi><mn>1074</mn></mrow></msup><annotation encoding="application/x-tex">2^{-1074}</annotation></semantics></math></span> and discounting at <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">r=1</annotation></semantics></math></span> for one year gives a final tie that rounds to zero. This section allows signed zero on output. Section 20.2 uses a stricter output policy.</p>
+<h2 id="8-twenty-worked-exercises">8. Twenty worked exercises</h2>
+<ol type="1">
+<li><strong>Zero horizon:</strong> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>100</mn><mo>,</mo><mn>0.05</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">PV(100,0.05,0)=100</annotation></semantics></math></span>.</li>
+<li><strong>Zero rate:</strong> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>100</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">PV(100,0,2)=100</annotation></semantics></math></span>.</li>
+<li><strong>Positive rate:</strong> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>125</mn><mo>,</mo><mn>0.25</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">PV(125,0.25,1)=100</annotation></semantics></math></span>.</li>
+<li><strong>Negative rate:</strong> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>100</mn><mo>,</mo><mi>−</mi><mn>0.1</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>100</mn><mi>/</mi><mn>0.81</mn><mo>≈</mo><mn>123.45679</mn></mrow><annotation encoding="application/x-tex">PV(100,-0.1,2)=100/0.81\approx123.45679</annotation></semantics></math></span>.</li>
+<li><strong>Rate -1:</strong> rejected by the chosen contract.</li>
+<li><strong>Rate below -1:</strong> rejected even if integer powers may be defined algebraically.</li>
+<li><strong>Zero payment:</strong> an annuity with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">C=0</annotation></semantics></math></span> has value zero mathematically.</li>
+<li><strong>Zero periods:</strong> the empty annuity sum is zero.</li>
+<li><strong>Zero rate annuity:</strong> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>100</mn><mo>,</mo><mi>n</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">C=100,n=3</annotation></semantics></math></span> gives 300.</li>
+<li><strong>One-period annuity:</strong> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>100</mn><mo>,</mo><mi>r</mi><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">C=100,r=0.25</annotation></semantics></math></span> gives 80.</li>
+<li><strong>Signed cash flow:</strong> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>100</mn><mo>,</mo><mn>0.25</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>80</mn></mrow><annotation encoding="application/x-tex">PV(-100,0.25,1)=-80</annotation></semantics></math></span>.</li>
+<li><strong>Fractional period:</strong> 1.5 is rejected by this integer-period contract.</li>
+<li><strong>Boolean period:</strong> True is rejected despite being an integer subclass.</li>
+<li><strong>NaN amount:</strong> rejected because it is not finite.</li>
+<li><strong>Infinite rate:</strong> rejected because it is not finite.</li>
+<li><strong>Near-zero rate:</strong> with <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>100</mn><mo>,</mo><mi>n</mi><mo>=</mo><mn>3</mn><mo>,</mo><mi>r</mi><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>12</mn></mrow></msup></mrow><annotation encoding="application/x-tex">C=100,n=3,r=10^{-12}</annotation></semantics></math></span>, the expansion is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>300</mn><mo>−</mo><mn>600</mn><mi>r</mi><mo>+</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>r</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">300-600r+O(r^2)</annotation></semantics></math></span>. The discounted sum rounds to 299.9999999994. A loose comparison to 300 could miss a function that ignores the rate.</li>
+<li><strong>Near -1:</strong> a mathematically valid rate can lead to overflow; report it.</li>
+<li><strong>Logarithm:</strong> <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\log(0)</annotation></semantics></math></span> is outside the real log domain.</li>
+<li><strong>Root at endpoint:</strong> evaluate the endpoint before requiring opposite signs.</li>
+<li><strong>Singular system:</strong> a zero determinant alone does not distinguish no solutions from infinitely many.</li>
+</ol>
+<h2 id="9-twelve-step-hands-on-lab">9. Twelve-step hands-on lab</h2>
+<ol type="1">
+<li>Record the rate convention, units, and horizon type.</li>
+<li>Identify valid and invalid input classes.</li>
+<li>Implement finite real validation and reject Boolean values.</li>
+<li>Implement present value with a positive accumulation factor.</li>
+<li>Verify the zero-horizon identity.</li>
+<li>Verify the zero-rate identity.</li>
+<li>Check an independently calculated negative-rate example.</li>
+<li>Implement the zero-rate annuity branch.</li>
+<li>Evaluate a small nonzero rate using stable functions.</li>
+<li>Reject invalid rates, periods, types, and non-finite values.</li>
+<li>Exercise an overflow case and record the failure.</li>
+<li>Record Python version, command, output, and independent review status when checks are run.</li>
+</ol>
+<p>Companion files: <a href="code/section_20_04.py">Python lab</a> · <a href="code/check_section_20_04.py">Independent reference checks</a>.</p>
+<p>From the chapter-20/code directory, run:</p>
+<pre><code>python section_20_04.py
+python check_section_20_04.py</code></pre>
+<p>The <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/publication-review/runtime-ch20.json">Linux execution record</a> contains the commands and outputs. The checker discounts each period with exact rational arithmetic on the converted inputs. Starting from <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>0</mn></msub><mo>=</mo><mi>F</mi><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>B</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P_0=F,\ B_0=0</annotation></semantics></math></span>, it uses <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>P</mi><mi>k</mi></msub><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P_{k+1}=P_k/(1+r)</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>B</mi><mi>k</mi></msub><mo>+</mo><mi>C</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">B_{k+1}=(B_k+C)/(1+r)</annotation></semantics></math></span>. It rounds once and checks both answers for each of 144 scenarios, including the transition from 128 to 129 periods.</p>
+<h2 id="10-applied-problems">10. Applied problems</h2>
+<ol type="1">
+<li>Design a boundary table for a savings balance with periodic contributions; decide whether negative balances are admissible.</li>
+<li>Derive the zero-rate limit of the ordinary annuity from the finite sum.</li>
+<li>For a rate adjacent to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></span>, distinguish domain validity from representational overflow.</li>
+<li>Construct a singular <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2\times2</annotation></semantics></math></span> system with no solutions and another with infinitely many.</li>
+<li>Explain why replacing missing observations with zero can change a portfolio valuation.</li>
+</ol>
+<h3 id="worked-responses">Worked responses</h3>
+<ol type="1">
+<li><p>For a savings account without overdrafts, use <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>B</mi><mi>k</mi></msub><mo>+</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">B_{k+1}=(1+r)B_k+C</annotation></semantics></math></span> with a deposit at period end. With <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mn>0</mn></msub><mo>=</mo><mn>100</mn><mo>,</mo><mi>C</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">B_0=100,C=10</annotation></semantics></math></span>, the following cases illustrate the contract.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th scope="col">Input</th>
+<th scope="col">Expected outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Zero periods</td>
+<td>Opening balance 100</td>
+</tr>
+<tr class="even">
+<td>One period at zero rate</td>
+<td>110</td>
+</tr>
+<tr class="odd">
+<td>One period at −10%</td>
+<td>100</td>
+</tr>
+<tr class="even">
+<td>Negative opening balance or deposit</td>
+<td>Reject under this savings policy</td>
+</tr>
+<tr class="odd">
+<td>Rate at or below −100%</td>
+<td>Reject before applying the recurrence</td>
+</tr>
+</tbody>
+</table></div></li>
+<li><p>Each of the finitely many discount factors tends to one as <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r\to0</annotation></semantics></math></span>, so the sum tends to <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">Cn</annotation></semantics></math></span>. The empty sum stays zero.</p></li>
+<li><p>The next binary64 value above <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></span> is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mo>+</mo><msup><mn>2</mn><mrow><mi>−</mi><mn>53</mn></mrow></msup></mrow><annotation encoding="application/x-tex">-1+2^{-53}</annotation></semantics></math></span>. For <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">F=1</annotation></semantics></math></span>, a one-year PV is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mn>53</mn></msup><annotation encoding="application/x-tex">2^{53}</annotation></semantics></math></span>. At 20 years <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mn>1060</mn></msup><annotation encoding="application/x-tex">2^{1060}</annotation></semantics></math></span> overflows binary64. The adjacent value below <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></span> fails the domain test.</p></li>
+<li><p>With <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mi>y</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x+y=1</annotation></semantics></math></span>, the equation <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">2x+2y=3</annotation></semantics></math></span> contradicts the first. Replacing 3 with 2 gives infinitely many solutions <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mn>1</mn><mo>−</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x,1-x)</annotation></semantics></math></span>.</p></li>
+<li><p>A portfolio worth 100 plus an unpriced holding has unknown total value. Replacing the missing price with zero reports 100 and hides the unpriced exposure. Flag the missing quote and identify any subtotal as partial.</p></li>
+</ol>
+<h2 id="11-completion-checklist">11. Completion checklist</h2>
+<ul class="task-list">
+<li><span><strong>Checked</strong> · Contracts, valid boundaries, invalid inputs, and numerical limitations</span></li>
+<li><span><strong>Checked</strong> · Twenty worked exercises, twelve-step lab, and companion source</span></li>
+<li><span><strong>Checked</strong> · Linux lab, unit tests and discrete range audit</span></li>
+<li><span><strong>Unchecked</strong> · Windows testing</span></li>
+<li><span><strong>Unchecked</strong> · Independent mathematical/editorial review</span></li>
+<li><span><strong>Unchecked</strong> · Canonical approval</span></li>
+</ul>
+<p><strong>Next</strong> — <a href="20.05-floating-point-tolerances.html">20.5 — Floating-Point Tolerances</a>.</p>
+<h2 id="references">References</h2>
+<p><a href="https://docs.python.org/3/library/math.html">Python math functions</a> · <a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python floating-point tutorial</a> · <a href="https://docs.python.org/3/library/numbers.html">Python numeric types</a> · <a href="https://docs.python.org/3/library/unittest.html">Python unittest</a> · <a href="https://www.federalreserve.gov/supervisionreg/srletters/sr2602.htm">Federal Reserve SR 26-2 — Revised Guidance on Model Risk Management (2026)</a>.</p>
+<h2 id="discrete-result-range-checks">Discrete result-range checks</h2>
+<p>The companion validates inputs before applying zero identities. It evaluates the represented gross factor without first rounding it to a float. Short horizons use exact rational powers; power-of-two PV factors use binary scaling, and other long horizons use high-precision scaled evaluation with extreme-exponent bounds. For positive rates, the magnitude of a finite annuity approaches the magnitude of its perpetuity limit from below, which matters at a rounding midpoint. Genuine final overflow raises OverflowError, and genuine underflow may produce signed zero. A factor alone can exceed float range even when the complete monetary result is finite.</p>
+<p><a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/chapter-20-boundary-discrete-range-followup.md">Independent discrete range evidence</a> retains baseline mismatches, intermediate binary-tie failures and the corrected rerun. Its selected comparisons do not prove correctly rounded results for all longer non-dyadic horizons.</p>
+<p>Decimal report computations use explicit local arithmetic settings independent of the process DefaultContext template. See <a href="https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/books/book-02-mathematical-foundations-for-finance-with-python/validation/ch19-20-default-context-2026-11-29/README.md">scoped context evidence</a>.</p>
+
+<nav class="end" aria-label="Continue reading"><a href="../index.html">Book 2</a><a href="../MASTER-TOC.html">Contents</a><a href="index.html">Chapter 20</a><a href="20.03-financial-and-mathematical-invariants.html" rel="prev">← 20.3</a><a href="20.05-floating-point-tolerances.html" rel="next">20.5 →</a><a href="#top">Back to top ↑</a></nav></main></div>
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support"><a href="../../index.html">Book 1</a>
+<a href="../index.html#about-the-author">About the author</a>
+<a href="../index.html#editorial-credits">Editorial credits</a>
+<a href="../index.html#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="../index.html#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>

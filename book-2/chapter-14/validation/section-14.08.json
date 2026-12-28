@@ -1,0 +1,103 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "14.8",
+  "title": "Decomposition Validation and Interpretation",
+  "runtime_status": "PASS",
+  "editorial_status": "Draft",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_14_08.py",
+      "return_code": 0,
+      "report": {
+        "eigen_reconstruction_error": 6.473657049138938e-16,
+        "eigen_orthogonality_error": 3.1401849173675503e-16,
+        "eigenpair_max_residual": 0.0,
+        "cholesky_reconstruction_error": 4.440892098500626e-16,
+        "cholesky_solve_residual": 0.0,
+        "cholesky_structure_valid": true,
+        "svd_reconstruction_error": 0.0,
+        "svd_left_orthogonality_error": 0.0,
+        "svd_right_orthogonality_error": 0.0,
+        "svd_triplet_max_residual": 0.0,
+        "svd_values_consistent": true,
+        "svd_singular_values": [
+          3.0,
+          2.0
+        ],
+        "svd_condition_number": 1.5,
+        "low_rank_frobenius_error": 2.0,
+        "low_rank_spectral_error": 2.0,
+        "low_rank_expected_matrix_error": 0.0,
+        "low_rank_retained_squared_energy_fraction": 0.8,
+        "scale_floor": 1e-15,
+        "relative_errors": {
+          "eigen": 2.0471501066083614e-16,
+          "cholesky": 7.73060086859169e-17,
+          "svd": 0.0,
+          "low_rank": 0.4472135954999579
+        },
+        "calculation_source": "computed_teaching_helpers",
+        "runtime_certified": false,
+        "independent_review_completed": false
+      }
+    },
+    {
+      "command": "python -B code/check_decomposition_boundaries.py",
+      "return_code": 0,
+      "stdout": "",
+      "stderr": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.001s\n\nOK\n"
+    },
+    {
+      "command": "python -B code/check_diagnostic_integration.py",
+      "return_code": 0,
+      "stdout": "PASS: four computed-helper calls and eight corrupted-output detections\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B code/check_section_14_08.py",
+      "return_code": 0,
+      "stdout": "PASS: Section 14.8 independent reference checks\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B ../validation/quadratic-cancellation/reference_budget.py",
+      "return_code": 0,
+      "stdout": "PASS: Section 14.8 independent reference checks\n1e-10 0 True\n1.0000000000000002e-10 0 False\n2.00000000015 2 True\n2.0000000003 2 False\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B ../validation/quadratic-cancellation/report-boundary.py",
+      "return_code": 0,
+      "stdout": "assessment, four scaled reconstructions and two overflow rejections passed\n",
+      "stderr": ""
+    }
+  ],
+  "optimized_modes_rejected": [
+    "-O",
+    "-OO"
+  ],
+  "comparisons": {
+    "seed": 148,
+    "numpy": "2.3.5",
+    "norm_cases": 750,
+    "max_relative_error": 2.1874079606846049e-16,
+    "condition_numbers": 4,
+    "reciprocal_scaling_faults": 50,
+    "identity_controls": 1
+  },
+  "strict_mypy": "2.5.0 passed sections 14.1 through 14.8 and their section checkers",
+  "sha256": {
+    "14.08-decomposition-validation-and-interpretation.md": "c1493b78762c26bf1d9b2999175e8838122ab84be501810524185d93b638a497",
+    "code/section_14_05.py": "8881c029ad241710d4ae475e683754f545f7b9ace0338080b942478215cbe599",
+    "code/section_14_06.py": "1b4a534a5894526cad4ee1e96bab882b62a169fa3b8412eb2162fe0ffe420f5e",
+    "code/section_14_01.py": "b80ce852f89823bda6815811806e2f1885b9ee54d9e0187c9b6dd28cd7b1eff4",
+    "code/section_14_08.py": "fa1ffe8bd71dda7d7d47db15af070f3d5e412b3c6f3b6954a92ee7ebbf76a9d8",
+    "code/section_14_07.py": "72feda683fb2cd891578c603eb957b58aaf639add4354b933b45b650c7b0a472",
+    "code/check_section_14_08.py": "3c1bafa23d01dc117cebf35bc8c6e6c772f229cdb71a5d574381bca93fd1ff2f",
+    "code/check_diagnostic_integration.py": "737fe31aaed5cbf83dc2a3ddf0174c73d63480f2333ec62a7d091996f3a1cfc1",
+    "../validation/quadratic-cancellation/reference_budget.py": "1d727b9d307789b0c681a12e0544eb96cdd3bea806e015c298324c37e49fb296",
+    "../validation/quadratic-cancellation/report-boundary.py": "9f8d8bd1d99a46efbfa4543a981f129f65d234a78d626723b479bfd6b446c558"
+  }
+}
