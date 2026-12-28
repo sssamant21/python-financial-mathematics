@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 16.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 167 of 215 sections.** No chapter has final approval. Next is [17.3, Inequality Constraints and KKT Conditions](../../chapter-17/17.03-inequality-constraints-and-kkt-conditions.md).
+**Detailed review covers 168 of 215 sections.** No chapter has final approval. Next is [17.4, Active Constraints and Complementarity](../../chapter-17/17.04-active-constraints-and-complementarity.md).
 
 ## Section 1.1
 
@@ -2300,14 +2300,26 @@ Reviewed all 20 solutions, 12 lab steps and the assessment. Cross-checked the se
 | B2-503 · Sensitivity | Derived the sign under the plus convention and the finite-change correction. Replaced the hard-coded curvature with a variance calculation. Verified 129 centered budget differences. |
 | B2-504 · Precision | Round each weight once and reject nonzero results rounded to zero. Compared weights, multipliers, variance and residuals against 261 exact rational systems, including zero, signed and extreme budgets. |
 
+## Section 17.3
+
+[Lesson](../../chapter-17/17.03-inequality-constraints-and-kkt-conditions.md) · [Linux evidence](../../chapter-17/validation/section-17.03.json) · [Checker](../../chapter-17/code/check_section_17_03.py)
+
+Reviewed 20 solutions, 12 steps and the assessment. Compared convex sufficiency and sensitivity with [Stanford EE364a](https://web.stanford.edu/class/ee364a/lectures/duality.pdf). Both files pass strict mypy. Both optimized modes refuse disabled assertions.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-505 · Qualifications | Clarified LICQ and MFCQ, proved convex sufficiency and checked two valid multiplier choices when a zero cap forces a singleton. |
+| B2-506 · Numerical transition | Avoided subtracting nearly equal rounded gradients. Checked 260 caps including the adjacent floats around 8/11. Preserved exact residual comparisons with rounded displays. |
+| B2-507 · Shadow price | Demonstrated the quadratic correction for a finite cap change. Verified 129 centered sensitivities and distinguished the endpoint right derivative from arbitrary multipliers. |
+
 ## Chapter 17 baseline
 
 [Linux runtime evidence](runtime-ch17.json) · [Strict diagnostics](strict-ch17.txt)
 
-Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 251 teaching-module errors. Section 17.1 cleared 19. Section 17.2 cleared 27. The remaining 205 are in Sections 17.3–17.10, whose detailed reviews remain pending.
+Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 251 teaching-module errors. Section 17.1 cleared 19. Section 17.2 cleared 27. Section 17.3 cleared 21. The remaining 184 are in Sections 17.4–17.10, whose detailed reviews remain pending.
 
     for script in chapter-17/code/check_section_*.py chapter-17/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-17/code/*17_0[12].py
+    python -m mypy --strict chapter-17/code/*17_0[123].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-17/code/section*.py
 
 ## Remaining gates
