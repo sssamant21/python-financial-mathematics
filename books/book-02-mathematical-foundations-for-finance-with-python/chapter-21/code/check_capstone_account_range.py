@@ -84,7 +84,9 @@ def main():
         "model_version": "section-21.7-v1",
         "inputs": {"initial": 1000, "rate": 0, "flow": 200, "years": 3},
         "units": {"initial": "currency", "rate": "per year", "flow": "currency per year",
-                  "years": "years"},
+                  "years": "years",
+                  "rate_convention": "constant continuously compounded annual rate in decimal form",
+                  "flow_convention": "continuous constant net flow, positive for contributions and negative for withdrawals"},
         "ending_balance": oracle(1000, 0, 200, 3),
         "boundary_policy": "unconstrained; negative balances allowed",
         "numerical_limitations": [

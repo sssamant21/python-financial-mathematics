@@ -51,7 +51,7 @@ cases = {
     'trade-unreportable-gross': huge_gross,
     'trade-tiny-unreportable-cost': tiny_cost,
     'trade-tiny-unreportable-signed': lambda: check(rejected(lambda: trade_report((1.,0.),(.5,.5),5e-324,0.))),
-    'trade-no-change': lambda: check(trade_report((.5,.5),(.5,.5),1e308,1e308)==dict(signed_trades=(0.,0.),gross_turnover=0.,gross_traded_notional=0.,modeled_cost=0.)),
+    'trade-no-change': lambda: check(trade_report((.5,.5),(.5,.5),1e308,1e308)==dict(signed_trades=(0.,0.),within_limits=None,gross_turnover=0.,gross_traded_notional=0.,modeled_cost=0.)),
     'variance-finite-complete': exact_variance,
     'variance-tiny-nonzero': variance_underflow,
 }

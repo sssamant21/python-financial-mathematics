@@ -6,22 +6,27 @@ def run():
     factors = ("F1", "F2")
     instruments = ("A", "B")
     tolerance = 2.0 ** -20
-    # Diagonal matrices isolate the normalized pivot threshold exactly.
+    # A nonzero diagonal column normalizes to unit length even if tiny.
+    # Use nearly parallel normalized columns to exercise the pivot cutoff.
     for scale in (1.0, -1.0, 2.0 ** 100, 2.0 ** -100):
-        for delta in (0.0, tolerance / 2, tolerance):
-            try:
-                solve_qr(factors, instruments, ((scale, 0), (0, scale * delta)),
-                         factors, (scale, scale * delta), tolerance)
-            except ValueError as exc:
-                assert "rank-deficient" in str(exc)
-            else:
-                raise AssertionError("normalized pivot at/below threshold accepted")
-        for delta in (2 * tolerance, 4 * tolerance):
-            result = solve_qr(factors, instruments,
-                              ((scale, 0), (0, scale * delta)),
-                              ("F2", "F1"), (scale * delta, scale), tolerance)
-            for value in result["positions"].values():
-                assert math.isclose(value, 1.0, rel_tol=1e-12, abs_tol=1e-12)
+        for delta in (0.0, tolerance/2, tolerance, 2*tolerance, 4*tolerance):
+            for offset in (0, 1):
+                rows = ((scale, scale*offset), (0, scale*delta))
+                rhs = (scale*delta, scale*(1+offset))
+                reason = None
+                if not delta:
+                    reason = "dependent columns in represented input"
+                elif offset and delta <= tolerance:
+                    reason = "small pivot after column scaling"
+                try:
+                    result = solve_qr(factors, instruments, rows, ("F2","F1"), rhs, tolerance)
+                except ValueError as exc:
+                    if reason is None or str(exc) != reason:
+                        raise
+                else:
+                    if reason is not None:
+                        raise AssertionError((rows,reason))
+                    assert result["positions"] == {"A":1.0,"B":1.0}
     # Independent exact rational minimizer: x=7/3, y=10/3.
     # Reordering columns must reorder labels, preserving achieved exposures.
     for names, rows in (
