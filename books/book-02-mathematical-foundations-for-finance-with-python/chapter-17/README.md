@@ -1,6 +1,6 @@
 # Chapter 17 — Constrained Optimization
 
-**Status:** All ten sections remain drafts. Detailed review covers 17.1–17.7. All ten [section checks and labs](../validation/publication-review/runtime-ch17.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch17.txt) reports 58 teaching-module errors in 17.8–17.10. Windows testing, independent review and approval remain pending.
+**Status:** All ten sections remain drafts. Detailed review covers 17.1–17.8. All ten [section checks and labs](../validation/publication-review/runtime-ch17.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch17.txt) reports 46 teaching-module errors in 17.9–17.10. Windows testing, independent review and approval remain pending.
 
 | Section | Title | Status |
 |---|---|---|
@@ -11,7 +11,7 @@
 | 17.5 | [Linear Programming](17.05-linear-programming.md) | Draft — examples validated |
 | 17.6 | [Quadratic Programming](17.06-quadratic-programming.md) | Draft — examples validated |
 | 17.7 | [Financial Allocation Assumptions](17.07-financial-allocation-assumptions.md) | Draft — examples validated |
-| 17.8 | [Feasibility and Independent Optimality Checks](17.08-feasibility-and-independent-optimality-checks.md) | Draft — detailed review pending |
+| 17.8 | [Feasibility and Independent Optimality Checks](17.08-feasibility-and-independent-optimality-checks.md) | Draft — examples validated |
 | 17.9 | [Chapter Project — Constrained Allocation Decision Engine](17.09-chapter-project-constrained-allocation-decision-engine.md) | Draft — detailed review pending |
 | 17.10 | [Exercises and Applied Problems](17.10-exercises-and-applied-problems.md) | Draft — detailed review pending |
 
@@ -65,4 +65,4 @@
 - [Feasible sets Python lab](code/section_17_01.py)
 - [Independent reference checks](code/check_section_17_01.py)
 
-**Next review** — [17.8, Feasibility and Independent Optimality Checks](17.08-feasibility-and-independent-optimality-checks.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [17.9, Chapter Project — Constrained Allocation Decision Engine](17.09-chapter-project-constrained-allocation-decision-engine.md) · [Section tracker](../validation/publication-review/sections.md)
