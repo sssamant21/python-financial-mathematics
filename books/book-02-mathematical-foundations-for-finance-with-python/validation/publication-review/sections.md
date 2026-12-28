@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–14 and Section 15.1, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–14 and Sections 15.1–15.2, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -152,7 +152,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 14.9 | [Chapter Project — Quadratic Exposure and Decomposition Lab](../../chapter-14/14.09-chapter-project-quadratic-exposure-and-decomposition-lab.md) | [Pass](../../chapter-14/code/check_section_14_09.py) | Pass | [Revised and checked](README.md#section-149) |
 | 14.10 | [Exercises and Applied Problems](../../chapter-14/14.10-exercises-and-applied-problems.md) | [Pass](../../chapter-14/code/check_section_14_10.py) | Pass | [Revised and checked](README.md#section-1410) |
 | 15.1 | [Functions of Several Variables](../../chapter-15/15.01-functions-of-several-variables.md) | [Pass](../../chapter-15/code/check_section_15_01.py) | Pass | [Revised and checked](README.md#section-151) |
-| 15.2 | [Partial Derivatives](../../chapter-15/15.02-partial-derivatives.md) | [Pass](../../chapter-15/code/check_section_15_02.py) | 42 | Pending |
+| 15.2 | [Partial Derivatives](../../chapter-15/15.02-partial-derivatives.md) | [Pass](../../chapter-15/code/check_section_15_02.py) | Pass | [Revised and checked](README.md#section-152) |
 | 15.3 | [Total Differentials and the Chain Rule](../../chapter-15/15.03-total-differentials-and-the-chain-rule.md) | [Pass](../../chapter-15/code/check_section_15_03.py) | 49 | Pending |
 | 15.4 | [Gradients and Directional Derivatives](../../chapter-15/15.04-gradients-and-directional-derivatives.md) | [Pass](../../chapter-15/code/check_section_15_04.py) | 37 | Pending |
 | 15.5 | [Jacobians of Vector Functions](../../chapter-15/15.05-jacobians-of-vector-functions.md) | [Pass](../../chapter-15/code/check_section_15_05.py) | 48 | Pending |

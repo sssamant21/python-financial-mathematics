@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 15.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 15.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 146 of 215 sections.** No chapter has final approval. Next is [15.2, Partial Derivatives](../../chapter-15/15.02-partial-derivatives.md).
+**Detailed review covers 147 of 215 sections.** No chapter has final approval. Next is [15.3, Total Differentials and the Chain Rule](../../chapter-15/15.03-total-differentials-and-the-chain-rule.md).
 
 ## Section 1.1
 
@@ -2006,15 +2006,29 @@ Reviewed all 12 parts, 20 answers and the assessment. Verified the nonnegative r
 
 Compared 75 future values and 75 signed present values to 90-digit Decimal calculations. Tested both adjacent floats at four principal scales with relative tolerance 1e−15 and no absolute allowance. Four extreme ratios and three domain exclusions passed. Both optimized modes refused the checker.
 
+## Section 15.2
+
+[Lesson](../../chapter-15/15.02-partial-derivatives.md) · [Checker](../../chapter-15/code/check_section_15_02.py) · [Evidence](../../chapter-15/validation/section-15.02.json)
+
+Reviewed all 20 worked answers, the six partial derivatives, held-fixed quantities, units and the assessment. Checked the discussion of [roundoff and step size](https://fncbook.com/fd-converge/).
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-442 · Interpretation | Exercise 14 now multiplies the derivative at the base point by 0.01 explicitly. Clarified right derivatives at domain boundaries and the signed payment convention from 15.1. |
+| B2-443 · Assessment coverage | Added the present-value shock to the report. The increase from 5% to 6% gives −17.916981 versus −18.096748 linearized. Both centered slopes pass at steps 1e−5 and 1e−6 with relative tolerance 1e−9. |
+| B2-444 · Numerical range | Opposite endpoints of magnitude 1e308 overflowed on subtraction. The fallback recovers the finite slope. Isolated the subnormal valuation fallback from ambient Decimal precision and exponent limits. |
+
+Passed 450 comparisons against 90-digit Decimal calculations across 75 input sets, including zero amounts, zero horizons and negative rates. The checker rejects both optimized modes. Run the additional shock checks with `python -B validation/steps15.py`.
+
 ## Chapter 15 baseline
 
 [Linux runtime evidence](runtime-ch15.json) · [Strict diagnostics](strict-ch15.txt)
 
-All ten section checks passed and ten labs emitted JSON. Strict mypy 2.5.0 started at 411 module diagnostics. Section 15.1 cleared 27 directly and four downstream. Its checker also passes. The remaining 380 module diagnostics span 15.2–15.10. Detailed review of those sections remains pending.
+All ten section checks passed and ten labs emitted JSON. Strict mypy 2.5.0 started at 411 module diagnostics. Section 15.1 cleared 27 directly and four downstream. Its checker also passes. Section 15.2 cleared 42 and its checker passes. The remaining 338 module diagnostics span 15.3–15.10. Detailed review of those sections remains pending.
 
     for script in chapter-15/code/check_section_*.py chapter-15/code/section_*.py; do python -B "$script" || exit 1; done
     python -B validation/rate15.py
-    python -m mypy --strict chapter-15/code/*15_01.py
+    python -m mypy --strict chapter-15/code/*15_0[12].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-15/code/section*.py
 
 ## Remaining gates

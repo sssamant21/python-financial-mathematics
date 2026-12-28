@@ -1,13 +1,13 @@
 # Chapter 15 — Multivariable Calculus
 
-**Status** — All ten sections remain drafts. Detailed review covers 15.1. All ten [section checks and labs](../validation/publication-review/runtime-ch15.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch15.txt) reports 380 teaching-module errors across 15.2–15.10. Windows execution, independent review and approval remain pending.
+**Status** — All ten sections remain drafts. Detailed review covers 15.1–15.2. All ten [section checks and labs](../validation/publication-review/runtime-ch15.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch15.txt) reports 338 teaching-module errors across 15.3–15.10. Windows execution, independent review and approval remain pending.
 
 [Book 02 index](../README.md) · [Master TOC](../MASTER-TOC.md)
 
 | Section | Title | Status |
 |---|---|---|
 | 15.1 | [Functions of Several Variables](15.01-functions-of-several-variables.md) | Draft — examples validated |
-| 15.2 | [Partial Derivatives](15.02-partial-derivatives.md) | Draft — see scoped runtime above |
+| 15.2 | [Partial Derivatives](15.02-partial-derivatives.md) | Draft — examples validated |
 | 15.3 | [Total Differentials and the Chain Rule](15.03-total-differentials-and-the-chain-rule.md) | Draft — see scoped runtime above |
 | 15.4 | [Gradients and Directional Derivatives](15.04-gradients-and-directional-derivatives.md) | Draft — see scoped runtime above |
 | 15.5 | [Jacobians of Vector Functions](15.05-jacobians-of-vector-functions.md) | Draft — see scoped runtime above |
@@ -61,6 +61,7 @@
 
 - [Partial derivatives Python lab](code/section_15_02.py)
 - [Independent reference checks](code/check_section_15_02.py)
+- [Linux runtime evidence](validation/section-15.02.json)
 
 ## Section 15.1 companion material
 
@@ -68,4 +69,4 @@
 - [Independent reference checks](code/check_section_15_01.py)
 - [Linux runtime evidence](validation/section-15.01.json)
 
-**Next review** — [15.2, Partial Derivatives](15.02-partial-derivatives.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [15.3, Total Differentials and the Chain Rule](15.03-total-differentials-and-the-chain-rule.md) · [Section tracker](../validation/publication-review/sections.md)
