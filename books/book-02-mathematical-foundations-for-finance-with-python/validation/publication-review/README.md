@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 206 of 215 sections.** No chapter has final approval. Next is [21.2, Architecture and Module Interfaces](../../chapter-21/21.02-architecture-and-module-interfaces.md).
+**Detailed review covers 207 of 215 sections.** No chapter has final approval. Next is [21.3, Cash-Flow and Rate Module](../../chapter-21/21.03-cash-flow-and-rate-module.md).
 
 ## Section 1.1
 
@@ -2770,6 +2770,14 @@ All ten reference scripts and nine standalone labs passed on Linux. The assessme
 Reviewed 20 examples, five applications, 12 steps and the mapping of F1–F8 to A1–A7. Checked the Federal Reserve supersession statement and Python math and unittest references. Added seven typed execution fields and screened blank records. Verified 128 presence combinations within 16 catalog tests. A documented failed execution still leaves approval pending.
 
 The Section 21.3 input guard now rejects conversion of nonzero inputs to zero. Five additional checks include 144 independent power-of-two cases, each valued whole and split, and a constrained two-weight optimum. Full module reviews remain pending. All 19 section scripts passed on Linux. Strict diagnostics fell from 434 to 407 across those files. The supplemental integration script is outside this type-checking scope.
+
+## Section 21.2
+
+[Lesson](../../chapter-21/21.02-architecture-and-module-interfaces.md) · [Interface evidence](../../chapter-21/validation/section-21.02.json) · [Linux output](runtime-ch21.json) · [Strict diagnostics](strict-ch21.txt)
+
+Reviewed 20 exercises, 12 steps and five applications. Checked Python import direction, signature binding and deep-copy behavior against the documentation. Reconciled the seven-call historical scope with twelve current entries across six areas. Added checks for the four validators, report migration and rejection cases. Verified selected derivative and allocation results and the direct import graph.
+
+All 15 catalog tests passed normally and with -O and -OO, including 64 field combinations. The separate interface audit passed 45 observations. All 19 section scripts passed on Linux. Strict diagnostics fell from 407 to 377 across the section files. The supplemental interface audit is outside this type-checking scope. Detailed numerical review of the later modules remains open.
 
 ## Remaining gates
 
