@@ -1,6 +1,6 @@
 # Chapter 20 — Testing and Validating Mathematical Models
 
-**Draft.** Detailed review covers 9 of 10 sections. All ten reference scripts and nine standalone labs ran on Linux. Windows testing, independent review and approval remain pending.
+**Draft.** Detailed review covers 10 of 10 sections. All ten reference scripts and nine standalone labs ran on Linux. Windows testing, independent review and approval remain pending.
 
 | Section | Title | Status |
 |---|---|---|
@@ -13,7 +13,7 @@
 | 20.7 | [Reproducibility and Evidence](20.07-reproducibility-and-evidence.md) | Linux checks passed · detailed review complete |
 | 20.8 | [Review Findings and Release Gates](20.08-review-findings-and-release-gates.md) | Linux checks passed · detailed review complete |
 | 20.9 | [Chapter Project — Mathematical Model Validation Dossier](20.09-chapter-project-mathematical-model-validation-dossier.md) | Linux checks passed · detailed review complete |
-| 20.10 | [Exercises and Applied Problems](20.10-exercises-and-applied-problems.md) | Linux checks passed · detailed review pending |
+| 20.10 | [Exercises and Applied Problems](20.10-exercises-and-applied-problems.md) | Linux checks passed · detailed review complete |
 
 ## Section 20.10 companion material
 
@@ -65,4 +65,6 @@
 - [Model verification Python lab](code/section_20_01.py)
 - [Independent reference checks](code/check_section_20_01.py)
 
-**Next review** — [20.10, Exercises and Applied Problems](20.10-exercises-and-applied-problems.md) · [Section tracker](../validation/publication-review/sections.md)
+[Chapter regression evidence](validation/section-20.10.json) · [Strict type checks](../validation/publication-review/strict-ch20.txt)
+
+**Next review** — [21.1, Capstone Requirements and Assumptions](../chapter-21/21.01-capstone-requirements-and-assumptions.md) · [Section tracker](../validation/publication-review/sections.md)

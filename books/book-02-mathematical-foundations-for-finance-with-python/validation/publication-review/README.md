@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 204 of 215 sections.** No chapter has final approval. Next is [20.10, Exercises and Applied Problems](../../chapter-20/20.10-exercises-and-applied-problems.md).
+**Detailed review covers 205 of 215 sections.** No chapter has final approval. Next is [21.1, Capstone Requirements and Assumptions](../../chapter-21/21.01-capstone-requirements-and-assumptions.md).
 
 ## Section 1.1
 
@@ -2750,6 +2750,18 @@ All 18 tests passed normally and with -O and -OO, including 3,888 state and outc
 Reviewed 20 examples, 12 steps, six deliverables and the 100-point rubric. Checked Python tolerance and unittest references. The Federal Reserve letter provides model-risk context only. Reproduced a negative time converting to zero and corrected conversion loss across all three numeric inputs. Added a mixed-sign sensitivity counterexample and kept the run evidence separate from the empty template.
 
 All 18 unit tests passed normally and with -O and -OO. Compared 144 three-payment scenarios in both orders against independent series references. All 48 range and delegation cases and 19 chapter scripts passed on Linux. Strict diagnostics fell from 54 to 12, including 11 removed from the Section 20.10 checker through the typed project interface. Detailed review of 20.10 remains pending.
+
+## Section 20.10
+
+[Exercises](../../chapter-20/20.10-exercises-and-applied-problems.md) · [Solutions](../../chapter-20/solutions/20.10-solutions-and-reference-implementations.md) · [Assessment evidence](../../chapter-20/validation/section-20.10.json)
+
+Reviewed 50 questions, five applied problems and 12 lab steps. Completed the linearity proof, distinguished decimal and binary thresholds, and supplied a worked validation table and synthetic run record. Checked Python math.isclose and unittest comparison behavior against their documentation. SR 26-2 provides banking context only.
+
+The effective-rate test previously checked a literal calculation without invoking the model. It now converts the rate and calls the project valuation. The half-value test now uses the stated tolerance. All three injected faults were detected. The 12 test methods passed in normal, -O and -OO modes, including a 144-case grid with independent power-of-two references.
+
+## Chapter 20 regression
+
+All ten reference scripts and nine standalone labs passed on Linux. The assessment uses the Section 20.9 implementation. The [chapter run log](runtime-ch20.json) records script output and source hashes. The assessment evidence lists 446 passing cases across 14 supplemental scripts. These include repeated checks and do not represent 446 unique financial scenarios. The final 12 diagnostics were resolved. [Strict mypy](strict-ch20.txt) passed for the 19 section files. Supplemental audit scripts were outside that type-checking scope. Windows and independent review remain open.
 
 ## Remaining gates
 

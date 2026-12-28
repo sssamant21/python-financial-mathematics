@@ -210,7 +210,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 20.7 | [Reproducibility and Evidence](../../chapter-20/20.07-reproducibility-and-evidence.md) | [Pass](../../chapter-20/code/check_section_20_07.py) | Pass | [Revised and checked](README.md#section-207) |
 | 20.8 | [Review Findings and Release Gates](../../chapter-20/20.08-review-findings-and-release-gates.md) | [Pass](../../chapter-20/code/check_section_20_08.py) | Pass | [Revised and checked](README.md#section-208) |
 | 20.9 | [Chapter Project — Mathematical Model Validation Dossier](../../chapter-20/20.09-chapter-project-mathematical-model-validation-dossier.md) | [Pass](../../chapter-20/code/check_section_20_09.py) | Pass | [Revised and checked](README.md#section-209) |
-| 20.10 | [Exercises and Applied Problems](../../chapter-20/20.10-exercises-and-applied-problems.md) | [Pass](../../chapter-20/code/check_section_20_10.py) | 12 | Pending |
+| 20.10 | [Exercises and Applied Problems](../../chapter-20/20.10-exercises-and-applied-problems.md) | [Pass](../../chapter-20/code/check_section_20_10.py) | Pass | [Revised and checked](README.md#section-2010) |
 | 21.1 | [Capstone Requirements and Assumptions](../../chapter-21/21.01-capstone-requirements-and-assumptions.md) | [Pending](../../chapter-21/code/check_section_21_01.py) | Pending | Pending |
 | 21.2 | [Architecture and Module Interfaces](../../chapter-21/21.02-architecture-and-module-interfaces.md) | [Pending](../../chapter-21/code/check_section_21_02.py) | Pending | Pending |
 | 21.3 | [Cash-Flow and Rate Module](../../chapter-21/21.03-cash-flow-and-rate-module.md) | [Pending](../../chapter-21/code/check_section_21_03.py) | Pending | Pending |
