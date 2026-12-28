@@ -1,26 +1,42 @@
 """Book 02 Section 17.4: active-set regimes and complementarity."""
 import json
-import math
+from typing import TypedDict
+from section_17_01 import finite as finite, variance as variance
 from fractions import Fraction
 
 TRANSITION=8/11
 
-def finite(value,name):
-    if type(value) not in (int,float):
-        raise TypeError(f"{name} must be numeric, excluding bool")
-    try:
-        x=float(value)
-    except OverflowError as exc:
-        raise ValueError(f"{name} outside floating-point range") from exc
-    if not math.isfinite(x):
-        raise ValueError(f"{name} must be finite")
-    return x
+Solution = TypedDict("Solution", {
+    "cap": float, "weights": tuple[float,float], "variance": float,
+    "lambda": float, "multipliers": tuple[float,float,float], "regime": str,
+    "exact_model_regime": str, "model_cap_active": bool,
+    "model_cap_slack": float, "regime_basis": str
+})
 
-def variance(w1,w2):
-    x,y=finite(w1,"w1"),finite(w2,"w2")
-    return finite(0.04*x*x+0.02*x*y+0.09*y*y,"variance")
+class Report(TypedDict):
+    equality_residual: float
+    inequalities: tuple[float,float,float]
+    stationarity: tuple[float,...]
+    complementarity: tuple[float,...]
+    active: list[int]
+    tolerance: float
+    dual_multipliers: tuple[float,...]
+    primal_violation: float
+    dual_violation: float
+    passes: bool
 
-def optimal_portfolio(cap):
+class Case(TypedDict):
+    solution: Solution
+    kkt: Report
+
+class Assessment(TypedDict):
+    transition: float
+    cases: list[Case]
+    relaxations: list[dict[str,float]]
+    runtime_certified: bool
+    independent_review_completed: bool
+
+def optimal_portfolio(cap: float) -> Solution:
     u=finite(cap,"cap")
     if not 0<=u<=1:
         raise ValueError("cap must lie in [0,1]")
@@ -48,7 +64,7 @@ def optimal_portfolio(cap):
             "model_cap_slack":float(exact_cap-exact_x),
             "regime_basis":"rounded_transition_display"}
 
-def kkt_report(solution,tolerance=1e-9):
+def kkt_report(solution: Solution, tolerance: float = 1e-9) -> Report:
     tol=finite(tolerance,"tolerance")
     if tol<0:
         raise ValueError("tolerance must be nonnegative")
@@ -86,26 +102,36 @@ def kkt_report(solution,tolerance=1e-9):
         displayed_equality=float(equality)
     except OverflowError as exc:
         raise ValueError("equality residual outside floating-point range") from exc
+    primal = max(abs(equality), *exact_g)
+    dual = max(0.0, -min(m))
     return {"equality_residual":displayed_equality,"inequalities":g,
+            "tolerance":tol, "dual_multipliers":m,
+            "primal_violation":float(primal), "dual_violation":dual,
             "stationarity":stationarity,"complementarity":complementary,
             "active":[i for i,v in enumerate(exact_g) if abs(v)<=tol],
-            "passes":abs(equality)<=tol and all(v<=tol for v in exact_g)
-            and all(v>=-tol for v in m)
+            "passes":primal<=tol and dual<=tol
             and all(abs(v)<=tol for v in exact)
             and all(abs(v)<=tol for v in products)}
 
-def value_function(cap):
-    return optimal_portfolio(cap)["variance"]
+def value_function(cap: float) -> float:
+    """Continuous optimum before rounding either portfolio weight."""
+    u = Fraction(optimal_portfolio(cap)["cap"])
+    x = min(u, Fraction(8,11))
+    return float((11*x*x-16*x+9)/100)
 
-def shadow_price(cap):
+def shadow_price(cap: float) -> float:
     return optimal_portfolio(cap)["multipliers"][2]
 
-def assessment():
-    cases=[]
+def assessment() -> Assessment:
+    cases: list[Case] = []
     for u in (0.0,0.6,TRANSITION,0.9):
         s=optimal_portfolio(u)
         cases.append({"solution":s,"kkt":kkt_report(s)})
-    return {"transition":TRANSITION,"cases":cases,
+    relaxations = [{"initial_cap":u, "new_cap":v,
+                    "marginal_prediction":shadow_price(u)*(v-u),
+                    "actual_reduction":value_function(u)-value_function(v)}
+                   for u,v in ((0.,0.01),(0.5,0.6),(0.5,0.9),(0.8,0.9))]
+    return {"transition":TRANSITION,"cases":cases,"relaxations":relaxations,
             "runtime_certified":False,"independent_review_completed":False}
 
 if __name__=="__main__":

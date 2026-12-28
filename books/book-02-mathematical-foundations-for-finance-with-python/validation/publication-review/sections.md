@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–16 and Sections 17.1–17.3, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–16 and Sections 17.1–17.4, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -174,7 +174,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 17.1 | [Feasible Sets and Constraint Types](../../chapter-17/17.01-feasible-sets-and-constraint-types.md) | [Pass](../../chapter-17/code/check_section_17_01.py) | Pass | [Revised and checked](README.md#section-171) |
 | 17.2 | [Equality Constraints and Lagrange Multipliers](../../chapter-17/17.02-equality-constraints-and-lagrange-multipliers.md) | [Pass](../../chapter-17/code/check_section_17_02.py) | Pass | [Revised and checked](README.md#section-172) |
 | 17.3 | [Inequality Constraints and KKT Conditions](../../chapter-17/17.03-inequality-constraints-and-kkt-conditions.md) | [Pass](../../chapter-17/code/check_section_17_03.py) | Pass | [Revised and checked](README.md#section-173) |
-| 17.4 | [Active Constraints and Complementarity](../../chapter-17/17.04-active-constraints-and-complementarity.md) | [Pass](../../chapter-17/code/check_section_17_04.py) | 21 | Pending |
+| 17.4 | [Active Constraints and Complementarity](../../chapter-17/17.04-active-constraints-and-complementarity.md) | [Pass](../../chapter-17/code/check_section_17_04.py) | Pass | [Revised and checked](README.md#section-174) |
 | 17.5 | [Linear Programming](../../chapter-17/17.05-linear-programming.md) | [Pass](../../chapter-17/code/check_section_17_05.py) | 44 | Pending |
 | 17.6 | [Quadratic Programming](../../chapter-17/17.06-quadratic-programming.md) | [Pass](../../chapter-17/code/check_section_17_06.py) | 32 | Pending |
 | 17.7 | [Financial Allocation Assumptions](../../chapter-17/17.07-financial-allocation-assumptions.md) | [Pass](../../chapter-17/code/check_section_17_07.py) | 25 | Pending |

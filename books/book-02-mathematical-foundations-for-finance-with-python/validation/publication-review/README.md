@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 16.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 168 of 215 sections.** No chapter has final approval. Next is [17.4, Active Constraints and Complementarity](../../chapter-17/17.04-active-constraints-and-complementarity.md).
+**Detailed review covers 169 of 215 sections.** No chapter has final approval. Next is [17.5, Linear Programming](../../chapter-17/17.05-linear-programming.md).
 
 ## Section 1.1
 
@@ -2312,14 +2312,26 @@ Reviewed 20 solutions, 12 steps and the assessment. Compared convex sufficiency 
 | B2-506 · Numerical transition | Avoided subtracting nearly equal rounded gradients. Checked 260 caps including the adjacent floats around 8/11. Preserved exact residual comparisons with rounded displays. |
 | B2-507 · Shadow price | Demonstrated the quadratic correction for a finite cap change. Verified 129 centered sensitivities and distinguished the endpoint right derivative from arbitrary multipliers. |
 
+## Section 17.4
+
+[Lesson](../../chapter-17/17.04-active-constraints-and-complementarity.md) · [Linux evidence](../../chapter-17/validation/section-17.04.json) · [Checker](../../chapter-17/code/check_section_17_04.py)
+
+Reviewed 20 solutions, 12 steps and the assessment. Compared the KKT conventions against [Stanford EE364a](https://web.stanford.edu/class/ee364a/lectures/duality.pdf). Both files pass strict mypy. Both optimized modes refuse disabled assertions.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-508 · Weak activity | Distinguished an independent active gradient with a zero multiplier from dependent endpoint gradients. Verified six multiplier choices and three isolated failures. |
+| B2-509 · Numerical diagnostics | Added tolerance, primal and dual violations and multiplier values. Compared 65 caps with Section 17.3 and reran nine boundary cases at three tolerances. |
+| B2-510 · Finite changes | Distinguished the continuous value from variance at rounded weights. Verified 2,080 finite relaxations against the completed-square formula, including changes beyond the threshold. |
+
 ## Chapter 17 baseline
 
 [Linux runtime evidence](runtime-ch17.json) · [Strict diagnostics](strict-ch17.txt)
 
-Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 251 teaching-module errors. Section 17.1 cleared 19. Section 17.2 cleared 27. Section 17.3 cleared 21. The remaining 184 are in Sections 17.4–17.10, whose detailed reviews remain pending.
+Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 251 teaching-module errors. Section 17.1 cleared 19. Section 17.2 cleared 27. Section 17.3 cleared 21. Section 17.4 cleared 21. The remaining 163 are in Sections 17.5–17.10, whose detailed reviews remain pending.
 
     for script in chapter-17/code/check_section_*.py chapter-17/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-17/code/*17_0[123].py
+    python -m mypy --strict chapter-17/code/*17_0[1234].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-17/code/section*.py
 
 ## Remaining gates
