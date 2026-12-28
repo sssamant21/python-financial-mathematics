@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 16.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 160 of 215 sections.** No chapter has final approval. Next is [16.6, Newton and Quasi-Newton Methods](../../chapter-16/16.06-newton-and-quasi-newton-methods.md).
+**Detailed review covers 161 of 215 sections.** No chapter has final approval. Next is [16.7, Scaling, Initial Guesses, and Local Methods](../../chapter-16/16.07-scaling-initial-guesses-and-local-methods.md).
 
 ## Section 1.1
 
@@ -2206,14 +2206,26 @@ Reviewed 20 answers, 12 steps and the assessment. Compared descent and backtrack
 | B2-482 · Calibration and stopping | Derived the rate error, 27-update stopping count, equivalent raw step and tolerance. Worked the Armijo example and reran nine boundary cases. |
 | B2-483 · Arithmetic range | Squaring 1e200 overflowed before scaling and halving the smallest positive float erased a representable loss. Fraction intermediates passed three 100-digit Decimal comparisons. Final overflow and nonzero results rounding to zero raise errors. |
 
+## Section 16.6
+
+[Lesson](../../chapter-16/16.06-newton-and-quasi-newton-methods.md) · [Linux evidence](../../chapter-16/validation/section-16.06.json) · [Checker](../../chapter-16/code/check_section_16_06.py)
+
+Reviewed 20 answers, 12 steps and the assessment using the Wisconsin and Illinois lectures linked in the lesson. Strict mypy passed both files. Both optimized modes refuse disabled checks.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-484 · Newton safeguards | Distinguished indefinite and negative definite curvature, demonstrated an uphill full step and tested gradient stopping at a maximum, stagnation and budget exhaustion. |
+| B2-485 · Curvature updates | Derived the inverse secant relation and Wolfe bound. Checked symmetry, positive definiteness and the inverse secant equation on 144 exact two-dimensional examples starting from identity. The teaching solver remains scalar. |
+| B2-486 · Calibration | Corrected the nonzero-residual claim with the full least-squares Hessian and an affine counterexample. Reused Section 16.5 range checks and reran the Newton and secant boundary suites. |
+
 ## Chapter 16 baseline
 
 [Linux runtime evidence](runtime-ch16.json) · [Strict diagnostics](strict-ch16.txt)
 
-Ten labs and ten section checkers passed. Strict mypy 2.5.0 started at 463 module diagnostics. Section 16.1 cleared 37 directly and three downstream in 16.2. Its checker passes. Section 16.2 cleared 39 more. Section 16.3 cleared 55. Section 16.4 cleared 44. Section 16.5 cleared 35 directly and three downstream in 16.10. The remaining 247 diagnostics span 16.6–16.10.
+Ten labs and ten section checkers passed. Strict mypy 2.5.0 started at 463 module diagnostics. Section 16.1 cleared 37 directly and three downstream in 16.2. Its checker passes. Section 16.2 cleared 39 more. Section 16.3 cleared 55. Section 16.4 cleared 44. Section 16.5 cleared 35 directly and three downstream in 16.10. Section 16.6 cleared 39 directly and one downstream in 16.10. The remaining 207 diagnostics span 16.7–16.10.
 
     for script in chapter-16/code/check_section_*.py chapter-16/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-16/code/*16_0[12345].py
+    python -m mypy --strict chapter-16/code/*16_0[123456].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-16/code/section*.py
 
 ## Remaining gates
