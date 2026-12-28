@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 15.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 15.7. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 151 of 215 sections.** No chapter has final approval. Next is [15.7, Multivariable Taylor Approximation](../../chapter-15/15.07-multivariable-taylor-approximation.md).
+**Detailed review covers 152 of 215 sections.** No chapter has final approval. Next is [15.8, Level Sets and Sensitivity Interpretation](../../chapter-15/15.08-level-sets-and-sensitivity-interpretation.md).
 
 ## Section 1.1
 
@@ -2076,15 +2076,29 @@ Reviewed all 20 answers, the assessment, mixed partial symmetry, quadratic forms
 
 At 60 points the checker compared 240 Hessian entries and 180 corrections with 90-digit centered differences. Both covariance scripts and the 18-entry cross-section Hessian benchmark passed. Optimized modes reject disabled assertions.
 
+## Section 15.7
+
+[Lesson](../../chapter-15/15.07-multivariable-taylor-approximation.md) · [Checker](../../chapter-15/code/check_section_15_07.py) · [Evidence](../../chapter-15/validation/section-15.07.json)
+
+Reviewed all 20 answers, the assessment, mixed terms, units and the signed error convention. Checked the [Stony Brook Taylor series lecture](https://www.ams.stonybrook.edu/~jiao/teaching/ams527/lectures/04_TaylorSeries.pdf). Future-value results agree with 15.6.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-457 · Remainder | Third derivatives are sufficient under a boundedness assumption. They are not necessary. Derived the cubic bound directly under a Lipschitz Hessian assumption. |
+| B2-458 · Assessment coverage | Added absolute errors and half-sized shocks to the report. Halving both shocks gives second-order absolute errors of 0.034429 for growth and 0.024147 for discounting. Clarified the opposite signed residual convention in 15.3. |
+| B2-459 · Lost corrections | At amount 1, rate −800 and horizon 1 the rounded level is zero. A rate increment of −1e100 still gives a representable quadratic correction. Retained precision through scaling and tested a tiny shock separately. These extreme cases check arithmetic only. |
+
+Compared ten reported values per scenario with 90-digit independent calculations across 384 combinations of rate, maturity, both shocks and valuation mode. All 3,840 comparisons passed. Optimized modes reject disabled assertions.
+
 ## Chapter 15 baseline
 
 [Linux runtime evidence](runtime-ch15.json) · [Strict diagnostics](strict-ch15.txt)
 
-All ten section checks passed and ten labs emitted JSON. Strict mypy 2.5.0 started at 411 module diagnostics. Section 15.1 cleared 27 directly and four downstream. Its checker also passes. Section 15.2 cleared 42 and its checker passes. Section 15.3 cleared 49 and its checker passes. Section 15.4 cleared 37 and one downstream in 15.6. Its checker passes. Section 15.5 cleared 48 and its checker passes. Section 15.6 cleared 66 and its checker passes. The remaining 137 module diagnostics span 15.7–15.10. Detailed review of those sections remains pending.
+All ten section checks passed and ten labs emitted JSON. Strict mypy 2.5.0 started at 411 module diagnostics. Section 15.1 cleared 27 directly and four downstream. Its checker also passes. Section 15.2 cleared 42 and its checker passes. Section 15.3 cleared 49 and its checker passes. Section 15.4 cleared 37 and one downstream in 15.6. Its checker passes. Section 15.5 cleared 48 and its checker passes. Section 15.6 cleared 66 and its checker passes. Section 15.7 cleared 30 and one downstream in 15.10. Its checker passes. The remaining 106 module diagnostics span 15.8–15.10. Detailed review of those sections remains pending.
 
     for script in chapter-15/code/check_section_*.py chapter-15/code/section_*.py; do python -B "$script" || exit 1; done
     python -B validation/rate15.py
-    python -m mypy --strict chapter-15/code/*15_0[123456].py
+    python -m mypy --strict chapter-15/code/*15_0[1234567].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-15/code/section*.py
 
 ## Remaining gates
