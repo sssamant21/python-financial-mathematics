@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 18.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 18.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 177 of 215 sections.** No chapter has final approval. Next is [18.3, Bracketing and Bisection](../../chapter-18/18.03-bracketing-and-bisection.md).
+**Detailed review covers 178 of 215 sections.** No chapter has final approval. Next is [18.4, Newton and Safeguarded Root Finding](../../chapter-18/18.04-newton-and-safeguarded-root-finding.md).
 
 ## Section 1.1
 
@@ -2429,14 +2429,26 @@ Reviewed 20 answers, 12 steps and the assessment against Python's [summation his
 | B2-533 · Cancellation | Replaced self-comparisons and a loose absolute tolerance with 242 comparisons against 110-digit Decimal calculations across 121 signed and small inputs. |
 | B2-534 · Financial benchmarks | Compared four outputs against exact rational values across 72 rate and period pairs. Added a three-row error report showing why the direct formula loses all twelve payments at a rate of 2⁻⁵⁵. |
 
+## Section 18.3
+
+[Lesson](../../chapter-18/18.03-bracketing-and-bisection.md) · [Linux evidence](../../chapter-18/validation/section-18.03.json) · [Checker](../../chapter-18/code/check_section_18_03.py)
+
+Reviewed 20 solutions, 12 steps and the assessment. Checked [NIST bisection](https://dlmf.nist.gov/3.8#iii) and distinguished the lab width test from [SciPy root-distance tolerances](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.bisect.html). Both files passed strict mypy. The checker refuses disabled assertions in both optimized modes.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-535 · Iteration accounting | A final midpoint zero reported two iterations with a one-reduction budget. Count reductions and evaluations separately. Retain every midpoint, endpoint sign and width. |
+| B2-536 · Rounded midpoint | Compare represented widths before rounding and report the larger endpoint distance rounded upward. Checked 258 rational-root runs and both adjacent-endpoint outcomes. |
+| B2-537 · Financial residuals | Subtracting a rounded inflow erased the residual at binary64 0.1. Evaluate the complete discrepancy and verify enclosure and error bounds on 90 yield cases against 110-digit references. |
+
 ## Chapter 18 baseline
 
 [Linux runtime evidence](runtime-ch18.json) · [Strict diagnostics](strict-ch18.txt)
 
-Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 336 teaching-module errors. Section 18.1 cleared 27. Section 18.2 cleared 23. The remaining 286 are in Sections 18.3–18.10, whose detailed reviews remain pending.
+Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 336 teaching-module errors. Section 18.1 cleared 27. Section 18.2 cleared 23. Section 18.3 cleared 21. The remaining 265 are in Sections 18.4–18.10, whose detailed reviews remain pending.
 
     for script in chapter-18/code/check_section_*.py chapter-18/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-18/code/*18_0[12].py
+    python -m mypy --strict chapter-18/code/*18_0[123].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-18/code/section*.py
 
 ## Remaining gates
