@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 196 of 215 sections.** No chapter has final approval. Next is [20.2, Known-Value and Analytic Benchmarks](../../chapter-20/20.02-known-value-and-analytic-benchmarks.md).
+**Detailed review covers 197 of 215 sections.** No chapter has final approval. Next is [20.3, Financial and Mathematical Invariants](../../chapter-20/20.03-financial-and-mathematical-invariants.md).
 
 ## Section 1.1
 
@@ -2686,6 +2686,14 @@ Reviewed the derivation, signed sensitivity, 20 exercises, five applications and
 The original factor-first calculation lost representable payments at both signs of exponent 800 and failed on zero payments with large growth. Reused the Chapter 20 scaled helper, aligned the additive tolerance and replaced the same-library reference with 144 series cases including range failures. Checked monthly equivalence, additivity, rate ordering, invalid inputs and assertion guards.
 
 All ten checkers and nine standalone modules exited successfully on Linux. Section 20.10 uses the project module. The Section 20.7 default run generates a synthetic manifest only. Strict mypy fell from 521 to 467 diagnostics, including 22 in the shared account helper outside the section rows. Section 20.1 and the valuation helper pass. Sections 20.2–20.10 still await detailed review.
+
+## Section 20.2
+
+[Lesson](../../chapter-20/20.02-known-value-and-analytic-benchmarks.md) · [Evidence and range audit counts](../../chapter-20/validation/section-20.02.json) · [Linux runs](runtime-ch20.json) · [Strict diagnostics](strict-ch20.txt)
+
+Reviewed 20 exercises, 12 steps and five applications. Derived the geometric sum, integrating factor, event threshold and elimination solution. Clarified the shared timing risk in the two annuity formulas and the exact binary fractions exception. Reference checks used Python math for stable conversions, DLMF §4.6 for series and SciPy documentation for integration context. The RK4 implementation uses only the standard library.
+
+Reproduced a false pass under optimized Python and verified rejection under -O and -OO. Aligned the checker with the additive tolerance. Passed 144 backward annuity scenarios, 24 rate round trips, residual and adjacent withdrawal checks, RK4 refinement and 156 cases across four range audits. All 19 chapter scripts passed on Linux. Strict diagnostics fell from 467 to 375 after typing the section and shared account helper. Detailed review continues with 20.3.
 
 ## Remaining gates
 
