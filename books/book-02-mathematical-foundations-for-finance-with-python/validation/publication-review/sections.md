@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–17 and Sections 18.1–18.8, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–17 and Sections 18.1–18.9, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -189,7 +189,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 18.6 | [Interpolation and Extrapolation](../../chapter-18/18.06-interpolation-and-extrapolation.md) | [Pass](../../chapter-18/code/check_section_18_06.py) | Pass | [Revised and checked](README.md#section-186) |
 | 18.7 | [Numerical Differentiation and Integration](../../chapter-18/18.07-numerical-differentiation-and-integration.md) | [Pass](../../chapter-18/code/check_section_18_07.py) | Pass | [Revised and checked](README.md#section-187) |
 | 18.8 | [Stopping Rules and Diagnostics](../../chapter-18/18.08-stopping-rules-and-diagnostics.md) | [Pass](../../chapter-18/code/check_section_18_08.py) | Pass | [Revised and checked](README.md#section-188) |
-| 18.9 | [Chapter Project — Financial Numerical Solver and Diagnostics](../../chapter-18/18.09-chapter-project-financial-numerical-solver-and-diagnostics.md) | [Pass](../../chapter-18/code/check_section_18_09.py) | 39 | Pending |
+| 18.9 | [Chapter Project — Financial Numerical Solver and Diagnostics](../../chapter-18/18.09-chapter-project-financial-numerical-solver-and-diagnostics.md) | [Pass](../../chapter-18/code/check_section_18_09.py) | Pass | [Revised and checked](README.md#section-189) |
 | 18.10 | [Exercises and Applied Problems](../../chapter-18/18.10-exercises-and-applied-problems.md) | [Pass](../../chapter-18/code/check_section_18_10.py) | 29 | Pending |
 | 19.1 | [Differential Models and Initial Conditions](../../chapter-19/19.01-differential-models-and-initial-conditions.md) | [Pending](../../chapter-19/code/check_section_19_01.py) | Pending | Pending |
 | 19.2 | [Separable Equations](../../chapter-19/19.02-separable-equations.md) | [Pending](../../chapter-19/code/check_section_19_02.py) | Pending | Pending |
