@@ -14,7 +14,7 @@ def rejects(error,fn,*args):
 def check():
     rows=[];tiny=math.nextafter(0.0,1.0)
     def evaluate(name,xs,ys,q,reference):
-        actual=lab.lagrange(xs,ys,q)
+        actual=lab.lagrange(xs,ys,q,allow_extrapolation=not xs[0]<=q<=xs[-1])
         assert actual==float(reference),(name,q,actual,float(reference))
         assert math.isfinite(actual) and (actual==0)==(reference==0)
         rows.append({'family':name,'xs':xs,'ys':ys,'query':q,
@@ -39,7 +39,7 @@ def check():
             x=D.from_float(q);evaluate('quartic_control',xs,ys,q,x**4-2*x*x+3)
         evaluate('large_coefficient_cancellation',(-1.0,0.0,1.0),(scale,-scale,scale),0.5,-s/2)
     rejects(ValueError,lab.lagrange,(-1e308,0.0,1e308),(1.0,0.0,1.0),1.0)
-    rejects(ValueError,lab.lagrange,(-1.0,0.0,1.0),(1e308,0.0,1e308),2.0)
+    rejects(ValueError,lab.lagrange,(-1.0,0.0,1.0),(1e308,0.0,1e308),2.0,True)
     invalid=(((0.0,0.0),(1.0,2.0),0.0,ValueError),
              ((1.0,0.0),(1.0,2.0),0.0,ValueError),
              ((0.0,1.0),(1.0,math.nan),0.0,ValueError),

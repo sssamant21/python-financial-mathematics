@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 18.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 18.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 180 of 215 sections.** No chapter has final approval. Next is [18.6, Interpolation and Extrapolation](../../chapter-18/18.06-interpolation-and-extrapolation.md).
+**Detailed review covers 181 of 215 sections.** No chapter has final approval. Next is [18.7, Numerical Differentiation and Integration](../../chapter-18/18.07-numerical-differentiation-and-integration.md).
 
 ## Section 1.1
 
@@ -2465,14 +2465,26 @@ Reviewed 20 solutions, 12 lab steps and the assessment. Checked [Descartes’ si
 | B2-542 · Refinement | Fixed premature exhaustion and stagnation by using Section 18.3. Checked both root enclosures for 136 two-root streams and retained final intervals and traces. |
 | B2-543 · Assessment | Added the rate polynomial, decision profile and repeated-root hit and miss reports. Verified 17 off-grid double roots and the merging policy for close rates. |
 
+## Section 18.6
+
+[Lesson](../../chapter-18/18.06-interpolation-and-extrapolation.md) · [Linux evidence](../../chapter-18/validation/section-18.06.json) · [Checker](../../chapter-18/code/check_section_18_06.py)
+
+Reviewed 20 answers, 12 steps and the assessment against [NIST interpolation formulas](https://dlmf.nist.gov/3.3) and [SciPy extrapolation guidance](https://docs.scipy.org/doc/scipy/tutorial/interpolate/extrapolation_examples.html). Both section files pass strict mypy. The checker rejects both optimized modes. Reran the affine and polynomial range suites.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-544 · Extrapolation | A truthy string bypassed the linear guard and polynomial extrapolation was implicit. Require explicit Boolean opt-in for both high-level functions. Tested both sides and preserved the raw affine contract for Section 18.10. |
+| B2-545 · Error bounds | Included the query in the polynomial remainder interval. Added a sharp quadratic example and checked the linear bound and polynomial recovery at 585 points. |
+| B2-546 · Discount factors | A positive factor could silently round to zero. Used the checked unit-payment calculation, verified 63 rational cases and compared all three financial estimates with 100-digit references. |
+
 ## Chapter 18 baseline
 
 [Linux runtime evidence](runtime-ch18.json) · [Strict diagnostics](strict-ch18.txt)
 
-Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 336 teaching-module errors. Section 18.1 cleared 27. Section 18.2 cleared 23. Section 18.3 cleared 21. Section 18.4 cleared 26. Section 18.5 cleared 36 locally and one in Section 18.10. The remaining 202 are in Sections 18.6–18.10, whose detailed reviews remain pending.
+Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 336 teaching-module errors. Section 18.1 cleared 27. Section 18.2 cleared 23. Section 18.3 cleared 21. Section 18.4 cleared 26. Section 18.5 cleared 36 locally and one in Section 18.10. Section 18.6 cleared 32 locally and two in Section 18.10. The remaining 168 are in Sections 18.7–18.10, whose detailed reviews remain pending.
 
     for script in chapter-18/code/check_section_*.py chapter-18/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-18/code/*18_0[12345].py
+    python -m mypy --strict chapter-18/code/*18_0[123456].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-18/code/section*.py
 
 ## Remaining gates
