@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 200 of 215 sections.** No chapter has final approval. Next is [20.6, Property and Metamorphic Checks](../../chapter-20/20.06-property-and-metamorphic-checks.md).
+**Detailed review covers 201 of 215 sections.** No chapter has final approval. Next is [20.7, Reproducibility and Evidence](../../chapter-20/20.07-reproducibility-and-evidence.md).
 
 ## Section 1.1
 
@@ -2718,6 +2718,14 @@ A nonzero rational input could round to zero before scaling. The guard now rejec
 Reviewed 20 exercises, 12 steps and five applications. Checked the symmetric maximum against Python math.isclose, binary representation against the Python tutorial and the discount example against DLMF §4.2. Distinguished the decimal threshold in exercise 7 from the represented binary threshold.
 
 Rejected nonzero inputs rounded to zero, including negative tolerances. Removed intermediate rounding from relative error reporting. A 2,500-digit decimal reference checked 144 error pairs and 864 decisions. The 25 unit tests passed normally and under -O and -OO. Six vector and scaled-residual cases and all 19 chapter scripts passed on Linux. Strict diagnostics fell from 259 to 203. The illustrative monetary budget requires separate justification for actual use.
+
+## Section 20.6
+
+[Lesson](../../chapter-20/20.06-property-and-metamorphic-checks.md) · [Seeded inputs and results](../../chapter-20/validation/section-20.06.json) · [Linux output](runtime-ch20.json) · [Strict diagnostics](strict-ch20.txt)
+
+Reviewed 20 exercises, 12 steps and five applications. Checked Python documentation for symmetric tolerances, seeded reproduction and subtests. Factor-first discounting lost representable amounts at exponents of both signs. Reused the scaled helper with final signed underflow allowed, retained the exponent guard, rejected conversion to spurious zero and replaced optimization-sensitive assertions in the demonstration.
+
+The 26 unit tests passed normally and with -O and -OO. The demonstration also ran in all three modes. Checked 80 fixed inputs, 240 grid scalings, 20 seeded cases, six pair permutations and 27 aggregate range cases. The zero-rate check caught a zero-valued implementation and the permutation check caught a missing payment. All 19 chapter scripts passed on Linux. Strict diagnostics fell from 203 to 140. Tests are bounded and independent review remains pending.
 
 ## Remaining gates
 

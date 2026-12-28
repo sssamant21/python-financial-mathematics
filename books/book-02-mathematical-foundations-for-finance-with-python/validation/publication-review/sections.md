@@ -206,7 +206,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 20.3 | [Financial and Mathematical Invariants](../../chapter-20/20.03-financial-and-mathematical-invariants.md) | [Pass](../../chapter-20/code/check_section_20_03.py) | Pass | [Revised and checked](README.md#section-203) |
 | 20.4 | [Boundary and Invalid Inputs](../../chapter-20/20.04-boundary-and-invalid-inputs.md) | [Pass](../../chapter-20/code/check_section_20_04.py) | Pass | [Revised and checked](README.md#section-204) |
 | 20.5 | [Floating-Point Tolerances](../../chapter-20/20.05-floating-point-tolerances.md) | [Pass](../../chapter-20/code/check_section_20_05.py) | Pass | [Revised and checked](README.md#section-205) |
-| 20.6 | [Property and Metamorphic Checks](../../chapter-20/20.06-property-and-metamorphic-checks.md) | [Pass](../../chapter-20/code/check_section_20_06.py) | 63 | Pending |
+| 20.6 | [Property and Metamorphic Checks](../../chapter-20/20.06-property-and-metamorphic-checks.md) | [Pass](../../chapter-20/code/check_section_20_06.py) | Pass | [Revised and checked](README.md#section-206) |
 | 20.7 | [Reproducibility and Evidence](../../chapter-20/20.07-reproducibility-and-evidence.md) | [Pass](../../chapter-20/code/check_section_20_07.py) | 50 | Pending |
 | 20.8 | [Review Findings and Release Gates](../../chapter-20/20.08-review-findings-and-release-gates.md) | [Pass](../../chapter-20/code/check_section_20_08.py) | 36 | Pending |
 | 20.9 | [Chapter Project — Mathematical Model Validation Dossier](../../chapter-20/20.09-chapter-project-mathematical-model-validation-dossier.md) | [Pass](../../chapter-20/code/check_section_20_09.py) | 31 | Pending |
