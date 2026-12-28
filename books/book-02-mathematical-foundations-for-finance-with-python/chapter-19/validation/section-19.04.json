@@ -1,0 +1,222 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "19.4",
+  "title": "Equilibria and Local Stability",
+  "base_revision": "c4ad0a373aceea134d45aed2a2b230d07b73dc9f",
+  "runtime_status": "PASS",
+  "editorial_status": "Draft",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_19_04.py",
+      "return_code": 0,
+      "report": {
+        "mean_reverting_balance": 1073.5758882342884,
+        "mean_reversion_half_life": 1.3862943611198906,
+        "withdrawal_threshold": 2500.0,
+        "withdrawal_directions": [
+          "left",
+          "right"
+        ],
+        "withdrawal_threshold_classification": "unstable",
+        "logistic_equilibria": [
+          {
+            "state": 0.0,
+            "derivative": 0.4,
+            "classification": "unstable"
+          },
+          {
+            "state": 1000.0,
+            "derivative": -0.4,
+            "classification": "locally_asymptotically_stable"
+          }
+        ],
+        "logistic_balance": 648.7856442839393,
+        "logistic_directions": [
+          "right",
+          "left"
+        ],
+        "cubic_derivative_test": "inconclusive",
+        "cubic_directions": [
+          "right",
+          "left"
+        ],
+        "square_derivative_test": "inconclusive",
+        "square_directions": [
+          "right",
+          "right"
+        ],
+        "runtime_certified": false,
+        "independent_review_completed": false
+      }
+    },
+    {
+      "command": "python -B code/check_section_19_04.py",
+      "return_code": 0,
+      "stdout": "PASS: Section 19.4 independent analytical reference checks\n",
+      "stderr": ""
+    }
+  ],
+  "optimized_modes_rejected": [
+    "-O",
+    "-OO"
+  ],
+  "strict_mypy": "2.5.0 passed module and checker",
+  "worked_answers": 20,
+  "lab_steps": 12,
+  "applied_problems": 5,
+  "threshold_cases": 90,
+  "mean_reversion_cases": 96,
+  "half_life_cases": 24,
+  "reference_precision": 120,
+  "audits": {
+    "code/check_equilibrium_transition_range.py": [
+      {
+        "case": "affine_zero_time",
+        "expected": 1.7976931348623157e+308,
+        "actual": 1.7976931348623157e+308,
+        "passed": true
+      },
+      {
+        "case": "affine_opposite_targets",
+        "expected": 3.8301887123550915e+307,
+        "actual": 3.8301887123550915e+307,
+        "passed": true
+      },
+      {
+        "case": "affine_scaled_decay",
+        "expected": 9.125016462967946e-127,
+        "actual": 9.125016462967946e-127,
+        "passed": true
+      },
+      {
+        "case": "affine_tiny_drift",
+        "expected": 1.1102230246251564e-16,
+        "actual": 1.1102230246251564e-16,
+        "passed": true
+      },
+      {
+        "case": "affine_equilibrium",
+        "expected": 1.7976931348623157e+308,
+        "actual": 1.7976931348623157e+308,
+        "passed": true
+      },
+      {
+        "case": "affine_signed_underflow",
+        "expected": -0.0,
+        "actual": -0.0,
+        "passed": true
+      },
+      {
+        "case": "affine_invalid_speed",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "affine_invalid_time",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "logistic_zero_time",
+        "expected": 5e-324,
+        "actual": 5e-324,
+        "passed": true
+      },
+      {
+        "case": "logistic_scaled_growth",
+        "expected": 9.733444573000164e+110,
+        "actual": 9.733444573000164e+110,
+        "passed": true
+      },
+      {
+        "case": "logistic_above_capacity",
+        "expected": 4.4e-323,
+        "actual": 4.4e-323,
+        "passed": true
+      },
+      {
+        "case": "logistic_equilibrium",
+        "expected": 1.7976931348623157e+308,
+        "actual": 1.7976931348623157e+308,
+        "passed": true
+      },
+      {
+        "case": "logistic_zero",
+        "expected": 0.0,
+        "actual": 0.0,
+        "passed": true
+      },
+      {
+        "case": "logistic_saturation",
+        "expected": 1.7976931348623157e+308,
+        "actual": 1.7976931348623157e+308,
+        "passed": true
+      },
+      {
+        "case": "logistic_invalid_rate",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "half_life_overflow",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "half_life_subnormal",
+        "expected": 3.855759178904764e-309,
+        "actual": 3.855759178904764e-309,
+        "passed": true
+      },
+      {
+        "case": "half_life_invalid",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "assessment_mean_reversion",
+        "expected": 1073.5758882342884,
+        "actual": 1073.5758882342884,
+        "passed": true
+      },
+      {
+        "case": "assessment_logistic",
+        "expected": 648.7856442839393,
+        "actual": 648.7856442839393,
+        "passed": true
+      },
+      {
+        "case": "assessment_half_life",
+        "expected": 1.3862943611198906,
+        "actual": 1.3862943611198906,
+        "passed": true
+      },
+      {
+        "case": "assessment_review",
+        "expected": [
+          false,
+          false
+        ],
+        "actual": [
+          false,
+          false
+        ],
+        "passed": true
+      }
+    ]
+  },
+  "sha256": {
+    "19.04-equilibria-and-local-stability.md": "690cc077822ac1293fbafbf75c8e49982bddd12f238df469ffe1fea9e0816bfa",
+    "code/check_section_19_04.py": "9e7ba0a0e724aa9ec3e01c5540726b801429babc5bcc56f1cf41613feb237458",
+    "code/section_19_04.py": "4d8d1e8e4eba6fab7b2a7f9cf2f0951cee4b6f33dc610f38966ed683299212f7",
+    "code/section_19_02.py": "ebfd5fccf2a07c623a03ca33e8194d918851c35be2c4501e4b737efa6a99fc15",
+    "code/check_equilibrium_transition_range.py": "546f38f76d54baa2ddbe1c2db43d1539930a50dc315d4e8d85a2e4b562bcba36"
+  }
+}
