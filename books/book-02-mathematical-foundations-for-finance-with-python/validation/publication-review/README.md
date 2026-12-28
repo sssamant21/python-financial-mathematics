@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 208 of 215 sections.** No chapter has final approval. Next is [21.4, Sensitivity and Approximation Module](../../chapter-21/21.04-sensitivity-and-approximation-module.md).
+**Detailed review covers 209 of 215 sections.** No chapter has final approval. Next is [21.5, Linear Algebra and Replication Module](../../chapter-21/21.05-linear-algebra-and-replication-module.md).
 
 ## Section 1.1
 
@@ -2786,6 +2786,14 @@ All 15 catalog tests passed normally and with -O and -OO, including 64 field com
 Reviewed 20 exercises, five applications and 12 lab steps. Corrected receipt and payment signs, documented the tolerance policy and checked binary scaling and conversions against Python math references. Reproduced effective discounting ties rounded incorrectly by the logarithm and exponential path. Exact rational powers now cover bounded integer and exact-root cases. The fallback retains its stated limits.
 
 All 22 tests passed normally and with -O and -OO, including 160 halfway cases and 320 adjacent amounts. The separate checks passed 53 rate and valuation cases, 45 interface observations and five contract tests. All 19 section scripts passed on Linux. Strict diagnostics fell from 377 to 317, including five removed from downstream callers. Detailed review of those sections remains pending.
+
+## Section 21.4
+
+[Lesson](../../chapter-21/21.04-sensitivity-and-approximation-module.md) · [Section evidence](../../chapter-21/validation/section-21.04.json) · [Linux output](runtime-ch21.json) · [Strict diagnostics](strict-ch21.txt)
+
+Reviewed 20 exercises, five applications and 12 lab steps. Corrected input underflow that admitted a negative time as zero. Clarified liability signs and derivative units, derived the Taylor error bound and checked six numerical differentiation steps and five rate shocks. The direct and complete differences illustrate cancellation using Python binary64 arithmetic.
+
+All 18 tests passed normally and with -O and -OO. Compared 240 outputs across 48 scenarios against 100-digit series references. Supplemental runs passed 32 sensitivity and Taylor cases, 24 centered-difference cases, 45 interface observations and five contract tests. All 19 chapter scripts passed on Linux. Strict diagnostics fell from 317 to 258, including four removed from downstream callers.
 
 ## Remaining gates
 
