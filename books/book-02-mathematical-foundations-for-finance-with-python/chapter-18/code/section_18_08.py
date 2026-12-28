@@ -1,92 +1,113 @@
 """Book 02 Section 18.8: stopping rules and diagnostics lab."""
 import json
 import math
+from collections.abc import Callable
+from fractions import Fraction
+from typing import TypedDict
 
-def finite(value,name):
-    if type(value) not in (int,float):
-        raise TypeError(f"{name} must be numeric, excluding bool")
-    try:
-        x=float(value)
-    except OverflowError as exc:
-        raise ValueError(f"{name} outside floating-point range") from exc
-    if not math.isfinite(x):
-        raise ValueError(f"{name} must be finite")
-    return x
+from section_18_03 import (Pair, bisection, finite as finite, opposite_signs as opposite,
+                           zero_coupon_residual as zero_coupon_residual)
 
-def opposite(a,b):
-    return (a<0<b) or (b<0<a)
 
-def audited_bisection(function,lower,upper,atol=1e-10,rtol=1e-10,max_iter=100):
-    a,b=finite(lower,"lower"),finite(upper,"upper")
-    atol,rtol=finite(atol,"atol"),finite(rtol,"rtol")
-    if not a<b or atol<=0 or rtol<0:
-        raise ValueError("invalid bracket or tolerances")
-    if type(max_iter) is not int or max_iter<1:
-        raise ValueError("max_iter must be a positive integer")
-    evaluations=0
-    def evaluate(x):
-        nonlocal evaluations
-        y=finite(function(x),"function value")
-        evaluations+=1
-        return y
-    fa,fb=evaluate(a),evaluate(b)
-    def report(root,residual,status,iterations,trace,bracket):
-        lo,hi=bracket
-        endpoints=(residual,residual) if lo==hi else (fa,fb)
-        valid=(lo==hi and residual==0) or (lo<hi and opposite(*endpoints))
-        valid=valid and all(row["lower"]<row["upper"] and
-                            opposite(row["lower_residual"],row["upper_residual"])
-                            for row in trace)
-        valid=valid and all(previous["lower"]<=current["lower"] and
-                            current["upper"]<=previous["upper"]
-                            for previous,current in zip(trace,trace[1:]))
-        return {"root":root,"bracket":bracket,"width":hi-lo,
-                "residual":residual,"status":status,"iterations":iterations,
-                "evaluations":evaluations,"atol":atol,"rtol":rtol,
-                "max_iter":max_iter,"trace":trace,
-                "bracket_endpoint_residuals":endpoints,
-                "bracket_invariant":bool(valid)}
-    if fa==0:
-        return report(a,0.0,"endpoint_root",0,[],(a,a))
-    if fb==0:
-        return report(b,0.0,"endpoint_root",0,[],(b,b))
-    if not opposite(fa,fb):
-        raise ValueError("endpoints must have opposite signs")
-    if not math.isfinite(b-a) or not math.isfinite(atol+rtol*max(abs(a),abs(b))):
-        raise OverflowError("bracket width or tolerance exceeds float range")
-    trace=[]
-    for iteration in range(max_iter+1):
-        width=b-a
-        mid=a+width/2
-        if mid==a or mid==b:
-            return report(mid,evaluate(mid),"stagnation",iteration,trace,(a,b))
-        fm=evaluate(mid)
-        trace.append({"iteration":iteration,"lower":a,"upper":b,
-                      "midpoint":mid,"width":width,"residual":fm,
-                      "lower_residual":fa,"upper_residual":fb})
-        if fm==0:
-            return report(mid,0.0,"exact_root",iteration+1,trace,(mid,mid))
-        if width<=atol+rtol*max(abs(a),abs(b)):
-            return report(mid,fm,"converged",iteration,trace,(a,b))
-        if iteration==max_iter:
-            return report(mid,fm,"max_iter",iteration,trace,(a,b))
-        if opposite(fa,fm):
-            b,fb=mid,fm
-        else:
-            a,fa=mid,fm
-    raise AssertionError("unreachable")
+class Row(TypedDict):
+    iteration: int
+    lower: float
+    upper: float
+    lower_residual: float
+    upper_residual: float
+    midpoint: float
+    width: float
+    residual: float
 
-def zero_coupon_residual(rate):
-    r=finite(rate,"rate")
-    if r<=-1:
-        raise ValueError("rate must exceed -1")
-    return 1000*math.exp(-2*math.log1p(r))-900
 
-def assessment():
-    result=audited_bisection(zero_coupon_residual,0,0.2)
-    return {"result":result,"analytic_yield":math.sqrt(1000/900)-1,
-            "runtime_certified":False,
-            "independent_review_completed":False}
+class Report(TypedDict):
+    root: float
+    bracket: Pair
+    initial_bracket: Pair
+    initial_values: Pair
+    width: float
+    error_bound: float
+    residual: float
+    absolute_residual: float
+    residual_tol: float | None
+    residual_met: bool | None
+    status: str
+    iterations: int
+    evaluations: int
+    atol: float
+    rtol: float
+    max_iter: int
+    trace: list[Row]
+    bracket_endpoint_residuals: Pair
+    bracket_invariant: bool
+
+
+class Assessment(TypedDict):
+    result: Report
+    analytic_yield: float
+    absolute_yield_difference: float
+    conventions: dict[str, str]
+    runtime_certified: bool
+    independent_review_completed: bool
+
+
+def audited_bisection(function: Callable[[float],float], lower: float, upper: float,
+                      atol: float=1e-10, rtol: float=1e-10, max_iter: int=100,
+                      *, residual_tol: float | None=None) -> Report:
+    """Replay the solver's bracket decisions without repeating any evaluations."""
+    if residual_tol is not None:
+        residual_tol=finite(residual_tol,"residual_tol")
+        if residual_tol<0:
+            raise ValueError("residual tolerance must be nonnegative")
+    run=bisection(function,lower,upper,atol,rtol,max_iter)
+    initial=(float(lower),float(upper))
+    a,b=initial
+    fa,fb=run["initial_values"]
+    trace: list[Row]=[]
+    valid=True
+    for i,step in enumerate(run["trace"]):
+        m,fm=step["midpoint"],step["residual"]
+        valid=valid and (step["bracket"]==(a,b) and step["endpoint_values"]==(fa,fb)
+                         and opposite(fa,fb) and a<m<b
+                         and m==float((Fraction(a)+Fraction(b))/2))
+        trace.append({"iteration":i,"lower":a,"upper":b,"lower_residual":fa,
+                      "upper_residual":fb,"midpoint":m,"width":step["width"],"residual":fm})
+        if i<run["iterations"]:
+            if opposite(fa,fm):
+                b,fb=m,fm
+            else:
+                a,fa=m,fm
+
+    root,residual=run["root"],run["residual"]
+    if residual==0:
+        valid=valid and ((root==a and fa==0) or (root==b and fb==0) or
+                         bool(trace and trace[-1]["midpoint"]==root and trace[-1]["residual"]==0))
+        a=b=root
+        fa=fb=0.
+    else:
+        valid=valid and opposite(fa,fb) and a<=root<=b
+    return {"root":root,"bracket":run["bracket"],"initial_bracket":initial,
+            "initial_values":run["initial_values"],"width":run["width"],
+            "error_bound":run["error_bound"],"residual":residual,
+            "absolute_residual":abs(residual),"residual_tol":residual_tol,
+            "residual_met":None if residual_tol is None else abs(residual)<=residual_tol,
+            "status":run["status"],"iterations":run["iterations"],
+            "evaluations":run["evaluations"],"atol":run["atol"],"rtol":run["rtol"],
+            "max_iter":max_iter,"trace":trace,"bracket_endpoint_residuals":(fa,fb),
+            "bracket_invariant":valid and (a,b)==run["bracket"]}
+
+
+def assessment() -> Assessment:
+    result=audited_bisection(zero_coupon_residual,0,0.2,residual_tol=1e-8)
+    reference=math.sqrt(1000/900)-1
+    return {"result":result,"analytic_yield":reference,
+            "absolute_yield_difference":abs(result["root"]-reference),
+            "conventions":{"yield":"annual effective rate in decimal units, above -1",
+                           "residual":"discounted face value minus price in currency units",
+                           "cash_flow":"1000 in two years, price 900",
+                           "residual_policy":"diagnostic only"},
+            "runtime_certified":False,"independent_review_completed":False}
+
 
 if __name__=="__main__":
     print(json.dumps(assessment(),indent=2,allow_nan=False))

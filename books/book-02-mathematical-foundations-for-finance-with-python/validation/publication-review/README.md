@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 18.7. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 18.8. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 182 of 215 sections.** No chapter has final approval. Next is [18.8, Stopping Rules and Diagnostics](../../chapter-18/18.08-stopping-rules-and-diagnostics.md).
+**Detailed review covers 183 of 215 sections.** No chapter has final approval. Next is [18.9, Chapter Project — Financial Numerical Solver and Diagnostics](../../chapter-18/18.09-chapter-project-financial-numerical-solver-and-diagnostics.md).
 
 ## Section 1.1
 
@@ -2489,14 +2489,26 @@ Reviewed 20 solutions, 12 steps and the assessment against [NIST quadrature](htt
 | B2-548 · Price range | A discount factor rounded to zero before face-value scaling. Reused Section 18.1 and checked a representable scaled result and both range limits. |
 | B2-549 · Error diagnostics | Distinguished second-derivative step scaling and added a three-step bond report and refinement estimates. Verified 48 quadrature references, 36 order checks and 28 continuous PV cases against 100-digit arithmetic. |
 
+## Section 18.8
+
+[Lesson](../../chapter-18/18.08-stopping-rules-and-diagnostics.md) · [Linux evidence](../../chapter-18/validation/section-18.08.json) · [Checker](../../chapter-18/code/check_section_18_08.py)
+
+Reviewed 20 solutions, 12 steps and the assessment. Checked [NIST bisection](https://dlmf.nist.gov/3.8) and distinguished the lab’s width test from [SciPy root-distance tolerances](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.bisect.html). Both section files passed strict mypy. The checker refuses both optimized modes.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-550 · Termination | Reused Section 18.3 to honor an already satisfied width test at adjacent endpoints and avoid charging an extra reduction for a final zero. Verified both adjacent-endpoint outcomes and actual callback counts. |
+| B2-551 · Error bounds | Reported the larger endpoint distance rounded upward and replayed bracket choices. Audited 390 scaled runs with known rational roots and verified the bond enclosure by squaring the endpoints. |
+| B2-552 · Residual policy | Added optional diagnostic thresholds, units and signed and absolute residuals. Tested flat and steep objectives where width and residual decisions differ. |
+
 ## Chapter 18 baseline
 
 [Linux runtime evidence](runtime-ch18.json) · [Strict diagnostics](strict-ch18.txt)
 
-Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 336 teaching-module errors. Section 18.1 cleared 27. Section 18.2 cleared 23. Section 18.3 cleared 21. Section 18.4 cleared 26. Section 18.5 cleared 36 locally and one in Section 18.10. Section 18.6 cleared 32 locally and two in Section 18.10. Section 18.7 cleared 64 locally and nine in Section 18.10. The remaining 95 are in Sections 18.8–18.10, whose detailed reviews remain pending.
+Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 336 teaching-module errors. Section 18.1 cleared 27. Section 18.2 cleared 23. Section 18.3 cleared 21. Section 18.4 cleared 26. Section 18.5 cleared 36 locally and one in Section 18.10. Section 18.6 cleared 32 locally and two in Section 18.10. Section 18.7 cleared 64 locally and nine in Section 18.10. Section 18.8 cleared 27. The remaining 68 are in Sections 18.9–18.10, whose detailed reviews remain pending.
 
     for script in chapter-18/code/check_section_*.py chapter-18/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-18/code/*18_0[1234567].py
+    python -m mypy --strict chapter-18/code/*18_0[12345678].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-18/code/section*.py
 
 ## Remaining gates
