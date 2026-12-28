@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 18.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 18.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 176 of 215 sections.** No chapter has final approval. Next is [18.2, Floating-Point Arithmetic and Cancellation](../../chapter-18/18.02-floating-point-arithmetic-and-cancellation.md).
+**Detailed review covers 177 of 215 sections.** No chapter has final approval. Next is [18.3, Bracketing and Bisection](../../chapter-18/18.03-bracketing-and-bisection.md).
 
 ## Section 1.1
 
@@ -2417,14 +2417,26 @@ Reviewed 20 answers, 12 steps and the assessment. Checked [stability](https://fn
 | B2-530 · Rate convention | Distinguished effective interest from discount on face value. Reconciled the rounded output with the implied payment and tested 280 integer-period values against exact fractions. |
 | B2-531 · Assessment coverage | Added simple interest and discount truncation alongside period and input errors. Verified all four estimates and discrepancies and documented separate controls. |
 
+## Section 18.2
+
+[Lesson](../../chapter-18/18.02-floating-point-arithmetic-and-cancellation.md) · [Linux evidence](../../chapter-18/validation/section-18.02.json) · [Checker](../../chapter-18/code/check_section_18_02.py)
+
+Reviewed 20 answers, 12 steps and the assessment against Python's [summation history](https://docs.python.org/3/library/functions.html#sum) and [math functions](https://docs.python.org/3/library/math.html). Strict mypy passed for both files. The checker rejects both optimized modes. Reran the annuity, discount-change, compound-range and decimal suites.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-532 · Summation | The original manual loop did not exercise built-in summation. Recorded the loop, all-float and mixed-input sums, accurate sum and Python version. |
+| B2-533 · Cancellation | Replaced self-comparisons and a loose absolute tolerance with 242 comparisons against 110-digit Decimal calculations across 121 signed and small inputs. |
+| B2-534 · Financial benchmarks | Compared four outputs against exact rational values across 72 rate and period pairs. Added a three-row error report showing why the direct formula loses all twelve payments at a rate of 2⁻⁵⁵. |
+
 ## Chapter 18 baseline
 
 [Linux runtime evidence](runtime-ch18.json) · [Strict diagnostics](strict-ch18.txt)
 
-Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 336 teaching-module errors. Section 18.1 cleared 27. The remaining 309 are in Sections 18.2–18.10, whose detailed reviews remain pending.
+Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 336 teaching-module errors. Section 18.1 cleared 27. Section 18.2 cleared 23. The remaining 286 are in Sections 18.3–18.10, whose detailed reviews remain pending.
 
     for script in chapter-18/code/check_section_*.py chapter-18/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-18/code/*18_01.py
+    python -m mypy --strict chapter-18/code/*18_0[12].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-18/code/section*.py
 
 ## Remaining gates
