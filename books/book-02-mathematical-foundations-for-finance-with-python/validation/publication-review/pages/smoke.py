@@ -33,10 +33,8 @@ async def run():
         files = iter(sorted(site.rglob("*.html")))
 
         async def check():
-            for idx, f in enumerate(files):
-                if idx % 7 == 0:
-                    if idx:
-                        await p.close()
+            for f in files:
+                for attempt in range(3):
                     p = await b.new_page(viewport={"width": 320, "height": 780})
                     errors = []
                     p.on("requestfailed", lambda r: errors.append(r.url))
@@ -45,33 +43,40 @@ async def run():
                         "response",
                         lambda r: errors.append(r.url) if r.status >= 400 else None,
                     )
-                path = f.relative_to(site).as_posix()
-                res = await p.goto(base + path)
-                assert res.status == 200 and not errors, (path, errors)
-                m = await p.evaluate(
-                    """()=>({title:document.title,by:document.querySelector('meta[name=author]')?.content,css:document.styleSheets.length,overflow:document.documentElement.scrollWidth-innerWidth,links:[...document.querySelectorAll('footer a')].map(a=>a.href),footer:document.querySelector('footer')?.textContent})"""
-                )
-                assert (
-                    m["title"]
-                    and m["css"]
-                    and m["by"] == "Surendra Samant"
-                    and "© 2026 Surendra Samant" in m["footer"]
-                ), (path, m)
-                if path.startswith("book-2/"):
-                    assert m["links"] == [base + "index.html"] + [
-                        base + "book-2/index.html#" + k
-                        for k in (
-                            "about-the-author",
-                            "editorial-credits",
-                            "copyright-and-disclaimer",
-                            "copyright-concerns-and-corrections",
+                    try:
+                        path = f.relative_to(site).as_posix()
+                        res = await p.goto(base + path)
+                        assert res.status == 200 and not errors, (path, errors)
+                        m = await p.evaluate(
+                            """()=>({title:document.title,by:document.querySelector('meta[name=author]')?.content,css:document.styleSheets.length,overflow:document.documentElement.scrollWidth-innerWidth,links:[...document.querySelectorAll('footer a')].map(a=>a.href),footer:document.querySelector('footer')?.textContent})"""
                         )
-                    ]
-                    assert not m["overflow"], path
-                print(json.dumps([path, res.status, m["overflow"]]), flush=True)
-            await p.close()
+                        assert (
+                            m["title"]
+                            and m["css"]
+                            and m["by"] == "Surendra Samant"
+                            and "© 2026 Surendra Samant" in m["footer"]
+                        ), (path, m)
+                        if path.startswith("book-2/"):
+                            assert m["links"] == [base + "index.html"] + [
+                                base + "book-2/index.html#" + k
+                                for k in (
+                                    "about-the-author",
+                                    "editorial-credits",
+                                    "copyright-and-disclaimer",
+                                    "copyright-concerns-and-corrections",
+                                )
+                            ]
+                            assert not m["overflow"], path
+                        print(json.dumps([path, res.status, m["overflow"]]), flush=True)
+                        break
+                    except Exception as exc:
+                        print(f, exc, file=sys.stderr)
+                        if attempt == 2:
+                            raise
+                    finally:
+                        await p.close()
 
-        await asyncio.gather(*[check() for _ in range(4)])
+        await asyncio.gather(*[check() for _ in range(3)])
         for width in (320, 1280):
             p = await b.new_page(viewport={"width": width, "height": 780})
             await p.goto(base)

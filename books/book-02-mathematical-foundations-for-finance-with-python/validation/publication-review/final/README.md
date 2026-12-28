@@ -1,6 +1,8 @@
 # Book 2 publication-readiness assessment
 
-**28 December 2026 · Hold publication.** The Linux regression passed at [b0e3827](https://github.com/sssamant21/python-financial-mathematics/commit/b0e38277319daecf364b82b97a64164069c5acfe). All 215 sections have a detailed review entry. All 90 historical categories have a documented assessment. The [editorial and attribution report](editorial.md) identifies the remaining rights and production decisions. No chapter has canonical approval.
+**Published on 28 December 2026** · [Read Book 2](https://sssamant21.github.io/python-financial-mathematics/book-2/) · [Release evidence](../pages/release.md). The earlier review and staging decisions below are historical.
+
+**Pre-release assessment on 28 December 2026.** The Linux regression passed at [b0e3827](https://github.com/sssamant21/python-financial-mathematics/commit/b0e38277319daecf364b82b97a64164069c5acfe). All 215 sections have a detailed review entry. All 90 historical categories have a documented assessment. The [editorial and attribution report](editorial.md) identifies the remaining rights and production decisions. No chapter has canonical approval.
 
 ## Results at the tested revision
 
@@ -42,9 +44,9 @@ The scan used Pandoc 3.1.11.1 GFM output for 240 chapter pages, the book index, 
 
 The revision adds 56 forward links, 15 reverse links and the missing Chapter 21 backlink. It repairs a Python dictionary anchor, adds Section 2.10 algebra references and replaces inaccessible references with appropriate alternatives. All numbered sections now cite external material. The scan checked 46 HTML anchors and 16 PDF page destinations. The [SIAM modeling guide](https://www.siam.org/publications/reports/guidelines-for-assessment-and-instruction-in-mathematical-modeling-education/) and [Goldberg on floating-point arithmetic](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html) returned 403 to the batch client. Both sources were identifiable on the publisher sites. Availability can vary by client. URL resolution and selected content checks do not certify every citation, license or rendered page.
 
-## Release decision and next work
+## Pre-release decision and next work
 
-The [combined Pages preview](../pages/README.md) includes Book 2’s byline, editorial credit, copyright notice, educational disclaimer and corrections links. It preserves the Book 1 root. The live website has not changed.
+The [combined Pages preview](../pages/README.md) includes Book 2’s byline, editorial credit, copyright notice, educational disclaimer and corrections links. It preserves the Book 1 root. The staging pass left the live website unchanged.
 
 1. Consult the [reconciled register](coverage.csv) for each original question, its requested evidence, relevant sections and current assessment. The [editorial report](editorial.md) explains the classifications. Earlier maps and the 38 partial entries in the [historical register](../../gap-remediation-register.md) remain intact.
 2. Confirm authorship, rights and intended distribution terms with the owner. The [private HTML candidate](../candidate/README.md) covers equation rendering, tables, links, contrast and keyboard access in Chromium. Review remaining browser and assistive technology limitations before release.

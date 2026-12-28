@@ -1,10 +1,12 @@
 # Book 2 publication review
 
+**Published on 28 December 2026** · [Read Book 2](https://sssamant21.github.io/python-financial-mathematics/book-2/) · [Release evidence](pages/release.md). The earlier review and staging decisions below are historical.
+
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 21.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 215 of 215 sections.** All tracker rows record passing reference runs and type checks within the [tracker scope](sections.md). These results span multiple revisions. The [single-revision regression and readiness assessment](final/README.md) records the Linux pass at b0e3827 and the decision to hold publication.
+**Detailed review covers 215 of 215 sections.** All tracker rows record passing reference runs and type checks within the [tracker scope](sections.md). These results span multiple revisions. The [single-revision regression and readiness assessment](final/README.md) records the Linux pass at b0e3827 and the initial publication hold.
 
 ## Section 1.1
 
@@ -2845,6 +2847,6 @@ All 23 section tests passed normally and with -O and -OO. All 19 Chapter 21 scri
 
 ## Remaining gates
 
-The [combined Pages preview](pages/README.md) includes Book 2’s byline, editorial credit, copyright notice, educational disclaimer and corrections links. It preserves the Book 1 root. The live website has not changed.
+The [combined Pages preview](pages/README.md) includes Book 2’s byline, editorial credit, copyright notice, educational disclaimer and corrections links. It preserves the Book 1 root. The staging pass left the live website unchanged.
 
-The [pinned run](final/README.md) covers the section scripts, supplemental checks and selected cross-chapter benchmarks. The [reconciliation](final/coverage.csv) preserves all 90 historical questions. The [editorial report](final/editorial.md) records the additional tests, attribution checks and unresolved owner decisions. The [private HTML candidate](candidate/README.md) records Chromium layout, accessibility, keyboard and touch checks. Additional browser and assistive technology review remains open. Platform-specific execution and independent external review remain deferred and open under the existing release scope. Publication requires separate approval.
+The [pinned run](final/README.md) covers the section scripts, supplemental checks and selected cross-chapter benchmarks. The [reconciliation](final/coverage.csv) preserves all 90 historical questions. The [editorial report](final/editorial.md) records the additional tests, attribution checks and unresolved owner decisions. The [private HTML candidate](candidate/README.md) records Chromium layout, accessibility, keyboard and touch checks. Additional browser and assistive technology review remains open. Platform-specific execution and independent external review remain deferred and open under the existing release scope. The owner subsequently authorized the educational edition.

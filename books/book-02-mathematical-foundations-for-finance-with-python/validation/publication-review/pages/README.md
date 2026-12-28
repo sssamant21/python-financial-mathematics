@@ -1,6 +1,8 @@
 # Book 2 · Combined GitHub Pages review
 
-28 December 2026 · Staged only · Publication on hold
+**Published on 28 December 2026** · [Read Book 2](https://sssamant21.github.io/python-financial-mathematics/book-2/) · [Release evidence](release.md). The earlier review and staging decisions below are historical.
+
+28 December 2026 · Historical staging record before authorization
 
 [Combined Pages candidate](https://github.com/sssamant21/python-financial-mathematics/commit/c2ac637f98325db9c1a3f4cd54fd7627b7ca0b4b) · [Book 1 baseline](https://github.com/sssamant21/python-financial-mathematics/commit/fb21fe28372158aee08045302285fca37a84a030) · [Route results](routes.csv) · [Integration checks](integration.json)
 

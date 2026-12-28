@@ -22,7 +22,7 @@ The complete curriculum is maintained in [Master Table of Contents v1.0](MASTER-
 
 Follow the [publication review](validation/publication-review/README.md) for section-level findings, tests and open checks.
 
-Follow the [validation progress tracker](validation/PROGRESS.md) for runtime evidence, findings, review status and remaining work. Historical records describe their own source revisions. Independent review and publication approval remain open.
+Follow the [validation progress tracker](validation/PROGRESS.md) for runtime evidence, findings, review status and remaining work. Historical records describe their own source revisions. Independent review remains deferred. Publication of the educational edition was approved on 28 December 2026.
 
 ## About the author
 
@@ -50,7 +50,7 @@ GitHub reports are public. The links below open drafts that you can review befor
 - [Suggest a correction](https://github.com/sssamant21/python-financial-mathematics/issues/new?title=%5BBook%202%5D%20Correction%20%E2%80%94%20&body=Public%20Book%202%20report.%20Omit%20private%20or%20confidential%20information.%0A%0ASection%20number%20and%20page%20URL%0A%0AWhat%20appears%20on%20the%20page%0A%0AExpected%20result%20and%20suggested%20correction%0A%0ASupporting%20calculation%20or%20reference%0A%0APython%20version%20and%20minimal%20synthetic%20example%2C%20if%20relevant). Include the section, page link and expected result. For code, include your Python version and a minimal example using synthetic data.
 - [Browse existing Book 2 reports](https://github.com/sssamant21/python-financial-mathematics/issues?q=is%3Aissue%20%22%5BBook%202%5D%22%20in%3Atitle).
 
-**Release decision** — [Hold publication](validation/publication-review/final/README.md). The review candidate passed the scoped Linux and Chromium checks. Distribution and publication require the owner’s approval.
+**Published on 28 December 2026** — [Read Book 2](https://sssamant21.github.io/python-financial-mathematics/book-2/) · [Read Book 1](https://sssamant21.github.io/python-financial-mathematics/) · [Live verification and limitations](validation/publication-review/pages/release.md). Draft labels in the chapters describe the manuscript review history.
 
 ## Chapter Plan
 
