@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 16.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 17.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 170 of 215 sections.** No chapter has final approval. Next is [17.6, Quadratic Programming](../../chapter-17/17.06-quadratic-programming.md).
+**Detailed review covers 171 of 215 sections.** No chapter has final approval. Next is [17.7, Financial Allocation Assumptions](../../chapter-17/17.07-financial-allocation-assumptions.md).
 
 ## Section 1.1
 
@@ -2336,14 +2336,26 @@ Reviewed 20 solutions, 12 steps and the assessment. Checked [LP duality](https:/
 | B2-512 · Tolerance | Separated exact represented-input optimality from tolerance checks. Tested small deviations on both sides of the optimum. |
 | B2-513 · Formulation | Distinguished linear and affine objectives, clarified level lines and showed how to recover maximizing prices from minimization. Matched 1,089 allocations and values against both analytic bounds and SciPy HiGHS. |
 
+## Section 17.6
+
+[Lesson](../../chapter-17/17.06-quadratic-programming.md) · [Linux evidence](../../chapter-17/validation/section-17.06.json) · [Checker](../../chapter-17/code/check_section_17_06.py)
+
+Reviewed 20 solutions, 12 lab steps and the assessment against Stanford's [QP formulation](https://web.stanford.edu/class/ee364a/lectures/problems.pdf) and [KKT conditions](https://web.stanford.edu/class/ee364a/lectures/duality.pdf). Strict mypy passed for the lab and checker. The checker refuses both optimized modes. Compared 257 caps with Section 17.3, the completed-square formula and SciPy SLSQP.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-514 · Formulation | Supplied the canonical constraint matrices and positive leading minors. Distinguished uniqueness from the sufficient KKT conditions. |
+| B2-515 · Sensitivity | Derived the finite change while the cap binds. Checked a one-point increase, three valid endpoint multiplier choices and a negative multiplier with negligible stationarity error. |
+| B2-516 · Diagnostics | Exposed tolerance and dual violations. Verified both portfolios and rejected a mismatched cap, altered variance and altered gradient. |
+
 ## Chapter 17 baseline
 
 [Linux runtime evidence](runtime-ch17.json) · [Strict diagnostics](strict-ch17.txt)
 
-Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 251 teaching-module errors. Section 17.1 cleared 19. Section 17.2 cleared 27. Section 17.3 cleared 21. Section 17.4 cleared 21. Section 17.5 cleared 44 locally and four in Section 17.10. The remaining 115 are in Sections 17.6–17.10, whose detailed reviews remain pending.
+Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 251 teaching-module errors. Section 17.1 cleared 19. Section 17.2 cleared 27. Section 17.3 cleared 21. Section 17.4 cleared 21. Section 17.5 cleared 44 locally and four in Section 17.10. Section 17.6 cleared 32. The remaining 83 are in Sections 17.7–17.10, whose detailed reviews remain pending.
 
     for script in chapter-17/code/check_section_*.py chapter-17/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-17/code/*17_0[12345].py
+    python -m mypy --strict chapter-17/code/*17_0[123456].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-17/code/section*.py
 
 ## Remaining gates

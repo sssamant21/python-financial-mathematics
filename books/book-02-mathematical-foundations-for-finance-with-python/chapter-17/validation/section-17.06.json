@@ -1,0 +1,155 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "17.6",
+  "title": "Quadratic Programming",
+  "runtime_status": "PASS",
+  "editorial_status": "Draft",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_17_06.py",
+      "return_code": 0,
+      "report": {
+        "covariance": [
+          [
+            0.04,
+            0.01
+          ],
+          [
+            0.01,
+            0.09
+          ]
+        ],
+        "canonical_hessian": [
+          [
+            0.08,
+            0.02
+          ],
+          [
+            0.02,
+            0.18
+          ]
+        ],
+        "positive_definite": true,
+        "solution": {
+          "cap": 0.6,
+          "weights": [
+            0.6,
+            0.4
+          ],
+          "variance": 0.0336,
+          "gradient": [
+            0.056,
+            0.084
+          ],
+          "lambda": -0.084,
+          "multipliers": [
+            0.0,
+            0.0,
+            0.028000000000000004
+          ]
+        },
+        "kkt": {
+          "tolerance": 1e-09,
+          "dual_multipliers": [
+            0.0,
+            0.0,
+            0.028000000000000004
+          ],
+          "dual_violation": 0.0,
+          "equality_residual": 0.0,
+          "inequalities": [
+            -0.6,
+            -0.4,
+            0.0
+          ],
+          "stationarity": [
+            -2.498001805406602e-18,
+            -1.6653345369377347e-18
+          ],
+          "complementarity": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "passes": true
+        },
+        "benchmark": {
+          "cap": 1.0,
+          "weights": [
+            0.7272727272727273,
+            0.2727272727272727
+          ],
+          "variance": 0.031818181818181815,
+          "gradient": [
+            0.06363636363636364,
+            0.06363636363636363
+          ],
+          "lambda": -0.06363636363636363,
+          "multipliers": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "benchmark_kkt": {
+          "tolerance": 1e-09,
+          "dual_multipliers": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dual_violation": 0.0,
+          "equality_residual": 0.0,
+          "inequalities": [
+            -0.7272727272727273,
+            -0.2727272727272727,
+            -0.2727272727272727
+          ],
+          "stationarity": [
+            7.771561172376097e-18,
+            3.3306690738754695e-18
+          ],
+          "complementarity": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "passes": true
+        },
+        "runtime_certified": false,
+        "independent_review_completed": false
+      }
+    },
+    {
+      "command": "python -B code/check_section_17_06.py",
+      "return_code": 0,
+      "stdout": "PASS: Section 17.6 independent analytic reference checks\n",
+      "stderr": ""
+    }
+  ],
+  "optimized_modes_rejected": [
+    "-O",
+    "-OO"
+  ],
+  "strict_mypy": "2.5.0 passed module and checker",
+  "worked_answers": 20,
+  "lab_steps": 12,
+  "analytic_grid_cases": 257,
+  "additional_checks": {
+    "code/check_qp_contract.py": "PASS ('weights', [0.6])\nPASS ('weights', {'x': 0.6, 'y': 0.4})\nPASS ('weights', [True, 0])\nPASS ('weights', [0.6, inf])\nPASS ('multipliers', [0.0, 0.0, 0.028, 4.0])\nPASS ('multipliers', [0.0, 0.0])\nPASS ('multipliers', [False, 0.0, 0.028])\nPASS ('multipliers', [0.0, 0.0, nan])\nPASS ('lambda', True)\nPASS ('lambda', inf)\nPASS ('cap', True)\nPASS ('cap', 1.1)\nPASS ('cap', inf)\nPASS represented equality residual\nPASS nonzero complementarity underflow\nPASS nonzero stationarity underflow\nPASS cap 0.0\nPASS cap 0.5\nPASS cap 0.6\nPASS cap 0.7272727272727272\nPASS cap 0.7272727272727273\nPASS cap 0.7272727272727274\nPASS cap 1.0\nPASS valid suboptimal candidate rejected\n0 failed\n",
+    "code/check_qp_range.py": "PASS variance value (0.0, 0.0)\nPASS gradient value (0.0, 0.0)\nPASS variance value (0.6, 0.4)\nPASS gradient value (0.6, 0.4)\nPASS variance value (0.5, 0.5)\nPASS gradient value (0.5, 0.5)\nPASS variance value (-1.125e+154, 4.5e+154)\nPASS gradient value (-1.125e+154, 4.5e+154)\nPASS variance value (3.3519519824856493e+153, -3.3519519824856493e+153)\nPASS gradient value (3.3519519824856493e+153, -3.3519519824856493e+153)\nPASS variance overflow (1e+308, -4e+307)\nPASS gradient value (1e+308, -4e+307)\nPASS variance overflow (-1e+308, 4e+307)\nPASS gradient value (-1e+308, 4e+307)\nPASS tiny positive variance\nPASS tiny nonzero gradient\nPASS exact cancellation\n17 passed 0 failed\n"
+  },
+  "scipy_check": {
+    "source": "import numpy as np\nimport scipy\nfrom scipy.optimize import minimize\nfrom section_17_06 import solve\nS=np.array([[.04,.01],[.01,.09]])\nerrors=[]\nfor i in range(257):\n u=i/256\n r=minimize(lambda w:w@S@w,[u/2,1-u/2],jac=lambda w:2*S@w,\n            method='SLSQP',bounds=[(0,u),(0,1)],\n            constraints={'type':'eq','fun':lambda w:w.sum()-1,'jac':lambda w:np.ones(2)},\n            options={'ftol':1e-14})\n s=solve(u)\n assert r.success, (u,r.message)\n errors.append((max(abs(r.x-s[\"weights\"])),abs(r.fun-s[\"variance\"])))\nw,v=np.max(errors,axis=0)\nprint(scipy.__version__,len(errors),'SLSQP cases, max weight and variance errors',w,v)\nassert w<1e-10 and v<1e-12\n",
+    "stdout": "1.17.0 257 SLSQP cases, max weight and variance errors 2.220446049250313e-16 2.0816681711721685e-17\n"
+  },
+  "sha256": {
+    "17.06-quadratic-programming.md": "b0d7d94dfbe4ca5d5ba5318fbd76d3e9acf335d32940a32b3ba6ed91fc9bf170",
+    "code/check_section_17_06.py": "c7eddb88e16f1ea191af574d14391266add93db8ee69ecba347773610b1af2e4",
+    "code/section_17_06.py": "761cf11ffcfa0a01ef3786de6b9910a459262a196d7d1bd354b10b828c65b0aa",
+    "code/check_qp_contract.py": "90ea374165e45ddb2f439546dc1818e1344cfc1009c493a49f1a7e07453519e7",
+    "code/check_qp_range.py": "8a2f5b9ce2257297292dd2912b2267084865454eb2693587b954f7b594eaec81"
+  }
+}
