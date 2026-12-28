@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 17.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 17.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 174 of 215 sections.** No chapter has final approval. Next is [17.10, Exercises and Applied Problems](../../chapter-17/17.10-exercises-and-applied-problems.md).
+**Detailed review covers 175 of 215 sections.** No chapter has final approval. Next is [18.1, Error Taxonomy](../../chapter-18/18.01-error-taxonomy.md).
 
 ## Section 1.1
 
@@ -2384,15 +2384,26 @@ Reviewed 20 answers, 12 steps and the project against [Stanford KKT conditions](
 | B2-524 · Certificate | Removed the arbitrary multiplier cutoff. Reconstructed covariance minors, gradients and residuals before rounding and checked all 561 reports against rational formulas. Cross-checked 33 single-cap cases with Section 17.8. |
 | B2-525 · Financial range | Half-capital trades at minimum subnormal capital silently became zero. Reject lost nonzero fields and compute fees before rounding gross trades. Verified trades and costs against Section 17.7 and disclosed external fee funding. |
 
+## Section 17.10
+
+[Lesson](../../chapter-17/17.10-exercises-and-applied-problems.md) · [Linux evidence](../../chapter-17/validation/section-17.10.json) · [Checker](../../chapter-17/code/check_section_17_10.py)
+
+Reviewed 20 answers, four applied problems, 12 lab steps and the final assessment. Confirmed the KKT sign and complementarity conventions against [Stanford EE364a](https://web.stanford.edu/class/ee364a/lectures/duality.pdf). Both optimized modes reject disabled assertions. The LP integration check covered six intersections, four feasible vertices, six certificates and five deliberately altered helper results.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-526 · Activity | Distinguished the exact 8/11 cap from the slightly larger binary64 value. Added model activity and independently checked the displayed portfolio across 260 caps. |
+| B2-527 · Two caps | Rounded subtraction admitted an empty interval and lost a tiny second holding. Used Section 17.9 and checked 561 feasible pairs against endpoint derivatives and variance, plus 528 infeasible pairs. |
+| B2-528 · Assessment | Added signed diagnostics for both invalid candidates and explicit units, fee funding and exclusions. Linked the financial figures to the Section 17.9 calculation. |
+
 ## Chapter 17 baseline
 
 [Linux runtime evidence](runtime-ch17.json) · [Strict diagnostics](strict-ch17.txt)
 
-Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 251 teaching-module errors. Section 17.1 cleared 19. Section 17.2 cleared 27. Section 17.3 cleared 21. Section 17.4 cleared 21. Section 17.5 cleared 44 locally and four in Section 17.10. Section 17.6 cleared 32. Section 17.7 cleared 25. Section 17.8 cleared 12. Section 17.9 cleared 33. The remaining 13 are in Section 17.10, whose detailed review remains pending.
+Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 251 teaching-module errors. Section 17.1 cleared 19. Section 17.2 cleared 27. Section 17.3 cleared 21. Section 17.4 cleared 21. Section 17.5 cleared 44 locally and four in Section 17.10. Section 17.6 cleared 32. Section 17.7 cleared 25. Section 17.8 cleared 12. Section 17.9 cleared 33. Section 17.10 cleared the final 13. All 20 teaching and reference files passed strict checking. Eight supplemental checks passed on Linux. Windows execution, external review and release approval are pending.
 
     for script in chapter-17/code/check_section_*.py chapter-17/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-17/code/*17_0[123456789].py
-    python -m mypy --strict --no-incremental --python-version 3.12 chapter-17/code/section*.py
+    python -m mypy --strict --no-incremental --python-version 3.12 chapter-17/code/*section_17_*.py
 
 ## Remaining gates
 

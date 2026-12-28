@@ -1,6 +1,6 @@
 # Chapter 17 — Constrained Optimization
 
-**Status:** All ten sections remain drafts. Detailed review covers 17.1–17.9. All ten [section checks and labs](../validation/publication-review/runtime-ch17.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch17.txt) reports 13 teaching-module errors in 17.10. Windows testing, independent review and approval remain pending.
+**Status:** All ten sections remain drafts. Detailed review covers all ten sections. All ten [section checks and labs](../validation/publication-review/runtime-ch17.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch17.txt) passed for all ten modules and ten section checkers. Windows testing, independent review and approval remain pending.
 
 | Section | Title | Status |
 |---|---|---|
@@ -13,7 +13,7 @@
 | 17.7 | [Financial Allocation Assumptions](17.07-financial-allocation-assumptions.md) | Draft — examples validated |
 | 17.8 | [Feasibility and Independent Optimality Checks](17.08-feasibility-and-independent-optimality-checks.md) | Draft — examples validated |
 | 17.9 | [Chapter Project — Constrained Allocation Decision Engine](17.09-chapter-project-constrained-allocation-decision-engine.md) | Draft — examples validated |
-| 17.10 | [Exercises and Applied Problems](17.10-exercises-and-applied-problems.md) | Draft — detailed review pending |
+| 17.10 | [Exercises and Applied Problems](17.10-exercises-and-applied-problems.md) | Draft — examples validated |
 
 ## Section 17.10 companion material
 
@@ -65,4 +65,4 @@
 - [Feasible sets Python lab](code/section_17_01.py)
 - [Independent reference checks](code/check_section_17_01.py)
 
-**Next review** — [17.10, Exercises and Applied Problems](17.10-exercises-and-applied-problems.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [18.1, Error Taxonomy](../chapter-18/18.01-error-taxonomy.md) · [Section tracker](../validation/publication-review/sections.md)

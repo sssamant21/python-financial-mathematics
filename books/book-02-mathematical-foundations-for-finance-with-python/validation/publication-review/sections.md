@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–16 and Sections 17.1–17.9, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–17, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -180,7 +180,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 17.7 | [Financial Allocation Assumptions](../../chapter-17/17.07-financial-allocation-assumptions.md) | [Pass](../../chapter-17/code/check_section_17_07.py) | Pass | [Revised and checked](README.md#section-177) |
 | 17.8 | [Feasibility and Independent Optimality Checks](../../chapter-17/17.08-feasibility-and-independent-optimality-checks.md) | [Pass](../../chapter-17/code/check_section_17_08.py) | Pass | [Revised and checked](README.md#section-178) |
 | 17.9 | [Chapter Project — Constrained Allocation Decision Engine](../../chapter-17/17.09-chapter-project-constrained-allocation-decision-engine.md) | [Pass](../../chapter-17/code/check_section_17_09.py) | Pass | [Revised and checked](README.md#section-179) |
-| 17.10 | [Exercises and Applied Problems](../../chapter-17/17.10-exercises-and-applied-problems.md) | [Pass](../../chapter-17/code/check_section_17_10.py) | 13 | Pending |
+| 17.10 | [Exercises and Applied Problems](../../chapter-17/17.10-exercises-and-applied-problems.md) | [Pass](../../chapter-17/code/check_section_17_10.py) | Pass | [Revised and checked](README.md#section-1710) |
 | 18.1 | [Error Taxonomy](../../chapter-18/18.01-error-taxonomy.md) | [Pending](../../chapter-18/code/check_section_18_01.py) | Pending | Pending |
 | 18.2 | [Floating-Point Arithmetic and Cancellation](../../chapter-18/18.02-floating-point-arithmetic-and-cancellation.md) | [Pending](../../chapter-18/code/check_section_18_02.py) | Pending | Pending |
 | 18.3 | [Bracketing and Bisection](../../chapter-18/18.03-bracketing-and-bisection.md) | [Pending](../../chapter-18/code/check_section_18_03.py) | Pending | Pending |
