@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–18, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–18 and Section 19.1, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -191,16 +191,16 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 18.8 | [Stopping Rules and Diagnostics](../../chapter-18/18.08-stopping-rules-and-diagnostics.md) | [Pass](../../chapter-18/code/check_section_18_08.py) | Pass | [Revised and checked](README.md#section-188) |
 | 18.9 | [Chapter Project — Financial Numerical Solver and Diagnostics](../../chapter-18/18.09-chapter-project-financial-numerical-solver-and-diagnostics.md) | [Pass](../../chapter-18/code/check_section_18_09.py) | Pass | [Revised and checked](README.md#section-189) |
 | 18.10 | [Exercises and Applied Problems](../../chapter-18/18.10-exercises-and-applied-problems.md) | [Pass](../../chapter-18/code/check_section_18_10.py) | Pass | [Revised and checked](README.md#section-1810) |
-| 19.1 | [Differential Models and Initial Conditions](../../chapter-19/19.01-differential-models-and-initial-conditions.md) | [Pending](../../chapter-19/code/check_section_19_01.py) | Pending | Pending |
-| 19.2 | [Separable Equations](../../chapter-19/19.02-separable-equations.md) | [Pending](../../chapter-19/code/check_section_19_02.py) | Pending | Pending |
-| 19.3 | [Linear First-Order Equations](../../chapter-19/19.03-linear-first-order-equations.md) | [Pending](../../chapter-19/code/check_section_19_03.py) | Pending | Pending |
-| 19.4 | [Equilibria and Local Stability](../../chapter-19/19.04-equilibria-and-local-stability.md) | [Pending](../../chapter-19/code/check_section_19_04.py) | Pending | Pending |
-| 19.5 | [Euler Time Stepping](../../chapter-19/19.05-euler-time-stepping.md) | [Pending](../../chapter-19/code/check_section_19_05.py) | Pending | Pending |
-| 19.6 | [Runge-Kutta and Adaptive Solvers](../../chapter-19/19.06-runge-kutta-and-adaptive-solvers.md) | [Pending](../../chapter-19/code/check_section_19_06.py) | Pending | Pending |
-| 19.7 | [Depletion, Events, and Boundary Rules](../../chapter-19/19.07-depletion-events-and-boundary-rules.md) | [Pending](../../chapter-19/code/check_section_19_07.py) | Pending | Pending |
-| 19.8 | [Validation and Discrete-Time Comparison](../../chapter-19/19.08-validation-and-discrete-time-comparison.md) | [Pending](../../chapter-19/code/check_section_19_08.py) | Pending | Pending |
-| 19.9 | [Chapter Project — Continuous Account Growth and Depletion Simulator](../../chapter-19/19.09-chapter-project-continuous-account-growth-and-depletion-simulator.md) | [Pending](../../chapter-19/code/check_section_19_09.py) | Pending | Pending |
-| 19.10 | [Exercises and Applied Problems](../../chapter-19/19.10-exercises-and-applied-problems.md) | [Pending](../../chapter-19/code/check_section_19_10.py) | Pending | Pending |
+| 19.1 | [Differential Models and Initial Conditions](../../chapter-19/19.01-differential-models-and-initial-conditions.md) | [Pass](../../chapter-19/code/check_section_19_01.py) | Pass | [Revised and checked](README.md#section-191) |
+| 19.2 | [Separable Equations](../../chapter-19/19.02-separable-equations.md) | [Pass](../../chapter-19/code/check_section_19_02.py) | 19 | Pending |
+| 19.3 | [Linear First-Order Equations](../../chapter-19/19.03-linear-first-order-equations.md) | [Pass](../../chapter-19/code/check_section_19_03.py) | 25 | Pending |
+| 19.4 | [Equilibria and Local Stability](../../chapter-19/19.04-equilibria-and-local-stability.md) | [Pass](../../chapter-19/code/check_section_19_04.py) | 28 | Pending |
+| 19.5 | [Euler Time Stepping](../../chapter-19/19.05-euler-time-stepping.md) | [Pass](../../chapter-19/code/check_section_19_05.py) | 26 | Pending |
+| 19.6 | [Runge-Kutta and Adaptive Solvers](../../chapter-19/19.06-runge-kutta-and-adaptive-solvers.md) | [Pass](../../chapter-19/code/check_section_19_06.py) | 41 | Pending |
+| 19.7 | [Depletion, Events, and Boundary Rules](../../chapter-19/19.07-depletion-events-and-boundary-rules.md) | [Pass](../../chapter-19/code/check_section_19_07.py) | 24 | Pending |
+| 19.8 | [Validation and Discrete-Time Comparison](../../chapter-19/19.08-validation-and-discrete-time-comparison.md) | [Pass](../../chapter-19/code/check_section_19_08.py) | 38 | Pending |
+| 19.9 | [Chapter Project — Continuous Account Growth and Depletion Simulator](../../chapter-19/19.09-chapter-project-continuous-account-growth-and-depletion-simulator.md) | [Pass](../../chapter-19/code/check_section_19_09.py) | 27 | Pending |
+| 19.10 | [Exercises and Applied Problems](../../chapter-19/19.10-exercises-and-applied-problems.md) | [Pass](../../chapter-19/code/check_section_19_10.py) | 32 | Pending |
 | 20.1 | [Model Validation and Software Verification](../../chapter-20/20.01-model-validation-and-software-verification.md) | [Pending](../../chapter-20/code/check_section_20_01.py) | Pending | Pending |
 | 20.2 | [Known-Value and Analytic Benchmarks](../../chapter-20/20.02-known-value-and-analytic-benchmarks.md) | [Pending](../../chapter-20/code/check_section_20_02.py) | Pending | Pending |
 | 20.3 | [Financial and Mathematical Invariants](../../chapter-20/20.03-financial-and-mathematical-invariants.md) | [Pending](../../chapter-20/code/check_section_20_03.py) | Pending | Pending |

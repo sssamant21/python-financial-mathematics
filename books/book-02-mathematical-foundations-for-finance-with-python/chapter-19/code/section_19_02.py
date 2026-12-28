@@ -15,7 +15,7 @@ def finite(value,name):
         raise ValueError(f"{name} must be finite")
     return x
 
-def _scaled_exponential(initial,integral,*,reject_underflow=True):
+def _scaled_exponential(initial: float, integral: Fraction, *, reject_underflow: bool=True) -> float:
     if initial==0 or integral==0:
         return initial
     # Beyond this bound no nonzero binary64 initial amount can recover

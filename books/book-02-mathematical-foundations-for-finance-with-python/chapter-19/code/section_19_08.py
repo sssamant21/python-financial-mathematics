@@ -81,7 +81,7 @@ def discrete_growth(initial,nominal,frequency,periods):
         integral=periods*Fraction(logarithm)
     return _scaled_exponential(a,integral)
 
-def _rounded_balance(value,*,reject_underflow=True):
+def _rounded_balance(value: Fraction | Decimal, *, reject_underflow: bool=True) -> float:
     try:
         result=float(value)
     except OverflowError as exc:
@@ -90,10 +90,10 @@ def _rounded_balance(value,*,reject_underflow=True):
         raise ValueError("balance outside floating-point range")
     return result
 
-def _decimal_fraction(value):
+def _decimal_fraction(value: Fraction) -> Decimal:
     return Decimal(value.numerator)/Decimal(value.denominator)
 
-def _exprel_decimal(value):
+def _exprel_decimal(value: Fraction) -> Decimal:
     x=_decimal_fraction(value)
     if abs(value)>Fraction(1,2**26):
         return (x.exp()-1)/x
@@ -107,7 +107,7 @@ def _exprel_decimal(value):
         total=updated
         k+=1
 
-def _exprel_fraction(value):
+def _exprel_fraction(value: Fraction) -> Fraction:
     if abs(value)<Fraction(1,10**400):
         # Retain tiny period corrections before multiplication by a large
         # total accumulation factor; Decimal rounding to one is too early.
@@ -118,7 +118,7 @@ def _exprel_fraction(value):
         return total
     return Fraction(_exprel_decimal(value))
 
-def _limiting_balance(offset,correction_sign,*,reject_underflow=True):
+def _limiting_balance(offset: Fraction, correction_sign: int, *, reject_underflow: bool=True) -> float:
     # A nonzero correction can decide an exact half-subnormal tie even
     # when the exponential is far below the decimal evaluation range.
     try:
@@ -145,8 +145,8 @@ def continuous_contributions(initial,rate,flow,years):
         raise ValueError("years must be nonnegative")
     return _continuous_balance(a,r,u,t)
 
-def _continuous_balance(a,r,u,t,*,reject_underflow=True):
-    """Shared arithmetic for already validated float inputs."""
+def _continuous_balance(a: float, r: float, u: float, t: float | Fraction, *, reject_underflow: bool=True) -> float:
+    """Validated balances and rates with a float or exact elapsed time."""
     if r==0 or t==0:
         return _rounded_balance(Fraction(a)+Fraction(u)*Fraction(t),
                                 reject_underflow=reject_underflow)
@@ -162,6 +162,7 @@ def _continuous_balance(a,r,u,t,*,reject_underflow=True):
                                  reject_underflow=reject_underflow)
     # Deep but finite decay can resolve a subnormal rounding tie.
     with localcontext(Context(prec=2600 if x < -1000 else 1100,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        value: Fraction | Decimal
         if abs(x)<=Fraction(1,2**26):
             value=Fraction(a)+coefficient*x*_exprel_fraction(x)
         else:
@@ -210,7 +211,7 @@ def euler_account(initial,rate,flow,years,steps):
         raise ValueError("invalid years or steps")
     return _euler_balance(a,r,u,t,steps)
 
-def _euler_balance(a,r,u,t,steps,*,reject_underflow=True):
+def _euler_balance(a: float, r: float, u: float, t: float, steps: int, *, reject_underflow: bool=True) -> float:
     """Shared Euler updates for validated inputs, rounding at each state."""
     if t==0:
         return a

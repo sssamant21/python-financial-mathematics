@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 18.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 185 of 215 sections.** No chapter has final approval. Next is [19.1, Differential Models and Initial Conditions](../../chapter-19/19.01-differential-models-and-initial-conditions.md).
+**Detailed review covers 186 of 215 sections.** No chapter has final approval. Next is [19.2, Separable Equations](../../chapter-19/19.02-separable-equations.md).
 
 ## Section 1.1
 
@@ -2533,6 +2533,28 @@ Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 336 teachin
 
     for script in chapter-18/code/check_section_*.py chapter-18/code/section_*.py; do python -B "$script" || exit 1; done
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-18/code/*section_18_*.py
+
+## Section 19.1
+
+[Lesson](../../chapter-19/19.01-differential-models-and-initial-conditions.md) · [Linux evidence](../../chapter-19/validation/section-19.01.json) · [Checker](../../chapter-19/code/check_section_19_01.py)
+
+Reviewed all 20 worked exercises, five applied problems and 12 lab steps. Checked the IVP convention against [SciPy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html), the Euler derivation in CLP-2 Appendix D.1 and the conversion functions against [Python math](https://docs.python.org/3/library/math.html). The lab uses standard-library arithmetic. The section checker rejects optimized execution.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-559 · Transition domain | Added the missing zero-rate transition, derived the integrating factor and qualified the solution for integrable flows. A 100-term series at 120-digit precision matched all 108 account cases after float conversion. |
+| B2-560 · Assessment | Calculated depletion from the withdrawal schedule, preserved the integer result for whole years after an initial type mismatch, checked the unconstrained year-11 balance and added the annual effective comparison. Verified Euler values against rational powers and checked reported errors. |
+| B2-561 · Lab alignment | Documented scaled exponentials, near-zero evaluation and shared modules. All 39 existing range and report checks passed. Typed the shared calculations while preserving exact elapsed times. |
+
+## Chapter 19 baseline
+
+[Linux runtime evidence](runtime-ch19.json) · [Strict diagnostics](strict-ch19.txt)
+
+All ten labs and ten section checks passed. Strict mypy 2.5.0 started at 322 teaching-module errors. Section 19.1 cleared 21 locally and 41 across other modules through shared signatures. The remaining 260 are in Sections 19.2–19.10. Those sections await detailed review. The scoped check reports only the two Section 19.1 files. The chapter command includes all teaching modules.
+
+    for script in chapter-19/code/check_section_*.py chapter-19/code/section_*.py chapter-19/code/check_introductory_range.py; do python -B "$script" || exit 1; done
+    python -m mypy --strict --follow-imports=silent --python-version 3.12 chapter-19/code/*19_01.py
+    python -m mypy --strict --no-incremental --python-version 3.12 chapter-19/code/section*.py
 
 ## Remaining gates
 
