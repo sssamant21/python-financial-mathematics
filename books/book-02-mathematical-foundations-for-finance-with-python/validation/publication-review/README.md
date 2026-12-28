@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 15.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 15.3. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 147 of 215 sections.** No chapter has final approval. Next is [15.3, Total Differentials and the Chain Rule](../../chapter-15/15.03-total-differentials-and-the-chain-rule.md).
+**Detailed review covers 148 of 215 sections.** No chapter has final approval. Next is [15.4, Gradients and Directional Derivatives](../../chapter-15/15.04-gradients-and-directional-derivatives.md).
 
 ## Section 1.1
 
@@ -2020,15 +2020,29 @@ Reviewed all 20 worked answers, the six partial derivatives, held-fixed quantiti
 
 Passed 450 comparisons against 90-digit Decimal calculations across 75 input sets, including zero amounts, zero horizons and negative rates. The checker rejects both optimized modes. Run the additional shock checks with `python -B validation/steps15.py`.
 
+## Section 15.3
+
+[Lesson](../../chapter-15/15.03-total-differentials-and-the-chain-rule.md) · [Checker](../../chapter-15/code/check_section_15_03.py) · [Evidence](../../chapter-15/validation/section-15.03.json)
+
+Reviewed all 20 answers, differentials, direct and indirect dependencies, units, endpoint constraints and the two assessment paths. Checked the [MIT chain rule notes](https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/95e0a67b5970599a87a98dd4b47200b3_MIT18_02SC_notes_17.pdf).
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-445 · Signed error | The worked example reported −0.002. Exact minus linear is −0.103 − (−0.100) = −0.003. Added a regression check. |
+| B2-446 · Path verification | The lab copied its differential into the path result and omitted the discounted comparison. Added the expanded path derivation and both slopes. The independent centered check gives 160.249783 and 49.766058 at zero, versus full changes of 172.846749 and 41.941356. |
+| B2-447 · Premature rounding | With principal 1e−300, rate 690, one year and rate increment 1e−30, the old code returned zero. Scaling before float conversion preserves the change of about 4.6046064e−31. |
+
+Passed 324 scenarios with two 90-digit Decimal comparisons each. Both optimized checker invocations reject disabled assertions. Run `python -B validation/path15.py` for the independent path calculations.
+
 ## Chapter 15 baseline
 
 [Linux runtime evidence](runtime-ch15.json) · [Strict diagnostics](strict-ch15.txt)
 
-All ten section checks passed and ten labs emitted JSON. Strict mypy 2.5.0 started at 411 module diagnostics. Section 15.1 cleared 27 directly and four downstream. Its checker also passes. Section 15.2 cleared 42 and its checker passes. The remaining 338 module diagnostics span 15.3–15.10. Detailed review of those sections remains pending.
+All ten section checks passed and ten labs emitted JSON. Strict mypy 2.5.0 started at 411 module diagnostics. Section 15.1 cleared 27 directly and four downstream. Its checker also passes. Section 15.2 cleared 42 and its checker passes. Section 15.3 cleared 49 and its checker passes. The remaining 289 module diagnostics span 15.4–15.10. Detailed review of those sections remains pending.
 
     for script in chapter-15/code/check_section_*.py chapter-15/code/section_*.py; do python -B "$script" || exit 1; done
     python -B validation/rate15.py
-    python -m mypy --strict chapter-15/code/*15_0[12].py
+    python -m mypy --strict chapter-15/code/*15_0[123].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-15/code/section*.py
 
 ## Remaining gates

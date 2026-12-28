@@ -1,6 +1,6 @@
 # Chapter 15 — Multivariable Calculus
 
-**Status** — All ten sections remain drafts. Detailed review covers 15.1–15.2. All ten [section checks and labs](../validation/publication-review/runtime-ch15.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch15.txt) reports 338 teaching-module errors across 15.3–15.10. Windows execution, independent review and approval remain pending.
+**Status** — All ten sections remain drafts. Detailed review covers 15.1–15.3. All ten [section checks and labs](../validation/publication-review/runtime-ch15.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch15.txt) reports 289 teaching-module errors across 15.4–15.10. Windows execution, independent review and approval remain pending.
 
 [Book 02 index](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -8,7 +8,7 @@
 |---|---|---|
 | 15.1 | [Functions of Several Variables](15.01-functions-of-several-variables.md) | Draft — examples validated |
 | 15.2 | [Partial Derivatives](15.02-partial-derivatives.md) | Draft — examples validated |
-| 15.3 | [Total Differentials and the Chain Rule](15.03-total-differentials-and-the-chain-rule.md) | Draft — see scoped runtime above |
+| 15.3 | [Total Differentials and the Chain Rule](15.03-total-differentials-and-the-chain-rule.md) | Draft — examples validated |
 | 15.4 | [Gradients and Directional Derivatives](15.04-gradients-and-directional-derivatives.md) | Draft — see scoped runtime above |
 | 15.5 | [Jacobians of Vector Functions](15.05-jacobians-of-vector-functions.md) | Draft — see scoped runtime above |
 | 15.6 | [Hessians and Mixed Partials](15.06-hessians-and-mixed-partials.md) | Draft — see scoped runtime above |
@@ -56,6 +56,7 @@
 
 - [Total differential and chain-rule Python lab](code/section_15_03.py)
 - [Independent reference checks](code/check_section_15_03.py)
+- [Linux runtime evidence](validation/section-15.03.json)
 
 ## Section 15.2 companion material
 
@@ -69,4 +70,4 @@
 - [Independent reference checks](code/check_section_15_01.py)
 - [Linux runtime evidence](validation/section-15.01.json)
 
-**Next review** — [15.3, Total Differentials and the Chain Rule](15.03-total-differentials-and-the-chain-rule.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [15.4, Gradients and Directional Derivatives](15.04-gradients-and-directional-derivatives.md) · [Section tracker](../validation/publication-review/sections.md)
