@@ -1,5 +1,9 @@
 # Book 2 — Mathematical Foundations for Finance with Python
 
+**By Surendra Samant** · Free educational edition
+
+[About the author](#about-the-author) · [Editorial credits](#editorial-credits) · [Copyright and disclaimer](#copyright-and-disclaimer) · [Corrections](#copyright-concerns-and-corrections)
+
 ## Purpose
 
 Build the algebra, calculus, linear algebra, optimization, and numerical reasoning needed to derive, implement, and validate deterministic financial models. Book 01 supplies programming foundations; Book 02 develops the mathematics behind them.
@@ -20,13 +24,33 @@ Follow the [publication review](validation/publication-review/README.md) for sec
 
 Follow the [validation progress tracker](validation/PROGRESS.md) for runtime evidence, findings, review status and remaining work. Historical records describe their own source revisions. Independent review and publication approval remain open.
 
-## Sources, credits and corrections
+## About the author
 
-This draft uses educational examples with stated assumptions. Real investment, accounting and risk decisions require data and controls beyond the examples. Each numbered section retains its references. See the [editorial and attribution record](validation/publication-review/final/editorial.md) for the scope of AI-assisted review, source checks and rights questions.
+Surendra Samant holds a master’s degree in mathematics from Tribhuvan University in Nepal, a master’s degree in financial mathematics from North Carolina State University in the United States and a master’s degree in data science from Ascencia Business School, part of Collège de Paris in France.
 
-To report an error or copyright concern, use the [repository issue tracker](https://github.com/sssamant21/python-financial-mathematics/issues). Include the section, passage or file, the relevant source and the correction requested. Omit personal or confidential information.
+## Editorial credits
 
-**Release decision** — [Hold publication](validation/publication-review/final/README.md). The Linux regression passed and all [90 historical categories](validation/publication-review/final/coverage.csv) have evidence assessments. Production review and owner decisions remain open.
+Surendra Samant wrote this book and takes responsibility for its content, interpretations and any remaining errors. He used OpenAI’s ChatGPT and Codex to help organize the lessons, refine explanations, review mathematical derivations, test Python examples and check the HTML edition. Independent external review remains pending.
+
+Each numbered section includes its references. The [editorial and attribution record](validation/publication-review/final/editorial.md) describes the source checks and their limits.
+
+## Copyright and disclaimer
+
+**© 2026 Surendra Samant. All rights reserved to the extent permitted by applicable law.**
+
+This book is available free of charge for educational and informational purposes. Third-party materials and trademarks belong to their respective owners. No additional license for third-party material is granted here.
+
+The models, exercises and Python programs illustrate mathematical methods under stated assumptions. They do not constitute financial, investment, tax, legal or other professional advice. Illustrative returns do not predict future performance. Before using a result in practice, independently check the data, units, assumptions, calculations and code. For example, confirm whether a rate is annual or per period before applying a compounding formula.
+
+## Copyright concerns and corrections
+
+GitHub reports are public. The links below open drafts that you can review before submitting. Omit contact details, private documents, credentials and confidential financial data.
+
+- [Report a copyright or attribution concern](https://github.com/sssamant21/python-financial-mathematics/issues/new?title=%5BBook%202%5D%20Copyright%20concern%20%E2%80%94%20&body=Public%20Book%202%20report.%20Omit%20private%20or%20confidential%20information.%0A%0ASection%20number%20and%20page%20URL%0A%0APassage%2C%20example%20or%20asset%0A%0AOriginal%20title%2C%20creator%20and%20public%20source%20URL%0A%0AReason%20for%20concern%20and%20requested%20change). Identify the passage or asset, the original creator and a public source link. Describe the change you request. If evidence is confidential, request a private follow-up without attaching it.
+- [Suggest a correction](https://github.com/sssamant21/python-financial-mathematics/issues/new?title=%5BBook%202%5D%20Correction%20%E2%80%94%20&body=Public%20Book%202%20report.%20Omit%20private%20or%20confidential%20information.%0A%0ASection%20number%20and%20page%20URL%0A%0AWhat%20appears%20on%20the%20page%0A%0AExpected%20result%20and%20suggested%20correction%0A%0ASupporting%20calculation%20or%20reference%0A%0APython%20version%20and%20minimal%20synthetic%20example%2C%20if%20relevant). Include the section, page link and expected result. For code, include your Python version and a minimal example using synthetic data.
+- [Browse existing Book 2 reports](https://github.com/sssamant21/python-financial-mathematics/issues?q=is%3Aissue%20%22%5BBook%202%5D%22%20in%3Atitle).
+
+**Release decision** — [Hold publication](validation/publication-review/final/README.md). The review candidate passed the scoped Linux and Chromium checks. Distribution and publication require the owner’s approval.
 
 ## Chapter Plan
 

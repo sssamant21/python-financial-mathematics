@@ -44,6 +44,8 @@ The revision adds 56 forward links, 15 reverse links and the missing Chapter 21 
 
 ## Release decision and next work
 
+The [combined Pages preview](../pages/README.md) includes Book 2’s byline, editorial credit, copyright notice, educational disclaimer and corrections links. It preserves the Book 1 root. The live website has not changed.
+
 1. Consult the [reconciled register](coverage.csv) for each original question, its requested evidence, relevant sections and current assessment. The [editorial report](editorial.md) explains the classifications. Earlier maps and the 38 partial entries in the [historical register](../../gap-remediation-register.md) remain intact.
 2. Confirm authorship, rights and intended distribution terms with the owner. The [private HTML candidate](../candidate/README.md) covers equation rendering, tables, links, contrast and keyboard access in Chromium. Review remaining browser and assistive technology limitations before release.
 3. Follow the [initial release scope](../../RELEASE-SCOPE.md). Supported-platform execution including Windows and independent external review remain deferred and open. No external sign-off is claimed.

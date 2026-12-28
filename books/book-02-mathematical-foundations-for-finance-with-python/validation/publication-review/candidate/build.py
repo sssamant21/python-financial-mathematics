@@ -10,7 +10,7 @@ import csv, os, re, subprocess, shutil, sys
 HERE = Path(__file__).resolve().parent
 SITE = Path(sys.argv[1]).resolve()
 SITE.mkdir()
-BASE = "https://github.com/sssamant21/python-financial-mathematics/blob/67dbb76f749f0dae4207effa014b264babad9892/"
+BASE = "https://github.com/sssamant21/python-financial-mathematics/blob/31423babafe9ebd7633c326c265e0383aa009046/"
 BOOK = "books/book-02-mathematical-foundations-for-finance-with-python/"
 HOME, TOC = Path("README.md"), Path("MASTER-TOC.md")
 pages = [HOME, TOC, *sorted(Path(".").glob("chapter-*/**/*.md"))]
@@ -151,7 +151,7 @@ def build(p):
     filename.parent.mkdir(exist_ok=True, parents=True)
     filename.write_text(
         f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>{escape(title)} · Book 2</title>
 <link rel="stylesheet" href="{local("reader.css")}"><script defer src="{local("reader.js")}"></script></head>
 <body id="top"><a class="skip" href="#main">Skip to content</a>
@@ -160,7 +160,13 @@ def build(p):
 <div class="layout"><aside><details id="outline"><summary>On this page</summary><nav aria-label="On this page">{toc}</nav></details></aside>
 <main id="main" tabindex="-1"><div class="label">{label}</div>{s}
 <nav class="end" aria-label="Continue reading">{nav}<a href="#top">Back to top ↑</a></nav></main></div>
-<footer>Book 2 · Educational review copy · References and repository records open online.</footer></body></html>""",
+<footer><strong>Book 2 · © 2026 Surendra Samant</strong> · Free educational edition
+<nav aria-label="Credits and reader support">
+<a href="{local(paths[HOME])}#about-the-author">About the author</a>
+<a href="{local(paths[HOME])}#editorial-credits">Editorial credits</a>
+<a href="{local(paths[HOME])}#copyright-and-disclaimer">Copyright and disclaimer</a>
+<a href="{local(paths[HOME])}#copyright-concerns-and-corrections">Copyright concerns and corrections</a>
+</nav>References and repository records open online.</footer></body></html>""",
         encoding="utf-8",
     )
 

@@ -2845,4 +2845,6 @@ All 23 section tests passed normally and with -O and -OO. All 19 Chapter 21 scri
 
 ## Remaining gates
 
+The [combined Pages preview](pages/README.md) includes Book 2’s byline, editorial credit, copyright notice, educational disclaimer and corrections links. It preserves the Book 1 root. The live website has not changed.
+
 The [pinned run](final/README.md) covers the section scripts, supplemental checks and selected cross-chapter benchmarks. The [reconciliation](final/coverage.csv) preserves all 90 historical questions. The [editorial report](final/editorial.md) records the additional tests, attribution checks and unresolved owner decisions. The [private HTML candidate](candidate/README.md) records Chromium layout, accessibility, keyboard and touch checks. Additional browser and assistive technology review remains open. Platform-specific execution and independent external review remain deferred and open under the existing release scope. Publication requires separate approval.
