@@ -1,6 +1,6 @@
 # Chapter 17 — Constrained Optimization
 
-**Status:** All ten sections remain drafts. Detailed review covers 17.1–17.4. All ten [section checks and labs](../validation/publication-review/runtime-ch17.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch17.txt) reports 163 teaching-module errors in 17.5–17.10. Windows testing, independent review and approval remain pending.
+**Status:** All ten sections remain drafts. Detailed review covers 17.1–17.5. All ten [section checks and labs](../validation/publication-review/runtime-ch17.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch17.txt) reports 115 teaching-module errors in 17.6–17.10. Windows testing, independent review and approval remain pending.
 
 | Section | Title | Status |
 |---|---|---|
@@ -8,7 +8,7 @@
 | 17.2 | [Equality Constraints and Lagrange Multipliers](17.02-equality-constraints-and-lagrange-multipliers.md) | Draft — examples validated |
 | 17.3 | [Inequality Constraints and KKT Conditions](17.03-inequality-constraints-and-kkt-conditions.md) | Draft — examples validated |
 | 17.4 | [Active Constraints and Complementarity](17.04-active-constraints-and-complementarity.md) | Draft — examples validated |
-| 17.5 | [Linear Programming](17.05-linear-programming.md) | Draft — detailed review pending |
+| 17.5 | [Linear Programming](17.05-linear-programming.md) | Draft — examples validated |
 | 17.6 | [Quadratic Programming](17.06-quadratic-programming.md) | Draft — detailed review pending |
 | 17.7 | [Financial Allocation Assumptions](17.07-financial-allocation-assumptions.md) | Draft — detailed review pending |
 | 17.8 | [Feasibility and Independent Optimality Checks](17.08-feasibility-and-independent-optimality-checks.md) | Draft — detailed review pending |
@@ -65,4 +65,4 @@
 - [Feasible sets Python lab](code/section_17_01.py)
 - [Independent reference checks](code/check_section_17_01.py)
 
-**Next review** — [17.5, Linear Programming](17.05-linear-programming.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [17.6, Quadratic Programming](17.06-quadratic-programming.md) · [Section tracker](../validation/publication-review/sections.md)
