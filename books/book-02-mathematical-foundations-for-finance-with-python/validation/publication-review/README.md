@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 198 of 215 sections.** No chapter has final approval. Next is [20.4, Boundary and Invalid Inputs](../../chapter-20/20.04-boundary-and-invalid-inputs.md).
+**Detailed review covers 199 of 215 sections.** No chapter has final approval. Next is [20.5, Floating-Point Tolerances](../../chapter-20/20.05-floating-point-tolerances.md).
 
 ## Section 1.1
 
@@ -2702,6 +2702,14 @@ Reproduced a false pass under optimized Python and verified rejection under -O a
 Reviewed 20 exercises, 12 lab steps and five applications. Specified jump endpoints, positive-time sensitivity and the full-investment assumption. Checked the exponential identity against DLMF §4.2, Python summation behavior against the math documentation and the principal-minor criterion against Border, Theorem 5.
 
 Reproduced intermediate overflow for a representable net payment and a false pass with assertions disabled. Exact summation of rounded terms passed six orderings and retained the final overflow guard. Aligned scalar tolerances with the lesson. Added separate 2×2 covariance validation and checked 49 vectors. The 144 scenarios cover four rates, four signed or zero amounts and nine interval pairs. Account, matrix and valuation audits passed 20, 36 and 40 cases. All 19 chapter scripts passed. Strict diagnostics fell from 375 to 306. Independent review remains open.
+
+## Section 20.4
+
+[Lesson](../../chapter-20/20.04-boundary-and-invalid-inputs.md) · [Evidence and range audit](../../chapter-20/validation/section-20.04.json) · [Linux output](runtime-ch20.json) · [Strict diagnostics](strict-ch20.txt)
+
+Reviewed 20 exercises, 12 steps and five applications. Distinguished effective period rates from continuous rates and the zero-rate limit from the excluded endpoint. Checked Python numeric types, adjacent floats and unittest exception checks against the linked documentation.
+
+A nonzero rational input could round to zero before scaling. The guard now rejects that conversion while retaining signed output underflow. Tightened the near-zero test to distinguish a small rate from zero. All 17 unit tests passed in normal, -O and -OO modes, including 144 scenarios with both outputs compared to exact rational recurrences. The separate discrete range audit passed 64 cases. All 19 chapter scripts passed on Linux. Strict diagnostics fell from 306 to 259. Longer horizons retain the stated accuracy limitations.
 
 ## Remaining gates
 

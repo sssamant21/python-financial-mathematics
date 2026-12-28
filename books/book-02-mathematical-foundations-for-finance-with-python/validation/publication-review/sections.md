@@ -204,7 +204,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 20.1 | [Model Validation and Software Verification](../../chapter-20/20.01-model-validation-and-software-verification.md) | [Pass](../../chapter-20/code/check_section_20_01.py) | Pass | [Revised and checked](README.md#section-201) |
 | 20.2 | [Known-Value and Analytic Benchmarks](../../chapter-20/20.02-known-value-and-analytic-benchmarks.md) | [Pass](../../chapter-20/code/check_section_20_02.py) | Pass | [Revised and checked](README.md#section-202) |
 | 20.3 | [Financial and Mathematical Invariants](../../chapter-20/20.03-financial-and-mathematical-invariants.md) | [Pass](../../chapter-20/code/check_section_20_03.py) | Pass | [Revised and checked](README.md#section-203) |
-| 20.4 | [Boundary and Invalid Inputs](../../chapter-20/20.04-boundary-and-invalid-inputs.md) | [Pass](../../chapter-20/code/check_section_20_04.py) | 47 | Pending |
+| 20.4 | [Boundary and Invalid Inputs](../../chapter-20/20.04-boundary-and-invalid-inputs.md) | [Pass](../../chapter-20/code/check_section_20_04.py) | Pass | [Revised and checked](README.md#section-204) |
 | 20.5 | [Floating-Point Tolerances](../../chapter-20/20.05-floating-point-tolerances.md) | [Pass](../../chapter-20/code/check_section_20_05.py) | 56 | Pending |
 | 20.6 | [Property and Metamorphic Checks](../../chapter-20/20.06-property-and-metamorphic-checks.md) | [Pass](../../chapter-20/code/check_section_20_06.py) | 63 | Pending |
 | 20.7 | [Reproducibility and Evidence](../../chapter-20/20.07-reproducibility-and-evidence.md) | [Pass](../../chapter-20/code/check_section_20_07.py) | 50 | Pending |
