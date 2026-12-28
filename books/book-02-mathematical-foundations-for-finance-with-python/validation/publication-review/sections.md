@@ -213,11 +213,11 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 20.10 | [Exercises and Applied Problems](../../chapter-20/20.10-exercises-and-applied-problems.md) | [Pass](../../chapter-20/code/check_section_20_10.py) | Pass | [Revised and checked](README.md#section-2010) |
 | 21.1 | [Capstone Requirements and Assumptions](../../chapter-21/21.01-capstone-requirements-and-assumptions.md) | [Pass](../../chapter-21/code/check_section_21_01.py) | Pass | [Revised and checked](README.md#section-211) |
 | 21.2 | [Architecture and Module Interfaces](../../chapter-21/21.02-architecture-and-module-interfaces.md) | [Pass](../../chapter-21/code/check_section_21_02.py) | Pass | [Revised and checked](README.md#section-212) |
-| 21.3 | [Cash-Flow and Rate Module](../../chapter-21/21.03-cash-flow-and-rate-module.md) | [Pass](../../chapter-21/code/check_section_21_03.py) | 55 | Pending |
+| 21.3 | [Cash-Flow and Rate Module](../../chapter-21/21.03-cash-flow-and-rate-module.md) | [Pass](../../chapter-21/code/check_section_21_03.py) | Pass | [Revised and checked](README.md#section-213) |
 | 21.4 | [Sensitivity and Approximation Module](../../chapter-21/21.04-sensitivity-and-approximation-module.md) | [Pass](../../chapter-21/code/check_section_21_04.py) | 55 | Pending |
 | 21.5 | [Linear Algebra and Replication Module](../../chapter-21/21.05-linear-algebra-and-replication-module.md) | [Pass](../../chapter-21/code/check_section_21_05.py) | 31 | Pending |
 | 21.6 | [Optimization and Feasibility Module](../../chapter-21/21.06-optimization-and-feasibility-module.md) | [Pass](../../chapter-21/code/check_section_21_06.py) | 40 | Pending |
 | 21.7 | [Continuous-Time Module and Scenario Report](../../chapter-21/21.07-continuous-time-module-and-scenario-report.md) | [Pass](../../chapter-21/code/check_section_21_07.py) | 44 | Pending |
 | 21.8 | [Testing, Documentation, and Transition to Book 03](../../chapter-21/21.08-testing-documentation-and-transition-to-book-03.md) | [Pass](../../chapter-21/code/check_section_21_08.py) | 28 | Pending |
-| 21.9 | [Chapter Project — Financial Mathematics Foundations Toolkit](../../chapter-21/21.09-chapter-project-financial-mathematics-foundations-toolkit.md) | [Pass](../../chapter-21/code/check_section_21_09.py) | 97 | Pending |
-| 21.10 | [Exercises and Applied Problems](../../chapter-21/21.10-exercises-and-applied-problems.md) | [Pass](../../chapter-21/code/check_section_21_10.py) | 27 | Pending |
+| 21.9 | [Chapter Project — Financial Mathematics Foundations Toolkit](../../chapter-21/21.09-chapter-project-financial-mathematics-foundations-toolkit.md) | [Pass](../../chapter-21/code/check_section_21_09.py) | 96 | Pending |
+| 21.10 | [Exercises and Applied Problems](../../chapter-21/21.10-exercises-and-applied-problems.md) | [Pass](../../chapter-21/code/check_section_21_10.py) | 23 | Pending |

@@ -1,12 +1,12 @@
 # Chapter 21 — Integrated Capstone: Financial Mathematics Foundations Toolkit
 
-**Draft.** Detailed review covers 2 of 10 sections. All ten reference scripts and nine standalone labs ran on Linux. Windows testing, independent review and approval remain pending.
+**Draft.** Detailed review covers 3 of 10 sections. All ten reference scripts and nine standalone labs ran on Linux. Windows testing, independent review and approval remain pending.
 
 | Section | Title | Status |
 |---|---|---|
 | 21.1 | [Capstone Requirements and Assumptions](21.01-capstone-requirements-and-assumptions.md) | Linux checks passed · detailed review complete |
 | 21.2 | [Architecture and Module Interfaces](21.02-architecture-and-module-interfaces.md) | Linux checks passed · detailed review complete |
-| 21.3 | [Cash-Flow and Rate Module](21.03-cash-flow-and-rate-module.md) | Linux checks passed · detailed review pending |
+| 21.3 | [Cash-Flow and Rate Module](21.03-cash-flow-and-rate-module.md) | Linux checks passed · detailed review complete |
 | 21.4 | [Sensitivity and Approximation Module](21.04-sensitivity-and-approximation-module.md) | Linux checks passed · detailed review pending |
 | 21.5 | [Linear Algebra and Replication Module](21.05-linear-algebra-and-replication-module.md) | Linux checks passed · detailed review pending |
 | 21.6 | [Optimization and Feasibility Module](21.06-optimization-and-feasibility-module.md) | Linux checks passed · detailed review pending |
@@ -65,4 +65,4 @@
 - [Requirements catalog Python lab](code/section_21_01.py)
 - [Independent reference checks](code/check_section_21_01.py)
 
-**Next review** — [21.3, Cash-Flow and Rate Module](21.03-cash-flow-and-rate-module.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [21.4, Sensitivity and Approximation Module](21.04-sensitivity-and-approximation-module.md) · [Section tracker](../validation/publication-review/sections.md)

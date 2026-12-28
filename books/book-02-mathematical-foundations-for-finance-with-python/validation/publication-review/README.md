@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 207 of 215 sections.** No chapter has final approval. Next is [21.3, Cash-Flow and Rate Module](../../chapter-21/21.03-cash-flow-and-rate-module.md).
+**Detailed review covers 208 of 215 sections.** No chapter has final approval. Next is [21.4, Sensitivity and Approximation Module](../../chapter-21/21.04-sensitivity-and-approximation-module.md).
 
 ## Section 1.1
 
@@ -2778,6 +2778,14 @@ The Section 21.3 input guard now rejects conversion of nonzero inputs to zero. F
 Reviewed 20 exercises, 12 steps and five applications. Checked Python import direction, signature binding and deep-copy behavior against the documentation. Reconciled the seven-call historical scope with twelve current entries across six areas. Added checks for the four validators, report migration and rejection cases. Verified selected derivative and allocation results and the direct import graph.
 
 All 15 catalog tests passed normally and with -O and -OO, including 64 field combinations. The separate interface audit passed 45 observations. All 19 section scripts passed on Linux. Strict diagnostics fell from 407 to 377 across the section files. The supplemental interface audit is outside this type-checking scope. Detailed numerical review of the later modules remains open.
+
+## Section 21.3
+
+[Lesson](../../chapter-21/21.03-cash-flow-and-rate-module.md) · [Section evidence](../../chapter-21/validation/section-21.03.json) · [Linux output](runtime-ch21.json) · [Strict diagnostics](strict-ch21.txt)
+
+Reviewed 20 exercises, five applications and 12 lab steps. Corrected receipt and payment signs, documented the tolerance policy and checked binary scaling and conversions against Python math references. Reproduced effective discounting ties rounded incorrectly by the logarithm and exponential path. Exact rational powers now cover bounded integer and exact-root cases. The fallback retains its stated limits.
+
+All 22 tests passed normally and with -O and -OO, including 160 halfway cases and 320 adjacent amounts. The separate checks passed 53 rate and valuation cases, 45 interface observations and five contract tests. All 19 section scripts passed on Linux. Strict diagnostics fell from 377 to 317, including five removed from downstream callers. Detailed review of those sections remains pending.
 
 ## Remaining gates
 
