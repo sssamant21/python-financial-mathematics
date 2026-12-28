@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.7. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 191 of 215 sections.** No chapter has final approval. Next is [19.7, Depletion, Events, and Boundary Rules](../../chapter-19/19.07-depletion-events-and-boundary-rules.md).
+**Detailed review covers 192 of 215 sections.** No chapter has final approval. Next is [19.8, Validation and Discrete-Time Comparison](../../chapter-19/19.08-validation-and-discrete-time-comparison.md).
 
 ## Section 1.1
 
@@ -2614,14 +2614,28 @@ Reviewed 20 exercises, five applied problems and 12 lab steps. Checked the embed
 
 Additional audits passed 28 account, 21 adaptive clock, 19 grid, 23 range and 20 time-varying forcing cases.
 
+## Section 19.7
+
+[Lesson](../../chapter-19/19.07-depletion-events-and-boundary-rules.md) · [Linux evidence](../../chapter-19/validation/section-19.07.json) · [Checker](../../chapter-19/code/check_section_19_07.py)
+
+Reviewed 20 exercises, five applied problems and 12 lab steps. Checked direction filtering and missed multiple crossings against [SciPy event documentation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html). The scheduled jump priority is specific to this model. Both section files passed scoped strict mypy. The checker rejects optimized execution.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-577 · Timestamp underflow | The smallest positive float withdrawn at two units per year at zero interest produced a false initial depletion. The simulator now rejects positive times rounded to zero. Verified true initial depletion and the smallest representable positive time. |
+| B2-578 · Threshold interpretation | Distinguished no crossing from equilibrium, derived the zero-rate limit and tested 75 cases against 120-digit references. |
+| B2-579 · Policy and localization | Added a curved-trajectory interpolation comparison and three explicit policies. Verified 93 deposit schedules immediately before, at and after depletion. |
+
+Additional audits passed 24 standalone boundary checks, 17 jump and interpolation checks and eight continuation cases.
+
 ## Chapter 19 baseline
 
 [Linux runtime evidence](runtime-ch19.json) · [Strict diagnostics](strict-ch19.txt)
 
-All ten labs and ten section checks passed. Strict mypy 2.5.0 started at 322 teaching-module errors. Section 19.1 cleared 21 locally and 41 across other modules through shared signatures. Section 19.2 cleared 19 locally and one in 19.4. Section 19.3 cleared 25 locally and 19 in other modules through shared input and depletion signatures. Section 19.4 cleared 27. Section 19.5 cleared 26. Section 19.6 cleared 41. The remaining 102 are in Sections 19.7–19.10. Those sections await detailed review. The scoped check reports only the modules and checkers for 19.1–19.6. The chapter command includes all teaching modules.
+All ten labs and ten section checks passed. Strict mypy 2.5.0 started at 322 teaching-module errors. Section 19.1 cleared 21 locally and 41 across other modules through shared signatures. Section 19.2 cleared 19 locally and one in 19.4. Section 19.3 cleared 25 locally and 19 in other modules through shared input and depletion signatures. Section 19.4 cleared 27. Section 19.5 cleared 26. Section 19.6 cleared 41. Section 19.7 cleared 22. The remaining 80 are in Sections 19.8–19.10. Those sections await detailed review. The scoped check reports only the modules and checkers for 19.1–19.7. The chapter command includes all teaching modules.
 
     for script in chapter-19/code/check_section_*.py chapter-19/code/section_*.py chapter-19/code/check_introductory_range.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict --follow-imports=silent --python-version 3.12 chapter-19/code/*19_0[123456].py
+    python -m mypy --strict --follow-imports=silent --python-version 3.12 chapter-19/code/*19_0[1234567].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-19/code/section*.py
 
 ## Remaining gates
