@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–18 and Sections 19.1–19.5, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–18 and Sections 19.1–19.6, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -196,7 +196,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 19.3 | [Linear First-Order Equations](../../chapter-19/19.03-linear-first-order-equations.md) | [Pass](../../chapter-19/code/check_section_19_03.py) | Pass | [Revised and checked](README.md#section-193) |
 | 19.4 | [Equilibria and Local Stability](../../chapter-19/19.04-equilibria-and-local-stability.md) | [Pass](../../chapter-19/code/check_section_19_04.py) | Pass | [Revised and checked](README.md#section-194) |
 | 19.5 | [Euler Time Stepping](../../chapter-19/19.05-euler-time-stepping.md) | [Pass](../../chapter-19/code/check_section_19_05.py) | Pass | [Revised and checked](README.md#section-195) |
-| 19.6 | [Runge-Kutta and Adaptive Solvers](../../chapter-19/19.06-runge-kutta-and-adaptive-solvers.md) | [Pass](../../chapter-19/code/check_section_19_06.py) | 41 | Pending |
+| 19.6 | [Runge-Kutta and Adaptive Solvers](../../chapter-19/19.06-runge-kutta-and-adaptive-solvers.md) | [Pass](../../chapter-19/code/check_section_19_06.py) | Pass | [Revised and checked](README.md#section-196) |
 | 19.7 | [Depletion, Events, and Boundary Rules](../../chapter-19/19.07-depletion-events-and-boundary-rules.md) | [Pass](../../chapter-19/code/check_section_19_07.py) | 22 | Pending |
 | 19.8 | [Validation and Discrete-Time Comparison](../../chapter-19/19.08-validation-and-discrete-time-comparison.md) | [Pass](../../chapter-19/code/check_section_19_08.py) | 24 | Pending |
 | 19.9 | [Chapter Project — Continuous Account Growth and Depletion Simulator](../../chapter-19/19.09-chapter-project-continuous-account-growth-and-depletion-simulator.md) | [Pass](../../chapter-19/code/check_section_19_09.py) | 25 | Pending |

@@ -1,0 +1,1309 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "19.6",
+  "title": "Runge-Kutta and Adaptive Solvers",
+  "base_revision": "20a04268b0404e4a8d76d72adef1e2096c77aaf2",
+  "runtime_status": "PASS",
+  "editorial_status": "Draft",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_19_06.py",
+      "return_code": 0,
+      "report": {
+        "growth_reference": 1105.1709180756477,
+        "fixed_rk4": {
+          "4": {
+            "final_state": 1105.1709177233065,
+            "final_time": 2.0,
+            "steps": 4,
+            "evaluations": 16,
+            "status": "completed",
+            "absolute_error": 3.5234120332461316e-07
+          },
+          "8": {
+            "final_state": 1105.1709180533956,
+            "final_time": 2.0,
+            "steps": 8,
+            "evaluations": 32,
+            "status": "completed",
+            "absolute_error": 2.225215212092735e-08
+          },
+          "16": {
+            "final_state": 1105.1709180742496,
+            "final_time": 2.0,
+            "steps": 16,
+            "evaluations": 64,
+            "status": "completed",
+            "absolute_error": 1.398120730300434e-09
+          }
+        },
+        "fixed_euler": {
+          "4": {
+            "final_state": 1103.812890625,
+            "final_time": 2.0,
+            "steps": 4,
+            "step_size": 0.5,
+            "min_step_size": 0.5,
+            "max_step_size": 0.5,
+            "status": "completed",
+            "signed_error": -1.3580274506477963,
+            "absolute_error": 1.3580274506477963
+          },
+          "8": {
+            "final_state": 1104.4861011814123,
+            "final_time": 2.0,
+            "steps": 8,
+            "step_size": 0.25,
+            "min_step_size": 0.25,
+            "max_step_size": 0.25,
+            "status": "completed",
+            "signed_error": -0.6848168942353823,
+            "absolute_error": 0.6848168942353823
+          },
+          "16": {
+            "final_state": 1104.8270379877092,
+            "final_time": 2.0,
+            "steps": 16,
+            "step_size": 0.125,
+            "min_step_size": 0.125,
+            "max_step_size": 0.125,
+            "status": "completed",
+            "signed_error": -0.3438800879384871,
+            "absolute_error": 0.3438800879384871
+          }
+        },
+        "adaptive_growth": {
+          "status": "completed",
+          "final_state": 1105.1709178414512,
+          "final_time": 2.0,
+          "accepted_steps": 3,
+          "rejected_steps": 0,
+          "evaluations": 36,
+          "atol": 1e-07,
+          "rtol": 1e-09,
+          "absolute_error": 2.3419647732225712e-07
+        },
+        "account_reference": 2328.416548961019,
+        "adaptive_account": {
+          "status": "completed",
+          "final_state": 2328.416545673602,
+          "final_time": 5.0,
+          "accepted_steps": 5,
+          "rejected_steps": 0,
+          "evaluations": 60,
+          "atol": 1e-07,
+          "rtol": 1e-09,
+          "absolute_error": 3.287417257524794e-06
+        },
+        "runtime_certified": false,
+        "independent_review_completed": false
+      }
+    },
+    {
+      "command": "python -B code/check_section_19_06.py",
+      "return_code": 0,
+      "stdout": "PASS: Section 19.6 independent analytic reference checks\n",
+      "stderr": ""
+    }
+  ],
+  "optimized_modes_rejected": [
+    "-O",
+    "-OO"
+  ],
+  "strict_mypy": "2.5.0 passed scoped module and checker",
+  "worked_answers": 20,
+  "lab_steps": 12,
+  "applied_problems": 5,
+  "affine_cases": 90,
+  "adaptive_trials": 50,
+  "audits": {
+    "code/check_rk4_account_reference.py": [
+      {
+        "case": "equilibrium",
+        "expected": 3.0,
+        "actual": 3.0,
+        "passed": true
+      },
+      {
+        "case": "zero_rate_cancellation",
+        "expected": 1.7976931348623157e+308,
+        "actual": 1.7976931348623157e+308,
+        "passed": true
+      },
+      {
+        "case": "scaled_initial",
+        "expected": 7.947469241534912e-05,
+        "actual": 7.947469241534912e-05,
+        "passed": true
+      },
+      {
+        "case": "scaled_flow",
+        "expected": 7.335565277578659e-10,
+        "actual": 7.335565277578659e-10,
+        "passed": true
+      },
+      {
+        "case": "zero_horizon",
+        "expected": -0.0,
+        "actual": -0.0,
+        "passed": true
+      },
+      {
+        "case": "zero_account",
+        "expected": 0.0,
+        "actual": 0.0,
+        "passed": true
+      },
+      {
+        "case": "equilibrium_exponent_overflow",
+        "expected": 1.0,
+        "actual": 1.0,
+        "passed": true
+      },
+      {
+        "case": "true_zero_rate_overflow",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "true_growth_overflow",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "zero_horizon_keeps_subnormal",
+        "expected": 5e-324,
+        "actual": 5e-324,
+        "passed": true
+      },
+      {
+        "case": "zero_rate_negative_underflow",
+        "expected": -0.0,
+        "actual": -0.0,
+        "passed": true
+      },
+      {
+        "case": "strong_decay_negative_zero",
+        "expected": -0.0,
+        "actual": -0.0,
+        "passed": true
+      },
+      {
+        "case": "deep_midpoint_up",
+        "expected": 5e-324,
+        "actual": 5e-324,
+        "passed": true
+      },
+      {
+        "case": "deep_midpoint_down",
+        "expected": 0.0,
+        "actual": 0.0,
+        "passed": true
+      },
+      {
+        "case": "limit_midpoint_up",
+        "expected": 5e-324,
+        "actual": 5e-324,
+        "passed": true
+      },
+      {
+        "case": "limit_midpoint_down",
+        "expected": 0.0,
+        "actual": 0.0,
+        "passed": true
+      },
+      {
+        "case": "negative_limit_midpoint_away",
+        "expected": -5e-324,
+        "actual": -5e-324,
+        "passed": true
+      },
+      {
+        "case": "negative_years",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "bool_input",
+        "expected": "TypeError",
+        "actual": "TypeError",
+        "passed": true
+      },
+      {
+        "case": "sister_rejects_nonzero_underflow",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "sister_keeps_finite_subnormal",
+        "expected": 5e-324,
+        "actual": 5e-324,
+        "passed": true
+      },
+      {
+        "case": "growth_reference",
+        "expected": 1105.1709180756477,
+        "actual": 1105.1709180756477,
+        "passed": true
+      },
+      {
+        "case": "account_reference",
+        "expected": 2328.416548961019,
+        "actual": 2328.416548961019,
+        "passed": true
+      },
+      {
+        "case": "reported_error_4",
+        "expected": 3.5234120332461316e-07,
+        "actual": 3.5234120332461316e-07,
+        "passed": true
+      },
+      {
+        "case": "reported_error_8",
+        "expected": 2.225215212092735e-08,
+        "actual": 2.225215212092735e-08,
+        "passed": true
+      },
+      {
+        "case": "reported_error_16",
+        "expected": 1.398120730300434e-09,
+        "actual": 1.398120730300434e-09,
+        "passed": true
+      },
+      {
+        "case": "reported_error_adaptive",
+        "expected": 2.3419647732225712e-07,
+        "actual": 2.3419647732225712e-07,
+        "passed": true
+      },
+      {
+        "case": "assessment_validation_flags",
+        "expected": [
+          false,
+          false
+        ],
+        "actual": [
+          false,
+          false
+        ],
+        "passed": true
+      }
+    ],
+    "code/check_rk4_adaptive_clock.py": [
+      {
+        "case": "no_progress_report",
+        "expected": [
+          "step_too_small",
+          1.0,
+          0.0,
+          1,
+          0,
+          12
+        ],
+        "actual": [
+          "step_too_small",
+          1.0,
+          0.0,
+          1,
+          0,
+          12
+        ],
+        "passed": true
+      },
+      {
+        "case": "no_progress_callbacks",
+        "expected": 12,
+        "actual": 12,
+        "passed": true
+      },
+      {
+        "case": "collapsed_midpoint_report",
+        "expected": [
+          "step_too_small",
+          1.0,
+          0.0,
+          1,
+          0,
+          12
+        ],
+        "actual": [
+          "step_too_small",
+          1.0,
+          0.0,
+          1,
+          0,
+          12
+        ],
+        "passed": true
+      },
+      {
+        "case": "collapsed_midpoint_callbacks",
+        "expected": 12,
+        "actual": 12,
+        "passed": true
+      },
+      {
+        "case": "rounded_advance_report",
+        "expected": [
+          "attempt_budget_exhausted",
+          1.0000000000000004,
+          4.440892098500626e-16,
+          2,
+          0,
+          24
+        ],
+        "actual": [
+          "attempt_budget_exhausted",
+          1.0000000000000004,
+          4.440892098500626e-16,
+          2,
+          0,
+          24
+        ],
+        "passed": true
+      },
+      {
+        "case": "rounded_advance_callbacks",
+        "expected": 24,
+        "actual": 24,
+        "passed": true
+      },
+      {
+        "case": "rounded_advance_shared_endpoint",
+        "expected": [
+          1.0000000000000004,
+          1.0000000000000004
+        ],
+        "actual": [
+          1.0000000000000004,
+          1.0000000000000004
+        ],
+        "passed": true
+      },
+      {
+        "case": "rounded_advance_shared_midpoint",
+        "expected": [
+          1.0000000000000002,
+          1.0000000000000002,
+          1.0000000000000002,
+          1.0000000000000002
+        ],
+        "actual": [
+          1.0000000000000002,
+          1.0000000000000002,
+          1.0000000000000002,
+          1.0000000000000002
+        ],
+        "passed": true
+      },
+      {
+        "case": "rounded_advance_stages_within_trial",
+        "expected": true,
+        "actual": true,
+        "passed": true
+      },
+      {
+        "case": "odd_interval_report",
+        "expected": [
+          "attempt_budget_exhausted",
+          1.0000000000000007,
+          6.661338147750939e-16,
+          2,
+          0,
+          24
+        ],
+        "actual": [
+          "attempt_budget_exhausted",
+          1.0000000000000007,
+          6.661338147750939e-16,
+          2,
+          0,
+          24
+        ],
+        "passed": true
+      },
+      {
+        "case": "odd_interval_callbacks",
+        "expected": 24,
+        "actual": 24,
+        "passed": true
+      },
+      {
+        "case": "odd_interval_shared_endpoint",
+        "expected": [
+          1.0000000000000007,
+          1.0000000000000007
+        ],
+        "actual": [
+          1.0000000000000007,
+          1.0000000000000007
+        ],
+        "passed": true
+      },
+      {
+        "case": "odd_interval_shared_midpoint",
+        "expected": [
+          1.0000000000000004,
+          1.0000000000000004,
+          1.0000000000000004,
+          1.0000000000000004
+        ],
+        "actual": [
+          1.0000000000000004,
+          1.0000000000000004,
+          1.0000000000000004,
+          1.0000000000000004
+        ],
+        "passed": true
+      },
+      {
+        "case": "odd_interval_stages_within_trial",
+        "expected": true,
+        "actual": true,
+        "passed": true
+      },
+      {
+        "case": "clipped_final_interval_report",
+        "expected": [
+          "completed",
+          1.0000000000000007,
+          6.661338147750939e-16,
+          2,
+          0,
+          24
+        ],
+        "actual": [
+          "completed",
+          1.0000000000000007,
+          6.661338147750939e-16,
+          2,
+          0,
+          24
+        ],
+        "passed": true
+      },
+      {
+        "case": "clipped_final_interval_callbacks",
+        "expected": 24,
+        "actual": 24,
+        "passed": true
+      },
+      {
+        "case": "clipped_final_interval_shared_endpoint",
+        "expected": [
+          1.0000000000000007,
+          1.0000000000000007
+        ],
+        "actual": [
+          1.0000000000000007,
+          1.0000000000000007
+        ],
+        "passed": true
+      },
+      {
+        "case": "clipped_final_interval_shared_midpoint",
+        "expected": [
+          1.0000000000000004,
+          1.0000000000000004,
+          1.0000000000000004,
+          1.0000000000000004
+        ],
+        "actual": [
+          1.0000000000000004,
+          1.0000000000000004,
+          1.0000000000000004,
+          1.0000000000000004
+        ],
+        "passed": true
+      },
+      {
+        "case": "clipped_final_interval_stages_within_trial",
+        "expected": true,
+        "actual": true,
+        "passed": true
+      },
+      {
+        "case": "linear_integral",
+        "expected": [
+          "completed",
+          1.0,
+          0.5,
+          2,
+          0,
+          24
+        ],
+        "actual": [
+          "completed",
+          1.0,
+          0.5,
+          2,
+          0,
+          24
+        ],
+        "passed": true
+      },
+      {
+        "case": "linear_shared_endpoint",
+        "expected": [
+          1.0,
+          1.0
+        ],
+        "actual": [
+          1.0,
+          1.0
+        ],
+        "passed": true
+      }
+    ],
+    "code/check_rk4_fixed_grid.py": [
+      {
+        "case": "constant_report_3_2",
+        "expected": "{'final_state': 2.6645352591003753e-15, 'final_time': 1.5e-323, 'steps': 2, 'evaluations': 8, 'status': 'completed'}",
+        "actual": "{'final_state': 2.6645352591003753e-15, 'final_time': 1.5e-323, 'steps': 2, 'evaluations': 8, 'status': 'completed'}",
+        "passed": true
+      },
+      {
+        "case": "callback_times_3_2",
+        "expected": "[0.0, 5e-324, 5e-324, 1e-323, 1e-323, 1e-323, 1e-323, 1.5e-323]",
+        "actual": "[0.0, 5e-324, 5e-324, 1e-323, 1e-323, 1e-323, 1e-323, 1.5e-323]",
+        "passed": true
+      },
+      {
+        "case": "constant_report_5_4",
+        "expected": "{'final_state': 4.440892098500625e-15, 'final_time': 2.5e-323, 'steps': 4, 'evaluations': 16, 'status': 'completed'}",
+        "actual": "{'final_state': 4.440892098500625e-15, 'final_time': 2.5e-323, 'steps': 4, 'evaluations': 16, 'status': 'completed'}",
+        "passed": true
+      },
+      {
+        "case": "callback_times_5_4",
+        "expected": "[0.0, 0.0, 0.0, 5e-324, 5e-324, 1e-323, 1e-323, 1e-323, 1e-323, 1.5e-323, 1.5e-323, 2e-323, 2e-323, 2e-323, 2e-323, 2.5e-323]",
+        "actual": "[0.0, 0.0, 0.0, 5e-324, 5e-324, 1e-323, 1e-323, 1e-323, 1e-323, 1.5e-323, 1.5e-323, 2e-323, 2e-323, 2e-323, 2e-323, 2.5e-323]",
+        "passed": true
+      },
+      {
+        "case": "constant_report_4_2",
+        "expected": "{'final_state': 3.5527136788005005e-15, 'final_time': 2e-323, 'steps': 2, 'evaluations': 8, 'status': 'completed'}",
+        "actual": "{'final_state': 3.5527136788005005e-15, 'final_time': 2e-323, 'steps': 2, 'evaluations': 8, 'status': 'completed'}",
+        "passed": true
+      },
+      {
+        "case": "callback_times_4_2",
+        "expected": "[0.0, 5e-324, 5e-324, 1e-323, 1e-323, 1.5e-323, 1.5e-323, 2e-323]",
+        "actual": "[0.0, 5e-324, 5e-324, 1e-323, 1e-323, 1.5e-323, 1.5e-323, 2e-323]",
+        "passed": true
+      },
+      {
+        "case": "collapsed_grid_2",
+        "expected": "'fixed RK4 grid has non-increasing endpoints'",
+        "actual": "'fixed RK4 grid has non-increasing endpoints'",
+        "passed": true
+      },
+      {
+        "case": "collapsed_grid_no_callbacks_2",
+        "expected": "[]",
+        "actual": "[]",
+        "passed": true
+      },
+      {
+        "case": "collapsed_grid_1",
+        "expected": "'fixed RK4 grid has non-increasing endpoints'",
+        "actual": "'fixed RK4 grid has non-increasing endpoints'",
+        "passed": true
+      },
+      {
+        "case": "collapsed_grid_no_callbacks_1",
+        "expected": "[]",
+        "actual": "[]",
+        "passed": true
+      },
+      {
+        "case": "zero_horizon",
+        "expected": "{'final_state': 7.0, 'final_time': 0.0, 'steps': 0, 'evaluations': 0, 'status': 'completed'}",
+        "actual": "{'final_state': 7.0, 'final_time': 0.0, 'steps': 0, 'evaluations': 0, 'status': 'completed'}",
+        "passed": true
+      },
+      {
+        "case": "zero_horizon_no_callbacks",
+        "expected": "[]",
+        "actual": "[]",
+        "passed": true
+      },
+      {
+        "case": "bool_step_count",
+        "expected": "'invalid horizon or step count'",
+        "actual": "'invalid horizon or step count'",
+        "passed": true
+      },
+      {
+        "case": "negative_horizon",
+        "expected": "'invalid horizon or step count'",
+        "actual": "'invalid horizon or step count'",
+        "passed": true
+      },
+      {
+        "case": "time_polynomial",
+        "expected": "0.3333333333333333",
+        "actual": "0.3333333333333333",
+        "passed": true
+      },
+      {
+        "case": "non_dyadic_contiguous_grid",
+        "expected": "[0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]",
+        "actual": "[0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]",
+        "passed": true
+      },
+      {
+        "case": "non_dyadic_shared_endpoints",
+        "expected": "[0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]",
+        "actual": "[0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]",
+        "passed": true
+      },
+      {
+        "case": "non_dyadic_terminal_time",
+        "expected": "(1.0, 1.0, 40)",
+        "actual": "(1.0, 1.0, 40)",
+        "passed": true
+      },
+      {
+        "case": "non_dyadic_linear_integral",
+        "expected": "0.5",
+        "actual": "0.5",
+        "passed": true
+      }
+    ],
+    "code/check_rk4_range.py": [
+      {
+        "case": "finite_scaled_increment",
+        "expected": "3.9999999999999996",
+        "actual": "3.9999999999999996",
+        "passed": true
+      },
+      {
+        "case": "published_scaled_increment",
+        "expected": "1.9999999999999998",
+        "actual": "1.9999999999999998",
+        "passed": true
+      },
+      {
+        "case": "fixed_consumer",
+        "expected": "{'final_state': 3.9999999999999996, 'final_time': 2.2250738585072014e-308, 'steps': 2, 'evaluations': 8, 'status': 'completed'}",
+        "actual": "{'final_state': 3.9999999999999996, 'final_time': 2.2250738585072014e-308, 'steps': 2, 'evaluations': 8, 'status': 'completed'}",
+        "passed": true
+      },
+      {
+        "case": "adaptive_consumer",
+        "expected": "('completed', 3.9999999999999996, 2.2250738585072014e-308, 1, 0, 12)",
+        "actual": "('completed', 3.9999999999999996, 2.2250738585072014e-308, 1, 0, 12)",
+        "passed": true
+      },
+      {
+        "case": "canceling_increment",
+        "expected": "0.0",
+        "actual": "0.0",
+        "passed": true
+      },
+      {
+        "case": "finite_midpoint_state",
+        "expected": "[(0.0, 0.0), (1.0, 1.7976931348623157e+308), (1.0, 0.0), (2.0, 0.0)]",
+        "actual": "[(0.0, 0.0), (1.0, 1.7976931348623157e+308), (1.0, 0.0), (2.0, 0.0)]",
+        "passed": true
+      },
+      {
+        "case": "opposite_middle_slopes",
+        "expected": "0.0",
+        "actual": "0.0",
+        "passed": true
+      },
+      {
+        "case": "middle_pair_stages",
+        "expected": "[(0.0, 0.0), (0.5, 0.0), (0.5, 8.988465674311579e+307), (1.0, -1.7976931348623157e+308)]",
+        "actual": "[(0.0, 0.0), (0.5, 0.0), (0.5, 8.988465674311579e+307), (1.0, -1.7976931348623157e+308)]",
+        "passed": true
+      },
+      {
+        "case": "invalid_stage_state",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "case": "invalid_stage_no_callback",
+        "expected": "[(0.0, 0.0)]",
+        "actual": "[(0.0, 0.0)]",
+        "passed": true
+      },
+      {
+        "case": "invalid_stage_time",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "case": "invalid_time_no_callback",
+        "expected": "[(1.7976931348623157e+308, 0.0)]",
+        "actual": "[(1.7976931348623157e+308, 0.0)]",
+        "passed": true
+      },
+      {
+        "case": "final_state_overflow",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "case": "boolean_derivative",
+        "expected": "'TypeError'",
+        "actual": "'TypeError'",
+        "passed": true
+      },
+      {
+        "case": "nonfinite_derivative",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "case": "callback_exception_propagates",
+        "expected": "'RuntimeError'",
+        "actual": "'RuntimeError'",
+        "passed": true
+      },
+      {
+        "case": "adaptive_difference_range",
+        "expected": "('completed', 1.7976931348623157e+308, 1.0, 1, 0, 12)",
+        "actual": "('completed', 1.7976931348623157e+308, 1.0, 1, 0, 12)",
+        "passed": true
+      },
+      {
+        "case": "adaptive_scale_range",
+        "expected": "('attempt_budget_exhausted', 1.7976931348623157e+308, 2.9270146315044916, 2, 0, 24)",
+        "actual": "('attempt_budget_exhausted', 1.7976931348623157e+308, 2.9270146315044916, 2, 0, 24)",
+        "passed": true
+      },
+      {
+        "case": "adaptive_scale_retry_size",
+        "expected": "Fraction(4339251188190561, 2251799813685248)",
+        "actual": "Fraction(4339251188190561, 2251799813685248)",
+        "passed": true
+      },
+      {
+        "case": "unrepresentable_half_step",
+        "expected": "('step_too_small', 0.0, 0.0, 0, 0, 0)",
+        "actual": "('step_too_small', 0.0, 0.0, 0, 0, 0)",
+        "passed": true
+      },
+      {
+        "case": "unrepresentable_half_no_callback",
+        "expected": "[]",
+        "actual": "[]",
+        "passed": true
+      },
+      {
+        "case": "inexact_equal_split",
+        "expected": "('step_too_small', 0.0, 0.0, 0, 0, 0)",
+        "actual": "('step_too_small', 0.0, 0.0, 0, 0, 0)",
+        "passed": true
+      },
+      {
+        "case": "inexact_equal_split_no_callback",
+        "expected": "[]",
+        "actual": "[]",
+        "passed": true
+      }
+    ],
+    "code/check_time_varying_forcing.py": {
+      "cases": [
+        {
+          "power": 0,
+          "steps": 1,
+          "euler": {
+            "final_state": 3.0,
+            "final_time": 1.0,
+            "steps": 1,
+            "step_size": 1.0,
+            "min_step_size": 1.0,
+            "max_step_size": 1.0,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 3.0,
+            "final_time": 1.0,
+            "steps": 1,
+            "evaluations": 4,
+            "status": "completed"
+          },
+          "euler_reference": "3",
+          "rk4_reference": "3"
+        },
+        {
+          "power": 0,
+          "steps": 2,
+          "euler": {
+            "final_state": 3.0,
+            "final_time": 1.0,
+            "steps": 2,
+            "step_size": 0.5,
+            "min_step_size": 0.5,
+            "max_step_size": 0.5,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 3.0,
+            "final_time": 1.0,
+            "steps": 2,
+            "evaluations": 8,
+            "status": "completed"
+          },
+          "euler_reference": "3",
+          "rk4_reference": "3"
+        },
+        {
+          "power": 0,
+          "steps": 4,
+          "euler": {
+            "final_state": 3.0,
+            "final_time": 1.0,
+            "steps": 4,
+            "step_size": 0.25,
+            "min_step_size": 0.25,
+            "max_step_size": 0.25,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 3.0,
+            "final_time": 1.0,
+            "steps": 4,
+            "evaluations": 16,
+            "status": "completed"
+          },
+          "euler_reference": "3",
+          "rk4_reference": "3"
+        },
+        {
+          "power": 0,
+          "steps": 8,
+          "euler": {
+            "final_state": 3.0,
+            "final_time": 1.0,
+            "steps": 8,
+            "step_size": 0.125,
+            "min_step_size": 0.125,
+            "max_step_size": 0.125,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 3.0,
+            "final_time": 1.0,
+            "steps": 8,
+            "evaluations": 32,
+            "status": "completed"
+          },
+          "euler_reference": "3",
+          "rk4_reference": "3"
+        },
+        {
+          "power": 1,
+          "steps": 1,
+          "euler": {
+            "final_state": 2.0,
+            "final_time": 1.0,
+            "steps": 1,
+            "step_size": 1.0,
+            "min_step_size": 1.0,
+            "max_step_size": 1.0,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.5,
+            "final_time": 1.0,
+            "steps": 1,
+            "evaluations": 4,
+            "status": "completed"
+          },
+          "euler_reference": "2",
+          "rk4_reference": "5/2"
+        },
+        {
+          "power": 1,
+          "steps": 2,
+          "euler": {
+            "final_state": 2.25,
+            "final_time": 1.0,
+            "steps": 2,
+            "step_size": 0.5,
+            "min_step_size": 0.5,
+            "max_step_size": 0.5,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.5,
+            "final_time": 1.0,
+            "steps": 2,
+            "evaluations": 8,
+            "status": "completed"
+          },
+          "euler_reference": "9/4",
+          "rk4_reference": "5/2"
+        },
+        {
+          "power": 1,
+          "steps": 4,
+          "euler": {
+            "final_state": 2.375,
+            "final_time": 1.0,
+            "steps": 4,
+            "step_size": 0.25,
+            "min_step_size": 0.25,
+            "max_step_size": 0.25,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.5,
+            "final_time": 1.0,
+            "steps": 4,
+            "evaluations": 16,
+            "status": "completed"
+          },
+          "euler_reference": "19/8",
+          "rk4_reference": "5/2"
+        },
+        {
+          "power": 1,
+          "steps": 8,
+          "euler": {
+            "final_state": 2.4375,
+            "final_time": 1.0,
+            "steps": 8,
+            "step_size": 0.125,
+            "min_step_size": 0.125,
+            "max_step_size": 0.125,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.5,
+            "final_time": 1.0,
+            "steps": 8,
+            "evaluations": 32,
+            "status": "completed"
+          },
+          "euler_reference": "39/16",
+          "rk4_reference": "5/2"
+        },
+        {
+          "power": 2,
+          "steps": 1,
+          "euler": {
+            "final_state": 2.0,
+            "final_time": 1.0,
+            "steps": 1,
+            "step_size": 1.0,
+            "min_step_size": 1.0,
+            "max_step_size": 1.0,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.3333333333333335,
+            "final_time": 1.0,
+            "steps": 1,
+            "evaluations": 4,
+            "status": "completed"
+          },
+          "euler_reference": "2",
+          "rk4_reference": "7/3"
+        },
+        {
+          "power": 2,
+          "steps": 2,
+          "euler": {
+            "final_state": 2.125,
+            "final_time": 1.0,
+            "steps": 2,
+            "step_size": 0.5,
+            "min_step_size": 0.5,
+            "max_step_size": 0.5,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.333333333333333,
+            "final_time": 1.0,
+            "steps": 2,
+            "evaluations": 8,
+            "status": "completed"
+          },
+          "euler_reference": "17/8",
+          "rk4_reference": "7/3"
+        },
+        {
+          "power": 2,
+          "steps": 4,
+          "euler": {
+            "final_state": 2.21875,
+            "final_time": 1.0,
+            "steps": 4,
+            "step_size": 0.25,
+            "min_step_size": 0.25,
+            "max_step_size": 0.25,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.333333333333334,
+            "final_time": 1.0,
+            "steps": 4,
+            "evaluations": 16,
+            "status": "completed"
+          },
+          "euler_reference": "71/32",
+          "rk4_reference": "7/3"
+        },
+        {
+          "power": 2,
+          "steps": 8,
+          "euler": {
+            "final_state": 2.2734375,
+            "final_time": 1.0,
+            "steps": 8,
+            "step_size": 0.125,
+            "min_step_size": 0.125,
+            "max_step_size": 0.125,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.333333333333332,
+            "final_time": 1.0,
+            "steps": 8,
+            "evaluations": 32,
+            "status": "completed"
+          },
+          "euler_reference": "291/128",
+          "rk4_reference": "7/3"
+        },
+        {
+          "power": 3,
+          "steps": 1,
+          "euler": {
+            "final_state": 2.0,
+            "final_time": 1.0,
+            "steps": 1,
+            "step_size": 1.0,
+            "min_step_size": 1.0,
+            "max_step_size": 1.0,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.25,
+            "final_time": 1.0,
+            "steps": 1,
+            "evaluations": 4,
+            "status": "completed"
+          },
+          "euler_reference": "2",
+          "rk4_reference": "9/4"
+        },
+        {
+          "power": 3,
+          "steps": 2,
+          "euler": {
+            "final_state": 2.0625,
+            "final_time": 1.0,
+            "steps": 2,
+            "step_size": 0.5,
+            "min_step_size": 0.5,
+            "max_step_size": 0.5,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.25,
+            "final_time": 1.0,
+            "steps": 2,
+            "evaluations": 8,
+            "status": "completed"
+          },
+          "euler_reference": "33/16",
+          "rk4_reference": "9/4"
+        },
+        {
+          "power": 3,
+          "steps": 4,
+          "euler": {
+            "final_state": 2.140625,
+            "final_time": 1.0,
+            "steps": 4,
+            "step_size": 0.25,
+            "min_step_size": 0.25,
+            "max_step_size": 0.25,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.25,
+            "final_time": 1.0,
+            "steps": 4,
+            "evaluations": 16,
+            "status": "completed"
+          },
+          "euler_reference": "137/64",
+          "rk4_reference": "9/4"
+        },
+        {
+          "power": 3,
+          "steps": 8,
+          "euler": {
+            "final_state": 2.19140625,
+            "final_time": 1.0,
+            "steps": 8,
+            "step_size": 0.125,
+            "min_step_size": 0.125,
+            "max_step_size": 0.125,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.25,
+            "final_time": 1.0,
+            "steps": 8,
+            "evaluations": 32,
+            "status": "completed"
+          },
+          "euler_reference": "561/256",
+          "rk4_reference": "9/4"
+        },
+        {
+          "power": 4,
+          "steps": 1,
+          "euler": {
+            "final_state": 2.0,
+            "final_time": 1.0,
+            "steps": 1,
+            "step_size": 1.0,
+            "min_step_size": 1.0,
+            "max_step_size": 1.0,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.2083333333333335,
+            "final_time": 1.0,
+            "steps": 1,
+            "evaluations": 4,
+            "status": "completed"
+          },
+          "euler_reference": "2",
+          "rk4_reference": "53/24"
+        },
+        {
+          "power": 4,
+          "steps": 2,
+          "euler": {
+            "final_state": 2.03125,
+            "final_time": 1.0,
+            "steps": 2,
+            "step_size": 0.5,
+            "min_step_size": 0.5,
+            "max_step_size": 0.5,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.200520833333333,
+            "final_time": 1.0,
+            "steps": 2,
+            "evaluations": 8,
+            "status": "completed"
+          },
+          "euler_reference": "65/32",
+          "rk4_reference": "845/384"
+        },
+        {
+          "power": 4,
+          "steps": 4,
+          "euler": {
+            "final_state": 2.095703125,
+            "final_time": 1.0,
+            "steps": 4,
+            "step_size": 0.25,
+            "min_step_size": 0.25,
+            "max_step_size": 0.25,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.200032552083334,
+            "final_time": 1.0,
+            "steps": 4,
+            "evaluations": 16,
+            "status": "completed"
+          },
+          "euler_reference": "1073/512",
+          "rk4_reference": "13517/6144"
+        },
+        {
+          "power": 4,
+          "steps": 8,
+          "euler": {
+            "final_state": 2.1427001953125,
+            "final_time": 1.0,
+            "steps": 8,
+            "step_size": 0.125,
+            "min_step_size": 0.125,
+            "max_step_size": 0.125,
+            "status": "completed"
+          },
+          "rk4": {
+            "final_state": 2.200002034505207,
+            "final_time": 1.0,
+            "steps": 8,
+            "evaluations": 32,
+            "status": "completed"
+          },
+          "euler_reference": "17553/8192",
+          "rk4_reference": "216269/98304"
+        }
+      ],
+      "observed_order_ratios": [
+        2.0,
+        2.0,
+        2.0,
+        16.000000000014495,
+        15.999999999781721,
+        16.000000010913936
+      ],
+      "coupled": {
+        "value": 1.2493489583333333,
+        "events": [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            0.25,
+            1.0
+          ],
+          [
+            0.25,
+            1.109375
+          ],
+          [
+            0.5,
+            1.2734375
+          ]
+        ],
+        "exact_solution": 1.25
+      },
+      "wrong_variants_detected": 3
+    }
+  },
+  "sha256": {
+    "19.06-runge-kutta-and-adaptive-solvers.md": "b27cfe197fcdea465d4fea0d8ea4cfc978c2e7d884e6c1e1acccf317d26597ef",
+    "code/check_section_19_06.py": "9bf9f4c86242d505f30be40b4cbb546f2d18c6058622ce55406e0bb84453d242",
+    "code/section_19_06.py": "59aa9ca6ff6964a28152b89a0d35c66dc5e5bfbf8151cbf4438cd0ef08c64dbb",
+    "code/section_19_02.py": "ebfd5fccf2a07c623a03ca33e8194d918851c35be2c4501e4b737efa6a99fc15",
+    "code/section_19_05.py": "17462048e8eb41c7492d172315b1a076cf5671b41340d56e938e98d031aaa39c",
+    "code/section_19_08.py": "5fe0fce18b3e2183542061b1214f6afa90e5723d5204f0d0d12c65671a44f432",
+    "code/check_rk4_account_reference.py": "9d5f237503485958be5f3cd841036e0b924df8820f40ba5f56e455aabcc55660",
+    "code/check_rk4_adaptive_clock.py": "08b43a466214e6a9ce2f25a1ee02862c3b1e0857f7395bdae76c5f67c6b2a96b",
+    "code/check_rk4_fixed_grid.py": "b7de33f5ede3bf2c1b934d7cd863336de5d9f7e12ce7bbcfa6dccbe7b6f56dad",
+    "code/check_rk4_range.py": "5c7975332bd23fbf4933db8d19957f1fb85e7ddd1c66b122564bdccd3abe24bc",
+    "code/check_time_varying_forcing.py": "61ad0ee42ed02f7efbe3140db4be104354decc3250c5df20c49f632805cedd11"
+  }
+}
