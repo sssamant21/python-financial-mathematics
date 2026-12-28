@@ -1,6 +1,6 @@
 # Chapter 16 — Unconstrained Optimization and Convexity
 
-**Status** — All ten sections remain drafts. Detailed review covers 16.1–16.4. All ten [section checks and labs](../validation/publication-review/runtime-ch16.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch16.txt) reports 285 teaching-module errors across 16.5–16.10. Windows execution, independent review and approval remain pending.
+**Status** — All ten sections remain drafts. Detailed review covers 16.1–16.5. All ten [section checks and labs](../validation/publication-review/runtime-ch16.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch16.txt) reports 247 teaching-module errors across 16.6–16.10. Windows execution, independent review and approval remain pending.
 
 | Section | Title | Status |
 |---|---|---|
@@ -8,7 +8,7 @@
 | 16.2 | [Stationary Points and First-Order Conditions](16.02-stationary-points-and-first-order-conditions.md) | Draft — examples validated |
 | 16.3 | [Second-Order Classification](16.03-second-order-classification.md) | Draft — examples validated |
 | 16.4 | [Convex Sets and Convex Objectives](16.04-convex-sets-and-convex-objectives.md) | Draft — examples validated |
-| 16.5 | [Gradient Descent](16.05-gradient-descent.md) | Draft — detailed review pending |
+| 16.5 | [Gradient Descent](16.05-gradient-descent.md) | Draft — examples validated |
 | 16.6 | [Newton and Quasi-Newton Methods](16.06-newton-and-quasi-newton-methods.md) | Draft — detailed review pending |
 | 16.7 | [Scaling, Initial Guesses, and Local Methods](16.07-scaling-initial-guesses-and-local-methods.md) | Draft — detailed review pending |
 | 16.8 | [Calibration Residuals and Validation](16.08-calibration-residuals-and-validation.md) | Draft — detailed review pending |
@@ -66,6 +66,6 @@
 - [Independent reference checks](code/check_section_16_01.py)
 - [Linux runtime evidence](validation/section-16.01.json)
 
-**Next review** — [16.5, Gradient Descent](16.05-gradient-descent.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [16.6, Newton and Quasi-Newton Methods](16.06-newton-and-quasi-newton-methods.md) · [Section tracker](../validation/publication-review/sections.md)
 
 Calibration evidence: [§16.8 rounding at par](../validation/residual168-report.txt), [§16.9 normalized objective](../validation/scale169-after.txt), and [§16.10 stationary fit with nonzero loss](../validation/exercise1610-after.txt).

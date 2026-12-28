@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 16.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 159 of 215 sections.** No chapter has final approval. Next is [16.5, Gradient Descent](../../chapter-16/16.05-gradient-descent.md).
+**Detailed review covers 160 of 215 sections.** No chapter has final approval. Next is [16.6, Newton and Quasi-Newton Methods](../../chapter-16/16.06-newton-and-quasi-newton-methods.md).
 
 ## Section 1.1
 
@@ -2194,14 +2194,26 @@ Reviewed 20 answers, 12 lab steps and the assessment. Checked the convexity crit
 | B2-479 · Portfolio feasibility | Completed the square under the budget constraint and checked 101 allocations. The optimal weights are 8/11 and 3/11. |
 | B2-480 · Jensen gap | At 1 and its preceding float the quartic midpoint gap previously returned −2.22e−16. Exact polynomial identities passed 960 rational comparisons. Generic callback rounding remains possible. Tightened the quartic curvature check so a zero estimate fails. |
 
+## Section 16.5
+
+[Lesson](../../chapter-16/16.05-gradient-descent.md) · [Linux evidence](../../chapter-16/validation/section-16.05.json) · [Checker](../../chapter-16/code/check_section_16_05.py)
+
+Reviewed 20 answers, 12 steps and the assessment. Compared descent and backtracking with [Stanford EE364a](https://web.stanford.edu/class/ee364a/lectures/unconstrained.pdf). Strict mypy passed the module and checker. Both optimized modes refuse disabled assertions.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-481 · Smoothness and contraction | Distinguished the differentiability remainder from the Lipschitz-gradient bound. Both spectral endpoints affect contraction. Verified 72 dyadic paths against closed forms. |
+| B2-482 · Calibration and stopping | Derived the rate error, 27-update stopping count, equivalent raw step and tolerance. Worked the Armijo example and reran nine boundary cases. |
+| B2-483 · Arithmetic range | Squaring 1e200 overflowed before scaling and halving the smallest positive float erased a representable loss. Fraction intermediates passed three 100-digit Decimal comparisons. Final overflow and nonzero results rounding to zero raise errors. |
+
 ## Chapter 16 baseline
 
 [Linux runtime evidence](runtime-ch16.json) · [Strict diagnostics](strict-ch16.txt)
 
-Ten labs and ten section checkers passed. Strict mypy 2.5.0 started at 463 module diagnostics. Section 16.1 cleared 37 directly and three downstream in 16.2. Its checker passes. Section 16.2 cleared 39 more. Section 16.3 cleared 55. Section 16.4 cleared 44. The remaining 285 diagnostics span 16.5–16.10.
+Ten labs and ten section checkers passed. Strict mypy 2.5.0 started at 463 module diagnostics. Section 16.1 cleared 37 directly and three downstream in 16.2. Its checker passes. Section 16.2 cleared 39 more. Section 16.3 cleared 55. Section 16.4 cleared 44. Section 16.5 cleared 35 directly and three downstream in 16.10. The remaining 247 diagnostics span 16.6–16.10.
 
     for script in chapter-16/code/check_section_*.py chapter-16/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-16/code/*16_0[1234].py
+    python -m mypy --strict chapter-16/code/*16_0[12345].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-16/code/section*.py
 
 ## Remaining gates

@@ -1,40 +1,75 @@
 """Book 02 Section 16.5: reproducible gradient descent lab."""
 import json
-import math
+from collections.abc import Callable
+from typing import TypedDict
+from section_16_01 import finite as finite
 from fractions import Fraction
 
-def finite(value,name):
-    if type(value) not in (int,float):
-        raise TypeError(f"{name} must be numeric, excluding bool")
+Scalar = Callable[[float], float]
+
+class Record(TypedDict):
+    iteration: int
+    x: float
+    objective: float
+    gradient: float
+    step_norm: float
+
+class Result(TypedDict):
+    x: float
+    objective: float
+    gradient: float
+    iterations: int
+    status: str
+    history: list[Record]
+    runtime_certified: bool
+
+class Trial(TypedDict):
+    step: float
+    new_x: float
+    new_objective: float
+    status: str
+    backtracks: int
+
+class Assessment(TypedDict):
+    first_five_rates: tuple[float, ...]
+    optimal_rate: float
+    final_rate: float
+    final_loss: float
+    iterations: int
+    status: str
+    armijo: Trial
+    runtime_certified: bool
+    independent_review_completed: bool
+
+def _report(value: Fraction) -> float:
     try:
-        v=float(value)
+        result = float(value)
     except OverflowError as exc:
-        raise ValueError(f"{name} outside floating-point range") from exc
-    if not math.isfinite(v):
-        raise ValueError(f"{name} must be finite")
-    return v
+        raise ValueError("quadratic result outside floating-point range") from exc
+    if result == 0 and value != 0:
+        raise ValueError("nonzero quadratic result rounded to zero")
+    return result
 
-def normalized_loss(rate):
-    r=finite(rate,"rate")
-    return finite((r-0.05)**2,"loss")
+def normalized_loss(rate: float) -> float:
+    return quadratic_loss(rate)
 
-def normalized_gradient(rate):
-    return finite(2*(finite(rate,"rate")-0.05),"gradient")
+def normalized_gradient(rate: float) -> float:
+    return quadratic_gradient(rate)
 
-def quadratic_loss(x,a=2.0,b=0.05):
+def quadratic_loss(x: float, a: float = 2.0, b: float = 0.05) -> float:
     x,a,b=(finite(v,"quadratic input") for v in (x,a,b))
     if a<=0:
         raise ValueError("quadratic curvature must be positive")
-    return finite(0.5*a*(x-b)**2,"quadratic loss")
+    return _report(Fraction(a)*(Fraction(x)-Fraction(b))**2/2)
 
-def quadratic_gradient(x,a=2.0,b=0.05):
+def quadratic_gradient(x: float, a: float = 2.0, b: float = 0.05) -> float:
     x,a,b=(finite(v,"quadratic input") for v in (x,a,b))
     if a<=0:
         raise ValueError("quadratic curvature must be positive")
-    return finite(a*(x-b),"quadratic gradient")
+    return _report(Fraction(a)*(Fraction(x)-Fraction(b)))
 
-def gradient_descent(x0,objective,gradient,step=0.25,
-                     tolerance=1e-9,max_iterations=100):
+def gradient_descent(x0: float, objective: Scalar, gradient: Scalar, step: float = 0.25,
+                     tolerance: float = 1e-9, max_iterations: int = 100) -> Result:
     x=finite(x0,"initial point")
     alpha=finite(step,"step")
     tol=finite(tolerance,"tolerance")
@@ -42,7 +77,7 @@ def gradient_descent(x0,objective,gradient,step=0.25,
         raise ValueError("step must be positive and tolerance nonnegative")
     if type(max_iterations) is not int or max_iterations<1 or max_iterations>100000:
         raise ValueError("max_iterations must be an integer from 1 to 100000")
-    history=[]
+    history: list[Record] = []
     status="max_iterations"
     for k in range(max_iterations+1):
         f=finite(objective(x),"objective")
@@ -63,8 +98,8 @@ def gradient_descent(x0,objective,gradient,step=0.25,
             "gradient":history[-1]["gradient"],"iterations":len(history)-1,
             "status":status,"history":history,"runtime_certified":False}
 
-def armijo_step(x,objective,gradient,initial_step=1.0,
-                shrink=0.5,c=1e-4,max_backtracks=30):
+def armijo_step(x: float, objective: Scalar, gradient: Scalar, initial_step: float = 1.0,
+                shrink: float = 0.5, c: float = 1e-4, max_backtracks: int = 30) -> Trial:
     x=finite(x,"x")
     alpha=finite(initial_step,"initial_step")
     beta=finite(shrink,"shrink")
@@ -92,7 +127,7 @@ def armijo_step(x,objective,gradient,initial_step=1.0,
     return {"step":0.0,"new_x":x,"new_objective":f0,
             "status":"line_search_failed","backtracks":max_backtracks}
 
-def assessment():
+def assessment() -> Assessment:
     result=gradient_descent(0.0,normalized_loss,normalized_gradient,
                             step=0.25,tolerance=1e-9,max_iterations=100)
     return {"first_five_rates":tuple(h["x"] for h in result["history"][:5]),
