@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 15.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 16.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 155 of 215 sections.** No chapter has final approval. Next is [16.1, Objectives and Decision Variables](../../chapter-16/16.01-objectives-and-decision-variables.md).
+**Detailed review covers 156 of 215 sections.** No chapter has final approval. Next is [16.2, Stationary Points and First-Order Conditions](../../chapter-16/16.02-stationary-points-and-first-order-conditions.md).
 
 ## Section 1.1
 
@@ -2141,6 +2141,30 @@ All ten section checks passed and ten labs emitted JSON. Strict mypy 2.5.0 start
     for script in chapter-15/code/check_section_*.py chapter-15/code/section_*.py; do python -B "$script" || exit 1; done
     python -B validation/rate15.py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-15/code/section*.py chapter-15/code/check_section*.py
+
+## Section 16.1
+
+[Lesson](../../chapter-16/16.01-objectives-and-decision-variables.md) · [Checker](../../chapter-16/code/check_section_16_01.py) · [Evidence](../../chapter-16/validation/section-16.01.json)
+
+Reviewed all 20 worked answers, 12 lab steps and the assessment. Checked [convex optimality](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf) and [weighted least squares](https://www.itl.nist.gov/div898/handbook/pmd/section4/pmd432.htm).
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-469 · Objective direction | Clarified the effect of negation on curvature and the preserved optimum when reversing the optimization direction. |
+| B2-470 · Shared calibration | The original example evaluated two supplied rates. Added one common fitted rate of 0.06 for targets 1080 and 1140 with weights 1 and 2. The minimum loss is 2400. |
+| B2-471 · Numerical interpretation | Explained the tiny residual at the stored float nearest 0.05 and the near-zero tolerance. Added a hypothetical binding rate cap. |
+
+Passed 144 weighted cases with 90-digit references, common weight rescaling and two neighboring rates per case. Both optimized modes reject disabled checks.
+
+## Chapter 16 baseline
+
+[Linux runtime evidence](runtime-ch16.json) · [Strict diagnostics](strict-ch16.txt)
+
+Ten labs and ten section checkers passed. Strict mypy 2.5.0 started at 463 module diagnostics. Section 16.1 cleared 37 directly and three downstream in 16.2. Its checker passes. The remaining 423 module diagnostics span 16.2–16.10. Detailed review of those sections remains pending.
+
+    for script in chapter-16/code/check_section_*.py chapter-16/code/section_*.py; do python -B "$script" || exit 1; done
+    python -m mypy --strict chapter-16/code/*16_01.py
+    python -m mypy --strict --no-incremental --python-version 3.12 chapter-16/code/section*.py
 
 ## Remaining gates
 

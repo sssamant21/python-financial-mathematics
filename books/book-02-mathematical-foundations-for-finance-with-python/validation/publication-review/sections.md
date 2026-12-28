@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–15, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–15 and Section 16.1, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -161,16 +161,16 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 15.8 | [Level Sets and Sensitivity Interpretation](../../chapter-15/15.08-level-sets-and-sensitivity-interpretation.md) | [Pass](../../chapter-15/code/check_section_15_08.py) | Pass | [Revised and checked](README.md#section-158) |
 | 15.9 | [Chapter Project — Multi-Input Valuation Sensitivity Engine](../../chapter-15/15.09-chapter-project-multi-input-valuation-sensitivity-engine.md) | [Pass](../../chapter-15/code/check_section_15_09.py) | Pass | [Revised and checked](README.md#section-159) |
 | 15.10 | [Exercises and Applied Problems](../../chapter-15/15.10-exercises-and-applied-problems.md) | [Pass](../../chapter-15/code/check_section_15_10.py) | Pass | [Revised and checked](README.md#section-1510) |
-| 16.1 | [Objectives and Decision Variables](../../chapter-16/16.01-objectives-and-decision-variables.md) | [Pending](../../chapter-16/code/check_section_16_01.py) | Pending | Pending |
-| 16.2 | [Stationary Points and First-Order Conditions](../../chapter-16/16.02-stationary-points-and-first-order-conditions.md) | [Pending](../../chapter-16/code/check_section_16_02.py) | Pending | Pending |
-| 16.3 | [Second-Order Classification](../../chapter-16/16.03-second-order-classification.md) | [Pending](../../chapter-16/code/check_section_16_03.py) | Pending | Pending |
-| 16.4 | [Convex Sets and Convex Objectives](../../chapter-16/16.04-convex-sets-and-convex-objectives.md) | [Pending](../../chapter-16/code/check_section_16_04.py) | Pending | Pending |
-| 16.5 | [Gradient Descent](../../chapter-16/16.05-gradient-descent.md) | [Pending](../../chapter-16/code/check_section_16_05.py) | Pending | Pending |
-| 16.6 | [Newton and Quasi-Newton Methods](../../chapter-16/16.06-newton-and-quasi-newton-methods.md) | [Pending](../../chapter-16/code/check_section_16_06.py) | Pending | Pending |
-| 16.7 | [Scaling, Initial Guesses, and Local Methods](../../chapter-16/16.07-scaling-initial-guesses-and-local-methods.md) | [Pending](../../chapter-16/code/check_section_16_07.py) | Pending | Pending |
-| 16.8 | [Calibration Residuals and Validation](../../chapter-16/16.08-calibration-residuals-and-validation.md) | [Pending](../../chapter-16/code/check_section_16_08.py) | Pending | Pending |
-| 16.9 | [Chapter Project — Deterministic Calibration Optimizer](../../chapter-16/16.09-chapter-project-deterministic-calibration-optimizer.md) | [Pending](../../chapter-16/code/check_section_16_09.py) | Pending | Pending |
-| 16.10 | [Exercises and Applied Problems](../../chapter-16/16.10-exercises-and-applied-problems.md) | [Pending](../../chapter-16/code/check_section_16_10.py) | Pending | Pending |
+| 16.1 | [Objectives and Decision Variables](../../chapter-16/16.01-objectives-and-decision-variables.md) | [Pass](../../chapter-16/code/check_section_16_01.py) | Pass | [Revised and checked](README.md#section-161) |
+| 16.2 | [Stationary Points and First-Order Conditions](../../chapter-16/16.02-stationary-points-and-first-order-conditions.md) | [Pass](../../chapter-16/code/check_section_16_02.py) | 39 | Pending |
+| 16.3 | [Second-Order Classification](../../chapter-16/16.03-second-order-classification.md) | [Pass](../../chapter-16/code/check_section_16_03.py) | 55 | Pending |
+| 16.4 | [Convex Sets and Convex Objectives](../../chapter-16/16.04-convex-sets-and-convex-objectives.md) | [Pass](../../chapter-16/code/check_section_16_04.py) | 44 | Pending |
+| 16.5 | [Gradient Descent](../../chapter-16/16.05-gradient-descent.md) | [Pass](../../chapter-16/code/check_section_16_05.py) | 35 | Pending |
+| 16.6 | [Newton and Quasi-Newton Methods](../../chapter-16/16.06-newton-and-quasi-newton-methods.md) | [Pass](../../chapter-16/code/check_section_16_06.py) | 39 | Pending |
+| 16.7 | [Scaling, Initial Guesses, and Local Methods](../../chapter-16/16.07-scaling-initial-guesses-and-local-methods.md) | [Pass](../../chapter-16/code/check_section_16_07.py) | 38 | Pending |
+| 16.8 | [Calibration Residuals and Validation](../../chapter-16/16.08-calibration-residuals-and-validation.md) | [Pass](../../chapter-16/code/check_section_16_08.py) | 50 | Pending |
+| 16.9 | [Chapter Project — Deterministic Calibration Optimizer](../../chapter-16/16.09-chapter-project-deterministic-calibration-optimizer.md) | [Pass](../../chapter-16/code/check_section_16_09.py) | 49 | Pending |
+| 16.10 | [Exercises and Applied Problems](../../chapter-16/16.10-exercises-and-applied-problems.md) | [Pass](../../chapter-16/code/check_section_16_10.py) | 74 | Pending |
 | 17.1 | [Feasible Sets and Constraint Types](../../chapter-17/17.01-feasible-sets-and-constraint-types.md) | [Pending](../../chapter-17/code/check_section_17_01.py) | Pending | Pending |
 | 17.2 | [Equality Constraints and Lagrange Multipliers](../../chapter-17/17.02-equality-constraints-and-lagrange-multipliers.md) | [Pending](../../chapter-17/code/check_section_17_02.py) | Pending | Pending |
 | 17.3 | [Inequality Constraints and KKT Conditions](../../chapter-17/17.03-inequality-constraints-and-kkt-conditions.md) | [Pending](../../chapter-17/code/check_section_17_03.py) | Pending | Pending |
