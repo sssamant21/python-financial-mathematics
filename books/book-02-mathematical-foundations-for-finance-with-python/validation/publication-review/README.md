@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 15.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 15.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 154 of 215 sections.** No chapter has final approval. Next is [15.10, Exercises and Applied Problems](../../chapter-15/15.10-exercises-and-applied-problems.md).
+**Detailed review covers 155 of 215 sections.** No chapter has final approval. Next is [16.1, Objectives and Decision Variables](../../chapter-16/16.01-objectives-and-decision-variables.md).
 
 ## Section 1.1
 
@@ -2118,16 +2118,29 @@ Reviewed all 12 lab steps and 20 answers, the two gradients, Jacobian, both Hess
 
 Passed a 324-case grid plus nine targeted path checks against 90-digit references. The three supplemental scripts passed, including 18 Jacobian comparisons and 18 Hessian entries. The one-ulp cancellation demonstration remains an intentional illustration of finite-difference limitations. Both optimized checker modes reject disabled assertions.
 
-## Chapter 15 baseline
+## Section 15.10
+
+[Exercises](../../chapter-15/15.10-exercises-and-applied-problems.md) · [Checker](../../chapter-15/code/check_section_15_10.py) · [Evidence](../../chapter-15/validation/section-15.10.json)
+
+Reviewed all 50 worked solutions and 12 lab steps. Verified consecutive numbering and the 100-point rubric. Checked [MIT notes on full column rank and uniqueness](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/f5a74578196a8afc2fd2ba8581acb17f_MIT18_06SCF11_Ses1.8sum.pdf).
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-466 · Rank interpretation | Exercise 40 now distinguishes first-order identification from nonlinear uniqueness. The cubic example shows why a zero derivative alone is inconclusive. |
+| B2-467 · Polynomial evidence | The assessment repeated constants for four polynomial answers. It now evaluates the Section 15.6 functions against independent expected values. |
+| B2-468 · Integrated report | Included the project report and verified both Hessian contractions, second-order estimates, signed and absolute errors, six numerical slopes and invalid inputs. Clarified the teaching sum across dates. |
+
+All 12 supplemental scripts passed. Both optimized checker modes reject disabled assertions.
+
+## Chapter 15 closeout
 
 [Linux runtime evidence](runtime-ch15.json) · [Strict diagnostics](strict-ch15.txt)
 
-All ten section checks passed and ten labs emitted JSON. Strict mypy 2.5.0 started at 411 module diagnostics. Section 15.1 cleared 27 directly and four downstream. Its checker also passes. Section 15.2 cleared 42 and its checker passes. Section 15.3 cleared 49 and its checker passes. Section 15.4 cleared 37 and one downstream in 15.6. Its checker passes. Section 15.5 cleared 48 and its checker passes. Section 15.6 cleared 66 and its checker passes. Section 15.7 cleared 30 and one downstream in 15.10. Its checker passes. Section 15.8 cleared 41 and one downstream in 15.10. Its checker passes. Section 15.9 cleared 57 and one downstream in 15.10. Its checker passes. The remaining six module diagnostics are in 15.10, which awaits detailed review.
+All ten section checks passed and ten labs emitted JSON. Strict mypy 2.5.0 started at 411 module diagnostics. Section 15.1 cleared 27 directly and four downstream. Its checker also passes. Section 15.2 cleared 42 and its checker passes. Section 15.3 cleared 49 and its checker passes. Section 15.4 cleared 37 and one downstream in 15.6. Its checker passes. Section 15.5 cleared 48 and its checker passes. Section 15.6 cleared 66 and its checker passes. Section 15.7 cleared 30 and one downstream in 15.10. Its checker passes. Section 15.8 cleared 41 and one downstream in 15.10. Its checker passes. Section 15.9 cleared 57 and one downstream in 15.10. Its checker passes. Section 15.10 cleared the final six. All 20 section files pass strict mypy.
 
     for script in chapter-15/code/check_section_*.py chapter-15/code/section_*.py; do python -B "$script" || exit 1; done
     python -B validation/rate15.py
-    python -m mypy --strict chapter-15/code/*15_0[123456789].py
-    python -m mypy --strict --no-incremental --python-version 3.12 chapter-15/code/section*.py
+    python -m mypy --strict --no-incremental --python-version 3.12 chapter-15/code/section*.py chapter-15/code/check_section*.py
 
 ## Remaining gates
 

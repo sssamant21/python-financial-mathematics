@@ -517,7 +517,133 @@
             4.0
           ]
         ],
-        "polynomial_exact_change": -1.37,
+        "polynomial_exact_change": -1.3699999999999992,
+        "engine_report": {
+          "base_inputs": [
+            1000.0,
+            0.05,
+            2.0
+          ],
+          "shock": [
+            100.0,
+            0.01,
+            0.5
+          ],
+          "shocked_inputs": [
+            1100.0,
+            0.060000000000000005,
+            2.5
+          ],
+          "base_values": [
+            1105.1709180756477,
+            452.4187090179798
+          ],
+          "shocked_values": [
+            1278.0176670011115,
+            473.3893870337818
+          ],
+          "jacobian": [
+            [
+              1.1051709180756477,
+              2210.3418361512954,
+              55.258545903782384
+            ],
+            [
+              0.45241870901797976,
+              -904.8374180359596,
+              -22.62093545089899
+            ]
+          ],
+          "hessians": [
+            [
+              [
+                0.0,
+                2.2103418361512954,
+                0.05525854590378238
+              ],
+              [
+                2.2103418361512954,
+                4420.683672302591,
+                1215.6880098832123
+              ],
+              [
+                0.05525854590378238,
+                1215.6880098832123,
+                2.7629272951891193
+              ]
+            ],
+            [
+              [
+                0.0,
+                -0.9048374180359595,
+                -0.02262093545089899
+              ],
+              [
+                -0.9048374180359595,
+                1809.6748360719191,
+                -407.1768381161818
+              ],
+              [
+                -0.02262093545089899,
+                -407.1768381161818,
+                1.1310467725449496
+              ]
+            ]
+          ],
+          "exact_changes": [
+            172.8467489254638,
+            20.970678015802008
+          ],
+          "first_order_changes": [
+            160.2497831209689,
+            24.883028995988887
+          ],
+          "second_order_changes": [
+            171.86789239723916,
+            21.043125203198784
+          ],
+          "first_order_errors": [
+            -12.596965804494905,
+            3.912350980186881
+          ],
+          "second_order_errors": [
+            -0.9788565282246589,
+            0.07244718739677743
+          ],
+          "absolute_first_order_errors": [
+            12.596965804494905,
+            3.912350980186881
+          ],
+          "absolute_second_order_errors": [
+            0.9788565282246589,
+            0.07244718739677743
+          ],
+          "portfolio_base": 1557.5896270936273,
+          "portfolio_shocked": 1751.4070540348932,
+          "portfolio_exact_change": 193.8174269412658,
+          "portfolio_first_order_change": 185.1328121169578,
+          "portfolio_second_order_change": 192.91101760043793,
+          "portfolio_first_order_error": -8.684614824308024,
+          "portfolio_second_order_error": -0.9064093408278814,
+          "absolute_portfolio_first_order_error": 8.684614824308024,
+          "absolute_portfolio_second_order_error": 0.9064093408278814,
+          "finite_difference_columns": [
+            [
+              1.1051709180729679,
+              0.4524187090173222
+            ],
+            [
+              2210.3418363024102,
+              -904.8374180960722
+            ],
+            [
+              55.25854590354287,
+              -22.620935450822913
+            ]
+          ],
+          "runtime_certified": false,
+          "independent_review_completed": false
+        },
         "engine_base_values": [
           1105.1709180756477,
           452.4187090179798
@@ -544,7 +670,89 @@
       }
     }
   ],
+  "supplemental": [
+    {
+      "command": "python -B code/check_covariance_consistency.py",
+      "return_code": 0,
+      "stdout": "PASS: three symmetric-normalization cases, nine exact-quadratic references and shared PD/range rejection\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B code/check_covariance_screen.py",
+      "return_code": 0,
+      "stdout": "PASS: three exact-PD range/cancellation exclusions, three accepted near-PD and two non-PD cases\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B code/check_hessian_accuracy.py",
+      "return_code": 0,
+      "stdout": "PASS: 18 analytic Hessian entries against 90-digit valuation stencils and selected order ladders\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B code/check_jacobian_accuracy.py",
+      "return_code": 0,
+      "stdout": "PASS: 18 float-column/reference pairs, four error ladders, three cancellation and one asymmetry case\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B code/check_level_set_boundaries.py",
+      "return_code": 0,
+      "stdout": "PASS: selected zero/adjacent iso-variance and signed-rate maturity-domain cases\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B code/check_maturity_range.py",
+      "return_code": 0,
+      "stdout": "PASS: eight Decimal adjusted-maturity references and five range/domain rejections\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B ../validation/rate15.py",
+      "return_code": 0,
+      "stdout": "4 ratios and 3 domain exclusions passed\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B ../validation/steps15.py",
+      "return_code": 0,
+      "stdout": "1 22.103418361512954 22.325933503728038\n-1 -18.096748360719193 -17.916981318802073\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B ../validation/path15.py",
+      "return_code": 0,
+      "stdout": "1 160.2497831209689 172.8467489254638\n-1 49.766057991977775 41.941356031604016\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B ../validation/minimum158.py",
+      "return_code": 0,
+      "stdout": "Three minimum-neighborhood derivative checks passed\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B ../validation/tangent158.py",
+      "return_code": 0,
+      "stdout": "4 vertical tangents and 8 adjacent finite slopes passed\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B ../validation/cancellation159.py",
+      "return_code": 0,
+      "stdout": "Rate and time: one-ulp step loses both slopes; wider step recovers both\n",
+      "stderr": ""
+    }
+  ],
   "sha256": {
+    "../validation/cancellation159.py": "15ee6f5f6b6c7687be74be928cfcda3fb232b712ad013ab497e9054c9ebfc901",
+    "../validation/minimum158.py": "881b28c4da83cc072338bd437f4f015b7a28d7aa84c159881fa2900769708535",
+    "../validation/path15.py": "080e7a35145bbf3354545ee84b2bd143810cd4552efb933dc2bf80c6b14958c3",
+    "../validation/rate15.py": "ff8e18bbde4bf5c226d2f09e57b766e85c2137e37c4d25746308888f9959ef2f",
+    "../validation/steps15.py": "6f21476c3c32b82a65a55e91fb4ac3ee17f7425cf78142f4161f63f2507c0198",
+    "../validation/tangent158.py": "4a69fd2607b60388c13fbb79ec90237106fde25186304f6b11e25fe90c9590ae",
+    "code/check_covariance_consistency.py": "e038940a8343ff930b94543b6887e5f1519a14b791b3084a8723f9f1b3b57e80",
+    "code/check_covariance_screen.py": "24af12b8081fa9d3778414e09c1c92c13f225e55f55ebc1609cb678486e714c5",
     "code/check_hessian_accuracy.py": "4c250b154c95efe9597e07348764ada6854b8bcb9d0d2583c192511ace532bb9",
     "code/check_jacobian_accuracy.py": "972ba10e1e3cc94e5e67806d9d09d9f5f2882cfc5f7bc0ad88f4d1dae12c6f8d",
     "code/check_level_set_boundaries.py": "b2d108b9f276a9b9b8c9300e1b0237a02e749dab313c03b961a8f0927d7c344c",
@@ -558,7 +766,7 @@
     "code/check_section_15_07.py": "95976f9ad47af4273ec2a59f4a2d7b512cb2225ce4f200769d6bf3d7e3d85e01",
     "code/check_section_15_08.py": "6062378877e9d810b644bacbaae0883ee42d945c46f870d7e03ebca966e790f2",
     "code/check_section_15_09.py": "6c878a4eea0adf70a615d38c02f0338d7368d73a57e48c022f878ec3a4a3c4aa",
-    "code/check_section_15_10.py": "a27e0acfcdd64ff76fd85d37700c38b5d279cb8478bad3904e930791872f843a",
+    "code/check_section_15_10.py": "e66ce5a25811ad94f47b35edb8631707220b0e33d04fe9b68252a7b4d73eb4e5",
     "code/section_15_01.py": "c44cb6ba31f7a783dbbafce92111aa21a50f795c859502a39dd2e15dcf0e7e85",
     "code/section_15_02.py": "af2c6de3af5890aab3651ef43fc7a1142eb3d092256c8e43f468fd6942bb068f",
     "code/section_15_03.py": "8168cc6e3d4985d088137721641b2ea3f43b94ed1117a0aac8e0cd48aecec4cf",
@@ -568,6 +776,6 @@
     "code/section_15_07.py": "770739b3434b37bb4fe487e238bd256a944b914f2c0424ba4b7ba6d21de8c656",
     "code/section_15_08.py": "97753f6f7dae316dd698de99c131d247fd9839835ca9d39fac7ae5d714d19b63",
     "code/section_15_09.py": "2635cf4b6c88a7b685a7db5ea9b80ea607cae5d8dc3799d9b56cc3cb18ab197b",
-    "code/section_15_10.py": "3e22072ae7a4baca30cfb3b1155f1f5b34e6be7136f6e412b88fba5b93dc1362"
+    "code/section_15_10.py": "60411fdd6fecf037549ddd31a4d2171739162d931fa8a8ae672ec961c5b3c4c7"
   }
 }
