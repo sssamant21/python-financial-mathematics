@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 17.6. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 17.7. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 171 of 215 sections.** No chapter has final approval. Next is [17.7, Financial Allocation Assumptions](../../chapter-17/17.07-financial-allocation-assumptions.md).
+**Detailed review covers 172 of 215 sections.** No chapter has final approval. Next is [17.8, Feasibility and Independent Optimality Checks](../../chapter-17/17.08-feasibility-and-independent-optimality-checks.md).
 
 ## Section 1.1
 
@@ -2348,14 +2348,26 @@ Reviewed 20 solutions, 12 lab steps and the assessment against Stanford's [QP fo
 | B2-515 · Sensitivity | Derived the finite change while the cap binds. Checked a one-point increase, three valid endpoint multiplier choices and a negative multiplier with negligible stationarity error. |
 | B2-516 · Diagnostics | Exposed tolerance and dual violations. Verified both portfolios and rejected a mismatched cap, altered variance and altered gradient. |
 
+## Section 17.7
+
+[Lesson](../../chapter-17/17.07-financial-allocation-assumptions.md) · [Linux evidence](../../chapter-17/validation/section-17.07.json) · [Checker](../../chapter-17/code/check_section_17_07.py)
+
+Reviewed 20 solutions, 12 steps and the assessment against the MOSEK cookbook on [mean and variance](https://docs.mosek.com/portfolio-cookbook/markowitz.html) and [cost funding](https://docs.mosek.com/portfolio-cookbook/transaction.html). Strict mypy passed for the module and checker. Both optimized modes refuse disabled assertions. Matched 561 feasible cap pairs with SciPy SLSQP and rejected 528 infeasible pairs.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-517 · Trading costs | Identified external fee funding and the budget equation for internal funding. Verified signed trades, gross notional, costs and order limits across 1,089 rebalances. |
+| B2-518 · Execution and sensitivity | Added daily order limits and showed that the proposed purchase exceeds its limit by 20,000 dollars. Tested forecast and covariance changes separately. |
+| B2-519 · Budget tolerance | A rounded sum rejected a represented sum inside tolerance. Compared exact represented inputs before rounding, checked both sides of the cutoff and used the declared return inputs. |
+
 ## Chapter 17 baseline
 
 [Linux runtime evidence](runtime-ch17.json) · [Strict diagnostics](strict-ch17.txt)
 
-Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 251 teaching-module errors. Section 17.1 cleared 19. Section 17.2 cleared 27. Section 17.3 cleared 21. Section 17.4 cleared 21. Section 17.5 cleared 44 locally and four in Section 17.10. Section 17.6 cleared 32. The remaining 83 are in Sections 17.7–17.10, whose detailed reviews remain pending.
+Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 251 teaching-module errors. Section 17.1 cleared 19. Section 17.2 cleared 27. Section 17.3 cleared 21. Section 17.4 cleared 21. Section 17.5 cleared 44 locally and four in Section 17.10. Section 17.6 cleared 32. Section 17.7 cleared 25. The remaining 58 are in Sections 17.8–17.10, whose detailed reviews remain pending.
 
     for script in chapter-17/code/check_section_*.py chapter-17/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-17/code/*17_0[123456].py
+    python -m mypy --strict chapter-17/code/*17_0[1234567].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-17/code/section*.py
 
 ## Remaining gates

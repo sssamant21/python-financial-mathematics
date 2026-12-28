@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–16 and Sections 17.1–17.6, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–16 and Sections 17.1–17.7, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -177,7 +177,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 17.4 | [Active Constraints and Complementarity](../../chapter-17/17.04-active-constraints-and-complementarity.md) | [Pass](../../chapter-17/code/check_section_17_04.py) | Pass | [Revised and checked](README.md#section-174) |
 | 17.5 | [Linear Programming](../../chapter-17/17.05-linear-programming.md) | [Pass](../../chapter-17/code/check_section_17_05.py) | Pass | [Revised and checked](README.md#section-175) |
 | 17.6 | [Quadratic Programming](../../chapter-17/17.06-quadratic-programming.md) | [Pass](../../chapter-17/code/check_section_17_06.py) | Pass | [Revised and checked](README.md#section-176) |
-| 17.7 | [Financial Allocation Assumptions](../../chapter-17/17.07-financial-allocation-assumptions.md) | [Pass](../../chapter-17/code/check_section_17_07.py) | 25 | Pending |
+| 17.7 | [Financial Allocation Assumptions](../../chapter-17/17.07-financial-allocation-assumptions.md) | [Pass](../../chapter-17/code/check_section_17_07.py) | Pass | [Revised and checked](README.md#section-177) |
 | 17.8 | [Feasibility and Independent Optimality Checks](../../chapter-17/17.08-feasibility-and-independent-optimality-checks.md) | [Pass](../../chapter-17/code/check_section_17_08.py) | 12 | Pending |
 | 17.9 | [Chapter Project — Constrained Allocation Decision Engine](../../chapter-17/17.09-chapter-project-constrained-allocation-decision-engine.md) | [Pass](../../chapter-17/code/check_section_17_09.py) | 33 | Pending |
 | 17.10 | [Exercises and Applied Problems](../../chapter-17/17.10-exercises-and-applied-problems.md) | [Pass](../../chapter-17/code/check_section_17_10.py) | 13 | Pending |
