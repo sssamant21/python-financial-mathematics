@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 194 of 215 sections.** No chapter has final approval. Next is [19.10, Exercises and Applied Problems](../../chapter-19/19.10-exercises-and-applied-problems.md).
+**Detailed review covers 195 of 215 sections.** No chapter has final approval. Next is [20.1, Model Validation and Software Verification](../../chapter-20/20.01-model-validation-and-software-verification.md).
 
 ## Section 1.1
 
@@ -2654,15 +2654,28 @@ Reviewed 20 exercises, five scenarios, five extensions and 12 lab steps. Checked
 
 Additional audits passed 11 event-order cases, four depletion-range cases and 19 transition checks.
 
+## Section 19.10
+
+[Lesson](../../chapter-19/19.10-exercises-and-applied-problems.md) · [Linux evidence](../../chapter-19/validation/section-19.10.json) · [Checker](../../chapter-19/code/check_section_19_10.py)
+
+Reviewed 20 worked exercises, five applied problems, 12 lab steps and the 100-point rubric. The section checker rejects optimized execution. Checked [binary float representation](https://docs.python.org/3/tutorial/floatingpoint.html) and reconciled Sections 19.4–19.9.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-586 · Deposit interval | With zero opening balance, unit deposit at 2^−54, rate 600 and horizon 1, rounding the remaining interval produced a 230-ulp error. Preserved the exact represented difference and checked 112 signed payments at 150-digit precision. |
+| B2-587 · Depletion | Added the Section 19.9 simulator comparison required by step 10. Checked the shared result independently against the logarithmic time and balance residual. |
+| B2-588 · Assessment | Added worked answers A–E, fixed Problem D’s assumptions, clarified asymptotic stability and checked both refinement ratios against first- and fourth-order behavior. |
+
+Three cumulative audits passed 11 target and timing checks, 44 account checks and 30 step and report checks.
+
 ## Chapter 19 baseline
 
 [Linux runtime evidence](runtime-ch19.json) · [Strict diagnostics](strict-ch19.txt)
 
-All ten labs and ten section checks passed. Strict mypy 2.5.0 started at 322 teaching-module errors. Section 19.1 cleared 21 locally and 41 across other modules through shared signatures. Section 19.2 cleared 19 locally and one in 19.4. Section 19.3 cleared 25 locally and 19 in other modules through shared input and depletion signatures. Section 19.4 cleared 27. Section 19.5 cleared 26. Section 19.6 cleared 41. Section 19.7 cleared 22. Section 19.8 cleared 24 locally, one in 19.9 and three in 19.10. Section 19.9 cleared 24. The remaining 28 are in Section 19.10, pending detailed review. The scoped check reports only the modules and checkers for 19.1–19.9. The chapter command includes all teaching modules.
+All ten labs and ten section checks passed. Strict mypy 2.5.0 started at 322 teaching-module errors. Section 19.1 cleared 21 locally and 41 across other modules through shared signatures. Section 19.2 cleared 19 locally and one in 19.4. Section 19.3 cleared 25 locally and 19 in other modules through shared input and depletion signatures. Section 19.4 cleared 27. Section 19.5 cleared 26. Section 19.6 cleared 41. Section 19.7 cleared 22. Section 19.8 cleared 24 locally, one in 19.9 and three in 19.10. Section 19.9 cleared 24. Section 19.10 cleared the final 28. All ten modules and ten section checkers passed strict mypy. The 31 supplemental scripts listed in the Section 19.10 evidence passed on Linux.
 
     for script in chapter-19/code/check_section_*.py chapter-19/code/section_*.py chapter-19/code/check_introductory_range.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict --follow-imports=silent --python-version 3.12 chapter-19/code/*19_0[123456789].py
-    python -m mypy --strict --no-incremental --python-version 3.12 chapter-19/code/section*.py
+    python -m mypy --strict --no-incremental --python-version 3.12 chapter-19/code/*section_19_*.py
 
 ## Remaining gates
 

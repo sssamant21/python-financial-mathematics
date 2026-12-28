@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–18 and Sections 19.1–19.9, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–19, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -200,7 +200,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 19.7 | [Depletion, Events, and Boundary Rules](../../chapter-19/19.07-depletion-events-and-boundary-rules.md) | [Pass](../../chapter-19/code/check_section_19_07.py) | Pass | [Revised and checked](README.md#section-197) |
 | 19.8 | [Validation and Discrete-Time Comparison](../../chapter-19/19.08-validation-and-discrete-time-comparison.md) | [Pass](../../chapter-19/code/check_section_19_08.py) | Pass | [Revised and checked](README.md#section-198) |
 | 19.9 | [Chapter Project — Continuous Account Growth and Depletion Simulator](../../chapter-19/19.09-chapter-project-continuous-account-growth-and-depletion-simulator.md) | [Pass](../../chapter-19/code/check_section_19_09.py) | Pass | [Revised and checked](README.md#section-199) |
-| 19.10 | [Exercises and Applied Problems](../../chapter-19/19.10-exercises-and-applied-problems.md) | [Pass](../../chapter-19/code/check_section_19_10.py) | 28 | Pending |
+| 19.10 | [Exercises and Applied Problems](../../chapter-19/19.10-exercises-and-applied-problems.md) | [Pass](../../chapter-19/code/check_section_19_10.py) | Pass | [Revised and checked](README.md#section-1910) |
 | 20.1 | [Model Validation and Software Verification](../../chapter-20/20.01-model-validation-and-software-verification.md) | [Pending](../../chapter-20/code/check_section_20_01.py) | Pending | Pending |
 | 20.2 | [Known-Value and Analytic Benchmarks](../../chapter-20/20.02-known-value-and-analytic-benchmarks.md) | [Pending](../../chapter-20/code/check_section_20_02.py) | Pending | Pending |
 | 20.3 | [Financial and Mathematical Invariants](../../chapter-20/20.03-financial-and-mathematical-invariants.md) | [Pending](../../chapter-20/code/check_section_20_03.py) | Pending | Pending |

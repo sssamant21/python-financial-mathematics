@@ -1,6 +1,6 @@
 # Chapter 19 — Differential Equations and Continuous-Time Models
 
-**Status:** All ten sections remain drafts. Detailed review covers 19.1–19.9. All ten [labs and section checks](../validation/publication-review/runtime-ch19.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch19.txt) reports 28 teaching-module errors in 19.10. Windows testing, independent review and approval remain pending.
+**Status:** All ten sections remain drafts. Detailed review covers all ten sections. All ten [labs and section checks](../validation/publication-review/runtime-ch19.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch19.txt) passed all ten teaching modules and ten section checkers. Windows testing, independent review and approval remain pending.
 
 | Section | Title | Status |
 |---|---|---|
@@ -13,7 +13,7 @@
 | 19.7 | [Depletion, Events, and Boundary Rules](19.07-depletion-events-and-boundary-rules.md) | Draft — examples validated |
 | 19.8 | [Validation and Discrete-Time Comparison](19.08-validation-and-discrete-time-comparison.md) | Draft — examples validated |
 | 19.9 | [Chapter Project — Continuous Account Growth and Depletion Simulator](19.09-chapter-project-continuous-account-growth-and-depletion-simulator.md) | Draft — examples validated |
-| 19.10 | [Exercises and Applied Problems](19.10-exercises-and-applied-problems.md) | Draft — detailed review pending |
+| 19.10 | [Exercises and Applied Problems](19.10-exercises-and-applied-problems.md) | Draft — examples validated |
 
 ## Section 19.10 companion material
 
@@ -65,4 +65,4 @@
 - [Differential models Python lab](code/section_19_01.py)
 - [Independent reference checks](code/check_section_19_01.py)
 
-**Next review** — [19.10, Exercises and Applied Problems](19.10-exercises-and-applied-problems.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [20.1, Model Validation and Software Verification](../chapter-20/20.01-model-validation-and-software-verification.md) · [Section tracker](../validation/publication-review/sections.md)
