@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 21.5. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 209 of 215 sections.** No chapter has final approval. Next is [21.5, Linear Algebra and Replication Module](../../chapter-21/21.05-linear-algebra-and-replication-module.md).
+**Detailed review covers 210 of 215 sections.** No chapter has final approval. Next is [21.6, Optimization and Feasibility Module](../../chapter-21/21.06-optimization-and-feasibility-module.md).
 
 ## Section 1.1
 
@@ -2794,6 +2794,14 @@ All 22 tests passed normally and with -O and -OO, including 160 halfway cases an
 Reviewed 20 exercises, five applications and 12 lab steps. Corrected input underflow that admitted a negative time as zero. Clarified liability signs and derivative units, derived the Taylor error bound and checked six numerical differentiation steps and five rate shocks. The direct and complete differences illustrate cancellation using Python binary64 arithmetic.
 
 All 18 tests passed normally and with -O and -OO. Compared 240 outputs across 48 scenarios against 100-digit series references. Supplemental runs passed 32 sensitivity and Taylor cases, 24 centered-difference cases, 45 interface observations and five contract tests. All 19 chapter scripts passed on Linux. Strict diagnostics fell from 317 to 258, including four removed from downstream callers.
+
+## Section 21.5
+
+[Lesson](../../chapter-21/21.05-linear-algebra-and-replication-module.md) · [Section evidence](../../chapter-21/validation/section-21.05.json) · [Linux output](runtime-ch21.json) · [Strict diagnostics](strict-ch21.txt)
+
+Reviewed 20 exercises, five applied problems and 12 lab steps. Added the conditioning bound and a fixed-target perturbation example. Rejected unordered inputs and detected nonzero inputs or holdings lost to zero during conversion.
+
+All 21 tests passed normally and with -O and -OO. Exact elimination on all 625 two-by-two matrices with integer entries from −2 through 2 verified 496 solutions and their residuals and 129 singular rejections. All 19 chapter scripts, 45 interface observations and five contract tests passed on Linux. Strict diagnostics fell from 258 to 224, including three removed from downstream callers.
 
 ## Remaining gates
 
