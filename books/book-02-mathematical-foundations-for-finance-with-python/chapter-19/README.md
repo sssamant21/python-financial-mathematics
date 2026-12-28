@@ -1,11 +1,11 @@
 # Chapter 19 — Differential Equations and Continuous-Time Models
 
-**Status:** All ten sections remain drafts. Detailed review covers 19.1. All ten [labs and section checks](../validation/publication-review/runtime-ch19.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch19.txt) reports 260 teaching-module errors across 19.2–19.10. Windows testing, independent review and approval remain pending.
+**Status:** All ten sections remain drafts. Detailed review covers 19.1–19.2. All ten [labs and section checks](../validation/publication-review/runtime-ch19.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch19.txt) reports 240 teaching-module errors across 19.3–19.10. Windows testing, independent review and approval remain pending.
 
 | Section | Title | Status |
 |---|---|---|
 | 19.1 | [Differential Models and Initial Conditions](19.01-differential-models-and-initial-conditions.md) | Draft — examples validated |
-| 19.2 | [Separable Equations](19.02-separable-equations.md) | Draft — detailed review pending |
+| 19.2 | [Separable Equations](19.02-separable-equations.md) | Draft — examples validated |
 | 19.3 | [Linear First-Order Equations](19.03-linear-first-order-equations.md) | Draft — detailed review pending |
 | 19.4 | [Equilibria and Local Stability](19.04-equilibria-and-local-stability.md) | Draft — detailed review pending |
 | 19.5 | [Euler Time Stepping](19.05-euler-time-stepping.md) | Draft — detailed review pending |
@@ -65,4 +65,4 @@
 - [Differential models Python lab](code/section_19_01.py)
 - [Independent reference checks](code/check_section_19_01.py)
 
-**Next review** — [19.2, Separable Equations](19.02-separable-equations.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [19.3, Linear First-Order Equations](19.03-linear-first-order-equations.md) · [Section tracker](../validation/publication-review/sections.md)

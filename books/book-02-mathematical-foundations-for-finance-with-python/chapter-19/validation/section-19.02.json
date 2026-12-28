@@ -1,0 +1,1053 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "19.2",
+  "title": "Separable Equations",
+  "base_revision": "1fb4608b57e4adcb286feb517b0d7f4f539f2745",
+  "runtime_status": "PASS",
+  "editorial_status": "Draft",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_19_02.py",
+      "return_code": 0,
+      "report": {
+        "exponential_growth": 1127.4968515793757,
+        "variable_growth": 1191.246216612358,
+        "logistic": 648.7856442839393,
+        "logistic_zero_equilibrium": 0.0,
+        "quadratic_growth_before_singularity": 200.0,
+        "quadratic_singularity_time": 10.0,
+        "proportional_withdrawals": 904.8374180359596,
+        "fixed_withdrawal_per_year": 60.0,
+        "fixed_equilibrium": 1500.0,
+        "fixed_balance_year_5": 889.298620919915,
+        "fixed_depletion_years": 27.465307216702737,
+        "logistic_capacity_equilibrium": 1000.0,
+        "logistic_above_capacity": 1072.5788834957539,
+        "runtime_certified": false,
+        "independent_review_completed": false
+      }
+    },
+    {
+      "command": "python -B code/check_section_19_02.py",
+      "return_code": 0,
+      "stdout": "PASS: Section 19.2 independent analytic reference checks\n",
+      "stderr": ""
+    }
+  ],
+  "optimized_modes_rejected": [
+    "-O",
+    "-OO"
+  ],
+  "strict_mypy": "2.5.0 passed module and checker",
+  "worked_answers": 20,
+  "lab_steps": 12,
+  "applied_problems": 5,
+  "logistic_cases": 60,
+  "proportional_cases": 180,
+  "pole_cases": 27,
+  "audits": {
+    "code/check_integrated_growth_range.py": [
+      {
+        "helper": "growth",
+        "args": "(5e-324, 1000, 1)",
+        "expected": "9.733444573000164e+110",
+        "actual": "9.733444573000164e+110",
+        "passed": true
+      },
+      {
+        "helper": "growth",
+        "args": "(1.7976931348623157e+308, -1000, 1)",
+        "expected": "9.125016462967946e-127",
+        "actual": "9.125016462967946e-127",
+        "passed": true
+      },
+      {
+        "helper": "growth",
+        "args": "(1, -1000, 1)",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "helper": "growth",
+        "args": "(1, 1000, 1)",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "helper": "growth",
+        "args": "(0, 1.7976931348623157e+308, 1.7976931348623157e+308)",
+        "expected": "0.0",
+        "actual": "0.0",
+        "passed": true
+      },
+      {
+        "helper": "growth",
+        "args": "(1, 1.7976931348623157e+308, 0)",
+        "expected": "1.0",
+        "actual": "1.0",
+        "passed": true
+      },
+      {
+        "helper": "growth",
+        "args": "(-5e-324, 1000, 1)",
+        "expected": "-9.733444573000164e+110",
+        "actual": "-9.733444573000164e+110",
+        "passed": true
+      },
+      {
+        "helper": "growth",
+        "args": "(-1.7976931348623157e+308, -1000, 1)",
+        "expected": "-9.125016462967946e-127",
+        "actual": "-9.125016462967946e-127",
+        "passed": true
+      },
+      {
+        "helper": "growth",
+        "args": "(1000, 0.04, 3)",
+        "expected": "1127.4968515793757",
+        "actual": "1127.4968515793757",
+        "passed": true
+      },
+      {
+        "helper": "growth",
+        "args": "(1.7976931348623157e+308, 5e-324, 1)",
+        "expected": "1.7976931348623157e+308",
+        "actual": "1.7976931348623157e+308",
+        "passed": true
+      },
+      {
+        "helper": "growth",
+        "args": "(5e-324, 5e-324, 5e-324)",
+        "expected": "5e-324",
+        "actual": "5e-324",
+        "passed": true
+      },
+      {
+        "helper": "growth",
+        "args": "(1, 5e-324, 1.7976931348623157e+308)",
+        "expected": "1.0000000000000009",
+        "actual": "1.0000000000000009",
+        "passed": true
+      },
+      {
+        "helper": "variable_growth",
+        "args": "(1, -1.7976931348623157e+308, 1.7976931348623157e+308, 2)",
+        "expected": "1.0",
+        "actual": "1.0",
+        "passed": true
+      },
+      {
+        "helper": "variable_growth",
+        "args": "(1, 1.7976931348623157e+308, -1.7976931348623157e+308, 2)",
+        "expected": "1.0",
+        "actual": "1.0",
+        "passed": true
+      },
+      {
+        "helper": "variable_growth",
+        "args": "(1, -1.7976931348623157e+308, 1.7976931348623155e+308, 2)",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "helper": "variable_growth",
+        "args": "(5e-324, 1000, 0, 1)",
+        "expected": "9.733444573000164e+110",
+        "actual": "9.733444573000164e+110",
+        "passed": true
+      },
+      {
+        "helper": "variable_growth",
+        "args": "(1.7976931348623157e+308, -1000, 0, 1)",
+        "expected": "9.125016462967946e-127",
+        "actual": "9.125016462967946e-127",
+        "passed": true
+      },
+      {
+        "helper": "variable_growth",
+        "args": "(0, 1.7976931348623157e+308, 1.7976931348623157e+308, 1.7976931348623157e+308)",
+        "expected": "0.0",
+        "actual": "0.0",
+        "passed": true
+      },
+      {
+        "helper": "variable_growth",
+        "args": "(1, 1.7976931348623157e+308, 1.7976931348623157e+308, 0)",
+        "expected": "1.0",
+        "actual": "1.0",
+        "passed": true
+      },
+      {
+        "helper": "variable_growth",
+        "args": "(1000, 0.03, 0.002, 5)",
+        "expected": "1191.246216612358",
+        "actual": "1191.246216612358",
+        "passed": true
+      },
+      {
+        "helper": "variable_growth",
+        "args": "(1, 1e+200, -2e+100, 1e+100)",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "helper": "variable_growth",
+        "args": "(1, 0, 5e-324, 5e-324)",
+        "expected": "1.0",
+        "actual": "1.0",
+        "passed": true
+      },
+      {
+        "helper": "proportional_withdrawals",
+        "args": "(1, -1.7976931348623157e+308, 1.7976931348623157e+308, 0)",
+        "expected": "1.0",
+        "actual": "1.0",
+        "passed": true
+      },
+      {
+        "helper": "proportional_withdrawals",
+        "args": "(0, -1.7976931348623157e+308, 1.7976931348623157e+308, 1.7976931348623157e+308)",
+        "expected": "0.0",
+        "actual": "0.0",
+        "passed": true
+      },
+      {
+        "helper": "proportional_withdrawals",
+        "args": "(5e-324, 1000, 0, 1)",
+        "expected": "9.733444573000164e+110",
+        "actual": "9.733444573000164e+110",
+        "passed": true
+      },
+      {
+        "helper": "proportional_withdrawals",
+        "args": "(1.7976931348623157e+308, 0, 1000, 1)",
+        "expected": "9.125016462967946e-127",
+        "actual": "9.125016462967946e-127",
+        "passed": true
+      },
+      {
+        "helper": "proportional_withdrawals",
+        "args": "(1000, 0.04, 0.06, 5)",
+        "expected": "904.8374180359596",
+        "actual": "904.8374180359596",
+        "passed": true
+      },
+      {
+        "helper": "proportional_withdrawals",
+        "args": "(1, 1.7976931348623157e+308, 1.7976931348623157e+308, 1.7976931348623157e+308)",
+        "expected": "1.0",
+        "actual": "1.0",
+        "passed": true
+      },
+      {
+        "helper": "proportional_withdrawals",
+        "args": "(1, -1.7976931348623157e+308, 1.7976931348623157e+308, 5e-324)",
+        "expected": "0.9999999999999982",
+        "actual": "0.9999999999999982",
+        "passed": true
+      },
+      {
+        "helper": "proportional_withdrawals",
+        "args": "(5e-324, 1.7976931348623157e+308, 1.7976931348623155e+308, 5e-324)",
+        "expected": "5e-324",
+        "actual": "5e-324",
+        "passed": true
+      },
+      {
+        "helper": "growth",
+        "args": "(0, inf, 0)",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "helper": "growth",
+        "args": "(1, 0, -1)",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "helper": "variable_growth",
+        "args": "(0, 0, 0, -1)",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "helper": "variable_growth",
+        "args": "(True, 0, 0, 0)",
+        "expected": "'TypeError'",
+        "actual": "'TypeError'",
+        "passed": true
+      },
+      {
+        "helper": "proportional_withdrawals",
+        "args": "(-1, 0, 0, 0)",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "helper": "proportional_withdrawals",
+        "args": "(0, 0, -1, 0)",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      }
+    ],
+    "code/check_logistic_range.py": [
+      {
+        "initial": "1.7976931348623157e+308",
+        "rate": "1",
+        "capacity": "5e-324",
+        "years": "0",
+        "expected": "1.7976931348623157e+308",
+        "actual": "1.7976931348623157e+308",
+        "passed": true
+      },
+      {
+        "initial": "5e-324",
+        "rate": "1",
+        "capacity": "1.7976931348623157e+308",
+        "years": "0",
+        "expected": "5e-324",
+        "actual": "5e-324",
+        "passed": true
+      },
+      {
+        "initial": "1.7976931348623157e+308",
+        "rate": "1",
+        "capacity": "1",
+        "years": "0",
+        "expected": "1.7976931348623157e+308",
+        "actual": "1.7976931348623157e+308",
+        "passed": true
+      },
+      {
+        "initial": "1.7976931348623157e+308",
+        "rate": "5e-324",
+        "capacity": "5e-324",
+        "years": "5e-324",
+        "expected": "1.7976931348623141e+308",
+        "actual": "1.7976931348623141e+308",
+        "passed": true
+      },
+      {
+        "initial": "1.7976931348623157e+308",
+        "rate": "5e-324",
+        "capacity": "5e-324",
+        "years": "1",
+        "expected": "1.0",
+        "actual": "1.0",
+        "passed": true
+      },
+      {
+        "initial": "5e-324",
+        "rate": "5e-324",
+        "capacity": "1.7976931348623157e+308",
+        "years": "1",
+        "expected": "5e-324",
+        "actual": "5e-324",
+        "passed": true
+      },
+      {
+        "initial": "5e-324",
+        "rate": "1",
+        "capacity": "1.7976931348623157e+308",
+        "years": "1",
+        "expected": "1.5e-323",
+        "actual": "1.5e-323",
+        "passed": true
+      },
+      {
+        "initial": "1.7976931348623157e+308",
+        "rate": "1",
+        "capacity": "5e-324",
+        "years": "1",
+        "expected": "1e-323",
+        "actual": "1e-323",
+        "passed": true
+      },
+      {
+        "initial": "1.7976931348623157e+308",
+        "rate": "1",
+        "capacity": "5e-324",
+        "years": "1000",
+        "expected": "5e-324",
+        "actual": "5e-324",
+        "passed": true
+      },
+      {
+        "initial": "5e-324",
+        "rate": "1",
+        "capacity": "1.7976931348623157e+308",
+        "years": "1000",
+        "expected": "9.733444573000164e+110",
+        "actual": "9.733444573000164e+110",
+        "passed": true
+      },
+      {
+        "initial": "5e-324",
+        "rate": "1",
+        "capacity": "1.7976931348623157e+308",
+        "years": "2000",
+        "expected": "1.7976931348623157e+308",
+        "actual": "1.7976931348623157e+308",
+        "passed": true
+      },
+      {
+        "initial": "1.7976931348623157e+308",
+        "rate": "1.7976931348623157e+308",
+        "capacity": "5e-324",
+        "years": "1.7976931348623157e+308",
+        "expected": "5e-324",
+        "actual": "5e-324",
+        "passed": true
+      },
+      {
+        "initial": "5e-324",
+        "rate": "1.7976931348623157e+308",
+        "capacity": "1.7976931348623157e+308",
+        "years": "1.7976931348623157e+308",
+        "expected": "1.7976931348623157e+308",
+        "actual": "1.7976931348623157e+308",
+        "passed": true
+      },
+      {
+        "initial": "1.7976931348623157e+308",
+        "rate": "1",
+        "capacity": "1.7976931348623157e+308",
+        "years": "1",
+        "expected": "1.7976931348623157e+308",
+        "actual": "1.7976931348623157e+308",
+        "passed": true
+      },
+      {
+        "initial": "5e-324",
+        "rate": "1",
+        "capacity": "5e-324",
+        "years": "1",
+        "expected": "5e-324",
+        "actual": "5e-324",
+        "passed": true
+      },
+      {
+        "initial": "0",
+        "rate": "1",
+        "capacity": "1.7976931348623157e+308",
+        "years": "1",
+        "expected": "0.0",
+        "actual": "0.0",
+        "passed": true
+      },
+      {
+        "initial": "200",
+        "rate": "0.4",
+        "capacity": "1000",
+        "years": "5",
+        "expected": "648.7856442839393",
+        "actual": "648.7856442839393",
+        "passed": true
+      },
+      {
+        "initial": "2000",
+        "rate": "0.4",
+        "capacity": "1000",
+        "years": "5",
+        "expected": "1072.5788834957539",
+        "actual": "1072.5788834957539",
+        "passed": true
+      },
+      {
+        "initial": "1",
+        "rate": "5e-324",
+        "capacity": "2",
+        "years": "5e-324",
+        "expected": "1.0",
+        "actual": "1.0",
+        "passed": true
+      },
+      {
+        "initial": "1",
+        "rate": "1",
+        "capacity": "2",
+        "years": "5e-324",
+        "expected": "1.0",
+        "actual": "1.0",
+        "passed": true
+      },
+      {
+        "invalid": "(0, 0, 1, 0)",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "invalid": "(0, 1, 0, 0)",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "invalid": "(-1, 1, 1, 0)",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "invalid": "(1, 1, 1, -1)",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "invalid": "(True, 1, 1, 0)",
+        "expected": "TypeError",
+        "actual": "TypeError",
+        "passed": true
+      }
+    ],
+    "code/check_logistic_trajectories.py": {
+      "trajectories": [
+        {
+          "initial": 0.0,
+          "time": 0.0,
+          "actual": 0.0,
+          "reference": "0"
+        },
+        {
+          "initial": 0.0,
+          "time": 0.5,
+          "actual": 0.0,
+          "reference": "0"
+        },
+        {
+          "initial": 0.0,
+          "time": 1.0,
+          "actual": 0.0,
+          "reference": "0"
+        },
+        {
+          "initial": 0.0,
+          "time": 2.0,
+          "actual": 0.0,
+          "reference": "0"
+        },
+        {
+          "initial": 0.0,
+          "time": 4.0,
+          "actual": 0.0,
+          "reference": "0"
+        },
+        {
+          "initial": 0.0,
+          "time": 8.0,
+          "actual": 0.0,
+          "reference": "0"
+        },
+        {
+          "initial": 0.0,
+          "time": 16.0,
+          "actual": 0.0,
+          "reference": "0"
+        },
+        {
+          "initial": 0.0,
+          "time": 32.0,
+          "actual": 0.0,
+          "reference": "0"
+        },
+        {
+          "initial": 0.0,
+          "time": 80.0,
+          "actual": 0.0,
+          "reference": "0"
+        },
+        {
+          "initial": 100.0,
+          "time": 0.0,
+          "actual": 100.0,
+          "reference": "1E+2"
+        },
+        {
+          "initial": 100.0,
+          "time": 0.5,
+          "actual": 119.49463171139337,
+          "reference": "119.4946317113933659305386199419764085686224872883752289729838583131331404302124189948721392865713739"
+        },
+        {
+          "initial": 100.0,
+          "time": 1.0,
+          "actual": 142.1892512154398,
+          "reference": "142.1892512154398036757219096108795705456688892107814990057295312638058681883266801524977331967875310"
+        },
+        {
+          "initial": 100.0,
+          "time": 2.0,
+          "actual": 198.25689850220397,
+          "reference": "198.2568985022039718246852488766160188232978116222129646396699213223886278760767468568127594425813026"
+        },
+        {
+          "initial": 100.0,
+          "time": 4.0,
+          "actual": 354.97892312895107,
+          "reference": "354.9789231289510590401920450152670070538438663060820795062211683381965379981138726688582402821048577"
+        },
+        {
+          "initial": 100.0,
+          "time": 8.0,
+          "actual": 731.6039097826314,
+          "reference": "731.6039097826313639577573394159881949378266532149728464811928301786609502312557612985953239069805127"
+        },
+        {
+          "initial": 100.0,
+          "time": 16.0,
+          "actual": 985.2663123345454,
+          "reference": "985.2663123345454762057120984081437002115020295239930937383597229420611269435435329556675207158927957"
+        },
+        {
+          "initial": 100.0,
+          "time": 32.0,
+          "actual": 999.9751536642074,
+          "reference": "999.9751536642074065568809751970342472617963102493696695255470361467760279970445848474504075383837912"
+        },
+        {
+          "initial": 100.0,
+          "time": 80.0,
+          "actual": 999.999999999886,
+          "reference": "999.9999999998860225100581656118248191009101310472963588341053906394613060026148253917171329487195608"
+        },
+        {
+          "initial": 250.0,
+          "time": 0.0,
+          "actual": 250.0,
+          "reference": "2.5E+2"
+        },
+        {
+          "initial": 250.0,
+          "time": 0.5,
+          "actual": 289.3357559401649,
+          "reference": "289.3357559401648980448987771864847744836632422425053095864359095623588272521346284053039227658220947"
+        },
+        {
+          "initial": 250.0,
+          "time": 1.0,
+          "actual": 332.1199730756749,
+          "reference": "332.1199730756749208145394712584272250868486648013697798698824442579437617980693856873940187474050227"
+        },
+        {
+          "initial": 250.0,
+          "time": 2.0,
+          "actual": 425.89675575166166,
+          "reference": "425.8967557516616404572855871967318905516887779652195232521771434292949413049941184541897441387393752"
+        },
+        {
+          "initial": 250.0,
+          "time": 4.0,
+          "actual": 622.7853930536224,
+          "reference": "622.7853930536223903747171062666153998120740020396299592577597045678237495325852174401824816791747168"
+        },
+        {
+          "initial": 250.0,
+          "time": 8.0,
+          "actual": 891.0379838495566,
+          "reference": "891.0379838495565974192498065624237542611855930620412961733947378999339202545614721466939655333524247"
+        },
+        {
+          "initial": 250.0,
+          "time": 16.0,
+          "actual": 995.0400518940284,
+          "reference": "995.0400518940283258130774615726473803557530483817343680785633401012353491543513457632723184737001599"
+        },
+        {
+          "initial": 250.0,
+          "time": 32.0,
+          "actual": 999.9917177508801,
+          "reference": "999.9917177508801070184453046908303583289468658026258833380865453337362536083216058694527696934292197"
+        },
+        {
+          "initial": 250.0,
+          "time": 80.0,
+          "actual": 999.999999999962,
+          "reference": "999.9999999999620075033527189837486700465375471928930979006032253777465501298956011635562847235153179"
+        },
+        {
+          "initial": 1000.0,
+          "time": 0.0,
+          "actual": 1000.0,
+          "reference": "1E+3"
+        },
+        {
+          "initial": 1000.0,
+          "time": 0.5,
+          "actual": 1000.0,
+          "reference": "1E+3"
+        },
+        {
+          "initial": 1000.0,
+          "time": 1.0,
+          "actual": 1000.0,
+          "reference": "1E+3"
+        },
+        {
+          "initial": 1000.0,
+          "time": 2.0,
+          "actual": 1000.0,
+          "reference": "1E+3"
+        },
+        {
+          "initial": 1000.0,
+          "time": 4.0,
+          "actual": 1000.0,
+          "reference": "1E+3"
+        },
+        {
+          "initial": 1000.0,
+          "time": 8.0,
+          "actual": 1000.0,
+          "reference": "1E+3"
+        },
+        {
+          "initial": 1000.0,
+          "time": 16.0,
+          "actual": 1000.0,
+          "reference": "1E+3"
+        },
+        {
+          "initial": 1000.0,
+          "time": 32.0,
+          "actual": 1000.0,
+          "reference": "1E+3"
+        },
+        {
+          "initial": 1000.0,
+          "time": 80.0,
+          "actual": 1000.0,
+          "reference": "1E+3"
+        },
+        {
+          "initial": 2000.0,
+          "time": 0.0,
+          "actual": 2000.0,
+          "reference": "2E+3"
+        },
+        {
+          "initial": 2000.0,
+          "time": 0.5,
+          "actual": 1693.0941063701716,
+          "reference": "1693.094106370171685277165928458868829403489369260618411482610132255641240952680237426107021803111270"
+        },
+        {
+          "initial": 2000.0,
+          "time": 1.0,
+          "actual": 1504.1213444160908,
+          "reference": "1504.121344416090829148711741095350443910594028287735294724112327431855959724828984710683628382393132"
+        },
+        {
+          "initial": 2000.0,
+          "time": 2.0,
+          "actual": 1289.7642077008447,
+          "reference": "1289.764207700844802043524164618460692692046950424395466939581086667775864564166230457895253152751336"
+        },
+        {
+          "initial": 2000.0,
+          "time": 4.0,
+          "actual": 1112.2830359960647,
+          "reference": "1112.283035996064703454182230067959344877794354669919997689317725871882646175804660398549508813010059"
+        },
+        {
+          "initial": 2000.0,
+          "time": 8.0,
+          "actual": 1020.8051335377138,
+          "reference": "1020.805133537713823275087085067762322726077520497527869496541065557051247597581372058898521920148267"
+        },
+        {
+          "initial": 2000.0,
+          "time": 16.0,
+          "actual": 1000.8314694036045,
+          "reference": "1000.831469403604457243925895517922608888069199274389182605857751245856489240879198828049058317687900"
+        },
+        {
+          "initial": 2000.0,
+          "time": 32.0,
+          "actual": 1000.0013803881915,
+          "reference": "1000.001380388191487528327069527817780050876727743048736929958386135301143846811060393528291632010906"
+        },
+        {
+          "initial": 2000.0,
+          "time": 80.0,
+          "actual": 1000.0000000000064,
+          "reference": "1000.000000000006332082774547116708794171578816579111331187211431712854734930697637909368616761717324"
+        },
+        {
+          "initial": 4000.0,
+          "time": 0.0,
+          "actual": 4000.0,
+          "reference": "4E+3"
+        },
+        {
+          "initial": 4000.0,
+          "time": 0.5,
+          "actual": 2590.9962065711343,
+          "reference": "2590.996206571134189779323576558263763804457941303131909452137439596182985389932956810765798679041713"
+        },
+        {
+          "initial": 4000.0,
+          "time": 1.0,
+          "actual": 2011.0205313798854,
+          "reference": "2011.020531379885440811024509853551988330142898674720296552404328559341234549137712722683824969680410"
+        },
+        {
+          "initial": 4000.0,
+          "time": 2.0,
+          "actual": 1508.2881711497225,
+          "reference": "1508.288171149722586130592549305709688328724725620268644381124527116978644095357908929714248204668701"
+        },
+        {
+          "initial": 4000.0,
+          "time": 4.0,
+          "actual": 1178.4425919835576,
+          "reference": "1178.442591983557491538592237138097676017945823127525057411817774198294486248820522763892665934185196"
+        },
+        {
+          "initial": 4000.0,
+          "time": 8.0,
+          "actual": 1031.5357530836293,
+          "reference": "1031.535753083629374724787381632212097793969538739188834291872322254483608755402146221573933175779183"
+        },
+        {
+          "initial": 4000.0,
+          "time": 16.0,
+          "actual": 1001.2477228270841,
+          "reference": "1001.247722827084135522636353399387585270999099319439264877594135691274585502917035988268969981502392"
+        },
+        {
+          "initial": 4000.0,
+          "time": 32.0,
+          "actual": 1000.0020705837163,
+          "reference": "1000.002070583716335948248856775122516184572786110763051359667046780906013648772789501647425906733752"
+        },
+        {
+          "initial": 4000.0,
+          "time": 80.0,
+          "actual": 1000.0000000000095,
+          "reference": "1000.000000000009498124161820705134645455155553814044787245200528095327963832470553679470020179051302"
+        }
+      ],
+      "semigroup": [
+        {
+          "initial": 100.0,
+          "split": 450.8530603792838,
+          "total": 450.8530603792839
+        },
+        {
+          "initial": 250.0,
+          "split": 711.2345942275939,
+          "total": 711.2345942275939
+        },
+        {
+          "initial": 1000.0,
+          "split": 1000.0,
+          "total": 1000.0
+        },
+        {
+          "initial": 2000.0,
+          "split": 1072.5788834957539,
+          "total": 1072.5788834957539
+        },
+        {
+          "initial": 4000.0,
+          "split": 1112.9678660375835,
+          "total": 1112.9678660375835
+        }
+      ],
+      "wrong_variants_detected": 3
+    },
+    "code/check_quadratic_growth_range.py": [
+      {
+        "initial": "100",
+        "coefficient": "0.001",
+        "years": "0",
+        "expected": "100.0",
+        "actual": "100.0",
+        "passed": true
+      },
+      {
+        "initial": "100",
+        "coefficient": "0.001",
+        "years": "5",
+        "expected": "200.0",
+        "actual": "200.0",
+        "passed": true
+      },
+      {
+        "initial": "100",
+        "coefficient": "0.001",
+        "years": "10",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "initial": "1.7976931348623157e+308",
+        "coefficient": "1.7976931348623157e+308",
+        "years": "0",
+        "expected": "1.7976931348623157e+308",
+        "actual": "1.7976931348623157e+308",
+        "passed": true
+      },
+      {
+        "initial": "5e-324",
+        "coefficient": "5e-324",
+        "years": "1.7976931348623157e+308",
+        "expected": "5e-324",
+        "actual": "5e-324",
+        "passed": true
+      },
+      {
+        "initial": "1",
+        "coefficient": "5e-324",
+        "years": "1.7976931348623157e+308",
+        "expected": "1.0000000000000009",
+        "actual": "1.0000000000000009",
+        "passed": true
+      },
+      {
+        "initial": "1.7976931348623157e+308",
+        "coefficient": "5e-324",
+        "years": "1",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "initial": "1e-308",
+        "coefficient": "1e+308",
+        "years": "0.5",
+        "expected": "2e-308",
+        "actual": "2e-308",
+        "passed": true
+      },
+      {
+        "initial": "1e+308",
+        "coefficient": "1e-308",
+        "years": "0.5",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "initial": "1",
+        "coefficient": "1",
+        "years": "0.9999999999999999",
+        "expected": "9007199254740992.0",
+        "actual": "9007199254740992.0",
+        "passed": true
+      },
+      {
+        "initial": "1",
+        "coefficient": "1",
+        "years": "1",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "initial": "1",
+        "coefficient": "1",
+        "years": "1.0000000000000002",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "initial": "1",
+        "coefficient": "1.7976931348623157e+308",
+        "years": "5e-324",
+        "expected": "1.0000000000000009",
+        "actual": "1.0000000000000009",
+        "passed": true
+      },
+      {
+        "initial": "5e-324",
+        "coefficient": "1.7976931348623157e+308",
+        "years": "1",
+        "expected": "5e-324",
+        "actual": "5e-324",
+        "passed": true
+      },
+      {
+        "initial": "1.7976931348623157e+308",
+        "coefficient": "1.7976931348623157e+308",
+        "years": "5e-324",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "initial": "2",
+        "coefficient": "0.125",
+        "years": "2",
+        "expected": "4.0",
+        "actual": "4.0",
+        "passed": true
+      },
+      {
+        "initial": "2",
+        "coefficient": "0.125",
+        "years": "4",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "initial": "2",
+        "coefficient": "0.125",
+        "years": "5",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "invalid": "(0, 1, 0)",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "invalid": "(1, 0, 0)",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "invalid": "(1, 1, -1)",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "invalid": "(True, 1, 0)",
+        "expected": "TypeError",
+        "actual": "TypeError",
+        "passed": true
+      }
+    ]
+  },
+  "sha256": {
+    "19.02-separable-equations.md": "f9928b761a4a1f51d0675a8ace28e6692607b8ddd2ae4e057bbb4ccdc8d2e382",
+    "code/check_section_19_02.py": "4c420b7f079d74f99c4f0ea01d865663519a615d24b42c7f4af025483f5f8a1e",
+    "code/section_19_02.py": "ebfd5fccf2a07c623a03ca33e8194d918851c35be2c4501e4b737efa6a99fc15",
+    "code/check_integrated_growth_range.py": "35e9951fe8013e1e194d4ba1407b872c75746e3e68af7f3a4f3a75c79b9af512",
+    "code/check_logistic_range.py": "ad3edbc5ff478e73f0697bd8ab9c0a307d6dccf1fd8264c9e4b7405bc2cb5ea1",
+    "code/check_logistic_trajectories.py": "f67402a52062e0bd288c39cc06518a182b27bde15a8c7d4e24600c5184e42d85",
+    "code/check_quadratic_growth_range.py": "6770ae96213dab121db9c6a872adb2bb15c22a60317d2115625425a6c2c30925"
+  }
+}

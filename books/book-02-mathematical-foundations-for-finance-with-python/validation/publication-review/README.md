@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.2. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 186 of 215 sections.** No chapter has final approval. Next is [19.2, Separable Equations](../../chapter-19/19.02-separable-equations.md).
+**Detailed review covers 187 of 215 sections.** No chapter has final approval. Next is [19.3, Linear First-Order Equations](../../chapter-19/19.03-linear-first-order-equations.md).
 
 ## Section 1.1
 
@@ -2546,14 +2546,28 @@ Reviewed all 20 worked exercises, five applied problems and 12 lab steps. Checke
 | B2-560 · Assessment | Calculated depletion from the withdrawal schedule, preserved the integer result for whole years after an initial type mismatch, checked the unconstrained year-11 balance and added the annual effective comparison. Verified Euler values against rational powers and checked reported errors. |
 | B2-561 · Lab alignment | Documented scaled exponentials, near-zero evaluation and shared modules. All 39 existing range and report checks passed. Typed the shared calculations while preserving exact elapsed times. |
 
+## Section 19.2
+
+[Lesson](../../chapter-19/19.02-separable-equations.md) · [Linux evidence](../../chapter-19/validation/section-19.02.json) · [Checker](../../chapter-19/code/check_section_19_02.py)
+
+Reviewed 20 worked exercises, five applied problems and 12 lab steps. Checked [separation](https://tutorial.math.lamar.edu/classes/de/separable.aspx) and [equilibria](https://tutorial.math.lamar.edu/classes/de/equilibriumsolutions.aspx) against Lamar University notes. Strict mypy passed both section files. The checker rejects optimized execution.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-562 · Withdrawal models | Corrected the nonseparability claim here and in the introduction to 19.3. Both constant-rate equations separate. Compared matched initial outflows, five-year balances and depletion. Full 19.3 review remains pending. |
+| B2-563 · Logistic domain | Excluded both equilibria during division, retained the sign above capacity and documented the backward pole. Verified 60 logistic and 180 proportional balances using 120-digit Decimal references. |
+| B2-564 · Singular growth | Replaced the fixed pole timestamp with a calculated value and tested 27 neighboring or rounded pole times against exact rational comparisons. Added units and solutions A–E. |
+
+Reran 36 integrated-growth, 25 logistic and 22 quadratic range checks. The logistic trajectory audit covered 54 trajectory entries and five composition checks and detected three incorrect variants.
+
 ## Chapter 19 baseline
 
 [Linux runtime evidence](runtime-ch19.json) · [Strict diagnostics](strict-ch19.txt)
 
-All ten labs and ten section checks passed. Strict mypy 2.5.0 started at 322 teaching-module errors. Section 19.1 cleared 21 locally and 41 across other modules through shared signatures. The remaining 260 are in Sections 19.2–19.10. Those sections await detailed review. The scoped check reports only the two Section 19.1 files. The chapter command includes all teaching modules.
+All ten labs and ten section checks passed. Strict mypy 2.5.0 started at 322 teaching-module errors. Section 19.1 cleared 21 locally and 41 across other modules through shared signatures. Section 19.2 cleared 19 locally and one in 19.4. The remaining 240 are in Sections 19.3–19.10. Those sections await detailed review. The scoped check reports only the modules and checkers for 19.1 and 19.2. The chapter command includes all teaching modules.
 
     for script in chapter-19/code/check_section_*.py chapter-19/code/section_*.py chapter-19/code/check_introductory_range.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict --follow-imports=silent --python-version 3.12 chapter-19/code/*19_01.py
+    python -m mypy --strict --follow-imports=silent --python-version 3.12 chapter-19/code/*19_0[12].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-19/code/section*.py
 
 ## Remaining gates
