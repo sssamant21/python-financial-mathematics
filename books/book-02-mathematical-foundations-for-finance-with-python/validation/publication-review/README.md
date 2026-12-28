@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 16.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 164 of 215 sections.** No chapter has final approval. Next is [16.10, Exercises and Applied Problems](../../chapter-16/16.10-exercises-and-applied-problems.md).
+**Detailed review covers 165 of 215 sections.** No chapter has final approval. Next is [17.1, Feasible Sets and Constraint Types](../../chapter-17/17.01-feasible-sets-and-constraint-types.md).
 
 ## Section 1.1
 
@@ -2254,14 +2254,26 @@ Reviewed all 20 answers, 12 steps and provisional criteria. Compared methods wit
 | B2-494 · Solver evidence | A nonfinite reported loss previously passed. Replay all updates and validate the first stopping index. Tested 12 corrupted report variants, incomplete evidence, holdout perturbation and budget exhaustion. |
 | B2-495 · Convergence | Distinguished stagnation and convergent oscillation. Verified all 61 history records against exact rational reference paths. Separated the expected holdout discrepancy from business acceptance. |
 
+## Section 16.10
+
+[Capstone](../../chapter-16/16.10-exercises-and-applied-problems.md) · [Linux evidence](../../chapter-16/validation/section-16.10.json) · [Checker](../../chapter-16/code/check_section_16_10.py)
+
+Reviewed all 20 worked exercises, four applied problems and 12 lab steps. Checked the convexity and optimization arguments against the Stanford references in the lesson. Both optimized modes reject disabled assertions.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-496 · Mathematical scope | Added the general chord inequality, clarified half-squared loss, Hessian regularity and uniqueness of the Newton direction. |
+| B2-497 · Candidate identity | One repeated Newton report previously passed for all six runs. Check the method, initial point, analytical stopping index and rate. Reject negative losses, inconsistent gradients and incorrect counts. Detect stagnation. |
+| B2-498 · Applied evidence | Added four worked solutions. Compared all six runs with Section 16.9 and checked both wells and portfolio weights. Distinguished the holdout magnitude test from signed reproducibility. |
+
 ## Chapter 16 baseline
 
 [Linux runtime evidence](runtime-ch16.json) · [Strict diagnostics](strict-ch16.txt)
 
-Ten labs and ten section checkers passed. Strict mypy 2.5.0 started at 463 module diagnostics. Section 16.1 cleared 37 directly and three downstream in 16.2. Its checker passes. Section 16.2 cleared 39 more. Section 16.3 cleared 55. Section 16.4 cleared 44. Section 16.5 cleared 35 directly and three downstream in 16.10. Section 16.6 cleared 39 directly and one downstream in 16.10. Section 16.7 cleared 38. Section 16.8 cleared 50 directly and 15 downstream with explicit Fraction sums and typed shared helpers. Section 16.9 cleared 42. The remaining 62 diagnostics are in 16.10.
+Ten labs and ten section checkers passed. Strict mypy 2.5.0 started at 463 module diagnostics. Section 16.1 cleared 37 directly and three downstream in 16.2. Its checker passes. Section 16.2 cleared 39 more. Section 16.3 cleared 55. Section 16.4 cleared 44. Section 16.5 cleared 35 directly and three downstream in 16.10. Section 16.6 cleared 39 directly and one downstream in 16.10. Section 16.7 cleared 38. Section 16.8 cleared 50 directly and 15 downstream with explicit Fraction sums and typed shared helpers. Section 16.9 cleared 42. Section 16.10 cleared the remaining 62. All 20 section files pass strict mypy.
 
-    for script in chapter-16/code/check_section_*.py chapter-16/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-16/code/*16_0[123456789].py
+    for script in chapter-16/code/check_*.py chapter-16/code/section_*.py; do python -B "$script" || exit 1; done
+    python -m mypy --strict chapter-16/code/*16_*.py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-16/code/section*.py
 
 ## Remaining gates

@@ -2,7 +2,7 @@
 
 [Review scope and evidence](README.md) · [Curriculum](../../MASTER-TOC.md)
 
-Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–15 and Sections 16.1–16.9, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
+Runtime covers each linked reference script. Types cover teaching modules and, for Chapters 2–16, their checkers. Review covers mathematics, financial conventions, numerical behavior, exercises, explanation, sources and local consistency. Pending means this pass has no verdict. Counts in the Types column are open strict mypy diagnostics.
 
 | Section | Manuscript | Runtime | Types | Review |
 |---|---|---|---|---|
@@ -170,7 +170,7 @@ Runtime covers each linked reference script. Types cover teaching modules and, f
 | 16.7 | [Scaling, Initial Guesses, and Local Methods](../../chapter-16/16.07-scaling-initial-guesses-and-local-methods.md) | [Pass](../../chapter-16/code/check_section_16_07.py) | Pass | [Revised and checked](README.md#section-167) |
 | 16.8 | [Calibration Residuals and Validation](../../chapter-16/16.08-calibration-residuals-and-validation.md) | [Pass](../../chapter-16/code/check_section_16_08.py) | Pass | [Revised and checked](README.md#section-168) |
 | 16.9 | [Chapter Project — Deterministic Calibration Optimizer](../../chapter-16/16.09-chapter-project-deterministic-calibration-optimizer.md) | [Pass](../../chapter-16/code/check_section_16_09.py) | Pass | [Revised and checked](README.md#section-169) |
-| 16.10 | [Exercises and Applied Problems](../../chapter-16/16.10-exercises-and-applied-problems.md) | [Pass](../../chapter-16/code/check_section_16_10.py) | 62 | Pending |
+| 16.10 | [Exercises and Applied Problems](../../chapter-16/16.10-exercises-and-applied-problems.md) | [Pass](../../chapter-16/code/check_section_16_10.py) | Pass | [Revised and checked](README.md#section-1610) |
 | 17.1 | [Feasible Sets and Constraint Types](../../chapter-17/17.01-feasible-sets-and-constraint-types.md) | [Pending](../../chapter-17/code/check_section_17_01.py) | Pending | Pending |
 | 17.2 | [Equality Constraints and Lagrange Multipliers](../../chapter-17/17.02-equality-constraints-and-lagrange-multipliers.md) | [Pending](../../chapter-17/code/check_section_17_02.py) | Pending | Pending |
 | 17.3 | [Inequality Constraints and KKT Conditions](../../chapter-17/17.03-inequality-constraints-and-kkt-conditions.md) | [Pending](../../chapter-17/code/check_section_17_03.py) | Pending | Pending |
