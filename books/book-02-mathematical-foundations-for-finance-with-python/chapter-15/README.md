@@ -1,12 +1,12 @@
 # Chapter 15 — Multivariable Calculus
 
-**Status:** 10/10 sections published as Draft. [Candidate Linux checks at 930684b](../validation/full-runtime-930684b/README.md) passed. Independent editorial review and platform acceptance pending.
+**Status** — All ten sections remain drafts. Detailed review covers 15.1. All ten [section checks and labs](../validation/publication-review/runtime-ch15.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch15.txt) reports 380 teaching-module errors across 15.2–15.10. Windows execution, independent review and approval remain pending.
 
 [Book 02 index](../README.md) · [Master TOC](../MASTER-TOC.md)
 
 | Section | Title | Status |
 |---|---|---|
-| 15.1 | [Functions of Several Variables](15.01-functions-of-several-variables.md) | Draft — see scoped runtime above |
+| 15.1 | [Functions of Several Variables](15.01-functions-of-several-variables.md) | Draft — examples validated |
 | 15.2 | [Partial Derivatives](15.02-partial-derivatives.md) | Draft — see scoped runtime above |
 | 15.3 | [Total Differentials and the Chain Rule](15.03-total-differentials-and-the-chain-rule.md) | Draft — see scoped runtime above |
 | 15.4 | [Gradients and Directional Derivatives](15.04-gradients-and-directional-derivatives.md) | Draft — see scoped runtime above |
@@ -66,5 +66,6 @@
 
 - [Functions of several variables Python lab](code/section_15_01.py)
 - [Independent reference checks](code/check_section_15_01.py)
+- [Linux runtime evidence](validation/section-15.01.json)
 
-**Next:** See the [Book 02 validation tracker](../validation/PROGRESS.md) for current review and remaining work.
+**Next review** — [15.2, Partial Derivatives](15.02-partial-derivatives.md) · [Section tracker](../validation/publication-review/sections.md)

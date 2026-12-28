@@ -1,9 +1,22 @@
 """Book 02 Section 15.1: functions of several variables."""
 import json
 import math
+from typing import TypedDict
 
-def finite(value,name):
-    if type(value) not in (int,float):
+
+class Assessment(TypedDict):
+    reference_value: float
+    higher_rate_value: float
+    scenario_difference: float
+    reference_present_value: float
+    scenario_grid: tuple[tuple[float, ...], ...]
+    recovered_rate: float
+    runtime_certified: bool
+    independent_review_completed: bool
+
+
+def finite(value: object, name: str) -> float:
+    if type(value) is not int and type(value) is not float:
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
         converted=float(value)
@@ -13,7 +26,7 @@ def finite(value,name):
         raise ValueError(f"{name} must be finite")
     return converted
 
-def _scaled_exp(amount, exponent):
+def _scaled_exp(amount: float, exponent: float) -> float:
     if amount == 0:
         return amount
     # Beyond ±1500 even the smallest/largest nonzero binary64 cannot offset growth/decay.
@@ -27,7 +40,7 @@ def _scaled_exp(amount, exponent):
     factor = math.exp(exponent / 4)
     return amount * factor * factor * factor * factor
 
-def account_value(principal,annual_rate,years):
+def account_value(principal: float, annual_rate: float, years: float) -> float:
     p=finite(principal,"principal")
     r=finite(annual_rate,"annual rate")
     t=finite(years,"years")
@@ -39,7 +52,7 @@ def account_value(principal,annual_rate,years):
         raise ValueError("account value overflow") from exc
     return finite(result,"account value")
 
-def present_value(cash_flow,annual_rate,years):
+def present_value(cash_flow: float, annual_rate: float, years: float) -> float:
     f=finite(cash_flow,"cash flow")
     r=finite(annual_rate,"annual rate")
     t=finite(years,"years")
@@ -51,18 +64,24 @@ def present_value(cash_flow,annual_rate,years):
         raise ValueError("present value overflow") from exc
     return finite(result,"present value")
 
-def rate_for_target(principal,target,years):
+def rate_for_target(principal: float, target: float, years: float) -> float:
     p=finite(principal,"principal")
     c=finite(target,"target")
     t=finite(years,"years")
     if p<=0 or c<=0 or t<=0:
         raise ValueError("principal, target, and years must be positive")
-    ratio=c/p
-    # Avoid overflow and subnormal rounding in the intermediate quotient.
-    growth=math.log(ratio) if 2.0**-1022 <= ratio < math.inf else math.log(c)-math.log(p)
-    return finite(growth/t,"recovered rate")
+    # Near equality, forming c/p first can lose much of the small change.
+    if abs(c-p) <= p/2:
+        growth = math.log1p((c-p)/p)
+    else:
+        ratio = c/p
+        growth = math.log(ratio) if 2.0**-1022 <= ratio < math.inf else math.log(c)-math.log(p)
+    rate = finite(growth/t, "recovered rate")
+    if c != p and rate == 0:
+        raise ValueError("nonzero recovered rate rounds to zero")
+    return rate
 
-def assessment():
+def assessment() -> Assessment:
     rates=(0.0,0.05,0.10)
     horizons=(1.0,2.0)
     return {

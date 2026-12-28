@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 14.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 15.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 145 of 215 sections.** No chapter has final approval. Next is [15.1, Functions of Several Variables](../../chapter-15/15.01-functions-of-several-variables.md).
+**Detailed review covers 146 of 215 sections.** No chapter has final approval. Next is [15.2, Partial Derivatives](../../chapter-15/15.02-partial-derivatives.md).
 
 ## Section 1.1
 
@@ -1991,6 +1991,31 @@ Ten labs emitted JSON and ten section checks plus ten supplementary checks passe
 
     for script in chapter-14/code/check_*.py chapter-14/code/section_*.py; do python -B "$script" || exit 1; done
     python -m mypy --strict --python-version 3.12 --no-incremental chapter-14/code/*.py
+
+## Section 15.1
+
+[Lesson](../../chapter-15/15.01-functions-of-several-variables.md) · [Checker](../../chapter-15/code/check_section_15_01.py) · [Evidence](../../chapter-15/validation/section-15.01.json)
+
+Reviewed all 12 parts, 20 answers and the assessment. Verified the nonnegative range at zero horizon, rate and time units, cross-sections, level sets, signed cash flows and the discounting identity. Checked the [Python log1p convention](https://docs.python.org/3/library/math.html#math.log1p).
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-439 · Linked calculations | The manuscript gave 1105.170186 for 1000 exp(0.1). At 90-digit precision the rounded answer is 1105.170918 and the increase to 6% is 22.325934. Corrected linked derivative and differential values in 15.2–15.4 without granting review status. |
+| B2-440 · Inverse accuracy | For the next float above 1000, division before taking logs nearly doubled the one-year rate. Use log1p on relative changes near equality and reject a nonzero inverse rounded to zero. |
+| B2-441 · Domains and assessment | Clarified the signed cash-flow domain, cross-sections and the exact range. Supplied the inverse solution and tolerances. Require exact grid dimensions and verify the published six-place answers. |
+
+Compared 75 future values and 75 signed present values to 90-digit Decimal calculations. Tested both adjacent floats at four principal scales with relative tolerance 1e−15 and no absolute allowance. Four extreme ratios and three domain exclusions passed. Both optimized modes refused the checker.
+
+## Chapter 15 baseline
+
+[Linux runtime evidence](runtime-ch15.json) · [Strict diagnostics](strict-ch15.txt)
+
+All ten section checks passed and ten labs emitted JSON. Strict mypy 2.5.0 started at 411 module diagnostics. Section 15.1 cleared 27 directly and four downstream. Its checker also passes. The remaining 380 module diagnostics span 15.2–15.10. Detailed review of those sections remains pending.
+
+    for script in chapter-15/code/check_section_*.py chapter-15/code/section_*.py; do python -B "$script" || exit 1; done
+    python -B validation/rate15.py
+    python -m mypy --strict chapter-15/code/*15_01.py
+    python -m mypy --strict --no-incremental --python-version 3.12 chapter-15/code/section*.py
 
 ## Remaining gates
 
