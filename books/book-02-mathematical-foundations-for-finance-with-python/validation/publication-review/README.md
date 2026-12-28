@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 203 of 215 sections.** No chapter has final approval. Next is [20.9, Chapter Project — Mathematical Model Validation Dossier](../../chapter-20/20.09-chapter-project-mathematical-model-validation-dossier.md).
+**Detailed review covers 204 of 215 sections.** No chapter has final approval. Next is [20.10, Exercises and Applied Problems](../../chapter-20/20.10-exercises-and-applied-problems.md).
 
 ## Section 1.1
 
@@ -2742,6 +2742,14 @@ All 13 unit tests passed normally and with -O and -OO. A disposable repository e
 Reviewed 20 exercises, 12 lab steps and five applications. Verified the discounting discrepancy with exact fractions. Checked the scope of NIST combinatorial testing, Federal Reserve SR 26-2 and Python unittest subtests. The four-record teaching checklist now distinguishes pending and failed statuses, requires an explicit tests outcome and separates a reported pass from record completeness. It never grants approval.
 
 All 18 tests passed normally and with -O and -OO, including 3,888 state and outcome combinations. All 19 chapter scripts passed on Linux. Strict diagnostics fell from 90 to 54. The automated checks do not authenticate references or replace independent review.
+
+## Section 20.9
+
+[Project](../../chapter-20/20.09-chapter-project-mathematical-model-validation-dossier.md) · [Worked dossier](../../chapter-20/validation/section-20.09.json) · [Linux output](runtime-ch20.json) · [Strict diagnostics](strict-ch20.txt)
+
+Reviewed 20 examples, 12 steps, six deliverables and the 100-point rubric. Checked Python tolerance and unittest references. The Federal Reserve letter provides model-risk context only. Reproduced a negative time converting to zero and corrected conversion loss across all three numeric inputs. Added a mixed-sign sensitivity counterexample and kept the run evidence separate from the empty template.
+
+All 18 unit tests passed normally and with -O and -OO. Compared 144 three-payment scenarios in both orders against independent series references. All 48 range and delegation cases and 19 chapter scripts passed on Linux. Strict diagnostics fell from 54 to 12, including 11 removed from the Section 20.10 checker through the typed project interface. Detailed review of 20.10 remains pending.
 
 ## Remaining gates
 
