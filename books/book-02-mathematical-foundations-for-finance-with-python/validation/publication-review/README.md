@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 17.8. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 17.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 173 of 215 sections.** No chapter has final approval. Next is [17.9, Chapter Project — Constrained Allocation Decision Engine](../../chapter-17/17.09-chapter-project-constrained-allocation-decision-engine.md).
+**Detailed review covers 174 of 215 sections.** No chapter has final approval. Next is [17.10, Exercises and Applied Problems](../../chapter-17/17.10-exercises-and-applied-problems.md).
 
 ## Section 1.1
 
@@ -2372,14 +2372,26 @@ Reviewed 20 solutions, 12 steps and the assessment. Checked sign conventions, KK
 | B2-521 · Residual precision | A rounded budget sum hid a residual of 2⁻⁵³ and large finite weights produced NaN. Compare rational expressions before rounding, reject unreportable fields and expose separate tolerances. |
 | B2-522 · Independent bound | Derived the dual minimum and checked 320 multiplier combinations with NumPy linear solves. Tested 33 Section 17.6 solutions and 1,089 candidate and cap pairs. A gap requires exact primal and dual feasibility. |
 
+## Section 17.9
+
+[Lesson](../../chapter-17/17.09-chapter-project-constrained-allocation-decision-engine.md) · [Linux evidence](../../chapter-17/validation/section-17.09.json) · [Checker](../../chapter-17/code/check_section_17_09.py)
+
+Reviewed 20 answers, 12 steps and the project against [Stanford KKT conditions](https://web.stanford.edu/class/ee364a/lectures/duality.pdf) and [MOSEK transaction costs](https://docs.mosek.com/portfolio-cookbook/transaction.html). Strict mypy passed for the engine and checker. Both optimized modes reject disabled assertions. The supplemental contract passed 24 financial fields, six certificate cases, strict JSON round-trip and two fresh processes.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-523 · Cap boundaries | Rounded subtraction admitted an empty interval and erased tiny second holdings. Project using rational inputs and round weights separately. Matched 561 feasible pairs against SciPy and rejected 528 infeasible pairs. |
+| B2-524 · Certificate | Removed the arbitrary multiplier cutoff. Reconstructed covariance minors, gradients and residuals before rounding and checked all 561 reports against rational formulas. Cross-checked 33 single-cap cases with Section 17.8. |
+| B2-525 · Financial range | Half-capital trades at minimum subnormal capital silently became zero. Reject lost nonzero fields and compute fees before rounding gross trades. Verified trades and costs against Section 17.7 and disclosed external fee funding. |
+
 ## Chapter 17 baseline
 
 [Linux runtime evidence](runtime-ch17.json) · [Strict diagnostics](strict-ch17.txt)
 
-Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 251 teaching-module errors. Section 17.1 cleared 19. Section 17.2 cleared 27. Section 17.3 cleared 21. Section 17.4 cleared 21. Section 17.5 cleared 44 locally and four in Section 17.10. Section 17.6 cleared 32. Section 17.7 cleared 25. Section 17.8 cleared 12. The remaining 46 are in Sections 17.9–17.10, whose detailed reviews remain pending.
+Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 251 teaching-module errors. Section 17.1 cleared 19. Section 17.2 cleared 27. Section 17.3 cleared 21. Section 17.4 cleared 21. Section 17.5 cleared 44 locally and four in Section 17.10. Section 17.6 cleared 32. Section 17.7 cleared 25. Section 17.8 cleared 12. Section 17.9 cleared 33. The remaining 13 are in Section 17.10, whose detailed review remains pending.
 
     for script in chapter-17/code/check_section_*.py chapter-17/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-17/code/*17_0[12345678].py
+    python -m mypy --strict chapter-17/code/*17_0[123456789].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-17/code/section*.py
 
 ## Remaining gates
