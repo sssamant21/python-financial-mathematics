@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 16.1. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 158 of 215 sections.** No chapter has final approval. Next is [16.4, Convex Sets and Convex Objectives](../../chapter-16/16.04-convex-sets-and-convex-objectives.md).
+**Detailed review covers 159 of 215 sections.** No chapter has final approval. Next is [16.5, Gradient Descent](../../chapter-16/16.05-gradient-descent.md).
 
 ## Section 1.1
 
@@ -2182,14 +2182,26 @@ Reviewed 20 answers, 12 steps and the applied assessment against the linked MIT 
 | B2-476 · Rounded eigenvalues | The smaller root for entries (1, 2⁻⁶⁰⁰, 0) rounded to zero. Exact shifted determinant and trace tests now resolve its sign at zero tolerance. Checked 729 matrices at three tolerances against 80-digit Decimal calculations. |
 | B2-477 · Financial units and arithmetic | Reused the earlier rate functions to preserve the small stored-rate residual. Derived curvature per squared basis point. Added cancellation checks for large opposing powers and guarded both optimized modes. |
 
+## Section 16.4
+
+[Lesson](../../chapter-16/16.04-convex-sets-and-convex-objectives.md) · [Linux evidence](../../chapter-16/validation/section-16.04.json) · [Checker](../../chapter-16/code/check_section_16_04.py)
+
+Reviewed 20 answers, 12 lab steps and the assessment. Checked the convexity criteria and Jensen inequality against [Stanford EE364a](https://web.stanford.edu/class/ee364a/lectures/functions.pdf). Both files pass strict mypy. Both optimized modes refuse disabled assertions.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-478 · Convexity arguments | Derived both directions of the supporting inequality, the strong convexity bound and the weighted lab objective. Replaced the navigation exercise with a midpoint counterexample. |
+| B2-479 · Portfolio feasibility | Completed the square under the budget constraint and checked 101 allocations. The optimal weights are 8/11 and 3/11. |
+| B2-480 · Jensen gap | At 1 and its preceding float the quartic midpoint gap previously returned −2.22e−16. Exact polynomial identities passed 960 rational comparisons. Generic callback rounding remains possible. Tightened the quartic curvature check so a zero estimate fails. |
+
 ## Chapter 16 baseline
 
 [Linux runtime evidence](runtime-ch16.json) · [Strict diagnostics](strict-ch16.txt)
 
-Ten labs and ten section checkers passed. Strict mypy 2.5.0 started at 463 module diagnostics. Section 16.1 cleared 37 directly and three downstream in 16.2. Its checker passes. Section 16.2 cleared 39 more. Section 16.3 cleared 55. The remaining 329 diagnostics span 16.4–16.10.
+Ten labs and ten section checkers passed. Strict mypy 2.5.0 started at 463 module diagnostics. Section 16.1 cleared 37 directly and three downstream in 16.2. Its checker passes. Section 16.2 cleared 39 more. Section 16.3 cleared 55. Section 16.4 cleared 44. The remaining 285 diagnostics span 16.5–16.10.
 
     for script in chapter-16/code/check_section_*.py chapter-16/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-16/code/*16_0[123].py
+    python -m mypy --strict chapter-16/code/*16_0[1234].py
     python -m mypy --strict --no-incremental --python-version 3.12 chapter-16/code/section*.py
 
 ## Remaining gates
