@@ -1,6 +1,6 @@
 # Chapter 18 — Numerical Methods and Computational Reliability
 
-**Status:** All ten sections remain drafts. Detailed review covers 18.1–18.9. All ten [section checks and labs](../validation/publication-review/runtime-ch18.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch18.txt) reports 28 teaching-module errors in 18.10. Windows testing, independent review and approval remain pending.
+**Status:** All ten sections remain drafts. Detailed review covers 18.1–18.10. All ten [section checks and labs](../validation/publication-review/runtime-ch18.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch18.txt) passed all ten teaching modules and ten section checkers. Windows testing, independent review and approval remain pending.
 
 | Section | Title | Status |
 |---|---|---|
@@ -13,7 +13,7 @@
 | 18.7 | [Numerical Differentiation and Integration](18.07-numerical-differentiation-and-integration.md) | Draft — examples validated |
 | 18.8 | [Stopping Rules and Diagnostics](18.08-stopping-rules-and-diagnostics.md) | Draft — examples validated |
 | 18.9 | [Chapter Project — Financial Numerical Solver and Diagnostics](18.09-chapter-project-financial-numerical-solver-and-diagnostics.md) | Draft — examples validated |
-| 18.10 | [Exercises and Applied Problems](18.10-exercises-and-applied-problems.md) | Draft — detailed review pending |
+| 18.10 | [Exercises and Applied Problems](18.10-exercises-and-applied-problems.md) | Draft — examples validated |
 
 ## Section 18.10 companion material
 
@@ -65,4 +65,4 @@
 - [Error taxonomy Python lab](code/section_18_01.py)
 - [Independent reference checks](code/check_section_18_01.py)
 
-**Next review** — [18.10, Exercises and Applied Problems](18.10-exercises-and-applied-problems.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [19.1, Differential Models and Initial Conditions](../chapter-19/19.01-differential-models-and-initial-conditions.md) · [Section tracker](../validation/publication-review/sections.md)

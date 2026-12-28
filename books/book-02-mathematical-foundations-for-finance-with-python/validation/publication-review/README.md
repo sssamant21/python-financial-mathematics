@@ -2,9 +2,9 @@
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
 
-The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 18.9. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
+The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 18.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 184 of 215 sections.** No chapter has final approval. Next is [18.10, Exercises and Applied Problems](../../chapter-18/18.10-exercises-and-applied-problems.md).
+**Detailed review covers 185 of 215 sections.** No chapter has final approval. Next is [19.1, Differential Models and Initial Conditions](../../chapter-19/19.01-differential-models-and-initial-conditions.md).
 
 ## Section 1.1
 
@@ -2513,15 +2513,26 @@ Reviewed 20 worked answers and 12 lab steps. Compared Newton and bracketing prin
 | B2-554 · Rounded enclosures | Added an outward-rounded radius and exact comparisons on binary inputs. Checked 65 rational roots at three scales under two budgets and both adjacent-float outcomes. |
 | B2-555 · Financial arithmetic | Avoided intermediate derivative overflow and residual cancellation using rational evaluation. Recomputed both financial traces and sampled derivatives with 100-digit Decimal arithmetic. Isolated both IRRs and rejected their shared same-sign bracket. |
 
+## Section 18.10
+
+[Lesson](../../chapter-18/18.10-exercises-and-applied-problems.md) · [Linux evidence](../../chapter-18/validation/section-18.10.json) · [Checker](../../chapter-18/code/check_section_18_10.py)
+
+Reviewed 20 exercises, six applied problems and 12 lab steps. Checked [differentiation](https://dlmf.nist.gov/3.4), [quadrature](https://dlmf.nist.gov/3.5) and [root finding](https://dlmf.nist.gov/3.8). The three final audits checked 21 valuation references and detected five altered method or curve results, seven altered study results and a false valuation zero. The section checker rejects optimized execution.
+
+| Finding | Evidence and resolution |
+|---|---|
+| B2-556 · Bisection | Reused Section 18.3 after reproducing two reported reductions on a budget of one. Verified final zero, exhaustion, both adjacent-float outcomes and outward bounds. |
+| B2-557 · Bond price | The isolated discount factor underflowed to zero before multiplication by a large face value. Shared Section 18.7 pricing passed 28 rational range cases. Updated the study audit to include solver price calls. |
+| B2-558 · Applied answers | Added worked results for A–F, corrected the polynomial sign derivation and checked NPVs at 5%, 15% and 25% against the factored expression. Clarified scaled rationalization, interpolation limits and actual error diagnostics. |
+
 ## Chapter 18 baseline
 
 [Linux runtime evidence](runtime-ch18.json) · [Strict diagnostics](strict-ch18.txt)
 
-Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 336 teaching-module errors. Section 18.1 cleared 27. Section 18.2 cleared 23. Section 18.3 cleared 21. Section 18.4 cleared 26. Section 18.5 cleared 36 locally and one in Section 18.10. Section 18.6 cleared 32 locally and two in Section 18.10. Section 18.7 cleared 64 locally and nine in Section 18.10. Section 18.8 cleared 27. Section 18.9 cleared 39 locally and one in Section 18.10. The remaining 28 are in Section 18.10, pending detailed review.
+Ten labs and ten section checks passed. Strict mypy 2.5.0 started at 336 teaching-module errors. Section 18.1 cleared 27. Section 18.2 cleared 23. Section 18.3 cleared 21. Section 18.4 cleared 26. Section 18.5 cleared 36 locally and one in Section 18.10. Section 18.6 cleared 32 locally and two in Section 18.10. Section 18.7 cleared 64 locally and nine in Section 18.10. Section 18.8 cleared 27. Section 18.9 cleared 39 locally and one in Section 18.10. Section 18.10 cleared the final 28. Strict checking passed for all 20 section files.
 
     for script in chapter-18/code/check_section_*.py chapter-18/code/section_*.py; do python -B "$script" || exit 1; done
-    python -m mypy --strict chapter-18/code/*18_0[123456789].py
-    python -m mypy --strict --no-incremental --python-version 3.12 chapter-18/code/section*.py
+    python -m mypy --strict --no-incremental --python-version 3.12 chapter-18/code/*section_18_*.py
 
 ## Remaining gates
 
