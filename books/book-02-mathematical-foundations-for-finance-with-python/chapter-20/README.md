@@ -1,12 +1,12 @@
 # Chapter 20 — Testing and Validating Mathematical Models
 
-**Draft.** Detailed review covers 2 of 10 sections. All ten reference scripts and nine standalone labs ran on Linux. Windows testing, independent review and approval remain pending.
+**Draft.** Detailed review covers 3 of 10 sections. All ten reference scripts and nine standalone labs ran on Linux. Windows testing, independent review and approval remain pending.
 
 | Section | Title | Status |
 |---|---|---|
 | 20.1 | [Model Validation and Software Verification](20.01-model-validation-and-software-verification.md) | Linux checks passed · detailed review complete |
 | 20.2 | [Known-Value and Analytic Benchmarks](20.02-known-value-and-analytic-benchmarks.md) | Linux checks passed · detailed review complete |
-| 20.3 | [Financial and Mathematical Invariants](20.03-financial-and-mathematical-invariants.md) | Linux checks passed · detailed review pending |
+| 20.3 | [Financial and Mathematical Invariants](20.03-financial-and-mathematical-invariants.md) | Linux checks passed · detailed review complete |
 | 20.4 | [Boundary and Invalid Inputs](20.04-boundary-and-invalid-inputs.md) | Linux checks passed · detailed review pending |
 | 20.5 | [Floating-Point Tolerances](20.05-floating-point-tolerances.md) | Linux checks passed · detailed review pending |
 | 20.6 | [Property and Metamorphic Checks](20.06-property-and-metamorphic-checks.md) | Linux checks passed · detailed review pending |
@@ -65,4 +65,4 @@
 - [Model verification Python lab](code/section_20_01.py)
 - [Independent reference checks](code/check_section_20_01.py)
 
-**Next review** — [20.3, Financial and Mathematical Invariants](20.03-financial-and-mathematical-invariants.md) · [Section tracker](../validation/publication-review/sections.md)
+**Next review** — [20.4, Boundary and Invalid Inputs](20.04-boundary-and-invalid-inputs.md) · [Section tracker](../validation/publication-review/sections.md)

@@ -4,7 +4,7 @@
 
 The 2026-12-23 pass starts at [2a56799](https://github.com/sssamant21/python-financial-mathematics/commit/2a567990d0ecdf9da5a94d263a312f49efc7b999). The [first checkpoint](https://github.com/sssamant21/python-financial-mathematics/commit/235f4503c87af16cbd03ccada1db9d755486be63) covered 1.1. Current evidence includes the revisions through 19.10. The 215 numbered TOC entries match the 215 distinct manuscript paths in 21 chapters. Each has a reference script. This inventory verifies file presence only.
 
-**Detailed review covers 197 of 215 sections.** No chapter has final approval. Next is [20.3, Financial and Mathematical Invariants](../../chapter-20/20.03-financial-and-mathematical-invariants.md).
+**Detailed review covers 198 of 215 sections.** No chapter has final approval. Next is [20.4, Boundary and Invalid Inputs](../../chapter-20/20.04-boundary-and-invalid-inputs.md).
 
 ## Section 1.1
 
@@ -2694,6 +2694,14 @@ All ten checkers and nine standalone modules exited successfully on Linux. Secti
 Reviewed 20 exercises, 12 steps and five applications. Derived the geometric sum, integrating factor, event threshold and elimination solution. Clarified the shared timing risk in the two annuity formulas and the exact binary fractions exception. Reference checks used Python math for stable conversions, DLMF §4.6 for series and SciPy documentation for integration context. The RK4 implementation uses only the standard library.
 
 Reproduced a false pass under optimized Python and verified rejection under -O and -OO. Aligned the checker with the additive tolerance. Passed 144 backward annuity scenarios, 24 rate round trips, residual and adjacent withdrawal checks, RK4 refinement and 156 cases across four range audits. All 19 chapter scripts passed on Linux. Strict diagnostics fell from 467 to 375 after typing the section and shared account helper. Detailed review continues with 20.3.
+
+## Section 20.3
+
+[Lesson](../../chapter-20/20.03-financial-and-mathematical-invariants.md) · [Checks and hashes](../../chapter-20/validation/section-20.03.json) · [Linux output](runtime-ch20.json) · [Strict diagnostics](strict-ch20.txt)
+
+Reviewed 20 exercises, 12 lab steps and five applications. Specified jump endpoints, positive-time sensitivity and the full-investment assumption. Checked the exponential identity against DLMF §4.2, Python summation behavior against the math documentation and the principal-minor criterion against Border, Theorem 5.
+
+Reproduced intermediate overflow for a representable net payment and a false pass with assertions disabled. Exact summation of rounded terms passed six orderings and retained the final overflow guard. Aligned scalar tolerances with the lesson. Added separate 2×2 covariance validation and checked 49 vectors. The 144 scenarios cover four rates, four signed or zero amounts and nine interval pairs. Account, matrix and valuation audits passed 20, 36 and 40 cases. All 19 chapter scripts passed. Strict diagnostics fell from 375 to 306. Independent review remains open.
 
 ## Remaining gates
 
