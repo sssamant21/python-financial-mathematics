@@ -45,7 +45,7 @@ The revision adds 56 forward links, 15 reverse links and the missing Chapter 21 
 ## Release decision and next work
 
 1. Consult the [reconciled register](coverage.csv) for each original question, its requested evidence, relevant sections and current assessment. The [editorial report](editorial.md) explains the classifications. Earlier maps and the 38 partial entries in the [historical register](../../gap-remediation-register.md) remain intact.
-2. Confirm authorship, rights and intended distribution terms with the owner. Inspect the publication build for equation layout, tables, links, contrast and keyboard access. Static conversion alone cannot establish visual or accessibility acceptance.
+2. Confirm authorship, rights and intended distribution terms with the owner. The [private HTML candidate](../candidate/README.md) covers equation rendering, tables, links, contrast and keyboard access in Chromium. Review remaining browser and assistive technology limitations before release.
 3. Follow the [initial release scope](../../RELEASE-SCOPE.md). Supported-platform execution including Windows and independent external review remain deferred and open. No external sign-off is claimed.
 4. Retest any subsequent content or code revisions and record the authorized release decision against the selected revision. Keep publication on hold until that decision.
 
