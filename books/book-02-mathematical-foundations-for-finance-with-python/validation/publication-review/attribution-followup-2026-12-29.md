@@ -1,0 +1,20 @@
+# Source comparison and attribution follow-up
+
+29 December 2026 · [Reader before corrections](https://github.com/sssamant21/python-financial-mathematics/commit/02eaa64850b9edac0a950a161184a52beded3cbd)
+
+The four remaining citations were checked against both books. All four now carry more specific source information. No passage, program, table or figure requiring removal or relicensing was identified within this scope. The comparison does not confer permission or establish legal clearance.
+
+## Evidence
+
+- **Book 1 §1.1.** The [OpenStax book details](https://openstax.org/details/books/principles-finance-2e) returned a JavaScript shell. The [publisher catalog record](https://openstax.org/apps/cms/api/books/principles-finance-2e/) supplied the description and metadata. The [preface](https://openstax.org/books/principles-finance-2e/pages/preface) identifies senior contributing authors Julie Dahlquist and Rainford Knight and describes [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) and exceptions for third-party material. The updated credit identifies this edition and its license. The earlier comparison included the six directly linked sections 8.2, 8.3, 9.1, 10.2, 15.1 and 15.5. This check covers the catalog entry and cited sections, not every textbook page.
+- **Book 1 §1.4.** The [Johns Hopkins departmental overview](https://engineering.jhu.edu/ams/research/financial-mathematics/) supports the connection between financial problems and applied mathematics. The reference now states this limited purpose. The lesson's four-layer framework is its own teaching device. No open reuse license was assumed.
+- **Book 2 §1.11.** The [GAIMME page](https://www.siam.org/publications/reports/guidelines-for-assessment-and-instruction-in-mathematical-modeling-education/) and [second edition report](https://www.siam.org/media/wwjd5o2k/gaimme-2nd-ed-final-online-viewing-color.pdf) identify joint publishers COMAP and SIAM, editors Sol Garfunkel and Michelle Montgomery, and opening chapter authors Karen Bliss and Jessica Libertini. The revised citation credits them. The report's permission notice is on PDF page 2. Free download provides no blanket redistribution grant.
+- **Book 2 §4.7.** [Oracle Appendix D](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html) identifies David Goldberg's March 1991 article and ACM copyright. The revised citation distinguishes Oracle's edited reprint from the original article. The permission cited by Oracle applies to its reprint. No transfer of that permission is assumed.
+
+## Method and limits
+
+The earlier screen extracted 567 of 571 unique non-project base URLs. The follow-up used publisher data for OpenStax, readable page extracts for Johns Hopkins, SIAM and Oracle, and pdftotext for the 236-page GAIMME report. Extractions contained 1,690, 887, 1,055, 35,101 and 85,309 normalized tokens respectively. PDF font warnings and text extraction can affect mathematical material.
+
+Both before and after editing, the comparison used 602 HTML pages, 656 Python files and 216 JSON files. HTML navigation, scripts, styles, headers, footers, asides and SVG were excluded. The check lowercased text, removed URLs, extracted ASCII letter and digit runs, and extended exact eight-token matches within individual files. The resulting matches were bibliographic titles and a short statement of the binary representation limit of 0.1 in Book 1 §17.11. The only match reaching twelve tokens after editing was the credited GAIMME title with its edition. A scan of the full site resolved 14,995 internal links and retained all 2,219 citation occurrences in the reference register.
+
+Shorter phrases, paraphrases, structural reuse, images, unextracted text and uncited works can escape these checks. This review supplements the [Book 1 record](../../../book-01-python-foundations-for-financial-mathematics/qa/book1-audit/RIGHTS-AND-CANDIDATE.md) and [Book 2 record](final/editorial.md). Independent editorial review and legal clearance remain separate.
