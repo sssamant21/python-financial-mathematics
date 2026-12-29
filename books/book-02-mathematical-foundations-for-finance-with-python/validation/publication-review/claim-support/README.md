@@ -1,5 +1,30 @@
 # Citation support review for Books 1 and 2
 
+## Eighth pass on 28 December 2026
+
+[Published edition](https://github.com/sssamant21/python-financial-mathematics/commit/578fc4298ebe4f39ce752bef0ec2978066204ff2) · [Book 1 source](https://github.com/sssamant21/python-financial-mathematics/commit/6657f647e77b37f370445c0feb08d924c8287e47) · [Register](register.csv) · [Comparisons](pass8.csv) · [Open selections](open8.csv)
+
+This pass examined 127 of the 312 open citation occurrences in algebra, calculus, linear algebra, differential equations, proof methods and numerical analysis. The 99 scoped comparisons cover 84 distinct URLs on 81 pages, with six occurrences in Book 1 and 93 in Book 2. The 28 unresolved selections remain among 213 open citations overall. Another 55 API name matches remain provisional. For example, the midpoint convention for arc elasticity does not establish the starting-value denominator in Book 2 §9.1.
+
+### Reader changes
+
+Eleven citation replacements and twelve worked clarifications span fifteen sections.
+
+- Book 1 §§17.11, 17.13 and 17.14 distinguish residuals from solution errors, illustrate cancellation and replace an integration reference with a root-finding source. Cash flows of −100, 230 and −132 yield two rates, 10% and 20%. A test checks that the solver rejects the full same-sign bracket and finds both roots in separate brackets.
+- Book 2 §§1.8–1.9, 2.3 and 7.2 link to proof methods, test a universal statement at zero, preserve a domain exclusion after cancellation and combine one-sided bounds in a limit proof.
+- Book 2 §§13.1, 14.6, 14.8 and 15.6 cover column and null spaces, paired sign changes in singular vectors and the factor of one half in the quadratic Taylor term.
+- Book 2 §§19.6, 19.7, 19.9 and 20.2 connect the Runge–Kutta formula to its source, test event detection, derive a depletion time and bound the exponential series tail.
+
+### Evidence and limits
+
+[Independent checks](pass8_checks.py) · [Results](pass8_results.txt) · [Section runs](pass8_sections.txt) · [Live comparisons](deployment8.csv)
+
+The register matches all 2,219 external citation occurrences on 543 pages by page, URL and multiplicity, excluding links to the author’s repositories. Register row numbers count the header as row 1. Pattern searches located passages for comparison. Source offsets refer to whitespace-normalized text at review time and may change. The Oracle Goldberg cancellation passage was inspected in the web reader and has no local text offset. Search phrases help locate the source. Each finding applies only to the stated point. Numerical examples cannot establish a general theorem.
+
+Linux runs used Python 3.12.16, NumPy 2.3.5, SciPy 1.17.0 and SymPy 1.14.0. Run python pass8_checks.py to reproduce 160 checks. For the event (t−1)(t−2) on [0,3] with constant state and equal first and maximum steps, step 3 missed both crossings, 0.41 found both and 0.4 reported the shared endpoint 2 twice. These raw lists describe this configuration only.
+
+All 215 Book 2 section scripts exited successfully. The 15 Book 1 Chapter 17 suites passed 169 tests. Section runs list file, exit status and, for Book 1, test count. All 602 live HTML pages, four assets and two directory URLs returned HTTP 200 and matched their release hashes. This checks deployment bytes. Windows and independent review remain outside this pass.
+
 ## Seventh pass on 28 December 2026
 
 [Published edition](https://github.com/sssamant21/python-financial-mathematics/commit/84445d36837cf9fc77dedf7ea2721ef4bf3841b7) · [Book 1 source and test fixes](https://github.com/sssamant21/python-financial-mathematics/commit/2fadc0e6d31813d6e7033f505796686ac0a9fe65) · [Register](register.csv) · [Evidence](pass7.csv) · [Open selections](open7.csv)
