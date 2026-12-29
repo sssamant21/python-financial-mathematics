@@ -19,7 +19,7 @@ if __name__ == "__main__":
         or sys.getwindowsversion().product_type != 1
     ):
         raise SystemExit("Requires Windows client build 22000 or newer")
-    if not sys.flags.utf8:
+    if not sys.flags.utf8_mode:
         raise SystemExit("Enable PYTHONUTF8=1 before invoking Python")
     root = Path(sys.argv[1]).resolve()
     root.mkdir(exist_ok=False)

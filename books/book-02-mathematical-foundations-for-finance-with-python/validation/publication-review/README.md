@@ -1,5 +1,7 @@
 # Book 2 publication review
 
+[WCAG 2.2 AA assessment and editorial review status](wcag22-2026-12-29/README.md) · [Windows 11 driver](python313-2026-12-29/windows.py)
+
 [Published reader update and verification of all 602 pages](pages/accessibility-release-2026-12-29/README.md) · [Accessibility and editorial review](reader-accessibility-2026-12-29/README.md)
 
 [Python 3.13 regression and accessibility checks](python313-2026-12-29/README.md) include a native Windows replay procedure and the remaining review items.
