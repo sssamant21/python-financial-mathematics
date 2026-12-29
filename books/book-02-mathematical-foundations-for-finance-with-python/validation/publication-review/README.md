@@ -1,5 +1,7 @@
 # Book 2 publication review
 
+[Extended comparison with textbooks, lecture notes, exercises and public code](extended-similarity-2026-12-29/README.md)
+
 [Similarity review and editorial corrections for both books](similarity-review-2026-12-29/README.md)
 
 [Two-book navigation and live link audit](pages/two-book-audit-2026-12-29/README.md)
