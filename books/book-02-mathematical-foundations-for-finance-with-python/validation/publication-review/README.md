@@ -1,5 +1,7 @@
 # Book 2 publication review
 
+[Combined regression on 29 December 2026](combined-regression-2026-12-29/README.md) covers both books, Python compatibility, live pages and reference reconciliation.
+
 **Published on 28 December 2026** · [Read Book 2](https://sssamant21.github.io/python-financial-mathematics/book-2/) · [Release evidence](pages/release.md). The earlier review and staging decisions below are historical.
 
 [Section tracker](sections.md) · [Historical evidence](../PROGRESS.md) · [Release scope](../RELEASE-SCOPE.md)
