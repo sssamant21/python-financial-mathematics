@@ -40,6 +40,7 @@
 </ol>
 <p>A feature is not valid merely because its calendar date is the same as the decision date. Publication delay, ingestion latency, and market-session boundaries matter.</p>
 <p>The Python audit below flags any feature whose recorded availability time is later than its decision time. It cannot prove all timing is valid; equal timestamps still require latency checks.</p>
+<p>Suppose a decision and a new quote both carry the timestamp 10:00:00. The preceding quote arrived at 09:59:59. If the strategy requires strictly earlier availability, use <code>pandas.merge_asof</code> with <code>direction="backward"</code> and <code>allow_exact_matches=False</code>. Sort both tables by their time keys, match within each instrument and use availability time on the quote side. This selects the earlier quote when it is within the allowed age. If no quote qualifies, leave the match missing.</p>
 <h2 id="4-data-snooping-and-multiple-comparisons">4. Data snooping and multiple comparisons</h2>
 <p>Suppose a researcher tests 20 true null hypotheses at nominal level α=.05. If each test has an actual marginal false-rejection probability of .05, the expected number of false rejections is:</p>
 <p><strong>20×.05=1</strong>.</p>
