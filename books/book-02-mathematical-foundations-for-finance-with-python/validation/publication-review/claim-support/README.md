@@ -1,5 +1,28 @@
 # Citation support review for Books 1 and 2
 
+## Sixth pass on 28 December 2026
+
+[Published edition](https://github.com/sssamant21/python-financial-mathematics/commit/2d48c94eeb764fe425f05e88a4469b302fc0dc3e) · [Book 1 source](https://github.com/sssamant21/python-financial-mathematics/commit/243924d2937e4239a613a679a9e28145f966ae63) · [Register](register.csv) · [Comparisons](pass6.csv) · [Open selections](open6.csv)
+
+This pass selected 151 of 644 open citations. The 104 scoped comparisons cover 42 URLs and 77 pages, with 83 occurrences from Book 1 and 21 from Book 2. Another 15 [publisher links](background6.csv) explicitly labeled as background now carry that classification. These links provide no evidence for a calculation. Of the 151 selections, 32 remain open within the 525 still marked Further review. An additional 55 API name matches remain provisional. The updated register matches the external page and URL counts, including repetitions, for 2,219 occurrences on 543 pages excluding the author's GitHub links.
+
+### Worked checks and references
+
+- Book 1 §9.6 counts the intervals between deposit and valuation. Section 10.7 checks the level annuity and equal-growth cases directly from two discounted payments.
+- Book 2 §5.9 compares deposit timing at a negative rate. Two deposits of 100 at −10% leave 171 at the beginning-of-period timing and 190 at the end-of-period timing. The timing factor in OpenStax §8.2 applies, but the text's unqualified larger-value conclusion assumes positive rates and payments.
+- Book 1 §§11.4, 11.6–11.11, 11.13 and 11.14 replace nine general homebuying links with CFPB explanations of mortgage terms or Loan Estimate fields. These sources explain payment components and fees. A contractual payoff or legal APR still requires the applicable terms and rules.
+- Book 1 §12.15 distinguishes published Treasury par yields from zero rates. A discount-factor ratio of 0.96/0.90 implies a one-year rate of 6.67% rounded. TreasuryDirect supports the semiannual convention for Treasury notes and bonds. The examples' other terms and coupon amounts are synthetic.
+- Book 1 §13.3 separates the 8% pre-cost gain from 7.5% after trading costs and 6.5% after management fees. [Seven handbook rechecks](handbook6.csv) revisit existing evidence on fee basis, sub-year reporting and geometric linking. They do not add to the 104 new comparisons or establish GIPS compliance.
+
+### Evidence and limits
+
+[Independent checks](pass6_checks.py) · [Results](pass6_results.txt) · [Section results](pass6_sections.txt) · [Live comparisons](deployment6.csv)
+
+Run `python pass6_checks.py` with the standard library. Python 3.12.16 passed 254 comparisons using synthetic scenarios, including exact rational cash-flow calculations. All 78 Book 1 suites in Chapters 9–13 passed 878 tests. All 40 Book 2 reference scripts in Chapters 3–6 exited successfully. The log lists exit codes and Book 1 test counts. These are Linux results.
+
+Excerpts were selected with text patterns and targeted review. Register row numbers count the header as one. Search phrases and offsets refer to whitespace-normalized publisher text. Formulas may be flattened. A related calculation can apply to several rows. A source comparison covers the recorded point only. General references still need more specific evidence for some return, settlement and valuation claims.
+
+The final HTTP checks covered 602 HTML pages, four assets and two directory URLs. All 608 ordinary URLs returned HTTP 200 with matching SHA-256 hashes. Book 2 §5.9 matched on recheck after an earlier response differed. Response hashes verify delivery of the published files. They do not test visual rendering.
 ## Fifth pass on 28 December 2026
 
 [Published edition](https://github.com/sssamant21/python-financial-mathematics/commit/c60124e83a8f6f70e8e7612ede176bcf9bb6a8c8) · [Book 1 source](https://github.com/sssamant21/python-financial-mathematics/commit/5da0497e015b0ff1b9790e8de23b0de29ed4429e) · [Register](register.csv) · [Pass 5 evidence](pass5.csv) · [Unresolved selections](open5.csv)
