@@ -1,5 +1,29 @@
 # Citation support review for Books 1 and 2
 
+## Seventh pass on 28 December 2026
+
+[Published edition](https://github.com/sssamant21/python-financial-mathematics/commit/84445d36837cf9fc77dedf7ea2721ef4bf3841b7) · [Book 1 source and test fixes](https://github.com/sssamant21/python-financial-mathematics/commit/2fadc0e6d31813d6e7033f505796686ac0a9fe65) · [Register](register.csv) · [Evidence](pass7.csv) · [Open selections](open7.csv)
+
+This pass examined 338 open citations to Python, packaging, NumPy, pandas, Matplotlib and SciPy material. The 213 scoped comparisons cover 161 distinct URLs on 113 pages, including 185 occurrences in Book 1 and 28 in Book 2. Of the original 525 open citations, 312 remain open. They include 125 selections from this pass. An additional 55 API name matches remain provisional. All 2,219 external citation occurrences on 543 pages match the register by page and URL, counting repeated links and excluding links back to the author’s repositories.
+
+### Reader changes
+
+- Book 1 §§6.8, 6.9 and 6.17 illustrate irregular time gaps, matching shapes for division and why reversing isclose arguments can change the answer. Section 7.18 adds a missing-price example with filling disabled.
+- Sections 8.5, 8.8 and 8.13 cover cumulative wealth, normalized pie slices and quoted CSV fields. A pie showing only 60% and 20% of assets displays 75% and 25% of the reported subtotal when normalized.
+- Sections 18.1, 18.4–18.6, 18.8 and 18.9 now cite the Python draw methods used in the labs. Sections 18.7 and 18.10 explain how parallel NumPy simulations can accidentally repeat a stream.
+- Book 2 §20.7 demonstrates why the worker rejects duplicate JSON names before building a dictionary. The independent check submitted both a duplicate rate and an unambiguous zero rate to the actual worker.
+
+### Regression evidence
+
+[Independent checks](pass7_checks.py) · [Results](pass7_results.txt) · [Section runs](pass7_sections.txt) · [Live comparisons](deployment7.csv)
+
+To reproduce the 147 independent checks from this directory, run `python pass7_checks.py ../../../chapter-20/code/section_20_07.py`. Omitting the worker path skips two checks. The Linux environment used Python 3.12.16, NumPy 2.3.5, pandas 2.2.3, SciPy 1.17.0 and Matplotlib 3.10.8 with Agg. Online manuals may describe different versions.
+
+The first attempt to run test blocks individually omitted imported files. The final run used the repository’s chapter runners for Chapters 1–8. Two earlier fixtures failed. The Chapter 1 capstone now tests option 9 with negative basis points and option 10 as invalid. The Chapter 2 runner checks each expected error, empty results and rejections, and five zero counts. Both corrected runners passed all 56 interactive cases and 12 project cases respectively.
+
+Book 1 reported 821 test methods across Chapters 3–8 and 18 (31, 101, 88, 149, 156, 132 and 164 respectively). The Chapter 3 doctests are separate. All 95 Book 2 section scripts in Chapters 1–3, 10–13 and 20–21 exited successfully. The 11 companion-code excerpts point to the named module under the relevant Book 2 chapter’s code directory. The log records final results for the covered suites.
+
+Passage selection used search patterns and targeted review. Offsets refer to whitespace-normalized publisher text. Register row numbers include the header. The related test column identifies a representative check when available. Each finding is limited to the stated point. Reference indexes, undocumented assumptions and unmatched examples remain open. All 602 HTML pages, four assets and two directory URLs returned HTTP 200 with hashes matching the release. These checks verify delivery only.
 ## Sixth pass on 28 December 2026
 
 [Published edition](https://github.com/sssamant21/python-financial-mathematics/commit/2d48c94eeb764fe425f05e88a4469b302fc0dc3e) · [Book 1 source](https://github.com/sssamant21/python-financial-mathematics/commit/243924d2937e4239a613a679a9e28145f966ae63) · [Register](register.csv) · [Comparisons](pass6.csv) · [Open selections](open6.csv)
