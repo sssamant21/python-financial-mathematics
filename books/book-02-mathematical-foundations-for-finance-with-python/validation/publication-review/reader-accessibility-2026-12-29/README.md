@@ -1,5 +1,7 @@
 # Reading both books with a keyboard · 29 December 2026
 
+[Published on 29 December 2026 and verified across both books](../pages/accessibility-release-2026-12-29/README.md). The staging record below describes the earlier review.
+
 [Review candidate](https://github.com/sssamant21/python-financial-mathematics/commit/60a426100cbf4163812ac16d946a22b7ff93ecbf) built from [published Pages snapshot](https://github.com/sssamant21/python-financial-mathematics/commit/6e782103070a596a7535b93864a7e9e23535e79e). This candidate is on review/books-accessibility-20261229. The live site was left unchanged.
 
 ## What changed

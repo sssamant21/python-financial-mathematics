@@ -1,5 +1,7 @@
 # Book 2 · Combined GitHub Pages review
 
+[Published on 29 December 2026 and verified across both books](accessibility-release-2026-12-29/README.md). The staging record below describes the earlier review.
+
 **Published on 28 December 2026** · [Read Book 2](https://sssamant21.github.io/python-financial-mathematics/book-2/) · [Release evidence](release.md). The earlier review and staging decisions below are historical.
 
 28 December 2026 · Historical staging record before authorization
