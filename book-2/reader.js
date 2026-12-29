@@ -3,19 +3,33 @@ const desktop = matchMedia('(min-width: 64rem)');
 outline.open = desktop.matches;
 desktop.addEventListener('change', e => { outline.open = e.matches; });
 if (!outline.querySelector('a')) outline.hidden = true;
-function sizeRegions() {
-  for (const el of document.querySelectorAll('.scroll,pre,.formula')) {
-    if (el.scrollWidth > el.clientWidth) {
-      el.tabIndex = 0;
-      el.setAttribute('role','group');
-      const kind = el.matches('pre') ? 'Code or output' : el.matches('.scroll') ? 'Table' : 'Formula';
-      el.setAttribute('aria-label',kind + ', scroll horizontally with arrow keys');
-    } else {
-      for (const name of ['tabindex','role','aria-label']) el.removeAttribute(name);
-    }
+(() => {
+  const selector = '.table-wrap,.scroll,.formula,.math-wrap,pre';
+  const blocks = [...document.querySelectorAll(selector)];
+  function refresh() {
+    const wide = blocks.map(el => el.clientWidth > 0 && el.scrollWidth > el.clientWidth);
+    blocks.forEach((el, i) => {
+      if (wide[i]) {
+        const kind = el.matches('pre') ? 'Code or output' :
+          el.matches('.scroll,.table-wrap') ? 'Table' : 'Formula';
+        el.tabIndex = 0;
+        el.setAttribute('role', 'group');
+        el.setAttribute('aria-label', kind + '. Scroll horizontally with the left and right arrow keys.');
+      } else {
+        for (const attr of ['tabindex','role','aria-label']) el.removeAttribute(attr);
+      }
+    });
   }
-}
-window.addEventListener('resize',sizeRegions);
-document.addEventListener('toggle',sizeRegions,true);
-document.fonts.ready.then(sizeRegions);
-sizeRegions();
+  let queued = false;
+  function schedule() {
+    if (!queued) requestAnimationFrame(() => { queued = false; refresh(); });
+    queued = true;
+  }
+  window.addEventListener('resize',schedule);
+  document.addEventListener('toggle',schedule,true);
+  document.fonts.ready.then(refresh);
+  document.fonts.addEventListener('loadingdone',schedule);
+  const observer = new ResizeObserver(schedule);
+  blocks.forEach(el => observer.observe(el));
+  refresh();
+})();

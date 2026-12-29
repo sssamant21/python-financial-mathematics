@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>6.2 — NumPy Arrays</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="62--numpy-arrays">6.2 — NumPy Arrays</h1>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>6.2 — NumPy Arrays</title><link rel="stylesheet" href="../book.css"><script defer src="../scroll.js"></script></head><body><a class="skip" href="#book-content">Skip to content</a><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main tabindex="-1" id="book-content"><h1 id="62--numpy-arrays">6.2 — NumPy Arrays</h1>
 <details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
 <strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
 <strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
@@ -19,12 +19,12 @@
 </ol>
 <h2 id="623-the-array-object">6.2.3 The Array Object</h2>
 <p>An ndarray combines numerical storage with metadata describing how to interpret and access its entries. One dtype describes the element representation; axes organize the entries. A two-dimensional ndarray remains the ordinary array type used in this chapter, not the separate np.matrix class.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 6.2 — NumPy Arrays · 6.2.3 The Array Object</caption>
 <thead>
 <tr class="header">
-<th>Attribute</th>
-<th>Question answered</th>
-<th>Lab value</th>
+<th scope="col">Attribute</th>
+<th scope="col">Question answered</th>
+<th scope="col">Lab value</th>
 </tr>
 </thead>
 <tbody>
@@ -63,12 +63,12 @@
 </div><p>The 48-byte value describes this array's element payload. It excludes labels, Python-object overhead, and other live arrays. It is not total process memory or a guarantee of a distinct allocation: multiple views can describe overlapping storage.</p>
 <h2 id="624-shape-is-a-contract">6.2.4 Shape Is a Contract</h2>
 <p>The following shapes represent different structures even when some contain the same number of values.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table><caption>Table 2 — 6.2 — NumPy Arrays · 6.2.4 Shape Is a Contract</caption>
 <thead>
 <tr class="header">
-<th>Shape</th>
-<th>ndim</th>
-<th>Interpretation in a deliberately chosen API</th>
+<th scope="col">Shape</th>
+<th scope="col">ndim</th>
+<th scope="col">Interpretation in a deliberately chosen API</th>
 </tr>
 </thead>
 <tbody>
@@ -108,13 +108,13 @@
 <p>The lab rejects every rank except two, including a zero-dimensional array holding one valid price. That does not make scalar arrays invalid in NumPy generally; it makes them outside this table API.</p>
 <h2 id="625-give-axes-financial-meaning">6.2.5 Give Axes Financial Meaning</h2>
 <p>The source table is:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table><caption>Table 3 — 6.2 — NumPy Arrays · 6.2.5 Give Axes Financial Meaning</caption>
 <thead>
 <tr class="header">
-<th>Observation label</th>
-<th>ASSET-A</th>
-<th>ASSET-B</th>
-<th>ASSET-C</th>
+<th scope="col">Observation label</th>
+<th scope="col">ASSET-A</th>
+<th scope="col">ASSET-B</th>
+<th scope="col">ASSET-C</th>
 </tr>
 </thead>
 <tbody>
@@ -137,12 +137,12 @@
 <p>All prices are synthetic, nonnegative, finite, and assumed to share a currency and per-unit convention. No prices are aggregated or valued here. Currency, corporate-action treatment, observation timestamps, and data provenance remain caller responsibilities.</p>
 <h2 id="626-validate-before-taking-the-snapshot">6.2.6 Validate Before Taking the Snapshot</h2>
 <p>The public price_snapshot function accepts an exact float64 ndarray with two nonempty axes and two exact tuples of unique nonempty unpadded string labels. It returns a writable independent C-order numeric copy.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table><caption>Table 4 — 6.2 — NumPy Arrays · 6.2.6 Validate Before Taking the Snapshot</caption>
 <thead>
 <tr class="header">
-<th>Condition</th>
-<th>Failure behavior</th>
-<th>Reason</th>
+<th scope="col">Condition</th>
+<th scope="col">Failure behavior</th>
+<th scope="col">Reason</th>
 </tr>
 </thead>
 <tbody>
@@ -356,12 +356,12 @@ Copy preserved: True</code></pre>
 <p>Before accepting a numerical table into a financial function, write down its axis meaning, expected rank, shape constraints, numerical representation, and domain. Then specify who owns the storage and whether the function may modify it.</p>
 <p>Finally review identity and units outside the array. Matching dimensions and valid float64 entries cannot detect a mislabeled instrument, incorrect currency, stale price, or reversed observation order. Preserve those checks at the data boundary rather than assuming NumPy performs them.</p>
 <h2 id="6214-troubleshooting">6.2.14 Troubleshooting</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 5"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 5"><table><caption>Table 5 — 6.2 — NumPy Arrays · 6.2.14 Troubleshooting</caption>
 <thead>
 <tr class="header">
-<th>Symptom</th>
-<th>Inspect</th>
-<th>Correction</th>
+<th scope="col">Symptom</th>
+<th scope="col">Inspect</th>
+<th scope="col">Correction</th>
 </tr>
 </thead>
 <tbody>

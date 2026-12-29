@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>8.3 — Line Charts</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="83--line-charts">8.3 — Line Charts</h1>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>8.3 — Line Charts</title><link rel="stylesheet" href="../book.css"><script defer src="../scroll.js"></script></head><body><a class="skip" href="#book-content">Skip to content</a><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main tabindex="-1" id="book-content"><h1 id="83--line-charts">8.3 — Line Charts</h1>
 <details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
 <strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
 <strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
@@ -35,13 +35,13 @@
 <p>A line's apparent slope also depends on the axis scales and the figure's aspect ratio. A steeper-looking export does not imply that the underlying dollar changes became larger.</p>
 <h2 id="5-worked-fixture-and-units">5. Worked Fixture and Units</h2>
 <p>Use six supplied day offsets, two synthetic account-value columns, and a separate fictional position ledger:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 8.3 — Line Charts · 5. Worked Fixture and Units</caption>
 <thead>
 <tr class="header">
-<th style="text-align: right;">Elapsed day</th>
-<th style="text-align: right;">Account A, USD</th>
-<th style="text-align: right;">Account B, USD</th>
-<th style="text-align: right;">Ledger state, shares</th>
+<th scope="col" style="text-align: right;">Elapsed day</th>
+<th scope="col" style="text-align: right;">Account A, USD</th>
+<th scope="col" style="text-align: right;">Account B, USD</th>
+<th scope="col" style="text-align: right;">Ledger state, shares</th>
 </tr>
 </thead>
 <tbody>
@@ -90,12 +90,12 @@
 <p><strong>Missing value at a supplied point:</strong> Account A lacks a value at day 4. Retain its NaN. Matplotlib breaks the line at a NaN and omits its marker [2]. Dropping day 4 from that series would permit a segment between days 3 and 7 and conceal the missing supplied point.</p>
 <p><strong>Long interval with no supplied intermediate point:</strong> Account B has valid values at days 4 and 7. Ordinary plotting would connect them. The lab applies a separate display policy: do not connect neighboring supplied rows more than two calendar days apart. It inserts a NaN separator before the day-7 row for both columns.</p>
 <p>This threshold is a teaching policy, not an exchange-calendar rule or a universal definition of stale data. A weekend might be an expected closure, while a one-hour gap might be serious for another feed. The application must define an appropriate calendar and freshness contract. The present threshold controls visible connections only; it does not remove source points or label either endpoint invalid.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table><caption>Table 2 — 8.3 — Line Charts · 6. Two Different Kinds of Gap</caption>
 <thead>
 <tr class="header">
-<th>Case</th>
-<th>Source array</th>
-<th>Plotting consequence</th>
+<th scope="col">Case</th>
+<th scope="col">Source array</th>
+<th scope="col">Plotting consequence</th>
 </tr>
 </thead>
 <tbody>
@@ -131,11 +131,11 @@
 <p>Suppose an authoritative ledger states that each recorded share quantity becomes effective at its update time and remains in force until the next update. A post-step chart expresses that contract:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>ax.step(days, shares, where="post", marker="^", label="Recorded position")</code></pre>
 <p>With <code>where="post"</code>, the value at <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math></span> extends to the right over <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 5"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[x_i,x_{i+1})</annotation></semantics></math></span> [3]. The fixture therefore represents:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table><caption>Table 3 — 8.3 — Line Charts · 8. Step Charts for Explicitly Persistent States</caption>
 <thead>
 <tr class="header">
-<th>Interval, elapsed days</th>
-<th style="text-align: right;">Shares held</th>
+<th scope="col">Interval, elapsed days</th>
+<th scope="col" style="text-align: right;">Shares held</th>
 </tr>
 </thead>
 <tbody>
@@ -394,12 +394,12 @@ Saved output/line_charts.png</code></pre>
 </ol>
 <p>A PNG with these properties supports the intended teaching comparison. It does not establish performance attribution, feed accuracy, suitability, or observed behavior between account snapshots. Chart validation and model/data validation have different scopes.</p>
 <h2 id="14-common-mistakes">14. Common Mistakes</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table><caption>Table 4 — 8.3 — Line Charts · 14. Common Mistakes</caption>
 <thead>
 <tr class="header">
-<th>Mistake</th>
-<th>Consequence</th>
-<th>Correction</th>
+<th scope="col">Mistake</th>
+<th scope="col">Consequence</th>
+<th scope="col">Correction</th>
 </tr>
 </thead>
 <tbody>

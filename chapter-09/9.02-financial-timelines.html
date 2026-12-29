@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>9.2 — Financial Timelines</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="92--financial-timelines">9.2 — Financial Timelines</h1>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>9.2 — Financial Timelines</title><link rel="stylesheet" href="../book.css"><script defer src="../scroll.js"></script></head><body><a class="skip" href="#book-content">Skip to content</a><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main tabindex="-1" id="book-content"><h1 id="92--financial-timelines">9.2 — Financial Timelines</h1>
 <details class="history"><summary>Manuscript history</summary><p><strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
 <strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
 <strong>Chapter:</strong> Chapter 9 — Time Value of Money with Python</p></details>
@@ -8,12 +8,12 @@
 <h2 id="define-the-clock-before-placing-the-money">Define the clock before placing the money</h2>
 <p>A financial timeline records when payments occur. Its time axis needs an origin and a unit. In this section, time 0 means the valuation origin immediately before any time-0 payment; one period means one year. Time 1 is one year after the origin, not the first row of an arbitrary input file.</p>
 <p>There are n intervals but n+1 boundary points from time 0 through time n. For a three-year horizon, the boundary points are 0, 1, 2, and 3. The first year occupies the interval from 0 to 1. A payment at the end of that year belongs at 1.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 9.2 — Financial Timelines · Define the clock before placing the money</caption>
 <thead>
 <tr class="header">
-<th>Interval</th>
-<th style="text-align: right;">Beginning boundary</th>
-<th style="text-align: right;">Ending boundary</th>
+<th scope="col">Interval</th>
+<th scope="col" style="text-align: right;">Beginning boundary</th>
+<th scope="col" style="text-align: right;">Ending boundary</th>
 </tr>
 </thead>
 <tbody>
@@ -38,13 +38,13 @@
 <h2 id="choose-one-viewpoint">Choose one viewpoint</h2>
 <p>We use positive amounts for receipts and negative amounts for payments, viewed by the investor whose cash movements are being modeled. The California Board of Equalization's timeline introduction describes this viewpoint-dependent convention [1]. A borrower receiving loan proceeds records an initial positive flow; the lender advancing those proceeds records a negative flow. Both descriptions can be correct.</p>
 <p>The synthetic USD example below records an initial investment, two income receipts, one fee, and a final return of principal. No receipt is scheduled at time 2. The schedule is assumed complete for the declared horizon.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table><caption>Table 2 — 9.2 — Financial Timelines · Choose one viewpoint</caption>
 <thead>
 <tr class="header">
-<th>Event ID</th>
-<th style="text-align: right;">Time in years</th>
-<th style="text-align: right;">Investor cash flow, USD</th>
-<th>Description</th>
+<th scope="col">Event ID</th>
+<th scope="col" style="text-align: right;">Time in years</th>
+<th scope="col" style="text-align: right;">Investor cash flow, USD</th>
+<th scope="col">Description</th>
 </tr>
 </thead>
 <tbody>
@@ -84,12 +84,12 @@
 <p>Reversing the viewpoint of each identical transfer reverses its sign. This is a representation identity, not a claim that one counterparty necessarily receives every fee: the investor's fee might be paid to a third party. A real counterparty-specific ledger would need the identities and obligations for each transfer.</p>
 <h2 id="events-and-period-totals-serve-different-purposes">Events and period totals serve different purposes</h2>
 <p>A chronological event ledger retains descriptions and identifiers. A period grid provides one net number per boundary. For the example, netting only events at the same point produces:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table><caption>Table 3 — 9.2 — Financial Timelines · Events and period totals serve different purposes</caption>
 <thead>
 <tr class="header">
-<th>Boundary time</th>
-<th style="text-align: right;">Net investor cash flow, USD</th>
-<th>Evidence</th>
+<th scope="col">Boundary time</th>
+<th scope="col" style="text-align: right;">Net investor cash flow, USD</th>
+<th scope="col">Evidence</th>
 </tr>
 </thead>
 <tbody>
@@ -123,12 +123,12 @@
 <p>The demonstration supports USD only and declares currency once for the entire schedule. It does not parse or convert mixed currencies, inspect exchange rates, or infer a record's denomination from its number. A production ingestion layer would need currency metadata per source record and checks before constructing this single-currency schedule.</p>
 <h2 id="beginning-versus-end-of-period">Beginning versus end of period</h2>
 <p>Three equal deposits made at the beginning of three annual intervals occur at times 0, 1, and 2. Three deposits at the end occur at 1, 2, and 3. Both schedules contain three payments, yet they differ in every payment date.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table><caption>Table 4 — 9.2 — Financial Timelines · Beginning versus end of period</caption>
 <thead>
 <tr class="header">
-<th>Deposit number</th>
-<th style="text-align: right;">Beginning schedule time</th>
-<th style="text-align: right;">End schedule time</th>
+<th scope="col">Deposit number</th>
+<th scope="col" style="text-align: right;">Beginning schedule time</th>
+<th scope="col" style="text-align: right;">End schedule time</th>
 </tr>
 </thead>
 <tbody>

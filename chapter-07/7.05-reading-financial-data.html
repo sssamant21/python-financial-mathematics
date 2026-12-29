@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>7.5 — Reading Financial Data</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="75--reading-financial-data">7.5 — Reading Financial Data</h1>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>7.5 — Reading Financial Data</title><link rel="stylesheet" href="../book.css"><script defer src="../scroll.js"></script></head><body><a class="skip" href="#book-content">Skip to content</a><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main tabindex="-1" id="book-content"><h1 id="75--reading-financial-data">7.5 — Reading Financial Data</h1>
 <details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
 <strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
 <strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
@@ -20,12 +20,12 @@
 <li>Recognize the boundaries of local, in-memory ingestion.</li>
 </ol>
 <h2 id="753-readers-and-source-contracts">7.5.3 Readers and Source Contracts</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 7.5 — Reading Financial Data · 7.5.3 Readers and Source Contracts</caption>
 <thead>
 <tr class="header">
-<th>Source</th>
-<th>pandas entry point</th>
-<th>Decisions before analysis</th>
+<th scope="col">Source</th>
+<th scope="col">pandas entry point</th>
+<th scope="col">Decisions before analysis</th>
 </tr>
 </thead>
 <tbody>
@@ -61,11 +61,11 @@
 <h2 id="754-synthetic-csv-contract">7.5.4 Synthetic CSV Contract</h2>
 <p>The fixture represents a single long-only snapshot. Each asset has a nonnegative quantity and a nonnegative per-unit price. All rows must match caller-supplied currency USD and calendar label 2026-01-30. Prices and quantities share compatible unit conventions. There are no trades, distributions, fees, FX effects or contract multipliers.</p>
 <p>The valuation date is a calendar date, not proof of an exchange close time, timezone or synchronization between sources. The caller supplies expectations independently of the file. Setting expectations to whatever appears in the first record would weaken that check.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table><caption>Table 2 — 7.5 — Reading Financial Data · 7.5.4 Synthetic CSV Contract</caption>
 <thead>
 <tr class="header">
-<th>Field</th>
-<th>Contract</th>
+<th scope="col">Field</th>
+<th scope="col">Contract</th>
 </tr>
 </thead>
 <tbody>
@@ -316,11 +316,11 @@ Rows: 3; SHA-256: &lt;hash of the exact local file bytes&gt;</code></pre>
 <p>Recorded local validation used Python 3.12.14, pandas 2.2.3 and NumPy 2.3.5 on Linux. Eight test methods, the demonstration and compilation passed. The local LF-terminated fixture hash was <code>e68b437d0a8476c1b21a01a0ae4577144b54c79b8383d1f0d9779dd958297c11</code>.</p>
 <p>A Windows editor may save CRLF line endings, which changes the byte hash while preserving these parsed financial records. The test calculates the expected hash from its generated file bytes rather than requiring a cross-platform newline convention. Preserve exact bytes when byte-for-byte reproduction is a requirement. Windows execution and external financial sources were not exercised here.</p>
 <h2 id="7512-what-the-checks-establish">7.5.12 What the Checks Establish</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table><caption>Table 3 — 7.5 — Reading Financial Data · 7.5.12 What the Checks Establish</caption>
 <thead>
 <tr class="header">
-<th>Area</th>
-<th>Evidence</th>
+<th scope="col">Area</th>
+<th scope="col">Evidence</th>
 </tr>
 </thead>
 <tbody>
@@ -364,12 +364,12 @@ Rows: 3; SHA-256: &lt;hash of the exact local file bytes&gt;</code></pre>
 <p>The input-byte and row limits bound this teaching snapshot. pandas objects, decoded strings, CSV preflight, conversions and output columns still consume additional memory. Reading a full local snapshot and parsing it twice is appropriate here for clarity; it is not a scaling recommendation for large datasets. A chunked design must additionally enforce cross-chunk key uniqueness, schema consistency and aggregate completeness.</p>
 <p>Do not use skipped bad rows to make an ingestion succeed without a documented rejection-report workflow. A partial holdings table can produce a plausible understated total. Retain original source files and recorded expectations when investigating rejected records.</p>
 <h2 id="7514-troubleshooting-and-exercises">7.5.14 Troubleshooting and Exercises</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table><caption>Table 4 — 7.5 — Reading Financial Data · 7.5.14 Troubleshooting and Exercises</caption>
 <thead>
 <tr class="header">
-<th>Symptom</th>
-<th>Likely cause</th>
-<th>Action</th>
+<th scope="col">Symptom</th>
+<th scope="col">Likely cause</th>
+<th scope="col">Action</th>
 </tr>
 </thead>
 <tbody>

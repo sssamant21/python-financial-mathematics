@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>8.4 — Financial Time-Series Charts</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="84--financial-time-series-charts">8.4 — Financial Time-Series Charts</h1>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>8.4 — Financial Time-Series Charts</title><link rel="stylesheet" href="../book.css"><script defer src="../scroll.js"></script></head><body><a class="skip" href="#book-content">Skip to content</a><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main tabindex="-1" id="book-content"><h1 id="84--financial-time-series-charts">8.4 — Financial Time-Series Charts</h1>
 <details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
 <strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
 <strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
@@ -23,11 +23,11 @@
 <h2 id="3-define-the-time-meaning-first">3. Define the Time Meaning First</h2>
 <p>A timestamp can describe an observation time, a transaction time, a publication time, or the end of an aggregation interval. Those meanings are not interchangeable. A daily price labeled with a date also needs a definition: which market, session, closing event, currency, and adjustment policy does it represent?</p>
 <p>For this lab, every timestamp means a supplied point observation. The caller separately provides six expected hourly instants. The program does not infer expectations from the rows that happened to arrive.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 8.4 — Financial Time-Series Charts · 3. Define the Time Meaning First</caption>
 <thead>
 <tr class="header">
-<th>Decision</th>
-<th>Lab policy</th>
+<th scope="col">Decision</th>
+<th scope="col">Lab policy</th>
 </tr>
 </thead>
 <tbody>
@@ -70,11 +70,11 @@
 <p>Timezone-aware timestamps identify instants. Converting an aware index with <code>tz_convert</code> changes its timezone representation while preserving those instants [2]. Assigning a timezone to a naive clock value is a different operation: localization requires knowing where that clock value belongs.</p>
 <p>The lab rejects naive indexes rather than guessing their timezone. In particular, interpreting a naive local value as UTC merely to make it timezone-aware can shift the intended observation by several hours. Resolve that issue in ingestion using the source's documented time convention.</p>
 <p>New York's autumn clock change provides a useful synthetic fixture. Under the timezone rules used for validation, two different UTC instants display as 01:30 on November 1, 2026:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table><caption>Table 2 — 8.4 — Financial Time-Series Charts · 4. UTC Instants and Local Clock Labels</caption>
 <thead>
 <tr class="header">
-<th>UTC instant</th>
-<th>New York display label</th>
+<th scope="col">UTC instant</th>
+<th scope="col">New York display label</th>
 </tr>
 </thead>
 <tbody>
@@ -92,14 +92,14 @@
 <p>Python's <code>zoneinfo</code> supplies IANA timezone behavior using available system data or the <code>tzdata</code> package [4]. Timezone rules are external data and can change. The example checks the displayed offsets under the runtime used for publication; it is not a claim that every jurisdiction's future rules are immutable.</p>
 <h2 id="5-the-worked-fixture">5. The Worked Fixture</h2>
 <p>The expected grid begins at 04:30 UTC and ends at 09:30 UTC on November 1, 2026, at one-hour intervals. The source omits the entire 06:30 UTC row and contains a missing BETA price at 07:30 UTC.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table><caption>Table 3 — 8.4 — Financial Time-Series Charts · 5. The Worked Fixture</caption>
 <thead>
 <tr class="header">
-<th>UTC time</th>
-<th>New York clock label</th>
-<th style="text-align: right;">ALPHA, USD</th>
-<th style="text-align: right;">BETA, USD</th>
-<th>Source row present?</th>
+<th scope="col">UTC time</th>
+<th scope="col">New York clock label</th>
+<th scope="col" style="text-align: right;">ALPHA, USD</th>
+<th scope="col" style="text-align: right;">BETA, USD</th>
+<th scope="col">Source row present?</th>
 </tr>
 </thead>
 <tbody>
@@ -444,12 +444,12 @@ Saved output/financial_time_series.png</code></pre>
 </ol>
 <p>Several early price markers overlap because the two indexed series have equal values there. The source table remains the exact-value reference. A connected segment between valid neighboring points is a visual guide; no intrahour path has been observed or calculated.</p>
 <h2 id="14-common-errors-and-corrections">14. Common Errors and Corrections</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table><caption>Table 4 — 8.4 — Financial Time-Series Charts · 14. Common Errors and Corrections</caption>
 <thead>
 <tr class="header">
-<th>Error</th>
-<th>Result</th>
-<th>Correction</th>
+<th scope="col">Error</th>
+<th scope="col">Result</th>
+<th scope="col">Correction</th>
 </tr>
 </thead>
 <tbody>

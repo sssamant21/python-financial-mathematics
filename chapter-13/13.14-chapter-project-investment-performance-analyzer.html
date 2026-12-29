@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>13.14 — Chapter Project — Investment Performance Analyzer</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="1314--chapter-project--investment-performance-analyzer">13.14 — Chapter Project — Investment Performance Analyzer</h1>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>13.14 — Chapter Project — Investment Performance Analyzer</title><link rel="stylesheet" href="../book.css"><script defer src="../scroll.js"></script></head><body><a class="skip" href="#book-content">Skip to content</a><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main tabindex="-1" id="book-content"><h1 id="1314--chapter-project--investment-performance-analyzer">13.14 — Chapter Project — Investment Performance Analyzer</h1>
 <details class="history"><summary>Manuscript history</summary><p><strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
 <strong>Chapter:</strong> 13 — Returns and Investment Performance<br>
 <strong>Status</strong> · Scoped review recorded. Independent acceptance pending. See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/sections.csv">Book 1 validation tracker</a>.</p></details>
@@ -8,12 +8,12 @@
 <p>The analyzer will support simple and compound returns, arithmetic and geometric averages, annualized volatility, maximum drawdown, Sharpe ratio, exact time-weighted return (TWR), and periodic money-weighted return (IRR). A later production extension can add dated XIRR, dividend-aware ledgers, fees, and multi-currency valuation.</p>
 <h2 id="1-architecture-and-requirements">1. Architecture and requirements</h2>
 <p>The project separates <strong>input data</strong>, <strong>calculation functions</strong>, <strong>validation</strong>, <strong>reconciliation</strong>, and <strong>reporting</strong>.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 13.14 — Chapter Project — Investment Performance Analyzer · 1. Architecture and requirements</caption>
 <thead>
 <tr class="header">
-<th>Layer</th>
-<th>Responsibility</th>
-<th>Key control</th>
+<th scope="col">Layer</th>
+<th scope="col">Responsibility</th>
+<th scope="col">Key control</th>
 </tr>
 </thead>
 <tbody>
@@ -61,12 +61,12 @@
 </ol>
 <h2 id="2-dataset-a--periodic-strategy-returns">2. Dataset A — Periodic strategy returns</h2>
 <p>Use these six <strong>monthly simple total returns</strong>, already adjusted for distributions:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table><caption>Table 2 — 13.14 — Chapter Project — Investment Performance Analyzer · 2. Dataset A — Periodic strategy returns</caption>
 <thead>
 <tr class="header">
-<th>Month</th>
-<th style="text-align: right;">Strategy</th>
-<th style="text-align: right;">Benchmark</th>
+<th scope="col">Month</th>
+<th scope="col" style="text-align: right;">Strategy</th>
+<th scope="col" style="text-align: right;">Benchmark</th>
 </tr>
 </thead>
 <tbody>
@@ -110,12 +110,12 @@
 <p>The cumulative return is that product minus one, and the geometric mean monthly return is the sixth root of the product minus one.</p>
 <h2 id="3-dataset-b--exact-time-weighted-return">3. Dataset B — Exact time-weighted return</h2>
 <p>A portfolio starts with $100:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table><caption>Table 3 — 13.14 — Chapter Project — Investment Performance Analyzer · 3. Dataset B — Exact time-weighted return</caption>
 <thead>
 <tr class="header">
-<th>Event</th>
-<th style="text-align: right;">Pre-flow valuation</th>
-<th style="text-align: right;">External flow afterward</th>
+<th scope="col">Event</th>
+<th scope="col" style="text-align: right;">Pre-flow valuation</th>
+<th scope="col" style="text-align: right;">External flow afterward</th>
 </tr>
 </thead>
 <tbody>
@@ -137,11 +137,11 @@
 <p>The ending balance is $144, but the naive balance change of +44% includes a $50 contribution and is not the investment return.</p>
 <h2 id="4-dataset-c--periodic-investor-cash-flows">4. Dataset C — Periodic investor cash flows</h2>
 <p>The investor-perspective cash flows associated with Dataset B are:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table><caption>Table 4 — 13.14 — Chapter Project — Investment Performance Analyzer · 4. Dataset C — Periodic investor cash flows</caption>
 <thead>
 <tr class="header">
-<th>Period</th>
-<th style="text-align: right;">Cash flow</th>
+<th scope="col">Period</th>
+<th scope="col" style="text-align: right;">Cash flow</th>
 </tr>
 </thead>
 <tbody>
@@ -400,12 +400,12 @@ if __name__ == "__main__":
 <p>For Dataset A, starting the index at 100 gives <strong>100, 103, 100.94, 104.9776, 103.927824, 106.00638048, 107.0664442848</strong>. The geometric monthly mean is <strong>1.144490%</strong> and cumulative return is <strong>7.066444%</strong>. Monthly sample volatility is <strong>2.316607%</strong>, annualized volatility is <strong>8.024961%</strong>, maximum drawdown is <strong>−2.00%</strong>, and annualized Sharpe is <strong>1.445490</strong>. The returns are synthetic decimal observations; currency and fee basis are unspecified.</p>
 <p>A separate flow-analysis report should show <strong>Dataset B exact TWR = −1%</strong> and <strong>Dataset C periodic IRR ≈ −2.42%</strong>. Do not mix the return streams or imply that the same values measure the same horizon without a clear convention.</p>
 <h2 id="10-failure-mode-and-troubleshooting-scenarios">10. Failure-mode and troubleshooting scenarios</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 5"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 5"><table><caption>Table 5 — 13.14 — Chapter Project — Investment Performance Analyzer · 10. Failure-mode and troubleshooting scenarios</caption>
 <thead>
 <tr class="header">
-<th>Symptom</th>
-<th>Likely cause</th>
-<th>Corrective action</th>
+<th scope="col">Symptom</th>
+<th scope="col">Likely cause</th>
+<th scope="col">Corrective action</th>
 </tr>
 </thead>
 <tbody>

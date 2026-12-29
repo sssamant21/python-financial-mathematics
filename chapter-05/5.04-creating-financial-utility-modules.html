@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>5.4 — Creating Financial Utility Modules</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="54--creating-financial-utility-modules">5.4 — Creating Financial Utility Modules</h1>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>5.4 — Creating Financial Utility Modules</title><link rel="stylesheet" href="../book.css"><script defer src="../scroll.js"></script></head><body><a class="skip" href="#book-content">Skip to content</a><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main tabindex="-1" id="book-content"><h1 id="54--creating-financial-utility-modules">5.4 — Creating Financial Utility Modules</h1>
 <details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
 <strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
 <strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
@@ -25,12 +25,12 @@
 <p>The selection operation is named events_on_or_after. Its inclusive boundary is visible in the name. “Future events” would be ambiguous without an observation date and a decision about events due on that date.</p>
 <p>The cutoff is a required argument. Calling date.today inside the utility would make results depend on when and where it runs. Selection by date does not establish whether a payment has settled or remains outstanding.</p>
 <h2 id="544-public-api-and-internal-helpers">5.4.4 Public API and Internal Helpers</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 5.4 — Creating Financial Utility Modules · 5.4.4 Public API and Internal Helpers</caption>
 <thead>
 <tr class="header">
-<th>Function</th>
-<th>Responsibility</th>
-<th>Returned order</th>
+<th scope="col">Function</th>
+<th scope="col">Responsibility</th>
+<th scope="col">Returned order</th>
 </tr>
 </thead>
 <tbody>
@@ -64,12 +64,12 @@
 </div><p>The underscore marks helpers as implementation details by convention; it is not access control. Callers should depend on the documented public functions. Changing the accepted schema, sign rule, duplicate policy, or selection boundary changes the API even if function names remain unchanged.</p>
 <p>For this short module, repeating a validation call would be clearer than introducing a mutable validation cache. Optimize only when measured workloads justify the extra state and invalidation rules.</p>
 <h2 id="545-separate-three-responsibilities">5.4.5 Separate Three Responsibilities</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table><caption>Table 2 — 5.4 — Creating Financial Utility Modules · 5.4.5 Separate Three Responsibilities</caption>
 <thead>
 <tr class="header">
-<th>Layer</th>
-<th>Example</th>
-<th>Owns</th>
+<th scope="col">Layer</th>
+<th scope="col">Example</th>
+<th scope="col">Owns</th>
 </tr>
 </thead>
 <tbody>
@@ -94,11 +94,11 @@
 <p>Keep dependencies directed from caller to utility. The utility should not import its runner or tests; that would couple reusable logic to application startup and can create circular imports.</p>
 <h2 id="546-lab-schema-and-ownership">5.4.6 Lab Schema and Ownership</h2>
 <p>Create a fresh directory containing the three source files below. Use Python 3.10 or later; the standard library is sufficient.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table><caption>Table 3 — 5.4 — Creating Financial Utility Modules · 5.4.6 Lab Schema and Ownership</caption>
 <thead>
 <tr class="header">
-<th>Item</th>
-<th>Contract</th>
+<th scope="col">Item</th>
+<th scope="col">Contract</th>
 </tr>
 </thead>
 <tbody>
@@ -449,12 +449,12 @@ python3 test_schedule_utils.py</code></pre>
 <p>When changing a contract, list affected callers and update their tests. Switching from inclusive to exclusive cutoff or dropping zero events would change results without necessarily producing an exception. Add explicit boundary examples before such changes.</p>
 <p>This module repeats representation ideas from Chapter 4 deliberately as an independent runnable lab. In a maintained application, consolidate a single chosen implementation rather than letting multiple copied utility files evolve independently.</p>
 <h2 id="5412-troubleshooting">5.4.12 Troubleshooting</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table><caption>Table 4 — 5.4 — Creating Financial Utility Modules · 5.4.12 Troubleshooting</caption>
 <thead>
 <tr class="header">
-<th>Symptom</th>
-<th>Inspect</th>
-<th>Correction</th>
+<th scope="col">Symptom</th>
+<th scope="col">Inspect</th>
+<th scope="col">Correction</th>
 </tr>
 </thead>
 <tbody>

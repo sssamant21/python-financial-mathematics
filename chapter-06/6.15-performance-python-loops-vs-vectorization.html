@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>6.15 — Performance: Python Loops vs. Vectorization</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="615--performance-python-loops-vs-vectorization">6.15 — Performance: Python Loops vs. Vectorization</h1>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>6.15 — Performance: Python Loops vs. Vectorization</title><link rel="stylesheet" href="../book.css"><script defer src="../scroll.js"></script></head><body><a class="skip" href="#book-content">Skip to content</a><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main tabindex="-1" id="book-content"><h1 id="615--performance-python-loops-vs-vectorization">6.15 — Performance: Python Loops vs. Vectorization</h1>
 <details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
 <strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
 <strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
@@ -22,13 +22,13 @@
 <p>The known fixture uses quantities [10,-5,0], start prices [100,80,50], and end prices [105,76,52], yielding [50,20,0]. Generated benchmark inputs use bounded deterministic values rather than random generation inside a timer.</p>
 <p>These are prevalidated teaching kernels. They are not replacements for Section 6.5's validated public API. For example, python_lists uses zip and assumes equal input lengths; it does not detect a shorter list. Never remove validation from an application merely because the microbenchmark excludes it.</p>
 <h2 id="6154-three-explicit-boundaries">6.15.4 Three Explicit Boundaries</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 6.15 — Performance: Python Loops vs. Vectorization · 6.15.4 Three Explicit Boundaries</caption>
 <thead>
 <tr class="header">
-<th>Case</th>
-<th>Timed inputs</th>
-<th>Timed work</th>
-<th>Timed output</th>
+<th scope="col">Case</th>
+<th scope="col">Timed inputs</th>
+<th scope="col">Timed work</th>
+<th scope="col">Timed output</th>
 </tr>
 </thead>
 <tbody>
@@ -228,14 +228,14 @@ if __name__ == '__main__':
     unittest.main(verbosity=2)</code></pre>
 <h2 id="61511-executed-local-snapshot">6.15.11 Executed Local Snapshot</h2>
 <p>Observed on 2026-10-22 with Python 3.12.14, NumPy 2.3.5, Linux x86_64, on a shared execution host. Five samples per method, three calls per sample. Median microseconds per call are rounded below; the run's full samples follow.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table><caption>Table 2 — 6.15 — Performance: Python Loops vs. Vectorization · 6.15.11 Executed Local Snapshot</caption>
 <thead>
 <tr class="header">
-<th>Position count</th>
-<th>Python list boundary</th>
-<th>NumPy list boundary</th>
-<th>Resident NumPy arrays</th>
-<th>List-boundary ratio</th>
+<th scope="col">Position count</th>
+<th scope="col">Python list boundary</th>
+<th scope="col">NumPy list boundary</th>
+<th scope="col">Resident NumPy arrays</th>
+<th scope="col">List-boundary ratio</th>
 </tr>
 </thead>
 <tbody>
@@ -360,12 +360,12 @@ if __name__ == '__main__':
 <p>np.vectorize is primarily a convenience wrapper around Python-callable evaluation; its name is not evidence of the performance of native numeric array operations. No np.vectorize timing is included in this run.</p>
 <p>Consider out buffers, chunking, or alternative compiled implementations only after defining ownership and numerical contracts. Reusing an output buffer changes allocation and aliasing semantics and requires a separately labeled comparison.</p>
 <h2 id="61514-troubleshooting">6.15.14 Troubleshooting</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table><caption>Table 3 — 6.15 — Performance: Python Loops vs. Vectorization · 6.15.14 Troubleshooting</caption>
 <thead>
 <tr class="header">
-<th>Symptom</th>
-<th>Inspect</th>
-<th>Correction</th>
+<th scope="col">Symptom</th>
+<th scope="col">Inspect</th>
+<th scope="col">Correction</th>
 </tr>
 </thead>
 <tbody>

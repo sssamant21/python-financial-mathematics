@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>7.12 — Joining and Merging Financial Data</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="712--joining-and-merging-financial-data">7.12 — Joining and Merging Financial Data</h1>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>7.12 — Joining and Merging Financial Data</title><link rel="stylesheet" href="../book.css"><script defer src="../scroll.js"></script></head><body><a class="skip" href="#book-content">Skip to content</a><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main tabindex="-1" id="book-content"><h1 id="712--joining-and-merging-financial-data">7.12 — Joining and Merging Financial Data</h1>
 <details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
 <strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
 <strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
@@ -23,13 +23,13 @@
 <p>Holdings have exactly asset, currency, valuation_date and quantity columns. Quotes have the same key fields followed by price. Each source contains one record per composite key:</p>
 <p><code>(asset, currency, valuation_date)</code></p>
 <p>The lab expects USD and calendar date 2026-01-30 on every record. Quantities and prices are finite and nonnegative, using ordinary real numeric dtypes. Both sources are assumed to share compatible per-unit conventions and the intended valuation instant. The date label alone does not prove intraday synchronization.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 7.12 — Joining and Merging Financial Data · 7.12.3 Snapshot and Key Contract</caption>
 <thead>
 <tr class="header">
-<th>Asset</th>
-<th style="text-align: right;">Quantity from holdings</th>
-<th style="text-align: right;">Price from quotes</th>
-<th style="text-align: right;">Market value</th>
+<th scope="col">Asset</th>
+<th scope="col" style="text-align: right;">Quantity from holdings</th>
+<th scope="col" style="text-align: right;">Price from quotes</th>
+<th scope="col" style="text-align: right;">Market value</th>
 </tr>
 </thead>
 <tbody>
@@ -56,12 +56,12 @@
 </div><p>All identifiers and observations are synthetic. There are no fees, distributions, FX conversions, contract multipliers, trades or short positions. CASH is an instrument label without special calculation rules. Total value is 1,000 USD when both key populations match exactly.</p>
 <p>A different record grain changes the key. Several account holdings for the same instrument can validly match one reference quote, but those holdings need their own account/position identities. Do not enforce asset uniqueness blindly on transaction or lot-level sources.</p>
 <h2 id="7124-join-types-and-coverage">7.12.4 Join Types and Coverage</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table><caption>Table 2 — 7.12 — Joining and Merging Financial Data · 7.12.4 Join Types and Coverage</caption>
 <thead>
 <tr class="header">
-<th>Join type</th>
-<th>Key population retained</th>
-<th>Financial consequence to inspect</th>
+<th scope="col">Join type</th>
+<th scope="col">Key population retained</th>
+<th scope="col">Financial consequence to inspect</th>
 </tr>
 </thead>
 <tbody>
@@ -103,11 +103,11 @@
     indicator=True,
 )</code></pre>
 <p>Always specify the intended keys. With on omitted, pandas may use common column names, which can accidentally make a shared descriptive field part of the match. Matching only asset can instead combine observations from different dates or currencies.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table><caption>Table 3 — 7.12 — Joining and Merging Financial Data · 7.12.5 Explicit Keys and Cardinality</caption>
 <thead>
 <tr class="header">
-<th>Validation</th>
-<th>Relationship required</th>
+<th scope="col">Validation</th>
+<th scope="col">Relationship required</th>
 </tr>
 </thead>
 <tbody>
@@ -308,12 +308,12 @@ Incomplete valuation: result=None; total=None</code></pre>
 <p>Recorded evidence: all eight test methods, the demonstration and compilation passed on the stated Linux runtime. The missing-quote demonstration intentionally withholds valuation and is not an unresolved test failure. No live source, database or market-data service was exercised.</p>
 <p>The suite checks known values and row/quantity conservation, missing and extra quotes, duplicate and null-key rejection, context/numeric/schema validation, order independence and source preservation, independent scalar valuation and overflow, many-to-many multiplication and cardinality rejection, and index-based join mechanics.</p>
 <h2 id="71214-troubleshooting-and-exercises">7.12.14 Troubleshooting and Exercises</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table><caption>Table 4 — 7.12 — Joining and Merging Financial Data · 7.12.14 Troubleshooting and Exercises</caption>
 <thead>
 <tr class="header">
-<th>Symptom</th>
-<th>Likely cause</th>
-<th>Action</th>
+<th scope="col">Symptom</th>
+<th scope="col">Likely cause</th>
+<th scope="col">Action</th>
 </tr>
 </thead>
 <tbody>

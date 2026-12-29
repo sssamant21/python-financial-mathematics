@@ -35,7 +35,7 @@
 <p>and equations <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>′</mi><mo>=</mo><mi>S</mi><mo>−</mo><mi>x</mi><mo>−</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">S&#39;=S-x-g(x)</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>′</mi><mo>=</mo><mi>D</mi><mo>+</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">D&#39;=D+x</annotation></semantics></math></span>. Require <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>′</mi><mo>≥</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">S&#39;\geq R</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>′</mi><mo>≥</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">D&#39;\geq T</annotation></semantics></math></span>. Inputs and fee parameters are nonnegative; the fee is paid extra by the source. The transfer fee rate is already a decimal fraction, not a quotation to be inferred.</p>
 <p>All records use exact rational arithmetic and one declared currency and scale within each record. There is no exchange conversion, contractual rounding, or cent-increment restriction.</p>
 <h2 id="1144-define-the-outcomes-before-writing-code">1.14.4 Define the Outcomes Before Writing Code</h2>
-<div class="scroll"><table>
+<div class="scroll"><table><caption>Table 1 — 1.14 — Chapter Project — Financial Formula Validation Toolkit · 1.14.4 Define the Outcomes Before Writing Code</caption>
 
 <thead>
 <tr class="header">
@@ -67,7 +67,7 @@
 <p>Batch-envelope errors are handled separately. An empty batch, unsupported schema version, missing case identifier, or duplicate identifier prevents a trustworthy batch report and ends the command with exit code 2. Individual records with valid identifiers can be INVALID without stopping their neighboring records.</p>
 <h2 id="1145-specify-the-input-schema">1.14.5 Specify the Input Schema</h2>
 <p>A document contains exactly <code>schema_version</code> and <code>cases</code>. The version is integer 1, excluding Boolean values; <code>cases</code> is a list of 1–100 records. Identifiers must be unique strings with at least one non-whitespace character. The console escapes line breaks in identifiers so each result occupies one line. Each record contains exactly <code>id</code>, <code>formula</code>, <code>currency</code>, <code>inputs</code>, and <code>observed</code>.</p>
-<div class="scroll"><table>
+<div class="scroll"><table><caption>Table 2 — 1.14 — Chapter Project — Financial Formula Validation Toolkit · 1.14.5 Specify the Input Schema</caption>
 
 <thead>
 <tr class="header">
@@ -112,7 +112,7 @@
 <p>This record belongs inside the document's <code>cases</code> list. Exact keys reject spelling mistakes and unexpected fields rather than discarding them. The JSON loader also rejects duplicate object keys and nonstandard NaN/Infinity tokens, avoiding silent overwriting or nonfinite values at the file boundary.</p>
 <h2 id="1146-organize-the-implementation">1.14.6 Organize the Implementation</h2>
 <p>The project adds one executable module and reuses four existing modules in the chapter's <code>code</code> directory:</p>
-<div class="scroll"><table>
+<div class="scroll"><table><caption>Table 3 — 1.14 — Chapter Project — Financial Formula Validation Toolkit · 1.14.6 Organize the Implementation</caption>
 
 <thead>
 <tr class="header">
@@ -153,7 +153,7 @@
 <p>Overall success requires every supplied case to be PASS. It is not a majority vote. The report's scope says that it covers only the declared cases and registered models; it does not claim that a passing record represents a suitable real transaction or verified external data.</p>
 <h2 id="1148-work-through-the-sample-batch">1.14.8 Work Through the Sample Batch</h2>
 <p>The supplied batch has eight records with expected outcomes:</p>
-<div class="scroll"><table>
+<div class="scroll"><table><caption>Table 4 — 1.14 — Chapter Project — Financial Formula Validation Toolkit · 1.14.8 Work Through the Sample Batch</caption>
 
 <thead>
 <tr class="header">
@@ -224,7 +224,7 @@ transfer-reserve-breach: FAIL
 growth-zero-periods: PASS
 PASS=4 FAIL=2 INVALID=2</code></pre>
 <p>The second command also writes the JSON report to the explicitly supplied path. Without <code>--output</code>, it writes no report file. The program checks whether the output points to the input, including through a hard link. An existing, unrelated output file is replaced. If the command exits 2 during input validation, a previous report may still exist at that path. Check the exit code before reading it. Use a new output filename when you want to retain an earlier local run.</p>
-<div class="scroll"><table>
+<div class="scroll"><table><caption>Table 5 — 1.14 — Chapter Project — Financial Formula Validation Toolkit · 1.14.9 Run the Project</caption>
 <thead>
 <tr class="header">
 <th scope="col" style="text-align: right;">Exit code</th>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>6.7 — Aggregation and Statistical Operations</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="67--aggregation-and-statistical-operations">6.7 — Aggregation and Statistical Operations</h1>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>6.7 — Aggregation and Statistical Operations</title><link rel="stylesheet" href="../book.css"><script defer src="../scroll.js"></script></head><body><a class="skip" href="#book-content">Skip to content</a><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main tabindex="-1" id="book-content"><h1 id="67--aggregation-and-statistical-operations">6.7 — Aggregation and Statistical Operations</h1>
 <details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
 <strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
 <strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
@@ -19,13 +19,13 @@
 </ol>
 <h2 id="673-input-and-unit-contract">6.7.3 Input and Unit Contract</h2>
 <p>The source table has four alternative scenarios and two positions. Each entry is an additive same-currency price-only P&amp;L over the same stated horizon, under the fixed-position assumptions developed in Sections 6.5–6.6.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 6.7 — Aggregation and Statistical Operations · 6.7.3 Input and Unit Contract</caption>
 <thead>
 <tr class="header">
-<th>Scenario</th>
-<th>Position A</th>
-<th>Position B</th>
-<th>Combined P&amp;L</th>
+<th scope="col">Scenario</th>
+<th scope="col">Position A</th>
+<th scope="col">Position B</th>
+<th scope="col">Combined P&amp;L</th>
 </tr>
 </thead>
 <tbody>
@@ -58,12 +58,12 @@
 </div><p>Axis 0 means scenario and axis 1 means position. The kernel assumes identity alignment, currency compatibility, horizon, and additivity were established before entry. It cannot verify those facts from numerical values alone.</p>
 <p>Scenarios are alternatives, not consecutive cash flows. Summing their combined P&amp;Ls does not describe a realized account path. The table is deliberately nonsquare to make mistaken axes easier to detect.</p>
 <h2 id="674-choose-the-axis-by-the-question">6.7.4 Choose the Axis by the Question</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table><caption>Table 2 — 6.7 — Aggregation and Statistical Operations · 6.7.4 Choose the Axis by the Question</caption>
 <thead>
 <tr class="header">
-<th>Expression for the (4, 2) table</th>
-<th>Shape</th>
-<th>Question</th>
+<th scope="col">Expression for the (4, 2) table</th>
+<th scope="col">Shape</th>
+<th scope="col">Question</th>
 </tr>
 </thead>
 <tbody>
@@ -101,12 +101,12 @@
 <p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>t</mi><mo accent="true">‾</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>S</mi></mfrac><munder><mo>∑</mo><mi>s</mi></munder><msub><mi>t</mi><mi>s</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>σ</mi><mi>d</mi></msub><mo>=</mo><msqrt><mfrac><mrow><munder><mo>∑</mo><mi>s</mi></munder><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo>−</mo><mover><mi>t</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><mrow><mi>S</mi><mo>−</mo><mi>d</mi></mrow></mfrac></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\bar t=\frac{1}{S}\sum_s t_s,\qquad
 \sigma_d=\sqrt{\frac{\sum_s(t_s-\bar t)^2}{S-d}}.</annotation></semantics></math></span></p>
 <p>The parameter d is ddof and is restricted here to 0 or 1, with S&gt;d. For the supplied totals [-60, 0, 60, 120], the mean is 30 and deviations are [-90, -30, 30, 90]. Squared deviations sum to 18,000.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table><caption>Table 3 — 6.7 — Aggregation and Statistical Operations · 6.7.5 Descriptive Statistics of the Supplied Totals</caption>
 <thead>
 <tr class="header">
-<th>Convention</th>
-<th>Denominator</th>
-<th>Standard deviation</th>
+<th scope="col">Convention</th>
+<th scope="col">Denominator</th>
+<th scope="col">Standard deviation</th>
 </tr>
 </thead>
 <tbody>
@@ -305,12 +305,12 @@ Totals with keepdims: (4, 1)</code></pre>
 <p>For time-series returns, distinguish descriptive observations from modeled future outcomes and state interval conventions. A standard deviation of same-currency P&amp;L has currency units; it is not automatically percentage-return volatility. Variance would have squared currency units.</p>
 <p>For percentile summaries, document the sample, axis, and interpolation/method choice before attaching a financial risk label. This section intentionally calculates no VaR, expected shortfall, confidence interval, or significance test.</p>
 <h2 id="6714-troubleshooting">6.7.14 Troubleshooting</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table><caption>Table 4 — 6.7 — Aggregation and Statistical Operations · 6.7.14 Troubleshooting</caption>
 <thead>
 <tr class="header">
-<th>Symptom</th>
-<th>Inspect</th>
-<th>Correction</th>
+<th scope="col">Symptom</th>
+<th scope="col">Inspect</th>
+<th scope="col">Correction</th>
 </tr>
 </thead>
 <tbody>

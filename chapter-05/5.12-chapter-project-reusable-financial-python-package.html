@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>5.12 — Chapter Project — Reusable Financial Python Package</title><link rel="stylesheet" href="../book.css"></head><body><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main id="book-content"><h1 id="512--chapter-project--reusable-financial-python-package">5.12 — Chapter Project — Reusable Financial Python Package</h1>
+<html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>5.12 — Chapter Project — Reusable Financial Python Package</title><link rel="stylesheet" href="../book.css"><script defer src="../scroll.js"></script></head><body><a class="skip" href="#book-content">Skip to content</a><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main tabindex="-1" id="book-content"><h1 id="512--chapter-project--reusable-financial-python-package">5.12 — Chapter Project — Reusable Financial Python Package</h1>
 <details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised manuscript<br>
 <strong>Status:</strong> Scoped review recorded. Independent acceptance pending.<br>
 <strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
@@ -9,11 +9,11 @@
 <p>Turn a reviewed financial transformation into an installable local package. The package must expose a reusable API, provide two command-line launch mechanisms, declare its build requirements, and pass tests against a regular installed wheel outside the source directory.</p>
 <p>This project packages the bounded synthetic USD inflow calculation from Section 5.11. It integrates the chapter's modules, packages, dependency boundaries, environment isolation, layout, explicit configuration, and reproducibility evidence. It does not upload a distribution or connect to a financial service.</p>
 <h2 id="5122-acceptance-criteria">5.12.2 Acceptance Criteria</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 5.12 — Chapter Project — Reusable Financial Python Package · 5.12.2 Acceptance Criteria</caption>
 <thead>
 <tr class="header">
-<th>Requirement</th>
-<th>Observable acceptance</th>
+<th scope="col">Requirement</th>
+<th scope="col">Observable acceptance</th>
 </tr>
 </thead>
 <tbody>
@@ -71,11 +71,11 @@
 <p>This is a same-currency inflow aggregation without time information. It is not present value, FX conversion, net cash flow with outflows, or a profitability measure. The supported bounds fit comfortably within the fresh precision-28 Decimal context used by the implementation.</p>
 <p>Use ASCII digits and a period as the decimal separator. Write zero as <code>0</code> or <code>0.00</code>. Use a single zero for a zero integer part and omit leading zeros otherwise. For example, <code>01.25</code>, <code>.50</code> and <code>1.</code> fail validation. In units of 0.0001 USD, the maximum aggregate is 10,000,000,000,000. This requires at most 14 significant digits, so precision 28 preserves the exact sum before the final rounding step.</p>
 <h2 id="5124-names-and-responsibilities">5.12.4 Names and Responsibilities</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table><caption>Table 2 — 5.12 — Chapter Project — Reusable Financial Python Package · 5.12.4 Names and Responsibilities</caption>
 <thead>
 <tr class="header">
-<th>Name or location</th>
-<th>Role</th>
+<th scope="col">Name or location</th>
+<th scope="col">Role</th>
 </tr>
 </thead>
 <tbody>
@@ -113,11 +113,11 @@
 <p>Fixtures and tests remain source-side files. The installed CLI receives absolute fixture paths during acceptance and does not search the repository for data. The verifier checks installed code from an external directory; it does not claim that the fixtures were bundled into the wheel.</p>
 <h2 id="5125-exact-project-layout">5.12.5 Exact Project Layout</h2>
 <p>Create these files in a fresh directory. All paths below are relative to that project root.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table><caption>Table 3 — 5.12 — Chapter Project — Reusable Financial Python Package · 5.12.5 Exact Project Layout</caption>
 <thead>
 <tr class="header">
-<th>Relative path</th>
-<th>Responsibility</th>
+<th scope="col">Relative path</th>
+<th scope="col">Responsibility</th>
 </tr>
 </thead>
 <tbody>
@@ -471,11 +471,11 @@ Temporary wheel and runtime removed</code></pre>
 <p>The console entry point is generated during installation from project.scripts. Both it and python -m financial_inflows invoke the same CLI function and produce the expected total. The CLI prints only after complete validation. The missing-argument check verifies a nonzero failure without a successful stdout report.</p>
 <p>The driver removes PYTHONPATH and PYTHONHOME from its child-process environment. The module/test invocations also use -I. It is designed for a controlled local lab; it is not a sandbox against hostile process configuration or an untrusted build backend. Build and test only source you intend to execute.</p>
 <h2 id="51220-what-each-test-adds">5.12.20 What Each Test Adds</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table><caption>Table 4 — 5.12 — Chapter Project — Reusable Financial Python Package · 5.12.20 What Each Test Adds</caption>
 <thead>
 <tr class="header">
-<th>Check</th>
-<th>Defect it can expose</th>
+<th scope="col">Check</th>
+<th scope="col">Defect it can expose</th>
 </tr>
 </thead>
 <tbody>
@@ -529,12 +529,12 @@ Temporary wheel and runtime removed</code></pre>
 <p>Install that exact wheel into the intended clean runtime with <code>python -m pip --isolated install --no-index --no-deps /absolute/path/to/file.whl</code>, replacing the placeholder with the real retained wheel path and using that runtime's interpreter. Validate the installed artifact before sharing it. No package-index upload is part of this project.</p>
 <p>The driver builds directly from the project directory. It does not test a source-distribution rebuild, dependency updates, signed release provenance, public metadata completeness, or a platform/version matrix. Those are separate release workflow decisions.</p>
 <h2 id="51222-troubleshooting">5.12.22 Troubleshooting</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table 5"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table 5"><table><caption>Table 5 — 5.12 — Chapter Project — Reusable Financial Python Package · 5.12.22 Troubleshooting</caption>
 <thead>
 <tr class="header">
-<th>Symptom</th>
-<th>Inspect</th>
-<th>Correction</th>
+<th scope="col">Symptom</th>
+<th scope="col">Inspect</th>
+<th scope="col">Correction</th>
 </tr>
 </thead>
 <tbody>
