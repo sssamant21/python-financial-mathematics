@@ -17,7 +17,7 @@ print(total)</code></pre>
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>print(0.1 + 0.2)</code></pre>
 <p>Output:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 3" class="text"><code>0.30000000000000004</code></pre>
-<p>This is not a Python arithmetic defect. Python's <code>float</code> uses binary floating-point arithmetic. On almost all modern platforms, it is implemented using IEEE 754 binary64 double precision, providing 53 bits of binary precision. Many decimal fractions, including <code>0.1</code>, cannot be represented as finite binary fractions, so the computer stores a nearby representable binary value.</p>
+<p>Why does the sum print with an extra digit? On most systems, a Python <code>float</code> uses IEEE 754 binary64 with 53 bits of precision. A finite binary fraction has a power of two as its denominator after reduction. The fraction 1/10 still has a factor of five in the denominator, so storing <code>0.1</code> requires rounding. The addition operates on the stored approximations and can round the result again.</p>
 <p>For many analytical calculations, these differences are insignificant. For calculations governed by decimal financial rules, however, the numerical representation itself can be part of the business requirement.</p>
 <h2 id="1112-binary-floating-point-arithmetic">1.11.2 Binary Floating-Point Arithmetic</h2>
 <p>Values such as <code>0.05</code>, <code>0.1</code>, and <code>0.01</code> generally cannot be represented exactly as finite binary fractions. Repeated calculations can expose these approximations:</p>
