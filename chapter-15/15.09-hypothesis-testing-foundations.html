@@ -101,7 +101,7 @@
 <p><strong>p=2×(1/2⁵)=.0625</strong>.</p>
 <p>At α=.05, this does not reject H₀, despite all five signs being positive. The sign test ignores magnitude and still requires an appropriate independence assumption.</p>
 <h2 id="10-confidence-intervals-and-tests">10. Confidence intervals and tests</h2>
-<p>For compatible two-sided tests and confidence intervals built from the same model, rejecting H₀: μ=μ₀ at level α corresponds to μ₀ lying outside the matching 100(1−α)% confidence interval.</p>
+<p>For a two-sided t test and its matching confidence interval, a null mean strictly outside the interval gives p below α. A null mean strictly inside gives p above α. At an exact endpoint, p equals α. This chapter’s inclusive rejection rule therefore excludes both endpoints from the set of nonrejected means. The strict rejection rule in the OpenStax Chapter 9 formula review includes both endpoints in that set. Use unrounded values and state the boundary rule before testing.</p>
 <p>This equivalence is <strong>not</strong> automatic when mixing methods, such as a t test with a naive normal interval or a bootstrap percentile interval.</p>
 <h2 id="11-multiple-comparisons-and-research-selection">11. Multiple comparisons and research selection</h2>
 <p>Searching hundreds of strategies, time windows, and thresholds increases the risk of false discoveries. If 20 true-null tests each have actual false-rejection probability .05, the expected number of false rejections is <strong>20×.05=1</strong>. If each test only guarantees a false-rejection probability at most .05, the expectation is at most 1 and may be lower for conservative discrete tests. Independence is not required for this expectation, but it affects the probability distribution of the count and the probability of any false rejection.</p>
@@ -257,7 +257,9 @@ class HypothesisTestingTests(unittest.TestCase):
     def test_07_sign_all_positive(self) -&gt; None: self.assertAlmostEqual(exact_sign_test_p([1,2,3,4,5]),.0625)
     def test_08_sign_balanced(self) -&gt; None: self.assertAlmostEqual(exact_sign_test_p([-1,-2,1,2]),1)
     def test_09_sign_ties_removed(self) -&gt; None: self.assertAlmostEqual(exact_sign_test_p([0,1,2,3]),.25)
-    def test_10_reject(self) -&gt; None: self.assertEqual(decision(.01,.05),"reject H0")
+    def test_10_reject(self) -&gt; None:
+        self.assertEqual(decision(.01,.05),"reject H0")
+        self.assertEqual(decision(.05,.05),"reject H0")
     def test_11_do_not_reject(self) -&gt; None: self.assertEqual(decision(.2,.05),"do not reject H0")
     def test_12_invalid(self) -&gt; None:
         cases: Sequence[Callable[[], object]] = (lambda:one_sample_t_statistic([1]),
