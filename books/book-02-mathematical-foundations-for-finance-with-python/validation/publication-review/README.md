@@ -1,5 +1,7 @@
 # Book 2 publication review
 
+[Commercial textbook previews and companion code review for both books](commercial-samples-2026-12-29/README.md)
+
 [Extended comparison with textbooks, lecture notes, exercises and public code](extended-similarity-2026-12-29/README.md)
 
 [Similarity review and editorial corrections for both books](similarity-review-2026-12-29/README.md)
