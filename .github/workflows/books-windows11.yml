@@ -22,7 +22,7 @@ jobs:
           $os = Get-CimInstance Win32_OperatingSystem
           $os | Format-List Caption,Version,BuildNumber,ProductType,OSArchitecture
           if ($os.ProductType -ne 1 -or [int]$os.BuildNumber -lt 22000) { throw 'Windows 11 required' }
-          git fetch --no-tags --depth=1 origin d3262c1370ac16e51bdba8d8d0026e7968822a85 f86597175f2d29dfab9ca53bfe38cf08b5095f01
+          git fetch --no-tags --depth=1 origin c308c8bf5efd018c7781032c6b63bba7da971ef6 f86597175f2d29dfab9ca53bfe38cf08b5095f01
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
@@ -30,9 +30,16 @@ jobs:
       - name: Install tested dependency versions
         run: |
           python -VV
+          python -m pip install --only-binary=:all: pypandoc_binary==1.13
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $pandoc = python -c "import pypandoc; print(pypandoc.get_pandoc_path())"
+          & $pandoc --version
+          Split-Path -Parent $pandoc | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           python -m pip install --only-binary=:all: -r "$env:QA/requirements.txt"
       - name: Run both books and compare shared calculations
-        run: python "$env:QA/windows.py" D:/fmrun
+        run: |
+          pandoc --version
+          python "$env:QA/windows.py" D:/fmrun
       - name: Report outcomes
         if: always()
         run: |
@@ -53,6 +60,8 @@ jobs:
             D:/fmrun/*.log
             D:/fmrun/jobs/results.json
             D:/fmrun/jobs/*/*.txt
+            D:/fmrun/jobs/*/qa/book1-audit/*.log
+            D:/fmrun/one/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/regression_results.json
             D:/fmrun/replay/results.jsonl
             D:/fmrun/replay/info.json
             D:/fmrun/one/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/regression_by_chapter.csv
