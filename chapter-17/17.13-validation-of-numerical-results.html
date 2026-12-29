@@ -7,6 +7,7 @@
 <p>Design validation checks for financial calculations; distinguish verification from model validation; choose benchmarks and tolerances; inspect residuals, constraints, sensitivity and reproducibility; and retain evidence with clear limitations.</p>
 <h2 id="1-why-validation-matters">1. Why validation matters</h2>
 <p>A plausible result or solver success flag does not establish that inputs, formulas, implementation, and financial conventions are correct. Validation gathers evidence that an output is fit for its intended use. No single test proves correctness.</p>
+<p>For a cancellation check, let x = 10⁻¹⁶. In binary64, 1 + x rounds to 1, so subtracting 1 returns zero. A reference that also computes (1 + x) − 1 repeats the error. Use the algebraic identity that the exact result is x and compare against that value.</p>
 <p><strong>Verification</strong> asks whether implementation follows its specification. <strong>Model validation</strong> asks whether the model and assumptions are appropriate for its purpose. Both require input and convention checks.</p>
 <p>Document units, cash-flow dates, day-count rules, settlement, compounding and rounding before comparing results. A rate of 5% means 0.05 as a decimal, and one basis point equals 0.0001.</p>
 <h2 id="2-validation-workflow">2. Validation workflow</h2>

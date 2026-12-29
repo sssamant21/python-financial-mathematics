@@ -7,6 +7,7 @@
 <p>Explain floating-point limitations; distinguish rounding error, truncation error, conditioning, and algorithmic stability; identify catastrophic cancellation, overflow, and underflow; use stable numerical primitives; evaluate root-finding, optimization, integration, and yield-curve calculations; and establish validation tolerances and audit controls.</p>
 <h2 id="1-why-numerical-stability-matters-in-finance">1. Why numerical stability matters in finance</h2>
 <p>A formula can be mathematically correct and still produce a misleading result on a computer. Financial calculations frequently combine large and small amounts, discount distant cash flows, solve sensitive roots, optimize nearly singular covariance matrices, and estimate tiny probabilities.</p>
+<p>Consider A = diag(1, 10⁻¹²) and b = (1, 10⁻¹²). The system has full rank, and np.linalg.solve gives (1, 1). The candidate (1, 0) has a residual of only 10⁻¹² in the infinity norm while its solution error is 1. The second equation explains why a small residual alone cannot certify an accurate answer.</p>
 <p>Numerical stability is not merely a coding concern: an inaccurate price, yield, risk estimate, or hedge sensitivity can affect a real decision.</p>
 <h2 id="2-floating-point-representation">2. Floating-point representation</h2>
 <p>Most Python <code>float</code> values use IEEE-754 binary64 representation. Many decimal fractions, including 0.1, cannot be represented exactly in binary.</p>
