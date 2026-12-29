@@ -1,0 +1,31 @@
+# Follow-up on five external sources
+
+29 December 2026 · [Reader before the review](https://github.com/sssamant21/python-financial-mathematics/tree/685e579a8e401d9f12f7e1214ca566a6f6d2e20c) · [Updated reader](https://github.com/sssamant21/python-financial-mathematics/tree/3d27c325aefc3c7a0495a416edbf066834c49f09)
+
+**Decision.** Retain the lessons and refine five references. The comparisons did not identify a distinctive passage, exercise, derivation or program that required removal or replacement. The present review addresses the five retrieval gaps in the earlier open-source similarity screen.
+
+## Editorial decisions
+
+| Lesson | Evidence and action |
+|---|---|
+| [Book 1 §1.4](https://sssamant21.github.io/python-financial-mathematics/chapter-01/1.04-financial-mathematics-vs-quantitative-finance-vs-financial-engineering.html) | The [Johns Hopkins department](https://engineering.jhu.edu/ams/research/financial-mathematics/) lists mathematical techniques used in finance. The revised attribution identifies those techniques and distinguishes the book’s four-layer teaching framework. The department name accounted for the sole six-word match. |
+| [Book 1 §15.7](https://sssamant21.github.io/python-financial-mathematics/chapter-15/15.07-sampling-and-estimation.html) | The [Efron DOI](https://doi.org/10.1214/aos/1176344552) led to a frame. The [University of Washington reading](https://sites.stat.washington.edu/courses/stat527/s14/readings/ann_stat1979.pdf) contains the 26 journal pages and a cover. Checked the January 1979 issue, Section 2 and equation (2.4) on printed page 3. The citation now identifies the resampling step directly. A separate match in §15.9 involved conventional terminology for Student’s t distribution. The one-sample test correctly uses n−1 degrees of freedom. |
+| [Book 2 §1.11](https://sssamant21.github.io/python-financial-mathematics/book-2/chapter-01/1.11-translating-financial-questions-into-mathematics.html) | Checked the [SIAM edition record](https://www.siam.org/publications/reports/guidelines-for-assessment-and-instruction-in-mathematical-modeling-education/) and the [236-page report](https://www.siam.org/media/wwjd5o2k/gaimme-2nd-ed-final-online-viewing-color.pdf). The credits identify both publishers, both editors and opening chapter authors Karen Bliss and Jessica Libertini. Added the report link and PDF pages 14–15 for the modeling process. The transfer and fee problem is a separate application. |
+| [Book 2 §4.7](https://sssamant21.github.io/python-financial-mathematics/book-2/chapter-04/4.07-stable-numerical-evaluation.html) | [Oracle Appendix D](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html) identifies David Goldberg and the original 1991 ACM publication. Retained the distinction between article and reprint. Named the cancellation subsection and explained the effect of earlier rounding errors. Ranked comparisons elsewhere involved shared log and exponential notation. |
+| [Book 2 §11.4](https://sssamant21.github.io/python-financial-mathematics/book-2/chapter-11/11.04-norms-and-distances.html) | The [UT Austin index](https://www.cs.utexas.edu/~flame/laff/alaff/chapter01-section-norms-vector-norms.html) links to six subsections. Checked all six, added Robert van de Geijn and Margaret Myers, the textbook title and three direct links covering norm axioms, Euclidean length and p-norms. The portfolio alignment example and tests did not produce a distinctive match. |
+
+## Screening evidence
+
+- [Source manifest](sources.csv) records 12 extracted texts covering five works or websites. The Oracle, Johns Hopkins and SIAM landing pages returned HTTP 403 to direct downloads. Search-reader text was available for all three. The corpus also includes the GAIMME PDF, Efron journal scan, the UT index and its six subsections. Text extraction produced 130,712 normalized alphabetic tokens. Hashes refer to extracted UTF-8 text.
+- Compared 602 HTML main elements, 656 Python files and 216 JSON records as text. The scan removed HTTP URLs, lowercased the text and kept ASCII alphabetic tokens. Six-token matches were extended to the longest run at each aligned starting position within each file. The [original](runs-before.csv) and [updated](runs-after.csv) scans each recorded 211 aligned runs representing 44 distinct strings. All 14 Python-file hits consisted of repeated single-letter identifiers. No JSON hits were found.
+- The longest match was the 12-token GAIMME title and edition. All matches of ten or more tokens were publication titles or their parts. Repeated bibliographic information and mathematical notation can generate many rows. The revisions preserved accurate source titles. No target percentage was used.
+- [Ranked leads](ranked.csv) compare 38,658 original HTML windows with 4,087 external windows, using up to 60 tokens per window, stride 32. The TF-IDF model uses hashed unigrams and bigrams, English stopword removal, sublinear term frequency and IDF fitted on the external windows. The three leading pages per book per extract are retained. Offsets in these files start at zero in normalized text. High scores indicate candidates for review.
+- [Initial file hashes](inputs-before.csv) and [final file hashes](inputs-after.csv) identify the files compared. The review changed references in five HTML pages. All formulas, tables and code on edited pages were checked for unchanged content. The post-edit site audit reconciled 2,228 citation occurrences, 14,996 internal links and 5,572 fragments with zero discrepancies.
+
+## Publication check
+
+The [live response log](live.csv) records 609 matching HTTP 200 responses covering 360 Book 1 pages, 242 Book 2 pages, two directory addresses and five shared assets. The comparison used SHA-256 against the published tree. This verification covers the website and shared reader assets. The unchanged Python and JSON files were included in the local text comparison.
+
+## Limits
+
+OCR can distort Efron’s formulas. Reader text can omit diagrams and equation images. Tokenization discards numbers and mathematical punctuation, which can conceal differences. Paraphrases and structural similarities can escape the screen. The findings concern these five sources and do not confer permission to reproduce them or establish legal clearance.

@@ -1,5 +1,7 @@
 # Book 2 publication review
 
+[Five-source similarity and attribution follow-up](five-source-review-2026-12-29/README.md)
+
 [Consolidated attribution, licensing and published edition checks](consolidated-rights-2026-12-29/README.md)
 
 [Research papers, finance websites, courses and Python tutorial review](research-and-online-review-2026-12-29/README.md)
