@@ -1,5 +1,7 @@
 # Book 2 publication review
 
+[Two-book navigation and live link audit](pages/two-book-audit-2026-12-29/README.md)
+
 [Published Windows corrections and live verification of both books](pages/windows-release-2026-12-29/README.md)
 
 [Windows 11 and Python 3.13 regression results for both books](windows11-2026-12-29/README.md)
