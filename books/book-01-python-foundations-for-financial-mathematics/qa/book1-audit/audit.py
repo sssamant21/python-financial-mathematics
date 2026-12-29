@@ -13,6 +13,8 @@ def code(ch,n):
     p=next(p for p in Path(f'chapter-{ch:02}').glob(f'{ch}.{n:02}-*.md') if 'solutions-and-' not in p.name)
     return blocks(p.read_text())
 def run(args,wd,timeout=70):
+    if sys.platform=="win32":
+        timeout=max(480,timeout)
     try:
         env={**os.environ,'OPENBLAS_NUM_THREADS':'1','MPLBACKEND':'Agg','MPLCONFIGDIR':str(wd/'mpl'),'HOME':str(wd),'PYTHONDONTWRITEBYTECODE':'1'}
         r=subprocess.run([sys.executable,*args],cwd=wd,capture_output=True,text=True,timeout=timeout,env=env)

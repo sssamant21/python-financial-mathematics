@@ -21,7 +21,7 @@ with tempfile.TemporaryDirectory() as tmp, (a.q / "capstone_wheel.log").open(
         rc, out = a.run(args, cwd, 180)
         print(label, args, rc, out.replace(tmp, "<tmp>"), file=log, flush=True)
         if rc:
-            raise RuntimeError(label)
+            raise RuntimeError(f"{label}: {out[-1500:]}")
         return out
 
     total = 0
@@ -85,7 +85,7 @@ with tempfile.TemporaryDirectory() as tmp, (a.q / "capstone_wheel.log").open(
         [
             "-S",
             "-c",
-            'import financial_toolkit as f,sys;from pathlib import Path;assert Path(f.__file__).resolve().is_relative_to(Path.cwd());assert "matplotlib" not in sys.modules and "numpy" not in sys.modules;assert f.present_value(125.,.25,1)==100.',
+            'import financial_toolkit as f,sys;from pathlib import Path;assert Path(f.__file__).resolve().is_relative_to(Path.cwd().resolve());assert "matplotlib" not in sys.modules and "numpy" not in sys.modules;assert f.present_value(125.,.25,1)==100.',
         ],
         run,
     )
