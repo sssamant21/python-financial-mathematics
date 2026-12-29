@@ -4,7 +4,7 @@ This review covers [Book 1](https://github.com/sssamant21/python-financial-mathe
 
 ## Python 3.13.5 on Linux
 
-**Both Linux regressions passed after recovery.** Run python verify.py here to reconcile the saved records. Keep the published edition in place. Native Windows and independent review remain open.
+**Both Linux regressions passed after recovery.** Run python verify.py here to reconcile the saved records. Keep the published edition in place. See the [subsequent Windows runs](../windows11-2026-12-29/README.md) for the revised Book 1 pin and outcomes. Independent review remains open.
 
 - Book 1 passed [73 jobs](jobs.csv). The repository verifier reconciled [330 entries](regression_by_chapter.csv), including eight solutions companions, 1,192 listings, 3,049 suite executions including repetitions, and 7,038 benchmark records. [Detailed results](regression_results.json) include tool versions and script hashes.
 - Six jobs initially failed. The system interpreter lacked ensurepip for Chapter 5. A full CPython 3.13.5 installation restored the labs, package checks and dependent inflow checks. Restoring the recorded pandas and SciPy stubs resolved Chapter 7, 8 and 17 type checks. The first Chapter 7 and 8 retries hit timeouts under concurrent load. Isolated runs allowed up to 480 seconds for subprocesses. A retry wrapper initially passed the script filename as an optional chart output directory. The corrected invocation passed. The final reconciliation used the successful chapter logs and exits without changing lesson code or assertions.
@@ -25,9 +25,9 @@ A separate 90-digit decimal calculation used an annuity formula and central diff
 - [Automated checks](access.jsonl) in Chromium 158 with axe-core 4.10.3 found no violations on the two homepages and the largest HTML file by bytes in each chapter, 44 pages in total. On 29 pages, axe left some color contrast checks incomplete. A [separate measurement](colors.jsonl) examined 29,807 text-bearing elements with layout boxes across all 44 pages. The lowest computed ratio for the sampled solid colors was 6.78 to 1. This measurement excludes images, interaction states and actual screen perception. The original incomplete results remain recorded.
 - To repeat, run editorial.py with the Pages root, access.py with the Pages root, Chromium executable and local axe.min.js, then colors.py with the Pages root and Chromium executable. The latter reads access.jsonl alongside the script. Use lxml for the first script and Playwright for the browser scripts. Redirect output into a disposable copy.
 
-## Native Windows 11 replay pending
+## Native Windows 11 replay
 
-The available machine ran Linux. Both existing GitHub workflows select Ubuntu. The [Windows driver](windows.py) requires 64-bit Python 3.13, a Windows client build of at least 22000 and a local Git clone containing both source pins. From the directory containing this file on the review branch, use a fresh short writable output path. These commands run trusted book code and create two detached worktrees. The driver preserves logs and status.json for review. The Book 1 verifier writes into its disposable worktree.
+Use a fresh clone with both review branches fetched and Pandoc on PATH. See the [tested workflow](../windows11-2026-12-29/workflow.yml) for the exact fetch and setup steps. The [Windows driver](windows.py) requires 64-bit Python 3.13, a Windows client build of at least 22000 and a local Git clone containing both source pins. From the directory containing this file on the review branch, use a fresh short writable output path. These commands run trusted book code and create two detached worktrees. The driver preserves logs and status.json for review. The Book 1 verifier writes into its disposable worktree.
 
 ~~~powershell
 $env:PYTHONUTF8 = "1"
@@ -36,4 +36,4 @@ C:\fm313\Scripts\python.exe -m pip install -r requirements.txt
 C:\fm313\Scripts\python.exe windows.py C:\fmrun
 ~~~
 
-The [dependency list](requirements.txt) records selected Linux package versions. Windows installation and execution remain unverified. Retain a separate assessment for independent mathematical and editorial review, keyboard and assistive technology use, and rights approval. This work is an automated and targeted self-review.
+The [dependency list](requirements.txt) records selected Linux package versions. Retain a separate assessment for independent mathematical and editorial review, keyboard and assistive technology use, and rights approval. This work is an automated and targeted self-review.
