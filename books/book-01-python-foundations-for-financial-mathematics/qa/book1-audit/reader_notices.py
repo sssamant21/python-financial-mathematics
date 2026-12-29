@@ -9,7 +9,7 @@ COPY='© 2026 Surendra Samant'
 NOTICE=f'''<section class="author-bio notice" aria-labelledby="copyright">
 <h2 id="copyright">Copyright and Disclaimer</h2>
 <p><strong>{COPY}.</strong> All rights reserved to the extent permitted by applicable law.</p>
-<p>This book is available free of charge for educational and informational purposes. Third-party materials and trademarks belong to their respective owners.</p>
+<p>This book is available free of charge for educational and informational purposes. Third-party materials and trademarks belong to their respective owners. No additional license for third-party material is granted here.</p>
 <p>The financial models, mathematical examples and Python code are for learning only. They do not constitute financial, investment, legal or other professional advice. Verify calculations, assumptions and code independently before relying on them in practice.</p>
 <p><a href="{PAGE}">Report a copyright concern or suggest a correction</a></p></section>'''
 CSS="""
