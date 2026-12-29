@@ -2,18 +2,12 @@
 
 **Hands-on projects:** [Quantitative Finance Python Labs — Monte Carlo, correlation, portfolio optimization & historical backtesting](quant-projects/README.md).
 
-A production-quality educational book series combining financial mathematics, quantitative finance, financial engineering, and Python implementation.
+## Published books
 
-## Master Series
+1. [Python Foundations for Financial Mathematics](https://sssamant21.github.io/python-financial-mathematics/) · [Book 1 contents](books/book-01-python-foundations-for-financial-mathematics/MASTER-TOC.md)
+2. [Mathematical Foundations for Finance with Python](https://sssamant21.github.io/python-financial-mathematics/book-2/) · [Book 2 contents](books/book-02-mathematical-foundations-for-finance-with-python/MASTER-TOC.md)
 
-1. **Book 1 — Python Foundations for Financial Mathematics** — Manuscript complete; comprehensive QA pending
-2. **Book 2 — Mathematical Foundations for Finance with Python** — In progress
-3. **Book 3 — Probability, Statistics, and Stochastic Processes for Finance with Python** — Planned
-4. **Book 4 — Financial Instruments, Valuation, and Fixed Income with Python** — Planned
-5. **Book 5 — Derivatives, Options, and Computational Pricing with Python** — Planned
-6. **Book 6 — Portfolio Mathematics, Risk, and Optimization with Python** — Planned
-7. **Book 7 — Quantitative Finance, Simulation, and Numerical Methods with Python** — Planned
-8. **Book 8 — Advanced Financial Engineering and Production Quant Systems with Python** — Planned
+Both books are available online. Independent editorial review and manual accessibility checks remain open. See the [release record](books/book-02-mathematical-foundations-for-finance-with-python/validation/publication-review/pages/windows-release-2026-12-29/README.md) for the tested versions and limitations.
 
 ## Editorial Workflow
 
@@ -36,7 +30,7 @@ Each canonical section should retain its verified references so source provenanc
 - `tests/` — validation tests for reusable code
 - `docs/` — project and editorial documentation
 
-## Current Work
+## Earlier review notes and chapter links
 
 All 21 Book 1 chapters have scoped runtime evidence, including 2,996 passing unittest methods plus separately recorded doctests and script checks. Comprehensive validation and acceptance remain pending. The [Book 1 structure and internal-link audit](books/book-01-python-foundations-for-financial-mathematics/qa/structure-and-links-2026-10-28/README.md) records the scoped V01–V02 pass. The [Book 1 external-reference audit](books/book-01-python-foundations-for-financial-mathematics/qa/external-references-2026-10-28/README.md) records the scoped V03 pass.
 
@@ -44,7 +38,7 @@ Book 1, Chapters 1–8 have complete canonical manuscripts and companion solutio
 
 See the [Book 1 progress index](books/book-01-python-foundations-for-financial-mathematics/README.md), [validation plan and progress tracker](books/book-01-python-foundations-for-financial-mathematics/qa/VALIDATION-TRACKER.md), and [locked Master TOC v1.0](books/book-01-python-foundations-for-financial-mathematics/MASTER-TOC.md).
 
-## Book 2 Progress
+## Book 2 early draft record
 
 [Book 2](books/book-02-mathematical-foundations-for-finance-with-python/README.md) has Sections **1.1–1.15 and 2.1–2.7** published as Draft with executable examples and recorded runtime checks. Latest: **2.7 — Simultaneous Equations**. Progress: **22/215 manuscript sections published**. Chapter 01 has all 15 sections, its project, and companion solutions published as Draft; all 15 section reference-check scripts pass on the recorded Linux runtime. Canonical editorial review remains pending. Next: **2.8 — Scaling and Algebraic Validation**. Work proceeds one section at a time.
 

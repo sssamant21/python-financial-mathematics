@@ -11,7 +11,7 @@
 
 Develop the mathematical reasoning behind deterministic financial models: notation, algebra, functions, sequences and series, calculus, linear algebra, optimization, numerical reliability, and differential equations. Assume the Python, NumPy, plotting, reusable-function, and testing skills introduced in Book 01. Begin the mathematical explanations from first principles rather than assuming prior university calculus.
 
-Financial examples connect the mathematics to cash flows, growth, discounting, sensitivities, exposure matching, and constrained decisions. Probability, statistical inference, stochastic processes, and Itô calculus receive their full treatment in Book 03. Financial instruments, derivative pricing, portfolio theory, advanced numerical methods, and production systems are developed in their respective later books.
+Financial examples connect the mathematics to cash flows, growth, discounting, sensitivities, exposure matching, and constrained decisions. For further study, explore statistical inference, stochastic processes, Itô calculus, derivative pricing, portfolio theory, and numerical methods.
 
 ## Structure and Writing Workflow
 
@@ -318,7 +318,7 @@ Published sections link to their manuscript files; planned sections remain plain
 21.5 — [Linear Algebra and Replication Module](chapter-21/21.05-linear-algebra-and-replication-module.md)  
 21.6 — [Optimization and Feasibility Module](chapter-21/21.06-optimization-and-feasibility-module.md)  
 21.7 — [Continuous-Time Module and Scenario Report](chapter-21/21.07-continuous-time-module-and-scenario-report.md)  
-21.8 — [Testing, Documentation, and Transition to Book 03](chapter-21/21.08-testing-documentation-and-transition-to-book-03.md)  
+21.8 — [Testing, Documentation, and Uncertain Cash Flows](chapter-21/21.08-testing-documentation-and-transition-to-book-03.md)  
 21.9 — [Chapter Project — Financial Mathematics Foundations Toolkit](chapter-21/21.09-chapter-project-financial-mathematics-foundations-toolkit.md)  
 21.10 — [Exercises and Applied Problems](chapter-21/21.10-exercises-and-applied-problems.md)
 

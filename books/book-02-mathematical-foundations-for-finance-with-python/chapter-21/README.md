@@ -11,7 +11,7 @@
 | 21.5 | [Linear Algebra and Replication Module](21.05-linear-algebra-and-replication-module.md) | Linux checks passed · detailed review complete |
 | 21.6 | [Optimization and Feasibility Module](21.06-optimization-and-feasibility-module.md) | Linux checks passed · detailed review complete |
 | 21.7 | [Continuous-Time Module and Scenario Report](21.07-continuous-time-module-and-scenario-report.md) | Linux checks passed · detailed review complete |
-| 21.8 | [Testing, Documentation, and Transition to Book 03](21.08-testing-documentation-and-transition-to-book-03.md) | Linux checks passed · detailed review complete |
+| 21.8 | [Testing, Documentation, and Uncertain Cash Flows](21.08-testing-documentation-and-transition-to-book-03.md) | Linux checks passed · detailed review complete |
 | 21.9 | [Chapter Project — Financial Mathematics Foundations Toolkit](21.09-chapter-project-financial-mathematics-foundations-toolkit.md) | Linux checks passed · detailed review complete |
 | 21.10 | [Exercises and Applied Problems](21.10-exercises-and-applied-problems.md) | Linux checks passed · detailed review complete |
 
