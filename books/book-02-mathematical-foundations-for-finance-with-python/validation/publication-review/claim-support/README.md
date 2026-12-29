@@ -1,5 +1,26 @@
 # Citation support review for Books 1 and 2
 
+## Fourth pass on 28 December 2026
+
+[Published edition](https://github.com/sssamant21/python-financial-mathematics/commit/0f7a5f221475a015baef7d166b73ef06a31c1e6e) · [Book 1 source](https://github.com/sssamant21/python-financial-mathematics/commit/226f1e85c1bf2cef28b257469a34a9b646ac9853) · [Register](register.csv) · [Comparisons](pass4.csv) · [Open items](open4.csv)
+
+This pass selected 186 of the 884 open occurrences in Book 1 chapters 7, 14–16 and 19, Book 2 chapters 16–17 and other pandas references. It moved 138 to scoped comparisons and left 48 open. One additional independence citation brings this pass to 139 comparisons on 74 pages against 90 distinct URLs. Book 1 accounts for 130 comparisons and Book 2 for nine. The updated register matches the page and URL counts for all 2,219 external citations on 543 pages, excluding links back to the author's repositories. There are 746 entries in Further review. Other categories, including 55 API name matches, have different evidence standards.
+
+### Changes for readers
+
+- Book 1 §§14.3–14.4 now point to Fraction for rational arithmetic. Section 14.5 separates the two-event rule from the four conditions for mutual independence of three events.
+- Section 15.9 keeps rejection at equality and explains how switching to strict rejection changes interval endpoints. Section 15.10 distinguishes a fitted intercept from a through-origin regression. Section 15.13 shows how to exclude same-time observations from a backward join.
+- Section 16.5 shows why columns must represent variables when the data have one row per date. The example specifies rowvar=False.
+- Book 2 §17.7 distinguishes an externally funded fee from a sale that must also finance fees. For a USD 100,000 purchase the latter requires a sale of about USD 100,200.20. A USD 600,000 holding exceeds a 60% cap when measured against the remaining capital.
+
+### Evidence and limits
+
+The comparisons use pattern-assisted passage selection and source text checks. Each row addresses only the recorded point. Search terms locate the evidence in whitespace-normalized source text. Offsets refer to extracted text and can change with page layout. Register rows count the header as row one. A related test exercises a representative case and can recur across rows. A solver catalog alone cannot justify an optimality proof. Remaining gaps include constrained optimization, portfolio extensions, distribution definitions and general documentation links.
+
+[75 checks](pass4_checks.py) · [Results](pass4_results.txt) · [Section runs](pass4_sections.txt) · [Live responses](deployment4.csv)
+
+Run `python pass4_checks.py` with Python 3.12.16, pandas 2.2.3, NumPy 2.3.5, SciPy 1.17.0 and statsmodels 0.14.6 to reproduce the independent examples. Online manuals can differ from those versions. Seven Book 1 suites passed 12 tests each, including an exact tie assertion in §15.9. The section log records exit codes and summaries. All 20 Book 2 chapter 16 and 17 reference scripts passed. HTTP 200 responses and SHA-256 matches covered 602 HTML pages and six assets. Byte comparisons establish deployment consistency only.
+
 ## Third pass on 28 December 2026
 
 [Published edition](https://github.com/sssamant21/python-financial-mathematics/commit/e890441dbc5725033a0040f1d7ede744fdcbfa0c) · [Book 1 source](https://github.com/sssamant21/python-financial-mathematics/commit/ddd5786efa5f15e1d224f7fab2effe47de6dfa2a) · [Current register](register.csv) · [Pass 3 comparisons](pass3.csv)
