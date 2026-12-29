@@ -10,7 +10,7 @@
 <p>The financial examples assume finite, compatible, validated values and meaningful nonnegative integer horizons; the examples are deliberately simplified. Python provides two important statements:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>break
 continue</code></pre>
-<p><code>break</code> terminates the nearest enclosing loop. <code>continue</code> skips the remainder of the current iteration and proceeds with the next iteration of the nearest enclosing loop.</p>
+<p><code>break</code> terminates the nearest enclosing loop. <code>continue</code> leaves that loop active. A for loop requests another item. A while loop tests its condition again. In either case, Python skips any later statements in the loop body for this pass.</p>
 <blockquote>
 <p><strong>Loop control should reflect an explicit financial stopping, skipping, or completion rule.</strong></p>
 </blockquote>
@@ -190,7 +190,7 @@ for growth_rate in growth_rates:
     # main processing</code></pre>
 <p>Handling disqualifying conditions first can reduce nesting, but each skipped condition should have a defined financial or data-quality meaning.</p>
 <h2 id="21016-break-versus-continue">2.10.16 <code>break</code> Versus <code>continue</code></h2>
-<p><code>break</code> stops the nearest enclosing loop. <code>continue</code> skips the remainder of the current iteration and continues that loop.</p>
+<p><code>break</code> stops the nearest enclosing loop. <code>continue</code> lets the loop move past one item without processing it further.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>for value in values:
     if stop_condition(value):
         break
@@ -386,7 +386,7 @@ else:
 <h2 id="21035-key-takeaways">2.10.35 Key Takeaways</h2>
 <ul>
 <li><code>break</code> terminates the nearest enclosing loop.</li>
-<li><code>continue</code> skips the remainder of the current iteration of the nearest enclosing loop.</li>
+<li><code>continue</code> affects only the innermost loop. Check that it cannot bypass a required counter update.</li>
 <li>Financial stopping conditions should be explicit and meaningful.</li>
 <li>Skipping financial data is a modeling decision, not merely a programming decision.</li>
 <li>Excluded observations should be measurable when they affect auditability or reconciliation.</li>
