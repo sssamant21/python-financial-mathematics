@@ -1,5 +1,7 @@
 # Chapter 1 — Introduction to Python for Financial Mathematics
 
+[Companion solutions](solutions/README.md) · [Chapter 1 recovery report (historical)](RECOVERY-VALIDATION.md)
+
 **Current validation:** [Scoped runtime evidence](../qa/chapter-01-runtime/README.md) and [current selected claim, console-contract and static-render review](../qa/ch01-claim-review-2026-12-21/README.md) are recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
 
 ## Manuscript status
