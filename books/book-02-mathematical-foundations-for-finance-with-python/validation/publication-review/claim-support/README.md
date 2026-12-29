@@ -1,5 +1,32 @@
 # Citation support review for Books 1 and 2
 
+## Third pass on 28 December 2026
+
+[Published edition](https://github.com/sssamant21/python-financial-mathematics/commit/e890441dbc5725033a0040f1d7ede744fdcbfa0c) · [Book 1 source](https://github.com/sssamant21/python-financial-mathematics/commit/ddd5786efa5f15e1d224f7fab2effe47de6dfa2a) · [Current register](register.csv) · [Pass 3 comparisons](pass3.csv)
+
+This pass compared 140 more citation occurrences with 90 distinct source URLs on 114 pages. Book 1 accounts for 49 occurrences and Book 2 for 91. One row covers the specific finding recorded, not every statement on a page.
+
+### Changes for readers
+
+| Section | Clarification |
+| --- | --- |
+| Book 1, 12.5 | FINRA Rule 11620 distinguishes cash and other trade cutoffs. Its 30-day monthly convention is separate from the actual-day teaching example. |
+| Book 1, 17.9 | PCHIP preserves monotonicity and a continuous first derivative. The second derivative can jump at a knot. CubicSpline has a continuous second derivative. |
+| Book 2, 18.4 | An exponential with no real root produces a Newton step small enough to trigger SciPy’s stopping test. The independent residual check gives about 0.368. |
+| Book 2, 18.7 | For the square function at 0, 1 and 3, two default gradient calls give 1 at the middle point. Direct quadratic differentiation gives 2. |
+
+### Evidence and limits
+
+The comparison table records section identifiers, page excerpts, source URLs, search text and a narrow finding. A and B denote Books 1 and 2. The register row includes the header. An automated search located matching passages in the published pages and cited sources. Source offsets refer to whitespace-normalized extracted text. PDF offsets and mathematical typography can change with extraction. Use the search text and original document to inspect a match. The source index is local to this pass.
+
+[Recalculation script](pass3_checks.py) · [67 passing checks](pass3_results.txt) · [Section regression results](pass3_sections.txt) · [Live deployment log](deployment3.csv)
+
+Run the script with Python 3.12.16, NumPy 2.3.5, SciPy 1.17.0 and SymPy 1.14.0 to reproduce the tested environment. Checks include exact fractions, symbolic derivatives and limits, numerical counterexamples and library behavior. The 78 rows with a related probe can reuse the same test. Each test covers only its example. Documentation at a moving URL may describe a later release.
+
+Both edited Book 1 listings passed 12 unit tests each. The SciPy interpolation snippet and the Book 2 checks for 18.4 and 18.7 also passed. All 602 HTML pages, two directory URLs and four assets matched the deployed revision by SHA-256. Only the four explanatory paragraphs changed in the published edition.
+
+**The review remains open.** The further-review queue decreased from 1,024 to 884 occurrences. Other categories still include 403 focused runtime checks, 349 lab contracts, 55 API-name matches, 40 background sources and eight bibliographic entries. The 212 earlier scoped comparisons, 127 second-pass source comparisons and 140 third-pass comparisons remain limited to their recorded claims.
+
 ## Second pass on 28 December 2026
 
 [Published changes](https://github.com/sssamant21/python-financial-mathematics/commit/8e74c720763df3dc4a023b77c1cfef9cace4a8ac) · [Book 1 source](https://github.com/sssamant21/python-financial-mathematics/commit/9d02611697edc3468863065db0ae91bc06bbc750) · [Current register](register.csv)
