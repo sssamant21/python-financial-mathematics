@@ -62,7 +62,7 @@ def read(path):
         return list(csv.DictReader(f))
 def save(name, data):
     with (q/name).open('w',newline='') as f:
-        w=csv.DictWriter(f,fieldnames=list(data[0]))
+        w=csv.DictWriter(f,fieldnames=list(data[0]),lineterminator="\n")
         w.writeheader()
         w.writerows(data)
 def folder(n):
@@ -129,7 +129,9 @@ for i in range(1,22):
         strict_pass=sum(r['strict']=='pass' for r in chapter),
         expected_diagnostics=sum(r['strict']=='expected diagnostics' for r in chapter),
         no_code=sum(r['strict']=='no code' for r in chapter)))
-assert sum(observed.values())==3048
+assert baseline['17.14']['tests_run']=='13'
+assert 'test_multiple_roots_by_bracket' in log(17,'numerics.log')
+assert sum(observed.values())==3049
 for r in rows:
     key=r['section']
     if key not in mapping:
