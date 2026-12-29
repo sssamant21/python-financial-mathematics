@@ -6,11 +6,11 @@
 
 ## Purpose
 
-Build the algebra, calculus, linear algebra, optimization, and numerical reasoning needed to derive, implement, and validate deterministic financial models. Book 01 supplies programming foundations; Book 02 develops the mathematics behind them.
+Build the algebra, calculus, linear algebra, optimization, and numerical reasoning needed to derive, implement, and validate deterministic financial models. Book 1 supplies programming foundations; Book 2 develops the mathematics behind them.
 
 ## Authoritative Structure
 
-The complete curriculum is maintained in [Master Table of Contents v1.0](MASTER-TOC.md), following Book 01's chapter/numbered-section structure, chapter projects, exercises, companion solutions, and editorial workflow.
+The complete curriculum is maintained in [Master Table of Contents v1.0](MASTER-TOC.md), following Book 1's chapter/numbered-section structure, chapter projects, exercises, companion solutions, and editorial workflow.
 
 **Curriculum:** 21 chapters · 215 numbered sections.
 

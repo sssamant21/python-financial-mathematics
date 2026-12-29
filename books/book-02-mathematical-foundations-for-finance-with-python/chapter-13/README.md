@@ -2,7 +2,7 @@
 
 **Manuscript status** — All ten sections are drafts. Detailed review covers Sections 13.1–13.10.
 
-[Book 02 index](../README.md) · [Master TOC](../MASTER-TOC.md)
+[Book 2 index](../README.md) · [Master TOC](../MASTER-TOC.md)
 
 | Section | Title | Status |
 |---|---|---|

@@ -83,4 +83,4 @@
 
 All ten [reference scripts](../validation/publication-review/runtime-ch06.json) passed on Linux. Windows execution, independent review and canonical approval remain open.
 
-**Next:** See the [Book 02 validation tracker](../validation/publication-review/sections.md) for current review and remaining work.
+**Next:** See the [Book 2 validation tracker](../validation/publication-review/sections.md) for current review and remaining work.

@@ -83,4 +83,4 @@
 
 All ten labs and all ten [reference scripts](../validation/publication-review/runtime-ch07.json) passed on Linux. All 20 files passed [strict type checking](../validation/publication-review/strict-ch07.txt). Windows execution, independent review and canonical approval remain pending.
 
-**Next:** See the [Book 02 validation tracker](../validation/publication-review/sections.md) for current review and remaining work.
+**Next:** See the [Book 2 validation tracker](../validation/publication-review/sections.md) for current review and remaining work.

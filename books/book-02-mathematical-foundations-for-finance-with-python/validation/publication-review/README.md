@@ -1,5 +1,7 @@
 # Book 2 publication review
 
+[Editorial review of both books and publication verification](editorial-review-2026-12-29/README.md)
+
 [Five-source similarity and attribution follow-up](five-source-review-2026-12-29/README.md)
 
 [Consolidated attribution, licensing and published edition checks](consolidated-rights-2026-12-29/README.md)

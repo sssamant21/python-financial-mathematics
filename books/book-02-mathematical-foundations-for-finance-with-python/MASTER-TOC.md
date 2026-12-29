@@ -9,13 +9,13 @@
 
 ## Purpose and Prerequisites
 
-Develop the mathematical reasoning behind deterministic financial models: notation, algebra, functions, sequences and series, calculus, linear algebra, optimization, numerical reliability, and differential equations. Assume the Python, NumPy, plotting, reusable-function, and testing skills introduced in Book 01. Begin the mathematical explanations from first principles rather than assuming prior university calculus.
+Develop the mathematical reasoning behind deterministic financial models: notation, algebra, functions, sequences and series, calculus, linear algebra, optimization, numerical reliability, and differential equations. Assume the Python, NumPy, plotting, reusable-function, and testing skills introduced in Book 1. Begin the mathematical explanations from first principles rather than assuming prior university calculus.
 
 Financial examples connect the mathematics to cash flows, growth, discounting, sensitivities, exposure matching, and constrained decisions. For further study, explore statistical inference, stochastic processes, Itô calculus, derivative pricing, portfolio theory, and numerical methods.
 
 ## Structure and Writing Workflow
 
-Follow Book 01's chapter and numbered-section organization. Each chapter includes a chapter project, exercises and applied problems, and separate companion solutions and reference implementations. Section counts reflect subject coverage rather than a fixed quota.
+Follow Book 1's chapter and numbered-section organization. Each chapter includes a chapter project, exercises and applied problems, and separate companion solutions and reference implementations. Section counts reflect subject coverage rather than a fixed quota.
 
 1. Complete one numbered section with explanations, derivations, assumptions, worked examples, Python implementation, practical exercises, and references.
 2. Validate that section's mathematics and executable examples; record the scope of evidence and unresolved review items.
@@ -23,7 +23,7 @@ Follow Book 01's chapter and numbered-section organization. Each chapter include
 4. Finish the chapter project, chapter-wide exercises, and companion solutions before starting the next chapter.
 5. Do not publish later chapters in a batch or label planned content as written.
 
-Manuscript depth should follow Book 01's substantive treatment. The TOC is a plan, not a replacement for the manuscript. Core examples should run locally on a CPU with small, bundled or synthetic inputs; cloud accounts and paid data should not be prerequisites. Chapter 01 should require only the Python standard library.
+Manuscript depth should follow Book 1's substantive treatment. The TOC is a plan, not a replacement for the manuscript. Core examples should run locally on a CPU with small, bundled or synthetic inputs; cloud accounts and paid data should not be prerequisites. Chapter 01 should require only the Python standard library.
 
 ## Editorial Workflow
 

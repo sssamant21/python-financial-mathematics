@@ -2,7 +2,7 @@
 
 **Status** — All ten sections remain drafts. Detailed review covers 15.1–15.10. All ten [section checks and labs](../validation/publication-review/runtime-ch15.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch15.txt) passes for all 10 teaching modules and their 10 section checkers. Windows execution, independent review and approval remain pending.
 
-[Book 02 index](../README.md) · [Master TOC](../MASTER-TOC.md)
+[Book 2 index](../README.md) · [Master TOC](../MASTER-TOC.md)
 
 | Section | Title | Status |
 |---|---|---|

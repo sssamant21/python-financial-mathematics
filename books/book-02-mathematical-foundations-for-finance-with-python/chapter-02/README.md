@@ -21,7 +21,7 @@ Develop algebraic transformations, equation solving, and domain checks for finan
 
 **Draft manuscript sections:** 10/10.  
 **Canonical sections:** 0/10; canonical editorial review pending.  
-**Next:** See the [Book 02 validation tracker](../validation/publication-review/sections.md) for current review and remaining work.
+**Next:** See the [Book 2 validation tracker](../validation/publication-review/sections.md) for current review and remaining work.
 
 ## Section 2.1 Companion Material
 

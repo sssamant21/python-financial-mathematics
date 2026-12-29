@@ -84,4 +84,4 @@ Develop exponential and logarithmic models for financial growth, discounting, ra
 
 [Section 4.1 evidence](validation/section-4.01.json) · [Chapter runtime results](../validation/publication-review/runtime-ch04.json)
 
-**Next:** See the [Book 02 validation tracker](../validation/publication-review/sections.md) for current review and remaining work.
+**Next:** See the [Book 2 validation tracker](../validation/publication-review/sections.md) for current review and remaining work.
