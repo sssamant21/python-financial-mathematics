@@ -1,5 +1,7 @@
 # Book 2 publication review
 
+[Published Windows corrections and live verification of both books](pages/windows-release-2026-12-29/README.md)
+
 [Windows 11 and Python 3.13 regression results for both books](windows11-2026-12-29/README.md)
 
 [WCAG 2.2 AA assessment and editorial review status](wcag22-2026-12-29/README.md) · [Windows 11 driver](python313-2026-12-29/windows.py)
