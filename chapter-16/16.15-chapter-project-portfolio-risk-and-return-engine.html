@@ -10,19 +10,19 @@
 <h2 id="2-architecture-and-data-contract">2. Architecture and data contract</h2>
 <p>Use one consistent asset order for weights, expected returns, covariance rows and columns, and position caps. Inputs are finite decimal one-period returns, nonnegative weights summing to one, and a symmetric n×n covariance matrix. Historical observations must be aligned by timestamp and currency. A symmetric matrix with nonnegative diagonal entries is not necessarily positive semidefinite.</p>
 <h2 id="3-portfolio-expected-return">3. Portfolio expected return</h2>
-<p>For fixed weights, μp=wᵀμ. With weights [.5,.3,.2] and expected returns [.08,.05,.02], μp=.059=5.9%. This is a hypothetical expectation, not a guaranteed return.</p>
+<p>For fixed weights, μp=wᵀμ. With weights [0.5, 0.3, 0.2] and expected returns [0.08, 0.05, 0.02], μp=0.059=5.9%. This is a hypothetical expectation, not a guaranteed return.</p>
 <h2 id="4-variance-and-volatility">4. Variance and volatility</h2>
-<p>For Σ=[[.04,.006,0],[.006,.09,0],[0,0,.0004]], portfolio variance wᵀΣw=.01+.0081+.000016+.0018=.019916, and volatility=√.019916≈14.11%.</p>
+<p>For Σ=[[0.04, 0.006,0],[0.006, 0.09,0],[0,0, 0.0004]], portfolio variance wᵀΣw=0.01+0.0081+0.000016+0.0018=0.019916, and volatility=√0.019916≈14.11%.</p>
 <h2 id="5-risk-contribution-attribution">5. Risk contribution attribution</h2>
-<p>Compute m=Σw=[.0218,.03,.00008]. Component variance contributions wᵢmᵢ are [.0109,.009,.000016], summing to .019916. For nonzero portfolio volatility, component volatility contributions are wᵢmᵢ/σp, and their sum equals σp.</p>
+<p>Compute m=Σw=[0.0218, 0.03, 0.00008]. Component variance contributions wᵢmᵢ are [0.0109, 0.009, 0.000016], summing to 0.019916. For nonzero portfolio volatility, component volatility contributions are wᵢmᵢ/σp, and their sum equals σp.</p>
 <h2 id="6-historical-covariance-estimator">6. Historical covariance estimator</h2>
 <p>For T≥2 synchronized observations, sample covariance is Σₜ(Rᵢₜ−meanᵢ)(Rⱼₜ−meanⱼ)/(T−1). The estimator uses asset series as rows. Check missing data, stale prices, corporate actions, base currency, and sample-size sensitivity.</p>
 <h2 id="7-weight-drift">7. Weight drift</h2>
-<p>For simple total returns and no external cash flows, wᵢ,new=wᵢ(1+Rᵢ)/(1+Rp). Starting [.5,.5] with returns [.1,0] yields portfolio return .05 and weights [.55/1.05,.5/1.05].</p>
+<p>For simple total returns and no external cash flows, wᵢ,new=wᵢ(1+Rᵢ)/(1+Rp). Starting [0.5, 0.5] with returns [0.1,0] yields portfolio return 0.05 and weights [0.55/1.05, 0.5/1.05].</p>
 <h2 id="8-rebalancing-trades">8. Rebalancing trades</h2>
-<p>Ignoring costs, trade dollars are NAV×(target weight−current weight). From [.4,.6] to [.5,.5] at NAV $100, buy $10 of the first asset and sell $10 of the second. One-way turnover=.1 and gross traded notional=$20.</p>
+<p>Ignoring costs, trade dollars are NAV×(target weight−current weight). From [0.4, 0.6] to [0.5, 0.5] at NAV $100, buy $10 of the first asset and sell $10 of the second. One-way turnover=0.1 and gross traded notional=$20.</p>
 <h2 id="9-position-constraints">9. Position constraints</h2>
-<p>A cap check verifies wᵢ≤uᵢ. Weights [.5,.3,.2] pass caps [.6,.4,.3] but violate caps [.4,.4,.3]. Full production mandates also require sector, liquidity, issuer, leverage, and other constraints.</p>
+<p>A cap check verifies wᵢ≤uᵢ. Weights [0.5, 0.3, 0.2] pass caps [0.6, 0.4, 0.3] but violate caps [0.4, 0.4, 0.3]. Full production mandates also require sector, liquidity, issuer, leverage, and other constraints.</p>
 <h2 id="10-volatility-stress">10. Volatility stress</h2>
 <p>A common volatility multiplier k≥0 with unchanged correlations implies stressed covariance k²Σ. Thus portfolio variance scales by k² and volatility by k. This is a coherent scale scenario, but does not model correlation breakdown or nonlinear tail risk.</p>
 <h2 id="11-controls-and-governance">11. Controls and governance</h2>
@@ -254,22 +254,22 @@ if __name__=="__main__":
 <p>Run locally with:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python portfolio_risk_return_engine.py
 python -m compileall -q portfolio_risk_return_engine.py</code></pre>
-<p><strong>Validation boundary:</strong> This remains an educational long-only engine with frictionless trades, no costs/taxes/external flows, no leveraged accounting or live market ingestion. The full covariance screen uses rational Schur complements on <code>covariance + delta*I</code>, <code>delta=1e-10*max(diagonal)</code>, following Section16.7. Negative diagonals/nonzero zero-variance rows reject; accepted within-tolerance asymmetric pairs are averaged. Requested exact negative forms reject rather than clip. This numerical screen is not exact PSD, economic-model or production certification. Stress validates the original model before scaling, so a zero multiplier cannot hide invalid covariance.</p>
+<p><strong>Validation boundary:</strong> This remains an educational long-only engine with frictionless trades, no costs/taxes/external flows, no leveraged accounting or live market ingestion. The full covariance screen uses rational Schur complements on <code>covariance + delta*I</code>, <code>delta=1e-10*max(diagonal)</code>, following Section 16.7. Negative diagonals/nonzero zero-variance rows reject; accepted within-tolerance asymmetric pairs are averaged. Requested exact negative forms reject rather than clip. This numerical screen is not exact PSD, economic-model or production certification. Stress validates the original model before scaling, so a zero multiplier cannot hide invalid covariance.</p>
 <p>Integer/displayed-decimal rational intermediates and 80-digit Decimal roots precede finite/nonzero-preserving float reporting. Required statistics fields must all be reportable. Displayed variance and volatility contributions must reconcile within relative <code>1e-10</code>, no absolute floor, or raise <code>ValueError</code>. Zero-risk volatility attribution remains <code>None</code>, not a claim that derivatives exist there. Sample covariance is asset-major and requires at least two complete aligned observations; float rounding may affect near-singular covariance rank.</p>
-<p>Arithmetic weights accepted within an absolute <code>1e-10</code> unit budget are normalized before calculation. Cap checking instead audits the supplied validated weights without normalization and uses strict bounds, matching Section16.13's audit convention. It also validates long-only budgets before checking caps. Drift computes weighted return directly, preserves tiny nonzero returns, and rejects positive wealth that would be reported as total loss. Frictionless trade cash sums reconcile within <code>1e-12</code> times gross dollar volume; turnover is formed from weight differences before dollar conversion, avoiding large-NAV denominator overflow.</p>
-<p>Scoped source execution, project criteria, all answers and limits: <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-16-engine-review/README.md">Section16.15 review</a>. Source code cannot infer real asset IDs/timestamps/currency, forecast vintage, corporate actions, classifications, NAV or authorization. F28/F32 and independent acceptance remain open.</p>
+<p>Arithmetic weights accepted within an absolute <code>1e-10</code> unit budget are normalized before calculation. Cap checking instead audits the supplied validated weights without normalization and uses strict bounds, matching Section 16.13's audit convention. It also validates long-only budgets before checking caps. Drift computes weighted return directly, preserves tiny nonzero returns, and rejects positive wealth that would be reported as total loss. Frictionless trade cash sums reconcile within <code>1e-12</code> times gross dollar volume; turnover is formed from weight differences before dollar conversion, avoiding large-NAV denominator overflow.</p>
+<p>Scoped source execution, project criteria, all answers and limits: <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-16-engine-review/README.md">Section 16.15 review</a>. Source code cannot infer real asset IDs/timestamps/currency, forecast vintage, corporate actions, classifications, NAV or authorization. F28/F32 and independent acceptance remain open.</p>
 <h2 id="14-twelve-step-project-lab">14. Twelve-step project lab</h2>
 <ol type="1">
 <li>Create the Python file and record the Python version.</li>
-<li>Enter the three-asset weights [.5,.3,.2].</li>
-<li>Enter expected returns [.08,.05,.02].</li>
+<li>Enter the three-asset weights [0.5, 0.3, 0.2].</li>
+<li>Enter expected returns [0.08, 0.05, 0.02].</li>
 <li>Enter the covariance matrix in the same asset order.</li>
-<li>Calculate expected return and reconcile to .059.</li>
-<li>Calculate variance and reconcile to .019916.</li>
+<li>Calculate expected return and reconcile to 0.059.</li>
+<li>Calculate variance and reconcile to 0.019916.</li>
 <li>Calculate volatility and reconcile all component risk contributions.</li>
-<li>Use four common fictional observation labels with asset-major histories A=[.01,−.01,.02,0], B=[.02,0,.03,−.01], C=[.001,.001,.001,.001], in common USD/one-period decimal returns, no missingness. Estimate source covariance and feed it, with supplemental historical means [.005,.01,.001], to source report. This separate historical model gives mean .0057 and variance79/600000; it is not the original forecast/covariance.</li>
-<li>Separately start two fictional assets at NAV100 and weights [.5,.5], returns [.1,0], no external flows/trades. Source drift gives return .05, ending weights [11/21,10/21], ending NAV105.</li>
-<li>Pass that drift output into source rebalance at NAV105/target[.5,.5]: trades[−2.5,+2.5], gross5, turnover1/42 to reporting precision. Keep the separate [.4,.6]/NAV100 exercise labelled; it gives trades[+10,−10], gross20, turnover.1. No cost-aware plan is exported here.</li>
+<li>Use four common fictional observation labels with asset-major histories A=[0.01, −0.01, 0.02,0], B=[0.02,0, 0.03, −0.01], C=[0.001, 0.001, 0.001, 0.001], in common USD/one-period decimal returns, no missingness. Estimate source covariance and feed it, with supplemental historical means [0.005, 0.01, 0.001], to source report. This separate historical model gives mean 0.0057 and variance 79/600000; it is not the original forecast/covariance.</li>
+<li>In a separate example, start with two fictional assets, a NAV of 100 and weights [0.5, 0.5]. Apply returns of [0.1, 0] with no trades or external flows. Verify that the portfolio return is 0.05, the ending weights are [11/21, 10/21] and the ending NAV is 105.</li>
+<li>Rebalance the drifted portfolio at NAV 105 to target weights [0.5, 0.5]. The trades are [−2.5, +2.5], the gross amount traded is 5 and turnover is 1/42 to reporting precision. In the separate exercise with weights [0.4, 0.6] and NAV 100, the trades are [+10, −10], the gross amount is 20 and turnover is 0.1. This implementation does not export a plan that accounts for costs.</li>
 <li>Check a deliberately violated position cap and apply a 2× volatility stress.</li>
 <li>Run printed demonstration/tests, silent import and compileall; retain raw results, fixture/source hashes, Python/platform, model/decision labels and scoped limits. These project records do not tick enterprise/independent acceptance gates.</li>
 </ol>
@@ -277,8 +277,8 @@ python -m compileall -q portfolio_risk_return_engine.py</code></pre>
 <ul class="task-list">
 <li><label><input type="checkbox">All asset identifiers and matrix dimensions align.</label></li>
 <li><label><input type="checkbox">Weights sum to one and are long-only.</label></li>
-<li><label><input type="checkbox">Expected return=.059 for the worked portfolio.</label></li>
-<li><label><input type="checkbox">Variance=.019916 and volatility=√.019916.</label></li>
+<li><label><input type="checkbox">Expected return=0.059 for the worked portfolio.</label></li>
+<li><label><input type="checkbox">Variance=0.019916 and volatility=√0.019916.</label></li>
 <li><label><input type="checkbox">Component variance contributions reconcile to total variance.</label></li>
 <li><label><input type="checkbox">Component volatility contributions reconcile to total volatility.</label></li>
 <li><label><input type="checkbox">Sample covariance uses T−1 and aligned observations.</label></li>
@@ -292,61 +292,61 @@ python -m compileall -q portfolio_risk_return_engine.py</code></pre>
 <h2 id="16-thirty-worked-exercises">16. Thirty worked exercises</h2>
 <h3 id="exercise-01--budget-weights">Exercise 01 — budget weights</h3>
 <p><strong>Question:</strong> Derive or validate budget weights using the project dataset and assumptions.</p>
-<p><strong>Worked solution:</strong> Sum=.5+.3+.2=1.</p>
+<p><strong>Worked solution:</strong> Sum=0.5+0.3+0.2=1.</p>
 <h3 id="exercise-02--expected-return">Exercise 02 — expected return</h3>
 <p><strong>Question:</strong> Derive or validate expected return using the project dataset and assumptions.</p>
-<p><strong>Worked solution:</strong> Return=.5(.08)+.3(.05)+.2(.02)=.059.</p>
+<p><strong>Worked solution:</strong> Return=0.5(0.08)+0.3(0.05)+0.2(0.02)=0.059.</p>
 <h3 id="exercise-03--individual-return-contributions">Exercise 03 — individual return contributions</h3>
 <p><strong>Question:</strong> Derive or validate individual return contributions using the project dataset and assumptions.</p>
-<p><strong>Worked solution:</strong> Contributions=.04,.015,.004; sum=.059.</p>
+<p><strong>Worked solution:</strong> Contributions=0.04, 0.015, 0.004; sum=0.059.</p>
 <h3 id="exercise-04--matrix-dimensions">Exercise 04 — matrix dimensions</h3>
 <p><strong>Question:</strong> Derive or validate matrix dimensions using the project dataset and assumptions.</p>
 <p><strong>Worked solution:</strong> Three assets require 3×3 covariance.</p>
 <h3 id="exercise-05--covariance-symmetry">Exercise 05 — covariance symmetry</h3>
 <p><strong>Question:</strong> Derive or validate covariance symmetry using the project dataset and assumptions.</p>
-<p><strong>Worked solution:</strong> Σ12=Σ21=.006.</p>
+<p><strong>Worked solution:</strong> Σ12=Σ21=0.006.</p>
 <h3 id="exercise-06--covariance-diagonal">Exercise 06 — covariance diagonal</h3>
 <p><strong>Question:</strong> Derive or validate covariance diagonal using the project dataset and assumptions.</p>
-<p><strong>Worked solution:</strong> Diagonal variances are .04,.09,.0004.</p>
+<p><strong>Worked solution:</strong> Diagonal variances are 0.04, 0.09, 0.0004.</p>
 <h3 id="exercise-07--a-variance-diagonal-term">Exercise 07 — A variance diagonal term</h3>
 <p><strong>Question:</strong> Derive or validate A variance diagonal term using the project dataset and assumptions.</p>
-<p><strong>Worked solution:</strong> (.5)²(.04)=.01.</p>
+<p><strong>Worked solution:</strong> (0.5)²(0.04)=0.01.</p>
 <h3 id="exercise-08--b-variance-diagonal-term">Exercise 08 — B variance diagonal term</h3>
 <p><strong>Question:</strong> Derive or validate B variance diagonal term using the project dataset and assumptions.</p>
-<p><strong>Worked solution:</strong> (.3)²(.09)=.0081.</p>
+<p><strong>Worked solution:</strong> (0.3)²(0.09)=0.0081.</p>
 <h3 id="exercise-09--c-variance-diagonal-term">Exercise 09 — C variance diagonal term</h3>
 <p><strong>Question:</strong> Derive or validate C variance diagonal term using the project dataset and assumptions.</p>
-<p><strong>Worked solution:</strong> (.2)²(.0004)=.000016.</p>
+<p><strong>Worked solution:</strong> (0.2)²(0.0004)=0.000016.</p>
 <h3 id="exercise-10--ab-covariance-cross-term">Exercise 10 — A–B covariance cross term</h3>
 <p><strong>Question:</strong> Derive or validate A–B covariance cross term using the project dataset and assumptions.</p>
-<p><strong>Worked solution:</strong> 2(.5)(.3)(.006)=.0018.</p>
+<p><strong>Worked solution:</strong> 2(0.5)(0.3)(0.006)=0.0018.</p>
 <h3 id="exercise-11--portfolio-variance">Exercise 11 — portfolio variance</h3>
 <p><strong>Question:</strong> Derive or validate portfolio variance using the project dataset and assumptions.</p>
-<p><strong>Worked solution:</strong> Variance=.019916.</p>
+<p><strong>Worked solution:</strong> Variance=0.019916.</p>
 <h3 id="exercise-12--portfolio-volatility">Exercise 12 — portfolio volatility</h3>
 <p><strong>Question:</strong> Derive or validate portfolio volatility using the project dataset and assumptions.</p>
-<p><strong>Worked solution:</strong> Volatility=√.019916≈.141124.</p>
+<p><strong>Worked solution:</strong> Volatility=√0.019916≈0.141124.</p>
 <h3 id="exercise-13--marginal-variance-a">Exercise 13 — marginal variance A</h3>
 <p><strong>Question:</strong> Calculate the unconstrained partial derivative of portfolio variance with respect to this asset weight, holding other coordinates fixed, using the project model.</p>
-<p><strong>Worked solution:</strong> For variance V=wᵀΣw, the derivative is 2(Σw)=.0436 for this asset. The covariance-weighted exposure (Σw)=.0218 is half that derivative; a budget-preserving directional derivative also changes another weight.</p>
+<p><strong>Worked solution:</strong> For variance V=wᵀΣw, the derivative is 2(Σw)=0.0436 for this asset. The covariance-weighted exposure (Σw)=0.0218 is half that derivative; a budget-preserving directional derivative also changes another weight.</p>
 <h3 id="exercise-14--marginal-variance-b">Exercise 14 — marginal variance B</h3>
 <p><strong>Question:</strong> Calculate the unconstrained partial derivative of portfolio variance with respect to this asset weight, holding other coordinates fixed, using the project model.</p>
-<p><strong>Worked solution:</strong> For variance V=wᵀΣw, the derivative is 2(Σw)=.06 for this asset. The covariance-weighted exposure (Σw)=.03 is half that derivative; a budget-preserving directional derivative also changes another weight.</p>
+<p><strong>Worked solution:</strong> For variance V=wᵀΣw, the derivative is 2(Σw)=0.06 for this asset. The covariance-weighted exposure (Σw)=0.03 is half that derivative; a budget-preserving directional derivative also changes another weight.</p>
 <h3 id="exercise-15--marginal-variance-c">Exercise 15 — marginal variance C</h3>
 <p><strong>Question:</strong> Calculate the unconstrained partial derivative of portfolio variance with respect to this asset weight, holding other coordinates fixed, using the project model.</p>
-<p><strong>Worked solution:</strong> For variance V=wᵀΣw, the derivative is 2(Σw)=.00016 for this asset. The covariance-weighted exposure (Σw)=.00008 is half that derivative; a budget-preserving directional derivative also changes another weight.</p>
+<p><strong>Worked solution:</strong> For variance V=wᵀΣw, the derivative is 2(Σw)=0.00016 for this asset. The covariance-weighted exposure (Σw)=0.00008 is half that derivative; a budget-preserving directional derivative also changes another weight.</p>
 <h3 id="exercise-16--component-variance-a">Exercise 16 — component variance A</h3>
 <p><strong>Question:</strong> Derive or validate component variance A using the project dataset and assumptions.</p>
-<p><strong>Worked solution:</strong> VC_A=.5(.0218)=.0109.</p>
+<p><strong>Worked solution:</strong> VC_A=0.5(0.0218)=0.0109.</p>
 <h3 id="exercise-17--component-variance-b">Exercise 17 — component variance B</h3>
 <p><strong>Question:</strong> Derive or validate component variance B using the project dataset and assumptions.</p>
-<p><strong>Worked solution:</strong> VC_B=.3(.03)=.009.</p>
+<p><strong>Worked solution:</strong> VC_B=0.3(0.03)=0.009.</p>
 <h3 id="exercise-18--component-variance-c">Exercise 18 — component variance C</h3>
 <p><strong>Question:</strong> Derive or validate component variance C using the project dataset and assumptions.</p>
-<p><strong>Worked solution:</strong> VC_C=.2(.00008)=.000016.</p>
+<p><strong>Worked solution:</strong> VC_C=0.2(0.00008)=0.000016.</p>
 <h3 id="exercise-19--variance-contribution-reconciliation">Exercise 19 — variance contribution reconciliation</h3>
 <p><strong>Question:</strong> Derive or validate variance contribution reconciliation using the project dataset and assumptions.</p>
-<p><strong>Worked solution:</strong> Sum=.0109+.009+.000016=.019916.</p>
+<p><strong>Worked solution:</strong> Sum=0.0109+0.009+0.000016=0.019916.</p>
 <h3 id="exercise-20--volatility-contribution-reconciliation">Exercise 20 — volatility contribution reconciliation</h3>
 <p><strong>Question:</strong> Derive or validate volatility contribution reconciliation using the project dataset and assumptions.</p>
 <p><strong>Worked solution:</strong> For positive volatility, sum VC_i/σ=σ.</p>
@@ -361,22 +361,22 @@ python -m compileall -q portfolio_risk_return_engine.py</code></pre>
 <p><strong>Worked solution:</strong> Document whether observations are excluded or imputed.</p>
 <h3 id="exercise-24--portfolio-drift">Exercise 24 — portfolio drift</h3>
 <p><strong>Question:</strong> Derive or validate portfolio drift using the project dataset and assumptions.</p>
-<p><strong>Worked solution:</strong> For [.5,.5] and returns [.1,0], ending weights=[.55/1.05,.5/1.05].</p>
+<p><strong>Worked solution:</strong> For [0.5, 0.5] and returns [0.1,0], ending weights=[0.55/1.05, 0.5/1.05].</p>
 <h3 id="exercise-25--ending-nav">Exercise 25 — ending NAV</h3>
 <p><strong>Question:</strong> Derive or validate ending NAV using the project dataset and assumptions.</p>
 <p><strong>Worked solution:</strong> With initial NAV $100, ending NAV=$105.</p>
 <h3 id="exercise-26--rebalance-trade-sizing">Exercise 26 — rebalance trade sizing</h3>
 <p><strong>Question:</strong> Derive or validate rebalance trade sizing using the project dataset and assumptions.</p>
-<p><strong>Worked solution:</strong> From [.4,.6] to [.5,.5] at $100, trade +$10 and −$10.</p>
+<p><strong>Worked solution:</strong> From [0.4, 0.6] to [0.5, 0.5] at $100, trade +$10 and −$10.</p>
 <h3 id="exercise-27--one-way-turnover">Exercise 27 — one-way turnover</h3>
 <p><strong>Question:</strong> Derive or validate one-way turnover using the project dataset and assumptions.</p>
-<p><strong>Worked solution:</strong> One-way turnover=.5(.1+.1)=.1.</p>
+<p><strong>Worked solution:</strong> One-way turnover=0.5(0.1+0.1)=0.1.</p>
 <h3 id="exercise-28--gross-traded-notional">Exercise 28 — gross traded notional</h3>
 <p><strong>Question:</strong> Derive or validate gross traded notional using the project dataset and assumptions.</p>
 <p><strong>Worked solution:</strong> Gross traded dollars=$20.</p>
 <h3 id="exercise-29--position-cap-validation">Exercise 29 — position cap validation</h3>
 <p><strong>Question:</strong> Derive or validate position cap validation using the project dataset and assumptions.</p>
-<p><strong>Worked solution:</strong> Caps [.4,.4,.3] fail for weights [.5,.3,.2].</p>
+<p><strong>Worked solution:</strong> Caps [0.4, 0.4, 0.3] fail for weights [0.5, 0.3, 0.2].</p>
 <h3 id="exercise-30--volatility-stress">Exercise 30 — volatility stress</h3>
 <p><strong>Question:</strong> Derive or validate volatility stress using the project dataset and assumptions.</p>
 <p><strong>Worked solution:</strong> Multiplying every asset volatility by two, with correlations fixed, doubles portfolio volatility.</p>

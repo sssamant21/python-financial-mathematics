@@ -313,7 +313,7 @@ assert len(original) == 3</code></pre>
 <h2 id="3416-hands-on-lab--verify-a-return-contract">3.4.16 Hands-On Lab — Verify a Return Contract</h2>
 <p>Save the following complete program as <code>return_values_lab.py</code>. It uses only the Python standard library.</p>
 <p>The guarded model supports finite, nonnegative Decimal principal; a finite Decimal effective periodic rate greater than -100%; and an integer period count from 0 through 1000. Booleans are rejected as period counts even though Python treats <code>bool</code> as a subclass of <code>int</code>.</p>
-<p>The horizon cap is an instructional operating limit. Arithmetic uses the active Decimal context; its flags and trapped exceptions are not isolated. The guarded lab rejects non-finite or nonpositive growth factors and non-finite output, and rejects a positive principal rounded to zero. Untrapped finite rounding, subnormal results and other finite errors remain possible; the guards do not establish numerical accuracy for arbitrary contexts.</p>
+<p>The horizon cap is an instructional operating limit. Arithmetic uses the active Decimal context; its flags and trapped exceptions are not isolated. The guarded lab rejects nonfinite or nonpositive growth factors and nonfinite output, and rejects a positive principal rounded to zero. Untrapped finite rounding, subnormal results and other finite errors remain possible; the guards do not establish numerical accuracy for arbitrary contexts.</p>
 <p>The guarded valuation requires exact <code>Decimal</code> amounts/rates and exact <code>int</code> periods. At zero horizon, after validation, it returns the original amount without arithmetic.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 16" class="python"><code>from collections.abc import Callable
 from typing import cast
@@ -430,7 +430,7 @@ PASS: return-value checks</code></pre>
 <li>Write <code>net_cash_flow(inflow, outflow)</code> and check positive, zero, and negative outcomes.</li>
 <li>Explain why returning <code>"1102.50"</code> changes the contract compared with returning <code>Decimal("1102.50")</code>.</li>
 <li>Change the target-period example so that the target is reached only at the final supplied observation.</li>
-<li>Add a case containing a non-finite principal and a case containing a non-finite rate. Verify that each is rejected before arithmetic.</li>
+<li>Add a case containing a nonfinite principal and a case containing a nonfinite rate. Verify that each is rejected before arithmetic.</li>
 <li>Explain why a returned list can still share state with the caller.</li>
 <li>State the units, valuation time, supported inputs, numerical policy, and failure behavior for a present-value result.</li>
 </ol>

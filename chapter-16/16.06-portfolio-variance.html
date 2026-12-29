@@ -56,10 +56,10 @@
      [0.01, 0.09]]
 w = [0.60, 0.40]</code></pre>
 <p>Compute:</p>
-<p><strong>σₚ²=(.6)²(.04)+(.4)²(.09)+2(.6)(.4)(.01)</strong></p>
-<p><strong>=.0144+.0144+.0048=.0336.</strong></p>
+<p><strong>σₚ²=(0.6)²(0.04)+(0.4)²(0.09)+2(0.6)(0.4)(0.01)</strong></p>
+<p><strong>=0.0144+0.0144+0.0048=0.0336.</strong></p>
 <p>The portfolio volatility is:</p>
-<p><strong>σₚ=√.0336≈.183303=18.33%.</strong></p>
+<p><strong>σₚ=√0.0336≈0.183303=18.33%.</strong></p>
 <p>The time horizon of this result is the same as the return horizon used to estimate the covariance matrix.</p>
 <h2 id="4-matrix-representation">4. Matrix representation</h2>
 <p>For n assets, let <strong>w</strong> be the n×1 vector of fixed weights and <strong>Σ</strong> the n×n covariance matrix.</p>
@@ -70,19 +70,19 @@ w = [0.60, 0.40]</code></pre>
 <h2 id="5-diagonal-versus-cross-term-decomposition">5. Diagonal versus cross-term decomposition</h2>
 <p>For the example above:</p>
 <ul>
-<li>Diagonal contribution: .0144+.0144=<strong>.0288</strong>.</li>
-<li>Cross-term contribution: 2(.6)(.4)(.01)=<strong>.0048</strong>.</li>
-<li>Total: .0288+.0048=<strong>.0336</strong>.</li>
+<li>Diagonal contribution: 0.0144+0.0144=<strong>0.0288</strong>.</li>
+<li>Cross-term contribution: 2(0.6)(0.4)(0.01)=<strong>0.0048</strong>.</li>
+<li>Total: 0.0288+0.0048=<strong>0.0336</strong>.</li>
 </ul>
 <p>The diagonal/cross decomposition is useful for understanding the mathematical effect of covariance. It is <strong>not</strong> an additive allocation of risk to individual assets because cross terms involve pairs of assets.</p>
 <h2 id="6-diversification-and-correlation">6. Diversification and correlation</h2>
 <p>Consider two assets, each with volatility 20%, held at 50/50 weights.</p>
 <p>With zero correlation:</p>
-<p><strong>σₚ²=.25(.04)+.25(.04)=.02</strong>, so σₚ≈14.14%.</p>
+<p><strong>σₚ²=0.25(0.04)+0.25(0.04)=0.02</strong>, so σₚ≈14.14%.</p>
 <p>With perfect positive correlation:</p>
-<p><strong>σₚ²=.02+2(.5)(.5)(.04)=.04</strong>, so σₚ=20%.</p>
+<p><strong>σₚ²=0.02+2(0.5)(0.5)(0.04)=0.04</strong>, so σₚ=20%.</p>
 <p>With perfect negative correlation:</p>
-<p><strong>σₚ²=.02−.02=0</strong>.</p>
+<p><strong>σₚ²=0.02−0.02=0</strong>.</p>
 <p>These are theoretical examples. Perfect negative correlation is rare and may not persist. Diversification depends on the covariance structure, not simply the number of holdings.</p>
 <h2 id="7-why-variance-cannot-be-negative">7. Why variance cannot be negative</h2>
 <p>A valid covariance matrix is symmetric and <strong>positive semidefinite (PSD)</strong>. Therefore:</p>
@@ -96,11 +96,11 @@ w = [0.60, 0.40]</code></pre>
 <p>These contributions satisfy:</p>
 <p><strong>ΣᵢVCᵢ=wᵀΣw=σₚ².</strong></p>
 <p>For the worked example:</p>
-<p><strong>Σw=[.04(.6)+.01(.4), .01(.6)+.09(.4)]=[.028,.042].</strong></p>
+<p><strong>Σw=[0.04(0.6)+0.01(0.4), 0.01(0.6)+0.09(0.4)]=[0.028, 0.042].</strong></p>
 <p>Then:</p>
-<p><strong>VC_A=.6(.028)=.0168.</strong></p>
-<p><strong>VC_B=.4(.042)=.0168.</strong></p>
-<p>The contributions sum to .0336. They are equal even though the portfolio weights and asset volatilities differ.</p>
+<p><strong>VC_A=0.6(0.028)=0.0168.</strong></p>
+<p><strong>VC_B=0.4(0.042)=0.0168.</strong></p>
+<p>The contributions sum to 0.0336. They are equal even though the portfolio weights and asset volatilities differ.</p>
 <p>Individual contributions may be negative for hedging positions; this does not imply negative total variance.</p>
 <h2 id="9-marginal-variance">9. Marginal variance</h2>
 <p>For a symmetric covariance matrix:</p>
@@ -108,13 +108,13 @@ w = [0.60, 0.40]</code></pre>
 <p>Thus the marginal change in variance per infinitesimal change in weight i, holding the other coordinates fixed, is:</p>
 <p><strong>∂σₚ²/∂wᵢ=2(Σw)ᵢ.</strong></p>
 <p>For the example:</p>
-<p><strong>∂σₚ²/∂w_A=.056</strong>, and <strong>∂σₚ²/∂w_B=.084</strong>.</p>
+<p><strong>∂σₚ²/∂w_A=0.056</strong>, and <strong>∂σₚ²/∂w_B=0.084</strong>.</p>
 <p>These are <strong>unconstrained partial derivatives</strong>. Changing one weight alone generally violates the fully invested condition. A feasible rebalance changes at least one other weight; constrained optimization uses appropriate directional derivatives or Lagrange multipliers.</p>
 <h2 id="10-sensitivity-to-covariance">10. Sensitivity to covariance</h2>
 <p>For two assets with fixed weights:</p>
 <p><strong>∂σₚ²/∂Cov(R₁,R₂)=2w₁w₂.</strong></p>
-<p>With weights [.6,.4], this derivative is .48. Increasing covariance by .005 increases variance by:</p>
-<p><strong>Δσₚ²=.48(.005)=.0024.</strong></p>
+<p>With weights [0.6, 0.4], this derivative is 0.48. Increasing covariance by 0.005 increases variance by:</p>
+<p><strong>Δσₚ²=0.48(0.005)=0.0024.</strong></p>
 <p>The sign reverses for a portfolio with one positive and one negative weight. This is why hedging and shorting can produce different covariance sensitivities.</p>
 <h2 id="11-time-horizon-and-annualization">11. Time horizon and annualization</h2>
 <p>Under assumptions such as independent, identically distributed daily simple returns and stable covariance:</p>
@@ -326,83 +326,83 @@ python -m compileall -q portfolio_variance.py</code></pre>
 <p>Every required float field must be finite and must preserve an exact nonzero value; otherwise <code>ValueError</code> is deliberate. Each API validates its own requested outputs. Volatility takes an 80-digit Decimal root before float reporting, so it can be reportable when variance is too small or large for a float. Decomposition fields or contributions can be unreportable even when total variance is finite. Reported diagonal/cross and asset-contribution vectors must also sum to the reported total within relative <code>1e-10</code> (no absolute floor); cancellation that destroys float-output reconciliation raises <code>ValueError</code> even when exact identities hold. No negative requested exact form is clipped: under rational arithmetic it is negative in the accepted input matrix, including a matrix admitted by the PSD tolerance, and is rejected. This preserves variance/contribution reconciliation instead of hiding negative risk under an absolute floor.</p>
 <p>Scoped executed evidence: <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-16-variance-review/README.md">Section 16.6 review</a>. Production conditioning, performance, empirical calibration, actual input alignment and independent acceptance remain outside scope.</p>
 <h2 id="14-hands-on-lab--portfolio-variance-and-risk-attribution">14. Hands-on lab — Portfolio variance and risk attribution</h2>
-<p><strong>Scenario:</strong> Two fictional assets with weights [.6,.4] and covariance matrix [[.04,.01],[.01,.09]].</p>
+<p><strong>Scenario:</strong> Two fictional assets with weights [0.6, 0.4] and covariance matrix [[0.04, 0.01],[0.01, 0.09]].</p>
 <ol type="1">
 <li>Fix fictional asset order [A,B], common fictional USD, decimal one-period simple returns, and the supplied synthetic covariance matrix. Its estimation dates/sample size are unknown; no market calibration is asserted.</li>
 <li>Verify the matrix is square and symmetric.</li>
 <li>Calculate diagonal terms separately.</li>
 <li>Calculate the covariance cross term.</li>
-<li>Reconcile total variance to .0336.</li>
+<li>Reconcile total variance to 0.0336.</li>
 <li>Calculate portfolio volatility.</li>
 <li>Calculate Σw and each asset's component variance contribution.</li>
 <li>Confirm contributions sum to total variance.</li>
-<li>Calculate unconstrained marginal variance [.056,.084]. For a feasible budget-preserving direction [1,−1], use their difference −.028; verify it with a centered finite difference of the quadratic, keeping the budget equal to one.</li>
-<li>Replace both symmetric off-diagonal covariances with zero, keeping the variances fixed; variance becomes .0288.</li>
-<li>Increase both symmetric covariances from .01 to .015. The matrix remains feasible; total variance becomes .036, an increase of .0024.</li>
+<li>Calculate unconstrained marginal variance [0.056, 0.084]. For a feasible budget-preserving direction [1,−1], use their difference −0.028; verify it with a centered finite difference of the quadratic, keeping the budget equal to one.</li>
+<li>Replace both symmetric off-diagonal covariances with zero, keeping the variances fixed; variance becomes 0.0288.</li>
+<li>Increase both symmetric covariances from 0.01 to 0.015. The matrix remains feasible; total variance becomes 0.036, an increase of 0.0024.</li>
 <li>Record fixture and listing hashes, asset order, units, horizon, missing provenance, weight/short policy, covariance convention and actual results. Real timestamp availability, financing and independent acceptance remain unexecuted.</li>
 </ol>
-<p><strong>Acceptance values:</strong> Variance .0336; volatility approximately 18.33%; diagonal .0288; cross .0048; variance contributions [.0168,.0168]; marginal variance [.056,.084].</p>
+<p><strong>Acceptance values:</strong> Variance 0.0336; volatility approximately 18.33%; diagonal 0.0288; cross 0.0048; variance contributions [0.0168, 0.0168]; marginal variance [0.056, 0.084].</p>
 <h2 id="15-thirty-worked-exercises">15. Thirty worked exercises</h2>
 <h3 id="exercise-01--single-asset">Exercise 01 — Single asset</h3>
-<p><strong>Question:</strong> w=[1], variance=.04.</p>
-<p><strong>Worked solution:</strong> Portfolio variance=.04.</p>
+<p><strong>Question:</strong> w=[1], variance=0.04.</p>
+<p><strong>Worked solution:</strong> Portfolio variance=0.04.</p>
 <h3 id="exercise-02--two-assets-no-covariance">Exercise 02 — Two assets, no covariance</h3>
-<p><strong>Question:</strong> w=[.5,.5], variances .04 and .09.</p>
-<p><strong>Worked solution:</strong> Variance=.0325.</p>
+<p><strong>Question:</strong> w=[0.5, 0.5], variances 0.04 and 0.09.</p>
+<p><strong>Worked solution:</strong> Variance=0.0325.</p>
 <h3 id="exercise-03--two-assets-positive-covariance">Exercise 03 — Two assets, positive covariance</h3>
-<p><strong>Question:</strong> w=[.6,.4], Σ=[[.04,.01],[.01,.09]].</p>
-<p><strong>Worked solution:</strong> Variance=.0336.</p>
+<p><strong>Question:</strong> w=[0.6, 0.4], Σ=[[0.04, 0.01],[0.01, 0.09]].</p>
+<p><strong>Worked solution:</strong> Variance=0.0336.</p>
 <h3 id="exercise-04--portfolio-volatility">Exercise 04 — Portfolio volatility</h3>
-<p><strong>Question:</strong> Variance=.0336.</p>
-<p><strong>Worked solution:</strong> Standard deviation≈.183303.</p>
+<p><strong>Question:</strong> Variance=0.0336.</p>
+<p><strong>Worked solution:</strong> Standard deviation≈0.183303.</p>
 <h3 id="exercise-05--diagonal-contribution">Exercise 05 — Diagonal contribution</h3>
 <p><strong>Question:</strong> Same two-asset example.</p>
-<p><strong>Worked solution:</strong> .0144+.0144=.0288.</p>
+<p><strong>Worked solution:</strong> 0.0144+0.0144=0.0288.</p>
 <h3 id="exercise-06--cross-term">Exercise 06 — Cross term</h3>
 <p><strong>Question:</strong> Same example.</p>
-<p><strong>Worked solution:</strong> 2(.6)(.4)(.01)=.0048.</p>
+<p><strong>Worked solution:</strong> 2(0.6)(0.4)(0.01)=0.0048.</p>
 <h3 id="exercise-07--variance-reconciliation">Exercise 07 — Variance reconciliation</h3>
-<p><strong>Question:</strong> Diagonal .0288, cross .0048.</p>
-<p><strong>Worked solution:</strong> Total=.0336.</p>
+<p><strong>Question:</strong> Diagonal 0.0288, cross 0.0048.</p>
+<p><strong>Worked solution:</strong> Total=0.0336.</p>
 <h3 id="exercise-08--equal-risk-zero-correlation">Exercise 08 — Equal risk, zero correlation</h3>
-<p><strong>Question:</strong> σ1=σ2=.2, w=[.5,.5].</p>
-<p><strong>Worked solution:</strong> Variance=.02, SD≈.141421.</p>
+<p><strong>Question:</strong> σ1=σ2=0.2, w=[0.5, 0.5].</p>
+<p><strong>Worked solution:</strong> Variance=0.02, SD≈0.141421.</p>
 <h3 id="exercise-09--perfect-positive-correlation">Exercise 09 — Perfect positive correlation</h3>
-<p><strong>Question:</strong> σ1=σ2=.2, w=[.5,.5].</p>
-<p><strong>Worked solution:</strong> Variance=.04, SD=.2.</p>
+<p><strong>Question:</strong> σ1=σ2=0.2, w=[0.5, 0.5].</p>
+<p><strong>Worked solution:</strong> Variance=0.04, SD=0.2.</p>
 <h3 id="exercise-10--perfect-negative-correlation">Exercise 10 — Perfect negative correlation</h3>
-<p><strong>Question:</strong> σ1=σ2=.2, w=[.5,.5].</p>
+<p><strong>Question:</strong> σ1=σ2=0.2, w=[0.5, 0.5].</p>
 <p><strong>Worked solution:</strong> Variance=0.</p>
 <h3 id="exercise-11--negative-covariance">Exercise 11 — Negative covariance</h3>
-<p><strong>Question:</strong> Σ=[[1,-1],[-1,1]], w=[.5,.5].</p>
+<p><strong>Question:</strong> Σ=[[1,-1],[-1,1]], w=[0.5, 0.5].</p>
 <p><strong>Worked solution:</strong> Variance=0.</p>
 <h3 id="exercise-12--one-asset-weight">Exercise 12 — One-asset weight</h3>
-<p><strong>Question:</strong> w=[1,0], Σ11=.04.</p>
-<p><strong>Worked solution:</strong> Variance=.04.</p>
+<p><strong>Question:</strong> w=[1,0], Σ11=0.04.</p>
+<p><strong>Worked solution:</strong> Variance=0.04.</p>
 <h3 id="exercise-13--variance-contribution-a">Exercise 13 — Variance contribution A</h3>
-<p><strong>Question:</strong> w=[.6,.4], Σ as above.</p>
-<p><strong>Worked solution:</strong> w1(Σw)1=.6(.028)=.0168.</p>
+<p><strong>Question:</strong> w=[0.6, 0.4], Σ as above.</p>
+<p><strong>Worked solution:</strong> w1(Σw)1=0.6(0.028)=0.0168.</p>
 <h3 id="exercise-14--variance-contribution-b">Exercise 14 — Variance contribution B</h3>
 <p><strong>Question:</strong> Same.</p>
-<p><strong>Worked solution:</strong> .4(.042)=.0168.</p>
+<p><strong>Worked solution:</strong> 0.4(0.042)=0.0168.</p>
 <h3 id="exercise-15--contributions-sum">Exercise 15 — Contributions sum</h3>
-<p><strong>Question:</strong> A=.0168, B=.0168.</p>
-<p><strong>Worked solution:</strong> Total=.0336.</p>
+<p><strong>Question:</strong> A=0.0168, B=0.0168.</p>
+<p><strong>Worked solution:</strong> Total=0.0336.</p>
 <h3 id="exercise-16--marginal-variance-a">Exercise 16 — Marginal variance A</h3>
 <p><strong>Question:</strong> Same.</p>
-<p><strong>Worked solution:</strong> 2(Σw)1=.056.</p>
+<p><strong>Worked solution:</strong> 2(Σw)1=0.056.</p>
 <h3 id="exercise-17--marginal-variance-b">Exercise 17 — Marginal variance B</h3>
 <p><strong>Question:</strong> Same.</p>
-<p><strong>Worked solution:</strong> 2(Σw)2=.084.</p>
+<p><strong>Worked solution:</strong> 2(Σw)2=0.084.</p>
 <h3 id="exercise-18--covariance-sensitivity">Exercise 18 — Covariance sensitivity</h3>
-<p><strong>Question:</strong> ΔΣ12=.005, w=[.6,.4].</p>
-<p><strong>Worked solution:</strong> Δvariance=2(.6)(.4)(.005)=.0024.</p>
+<p><strong>Question:</strong> ΔΣ12=0.005, w=[0.6, 0.4].</p>
+<p><strong>Worked solution:</strong> Δvariance=2(0.6)(0.4)(0.005)=0.0024.</p>
 <h3 id="exercise-19--scale-weights">Exercise 19 — Scale weights</h3>
 <p><strong>Question:</strong> Scale all weights by 2.</p>
 <p><strong>Worked solution:</strong> Unnormalized quadratic variance multiplies by 4; fully invested constraint no longer holds.</p>
 <h3 id="exercise-20--short-position">Exercise 20 — Short position</h3>
-<p><strong>Question:</strong> w=[1.2,-.2], Σ=[[.04,.01],[.01,.09]].</p>
-<p><strong>Worked solution:</strong> Variance = (1.2²)(.04) + (−.2)²(.09) + 2(1.2)(−.2)(.01) = .0576 + .0036 − .0048 = <strong>.0564</strong>.</p>
+<p><strong>Question:</strong> w=[1.2, -0.2], Σ=[[0.04, 0.01],[0.01, 0.09]].</p>
+<p><strong>Worked solution:</strong> Variance = (1.2²)(0.04) + (−0.2)²(0.09) + 2(1.2)(−0.2)(0.01) = 0.0576 + 0.0036 − 0.0048 = <strong>0.0564</strong>.</p>
 <h3 id="exercise-21--sample-size">Exercise 21 — Sample size</h3>
 <p><strong>Question:</strong> Two observations and five assets.</p>
 <p><strong>Worked solution:</strong> Sample covariance rank ≤1.</p>
@@ -413,11 +413,11 @@ python -m compileall -q portfolio_variance.py</code></pre>
 <p><strong>Question:</strong> Any vector a.</p>
 <p><strong>Worked solution:</strong> aᵀΣa≥0.</p>
 <h3 id="exercise-24--annualization">Exercise 24 — Annualization</h3>
-<p><strong>Question:</strong> Daily variance=.0001, iid assumption.</p>
-<p><strong>Worked solution:</strong> Annual variance≈.0252.</p>
+<p><strong>Question:</strong> Daily variance=0.0001, iid assumption.</p>
+<p><strong>Worked solution:</strong> Annual variance≈0.0252.</p>
 <h3 id="exercise-25--annualized-volatility">Exercise 25 — Annualized volatility</h3>
-<p><strong>Question:</strong> Daily SD=.01, iid assumption.</p>
-<p><strong>Worked solution:</strong> Annual SD≈.01√252≈.158745.</p>
+<p><strong>Question:</strong> Daily SD=0.01, iid assumption.</p>
+<p><strong>Worked solution:</strong> Annual SD≈0.01√252≈0.158745.</p>
 <h3 id="exercise-26--diversification-effect">Exercise 26 — Diversification effect</h3>
 <p><strong>Question:</strong> Covariance decreases while positive weights fixed.</p>
 <p><strong>Worked solution:</strong> For a feasible symmetric two-asset covariance change Δc&lt;0 with variances fixed, Δvariance=2w1w2Δc&lt;0; the reduction magnitude is 2w1w2|Δc|.</p>

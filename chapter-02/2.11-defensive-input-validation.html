@@ -296,7 +296,7 @@ else:
         processed + missing + non_finite + wrong_representation
         == len(cash_flows)
     )</code></pre>
-<p>Negative cash flow is not automatically invalid because it may represent an outflow. For a supplied list or tuple, the four reconciliation categories are exhaustive for the validation rules used here: processed finite Decimal, missing, non-finite Decimal, and unsupported representation. This example does not parse external values or establish resource limits.</p>
+<p>Negative cash flow is not automatically invalid because it may represent an outflow. For a supplied list or tuple, the four reconciliation categories are exhaustive for the validation rules used here: processed finite Decimal, missing, nonfinite Decimal, and unsupported representation. This example does not parse external values or establish resource limits.</p>
 <h2 id="21137-practical-example--user-supplied-rate-boundary">2.11.37 Practical Example — User-Supplied Rate Boundary</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 20" class="python"><code>from decimal import Decimal
 
@@ -329,7 +329,7 @@ else:
 <li>Validating too late.</li>
 <li>Treating zero as missing.</li>
 <li>Type-only validation.</li>
-<li>Ignoring non-finite values.</li>
+<li>Ignoring nonfinite values.</li>
 <li>Performing dependent checks too early.</li>
 <li>Ignoring cross-field relationships.</li>
 <li>Accepting <code>bool</code> as an integer period.</li>
@@ -347,7 +347,7 @@ else:
 <p>Validation tests should cover missing and present values; negative, zero, and positive amounts; finite, NaN, positive-infinity, and negative-infinity numeric values; Boolean and integer period cases; model-horizon boundaries; rate boundaries; <code>r &gt; g</code>, <code>r = g</code>, and <code>r &lt; g</code>; missing-data patterns; and reconciliation identities where categories are exhaustive.</p>
 <p>Boundary tests are especially important around <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, and <code>&gt;=</code> transitions.</p>
 <h2 id="21145-production-validation-checklist">2.11.45 Production Validation Checklist</h2>
-<p>Before accepting financial inputs, verify presence semantics, missing versus zero behavior, representation and normalization rules, successful conversion, finite-value requirements, rate representation, Python type expectations, Boolean exclusion where needed, mathematical domains, model horizons, cross-field constraints, financial plausibility, validation dependency ordering, documented defaults, clamping policy, state-mutation ordering, exclusion/rejection counts, reconciliation, specific messages, named complex rules, named boundaries, appropriate assertion use, boundary tests, and reviewer explainability.</p>
+<p>Decide how to distinguish missing inputs from zero. Document defaults, normalization, rate conventions and any policy for clamping values. Check Python types and exclude Booleans where required. Confirm that conversion succeeds and that values are finite before checking domains, time horizons, related fields and financial plausibility. Validate dependencies before changing state. Name complex rules and their boundaries, explain each rejection and reconcile exclusion and rejection counts. Test the boundaries and reserve assertions for internal checks. A reviewer should be able to explain each decision.</p>
 <h2 id="21146-key-takeaways">2.11.46 Key Takeaways</h2>
 <ol type="1">
 <li>Financial assumptions should be validated before becoming model state.</li>
@@ -373,7 +373,7 @@ else:
 <li>Normalization, validation, defaulting, and clamping are different operations.</li>
 <li>Validation boundaries should be named and documented.</li>
 <li>Validation rules form part of the financial model specification.</li>
-<li>Boundary and non-finite cases require explicit testing.</li>
+<li>Boundary and nonfinite cases require explicit testing.</li>
 <li>Financially material validation decisions should remain explainable and reconcilable.</li>
 </ol>
 <blockquote>

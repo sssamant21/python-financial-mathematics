@@ -294,7 +294,7 @@ assert provided == [Decimal("300")]</code></pre>
 <h2 id="3517-hands-on-lab--a-documented-balance-interface">3.5.17 Hands-On Lab — A Documented Balance Interface</h2>
 <p>Save the complete program below as <code>default_keyword_arguments_lab.py</code>.</p>
 <p>The model advances one period using a constant effective periodic rate. It supports finite nonnegative Decimal balances and contributions, finite Decimal rates greater than -1, and two contribution timings. Withdrawals, taxes, fees, and currency conversion are excluded.</p>
-<p>The end timing default is explicitly part of this educational interface. Arithmetic follows the active Decimal context, with no explicit quantization; returned amounts use the same currency as the inputs. A non-finite or nonpositive growth factor, non-finite balance, or zero result from a positive balance or contribution is rejected. Trapped arithmetic exceptions propagate; flags, finite rounding and subnormal results are context-dependent. These guards do not establish accuracy for arbitrary contexts.</p>
+<p>The end timing default is explicitly part of this educational interface. Arithmetic follows the active Decimal context, with no explicit quantization; returned amounts use the same currency as the inputs. A nonfinite or nonpositive growth factor, nonfinite balance, or zero result from a positive balance or contribution is rejected. Trapped arithmetic exceptions propagate; flags, finite rounding and subnormal results are context-dependent. These guards do not establish accuracy for arbitrary contexts.</p>
 <p>The guarded balance transition requires exact <code>Decimal</code> values and exact <code>str</code> timing arguments. The separate mutable-default demonstration remains illustrative.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>from collections.abc import Callable
 from decimal import Decimal
@@ -449,7 +449,7 @@ PASS: default and keyword argument checks</code></pre>
 <li>Explain why a keyword-only parameter may still be required.</li>
 <li>Modify advance_balance to require contribution_timing explicitly. Update every successful lab call to state its timing.</li>
 <li>Test that end and beginning timing produce the same result when the rate is zero.</li>
-<li>Extend the lab to reject a non-finite balance and a rate at or below -1.</li>
+<li>Extend the lab to reject a nonfinite balance and a rate at or below -1.</li>
 <li>Demonstrate why replacing an explicit empty list with a new list changes an ownership contract.</li>
 <li>Explain the compatibility risk of changing a public parameter name used by keyword callers.</li>
 <li>Describe a default you would allow and a financial assumption you would require explicitly. Justify each choice.</li>

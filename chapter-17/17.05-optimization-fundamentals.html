@@ -28,9 +28,9 @@
 <p>An infeasible solution is not acceptable merely because it has a low objective value. Check for inconsistent bounds before solving.</p>
 <h2 id="4-analytic-scalar-optimization">4. Analytic scalar optimization</h2>
 <p>Consider</p>
-<p><strong>f(x)=(x−.3)²</strong>.</p>
-<p>The derivative is <strong>f′(x)=2(x−.3)</strong>, so the stationary point is x=.3. Since <strong>f″(x)=2&gt;0</strong>, this is a strict global minimum.</p>
-<p>If the feasible interval is [.5,1], x=.3 is not permitted. The constrained minimum occurs at <strong>x=.5</strong>.</p>
+<p><strong>f(x)=(x−0.3)²</strong>.</p>
+<p>The derivative is <strong>f′(x)=2(x−0.3)</strong>, so the stationary point is x=0.3. Since <strong>f″(x)=2&gt;0</strong>, this is a strict global minimum.</p>
+<p>If the feasible interval is [0.5,1], x=0.3 is not permitted. The constrained minimum occurs at <strong>x=0.5</strong>.</p>
 <p>This is a simple benchmark for testing numerical algorithms.</p>
 <h2 id="5-first-order-and-second-order-conditions">5. First-order and second-order conditions</h2>
 <p>For differentiable unconstrained optimization, an interior local minimum typically satisfies <em><em>∇f(x</em>)=0</em>*.</p>
@@ -42,12 +42,12 @@
 <p>Portfolio variance <strong>wᵀΣw</strong> is convex when covariance Σ is positive semidefinite. Real-world constraints such as integer share counts or cardinality limits can make a problem nonconvex.</p>
 <h2 id="7-numerical-grid-search">7. Numerical grid search</h2>
 <p>A grid search evaluates an objective at a finite set of candidate points.</p>
-<p>For x∈[0,1] with step .1, the candidates are 0,.1,...,1. The function <strong>(x−.3)²</strong> reaches its grid minimum at x=.3.</p>
+<p>For x∈[0,1] with step 0.1, the candidates are 0, 0.1,...,1. The function <strong>(x−0.3)²</strong> reaches its grid minimum at x=0.3.</p>
 <p>Advantages: simple, deterministic, transparent, and useful as a test oracle.</p>
 <p>Limitations: resolution is limited by grid spacing; computational cost increases quickly with dimension; and a discrete grid optimum is not necessarily the continuous optimum.</p>
 <h2 id="8-golden-section-search">8. Golden-section search</h2>
 <p>For a continuous <strong>unimodal</strong> scalar objective on [a,b], golden-section search reduces the interval while reusing function evaluations.</p>
-<p>The contraction factor is <strong>(√5−1)/2≈.618034</strong>.</p>
+<p>The contraction factor is <strong>(√5−1)/2≈0.618034</strong>.</p>
 <p>Golden-section search does not require derivatives and can be more efficient than a dense grid. It is not a global optimization guarantee for arbitrary multimodal functions.</p>
 <h2 id="9-gradient-based-optimization">9. Gradient-based optimization</h2>
 <p>For a smooth scalar objective, gradient descent updates:</p>
@@ -66,18 +66,18 @@
 <p>provided the denominator is positive. For a long-only portfolio, clamp this analytic unconstrained weight to [0,1].</p>
 <p>If the denominator is zero for a valid PSD covariance, the two-asset variance is constant across budget-feasible mixes and the minimizer is nonunique.</p>
 <h2 id="11-worked-minimum-variance-example">11. Worked minimum-variance example</h2>
-<p>Let A=.04, B=.09, C=0.</p>
+<p>Let A=0.04, B=0.09, C=0.</p>
 <p>Then:</p>
-<p><strong>wA=.09/(.04+.09)=9/13≈69.23%</strong>.</p>
+<p><strong>wA=0.09/(0.04+0.09)=9/13≈69.23%</strong>.</p>
 <p><strong>wB=4/13≈30.77%</strong>.</p>
 <p>The minimum portfolio variance is:</p>
-<p><strong>(.04×.09)/(.04+.09)=.0036/.13≈.0276923</strong>.</p>
-<p>Volatility is <strong>√.0276923≈16.64%</strong>.</p>
+<p><strong>(0.04×0.09)/(0.04+0.09)=0.0036/0.13≈0.0276923</strong>.</p>
+<p>Volatility is <strong>√0.0276923≈16.64%</strong>.</p>
 <p>These analytic results provide independent reference values for a numerical optimizer.</p>
 <h2 id="12-covariance-validation">12. Covariance validation</h2>
 <p>Covariance matrices must be symmetric and positive semidefinite. For a two-asset covariance matrix, this requires nonnegative diagonal variances and</p>
 <p><strong>C²≤AB</strong>.</p>
-<p>For A=.04 and B=.09, the covariance magnitude cannot exceed .06. A covariance of .10 is mathematically invalid.</p>
+<p>For A=0.04 and B=0.09, the covariance magnitude cannot exceed 0.06. A covariance of 0.10 is mathematically invalid.</p>
 <p>A solver may return a number even with malformed risk inputs. Validate the matrix before optimizing.</p>
 <h2 id="13-constraints-and-boundary-optima">13. Constraints and boundary optima</h2>
 <p>Suppose a minimum-variance portfolio calls for 69.23% in A, but policy caps A at 40%. The unconstrained optimum is infeasible; a constrained optimizer must choose within the allowed region.</p>
@@ -428,18 +428,18 @@ if __name__ == "__main__":
 python -m compileall -q optimization_fundamentals.py</code></pre>
 <p><strong>Reference limits:</strong> Golden-section search assumes unimodality for its global-minimum interpretation; grid search is approximate; the two-asset formula does not incorporate sector limits or trading costs; and no economic covariance-estimation acceptance is implied. Scoped exact-source execution and independent expectations are retained in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-17-optimization-review/README.md">Section 17.5 QA evidence</a>; comprehensive/external independent acceptance remains open.</p>
 <p><strong>Numeric and constraint contract:</strong> Finite Python int/float inputs and callback values only; booleans excluded. Float callback coordinates must be representable. Grid construction uses exact binary endpoint coordinates before rounding and rejects repeated grid points. Objective values retain their supplied integer/float type for ordering; ties select the first candidate. Golden search uses stable convex combinations, reuses interior evaluations and includes endpoints among final candidates. It reports interval termination, objective evaluations and actual interval reductions. Its width bound is conditional on unimodality and trustworthy objective comparisons; a rounded flat objective can still obscure the mathematical minimizer. An exhausted coordinate lattice or iteration budget raises RuntimeError. The bound is on x, not an objective-error certificate.</p>
-<p>Risk inputs use integer/displayed-decimal rational arithmetic before float reporting. A positive tolerated long-only budget residual (absolute default1e−10, no relative tolerance) is explicitly normalized to sum one before risk evaluation; set <code>budget_tolerance=0</code> for strict displayed-budget equality. Covariance requires exact displayed symmetry and a full exact rational PSD screen by Schur complements, including zero-pivot coupling checks. This extends the original generic function's disclosed PSD limitation. The two-asset formula uses an exact zero denominator for nonuniqueness and exact PSD inequality, never an absolute variance threshold. Required nonzero reported risk, weights or grid spacing must remain finite and nonzero or raise ValueError. These policies do not establish economic plausibility, preserve arbitrary conditioning, or substitute for covariance estimation validation.</p>
+<p>Risk inputs use integer/displayed-decimal rational arithmetic before float reporting. A positive tolerated long-only budget residual (absolute default 1e−10, no relative tolerance) is explicitly normalized to sum one before risk evaluation; set <code>budget_tolerance=0</code> for strict displayed-budget equality. Covariance requires exact displayed symmetry and a full exact rational PSD screen by Schur complements, including zero-pivot coupling checks. This extends the original generic function's disclosed PSD limitation. The two-asset formula uses an exact zero denominator for nonuniqueness and exact PSD inequality, never an absolute variance threshold. Required nonzero reported risk, weights or grid spacing must remain finite and nonzero or raise ValueError. These policies do not establish economic plausibility, preserve arbitrary conditioning, or substitute for covariance estimation validation.</p>
 <h2 id="19-twelve-step-hands-on-lab">19. Twelve-step hands-on lab</h2>
 <ol type="1">
 <li>Save the reference implementation and record your Python version.</li>
-<li>Solve (x−.3)² analytically and document the optimum.</li>
+<li>Solve (x−0.3)² analytically and document the optimum.</li>
 <li>Solve the same problem with a 10-step grid.</li>
 <li>Refine the grid to 100 and 1000 steps.</li>
 <li>Solve with golden-section search and compare outputs.</li>
-<li>Add the constraint x≥.5 and verify the boundary optimum.</li>
+<li>Add the constraint x≥0.5 and verify the boundary optimum.</li>
 <li>Evaluate two-asset variance for equal weights.</li>
-<li>Derive the minimum-variance weights for variances .04 and .09.</li>
-<li>Minimize source portfolio variance over wA∈[0,1] on a 1000-subinterval grid, with wB=1−wA; compare the finite-grid winner wA=.692 to the continuous optimum9/13. Record their distinct objective values.</li>
+<li>Derive the minimum-variance weights for variances 0.04 and 0.09.</li>
+<li>Minimize source portfolio variance over wA∈[0,1] on a 1000-subinterval grid, with wB=1−wA; compare the finite-grid winner wA=0.692 to the continuous optimum 9/13. Record their distinct objective values.</li>
 <li>Trigger a non-PSD covariance error.</li>
 <li>Review the SciPy bounded minimization example if SciPy is installed.</li>
 <li>Run reference unit tests locally and retain actual results for deferred Book 1 QA.</li>
@@ -464,20 +464,20 @@ python -m compileall -q optimization_fundamentals.py</code></pre>
 <p><strong>Problem:</strong> f″(x)=2.</p>
 <p><strong>Worked solution:</strong> Positive curvature; x=3 is strict minimum.</p>
 <h3 id="exercise-07--boundary-optimum">Exercise 07 — Boundary optimum</h3>
-<p><strong>Problem:</strong> Minimize (x−.3)² for .5≤x≤1.</p>
-<p><strong>Worked solution:</strong> x=.5.</p>
+<p><strong>Problem:</strong> Minimize (x−0.3)² for 0.5≤x≤1.</p>
+<p><strong>Worked solution:</strong> x=0.5.</p>
 <h3 id="exercise-08--grid-spacing">Exercise 08 — Grid spacing</h3>
 <p><strong>Problem:</strong> [0,1] with 10 equal subintervals.</p>
-<p><strong>Worked solution:</strong> Spacing=.1 and 11 grid points.</p>
+<p><strong>Worked solution:</strong> Spacing=0.1 and 11 grid points.</p>
 <h3 id="exercise-09--grid-approximation">Exercise 09 — Grid approximation</h3>
-<p><strong>Problem:</strong> Minimize (x−.34)² on grid .0,.1,...,1.</p>
-<p><strong>Worked solution:</strong> Best grid point .3.</p>
+<p><strong>Problem:</strong> Minimize (x−0.34)² on grid 0.0, 0.1,...,1.</p>
+<p><strong>Worked solution:</strong> Best grid point 0.3.</p>
 <h3 id="exercise-10--grid-convergence">Exercise 10 — Grid convergence</h3>
-<p><strong>Problem:</strong> Refine step from .1 to .01.</p>
+<p><strong>Problem:</strong> Refine step from 0.1 to 0.01.</p>
 <p><strong>Worked solution:</strong> Resolution improves; objective evaluations increase.</p>
 <h3 id="exercise-11--golden-section-ratio">Exercise 11 — Golden-section ratio</h3>
 <p><strong>Problem:</strong> (√5−1)/2.</p>
-<p><strong>Worked solution:</strong> Approximately .618034.</p>
+<p><strong>Worked solution:</strong> Approximately 0.618034.</p>
 <h3 id="exercise-12--golden-section-assumption">Exercise 12 — Golden-section assumption</h3>
 <p><strong>Problem:</strong> Search a scalar interval.</p>
 <p><strong>Worked solution:</strong> Unimodality helps guarantee interval reduction toward global minimum.</p>
@@ -506,28 +506,28 @@ python -m compileall -q optimization_fundamentals.py</code></pre>
 <p><strong>Problem:</strong> wA≥0, wB≥0.</p>
 <p><strong>Worked solution:</strong> Inequality constraints.</p>
 <h3 id="exercise-21--weight-cap">Exercise 21 — Weight cap</h3>
-<p><strong>Problem:</strong> wA≤.4.</p>
+<p><strong>Problem:</strong> wA≤0.4.</p>
 <p><strong>Worked solution:</strong> Upper bound constraint.</p>
 <h3 id="exercise-22--two-asset-gmv">Exercise 22 — Two-asset GMV</h3>
-<p><strong>Problem:</strong> Variances .04,.09, covariance 0.</p>
-<p><strong>Worked solution:</strong> wA=.09/(.04+.09)=9/13.</p>
+<p><strong>Problem:</strong> Variances 0.04, 0.09, covariance 0.</p>
+<p><strong>Worked solution:</strong> wA=0.09/(0.04+0.09)=9/13.</p>
 <h3 id="exercise-23--gmv-expected-return">Exercise 23 — GMV expected return</h3>
-<p><strong>Problem:</strong> wA=9/13, wB=4/13, means .08,.04.</p>
-<p><strong>Worked solution:</strong> Expected return=.88/13≈.0676923.</p>
+<p><strong>Problem:</strong> wA=9/13, wB=4/13, means 0.08, 0.04.</p>
+<p><strong>Worked solution:</strong> Expected return=0.88/13≈0.0676923.</p>
 <h3 id="exercise-24--gmv-variance">Exercise 24 — GMV variance</h3>
 <p><strong>Problem:</strong> wA=9/13, wB=4/13, covariance 0.</p>
-<p><strong>Worked solution:</strong> Variance=.0036/.13≈.0276923.</p>
+<p><strong>Worked solution:</strong> Variance=0.0036/0.13≈0.0276923.</p>
 <h3 id="exercise-25--covariance-feasibility">Exercise 25 — Covariance feasibility</h3>
-<p><strong>Problem:</strong> σA=.2, σB=.3, cov=.1.</p>
-<p><strong>Worked solution:</strong> Invalid: |cov|≤.06 required.</p>
+<p><strong>Problem:</strong> σA=0.2, σB=0.3, cov=0.1.</p>
+<p><strong>Worked solution:</strong> Invalid: |cov|≤0.06 required.</p>
 <h3 id="exercise-26--psd">Exercise 26 — PSD</h3>
-<p><strong>Problem:</strong> Σ=[[.04,.06],[.06,.09]].</p>
+<p><strong>Problem:</strong> Σ=[[0.04, 0.06],[0.06, 0.09]].</p>
 <p><strong>Worked solution:</strong> PSD with determinant zero.</p>
 <h3 id="exercise-27--nonunique-optimizer">Exercise 27 — Nonunique optimizer</h3>
-<p><strong>Problem:</strong> Both assets identical variance .04 and covariance .04.</p>
-<p><strong>Worked solution:</strong> Every budget-feasible two-asset mix has variance .04.</p>
+<p><strong>Problem:</strong> Both assets identical variance 0.04 and covariance 0.04.</p>
+<p><strong>Worked solution:</strong> Every budget-feasible two-asset mix has variance 0.04.</p>
 <h3 id="exercise-28--constraint-violation">Exercise 28 — Constraint violation</h3>
-<p><strong>Problem:</strong> wA=.5 but cap .4.</p>
+<p><strong>Problem:</strong> wA=0.5 but cap 0.4.</p>
 <p><strong>Worked solution:</strong> Infeasible despite potentially low objective.</p>
 <h3 id="exercise-29--penalty-method">Exercise 29 — Penalty method</h3>
 <p><strong>Problem:</strong> Objective plus λ×constraint violation.</p>
@@ -548,8 +548,8 @@ python -m compileall -q optimization_fundamentals.py</code></pre>
 <p><strong>Problem:</strong> Approximate derivative with small h.</p>
 <p><strong>Worked solution:</strong> Balance truncation and roundoff errors.</p>
 <h3 id="exercise-35--analytic-gradient">Exercise 35 — Analytic gradient</h3>
-<p><strong>Problem:</strong> f(x)=(x−.3)².</p>
-<p><strong>Worked solution:</strong> f′(x)=2(x−.3).</p>
+<p><strong>Problem:</strong> f(x)=(x−0.3)².</p>
+<p><strong>Worked solution:</strong> f′(x)=2(x−0.3).</p>
 <h3 id="exercise-36--scenario-risk">Exercise 36 — Scenario risk</h3>
 <p><strong>Problem:</strong> Optimize using historical covariance.</p>
 <p><strong>Worked solution:</strong> Result is sensitive to covariance estimation error.</p>

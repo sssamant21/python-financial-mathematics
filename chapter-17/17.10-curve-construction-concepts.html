@@ -25,7 +25,7 @@
 <p>For t&gt;0 and D(t)&gt;0:</p>
 <p><strong>z(t)=−ln D(t)/t</strong>.</p>
 <p>Example: z(2)=5% implies:</p>
-<p><strong>D(2)=exp(−.10)≈.904837</strong>.</p>
+<p><strong>D(2)=exp(−0.10)≈0.904837</strong>.</p>
 <h2 id="4-compounding-conventions">4. Compounding conventions</h2>
 <p>Discount factors depend on the rate convention.</p>
 <p>For an annual effective rate y and integer years t:</p>
@@ -42,7 +42,7 @@
 <p><strong>PV=Σᵢ CFᵢ D(tᵢ)</strong>.</p>
 <p>For a two-year bond paying coupon 5 at year 1 and principal plus coupon 105 at year 2:</p>
 <p><strong>PV=5D(1)+105D(2)</strong>.</p>
-<p>If D(1)=exp(−.04) and D(2)=exp(−.10), this formula produces the model price.</p>
+<p>If D(1)=exp(−0.04) and D(2)=exp(−0.10), this formula produces the model price.</p>
 <p>The actual market convention may require accrued interest, settlement adjustments, and a specific coupon schedule.</p>
 <h2 id="6-market-instruments-and-input-quotes">6. Market instruments and input quotes</h2>
 <p>Curve calibration may use deposits, overnight indexed swaps, futures, interest-rate swaps, government bonds, and other liquid instruments.</p>
@@ -70,15 +70,15 @@
 <p>This example illustrates the mechanics. Real curves require accurate schedules and conventions and may involve nonlinear equations.</p>
 <h2 id="8-worked-bootstrap-example">8. Worked bootstrap example</h2>
 <p>A one-year zero-coupon bond with face 100 and price 95 gives:</p>
-<p><strong>D(1)=.95</strong>.</p>
+<p><strong>D(1)=0.95</strong>.</p>
 <p>A two-year bond with face 100, annual coupon 5, and price 100 satisfies:</p>
-<p><strong>100=5(.95)+105D(2)</strong>.</p>
+<p><strong>100=5(0.95)+105D(2)</strong>.</p>
 <p>Thus:</p>
-<p><strong>D(2)=(100−4.75)/105=95.25/105≈.907142857</strong>.</p>
+<p><strong>D(2)=(100−4.75)/105=95.25/105≈0.907142857</strong>.</p>
 <p>The implied continuously compounded two-year zero rate is:</p>
-<p><strong>z(2)=−ln(.907142857)/2</strong>.</p>
+<p><strong>z(2)=−ln(0.907142857)/2</strong>.</p>
 <p>Check by repricing:</p>
-<p><strong>5(.95)+105(.907142857)=100</strong>, up to rounding.</p>
+<p><strong>5(0.95)+105(0.907142857)=100</strong>, up to rounding.</p>
 <h2 id="9-instrument-repricing-as-calibration-validation">9. Instrument repricing as calibration validation</h2>
 <p>A successfully calibrated curve should reproduce the observed market instruments within documented tolerances.</p>
 <p>For each calibration instrument:</p>
@@ -408,8 +408,8 @@ if __name__ == "__main__":
 <pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python curve_construction.py
 python -m compileall -q curve_construction.py</code></pre>
 <p><strong>Scope limits:</strong> The implementation uses simple time-in-years inputs and continuously compounded zero rates. It is not a full market bootstrapper; it does not implement instrument schedules, day-count calendars, multi-curve pricing, credit adjustments, or formal arbitrage certification. Scoped exact-source runs, independent equation/repricing expectations and acceptance boundaries are retained in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-17-curve-construction-review/README.md">Section 17.10 QA evidence</a>; comprehensive/external independent acceptance remain open.</p>
-<p><strong>Numeric/input contract:</strong> Finite Python int/float inputs only, excluding booleans. Curve nodes and cashflows are nonempty reusable paired lists/tuples; malformed records/generators reject explicitly. Tenors for a zero-node curve are positive and strictly increasing; direct zero-to-discount conversion permits t=0. Out-of-domain cashflows reject, including zero amounts; no extrapolation policy is implemented.</p>
-<p>Integer/displayed-decimal arithmetic is rational through zero-node products, log-discount interpolation, bootstrap equations and signed cashflow weighting/accumulation. Discount exponentials and zero/forward logarithms use Decimal with100 guard digits plus input-fraction digit allowances before finite float reporting. Individual discount factors may be outside float range internally when amount-weighted PV is reportable; a public discount report still requires a positive finite/nonzero float. Required nonzero outputs must not silently underflow, and all reports must be finite or raise ValueError. These are scoped numeric safeguards, not arbitrary-conditioning/correct-rounding certification. Source fields are computed from supplied rounded observations when float inputs were already rounded.</p>
+<p><strong>Numeric/input contract:</strong> Finite Python int/float inputs only, excluding booleans. Curve nodes and cash flows are nonempty reusable paired lists/tuples; malformed records/generators reject explicitly. Tenors for a zero-node curve are positive and strictly increasing; direct zero-to-discount conversion permits t=0. Out-of-domain cash flows reject, including zero amounts; no extrapolation policy is implemented.</p>
+<p>Integer/displayed-decimal arithmetic is rational through zero-node products, log-discount interpolation, bootstrap equations and signed cash flow weighting/accumulation. Discount exponentials and zero/forward logarithms use Decimal with 100 guard digits plus input-fraction digit allowances before finite float reporting. Individual discount factors may be outside float range internally when amount-weighted PV is reportable; a public discount report still requires a positive finite/nonzero float. Required nonzero outputs must not silently underflow, and all reports must be finite or raise ValueError. These are scoped numeric safeguards, not arbitrary-conditioning/correct-rounding certification. Source fields are computed from supplied rounded observations when float inputs were already rounded.</p>
 <h2 id="19-curve-acceptance-checklist">19. Curve acceptance checklist</h2>
 <ol type="1">
 <li>Identify valuation date, currency, and market close.</li>
@@ -432,36 +432,36 @@ python -m compileall -q curve_construction.py</code></pre>
 <li>Recover the zero rate from that discount factor.</li>
 <li>Bootstrap a one-year discount factor from a zero-coupon bond.</li>
 <li>Bootstrap a two-year discount factor from a coupon bond.</li>
-<li>Reprice the fictional annual coupon bond directly from bootstrapped discount factors; separately convert them to zero nodes and use source pricing to check the local API chain, with an explicit1e−12 currency residual budget.</li>
-<li>Create the fictional three-node curve tenors[1,2,3] years and continuous annual zero rates[.04,.05,.055].</li>
+<li>Reprice the fictional annual coupon bond directly from bootstrapped discount factors; separately convert them to zero nodes and use source pricing to check the local API chain, with an explicit 1e−12 currency residual budget.</li>
+<li>Create the fictional three-node curve tenors [1,2,3] years and continuous annual zero rates [0.04, 0.05, 0.055].</li>
 <li>Interpolate a 2.5-year discount factor.</li>
-<li>Calculate the continuously compounded average forward from1y to2y; with the stated table it is.06, up to input/report rounding.</li>
+<li>Calculate the continuously compounded average forward from 1y to 2y; with the stated table it is 0.06, up to input/report rounding.</li>
 <li>Price a multi-cash-flow instrument using the curve.</li>
 <li>Trigger invalid tenor, negative discount, and out-of-domain errors.</li>
 <li>Run reference tests locally and retain results for deferred Book 1 QA.</li>
 </ol>
 <h2 id="21-forty-worked-exercises">21. Forty worked exercises</h2>
 <h3 id="exercise-01--discount-factor">Exercise 01 — Discount factor</h3>
-<p><strong>Problem:</strong> z=.05, t=2.</p>
-<p><strong>Worked solution:</strong> D=e^(−.1)≈.904837.</p>
+<p><strong>Problem:</strong> z=0.05, t=2.</p>
+<p><strong>Worked solution:</strong> D=e^(−0.1)≈0.904837.</p>
 <h3 id="exercise-02--zero-rate">Exercise 02 — Zero rate</h3>
-<p><strong>Problem:</strong> D=e^(−.1), t=2.</p>
-<p><strong>Worked solution:</strong> z=.05.</p>
+<p><strong>Problem:</strong> D=e^(−0.1), t=2.</p>
+<p><strong>Worked solution:</strong> z=0.05.</p>
 <h3 id="exercise-03--negative-zero-rate">Exercise 03 — Negative zero rate</h3>
-<p><strong>Problem:</strong> z=−.01, t=2.</p>
-<p><strong>Worked solution:</strong> D=e^.02&gt;1; not automatically invalid.</p>
+<p><strong>Problem:</strong> z=−0.01, t=2.</p>
+<p><strong>Worked solution:</strong> D=e^0.02&gt;1; not automatically invalid.</p>
 <h3 id="exercise-04--cashflow-pv">Exercise 04 — Cashflow PV</h3>
-<p><strong>Problem:</strong> CF=100 at 2y, D=.9.</p>
+<p><strong>Problem:</strong> CF=100 at 2y, D=0.9.</p>
 <p><strong>Worked solution:</strong> PV=90.</p>
 <h3 id="exercise-05--coupon-pv">Exercise 05 — Coupon PV</h3>
 <p><strong>Problem:</strong> 5 at 1y, 105 at 2y.</p>
 <p><strong>Worked solution:</strong> PV=5D(1)+105D(2).</p>
 <h3 id="exercise-06--one-year-zero-bond">Exercise 06 — One-year zero bond</h3>
 <p><strong>Problem:</strong> Face 100, price 95.</p>
-<p><strong>Worked solution:</strong> D(1)=.95.</p>
+<p><strong>Worked solution:</strong> D(1)=0.95.</p>
 <h3 id="exercise-07--two-year-coupon-bond">Exercise 07 — Two-year coupon bond</h3>
-<p><strong>Problem:</strong> Price 100, annual coupon 5, face 100, D(1)=.95.</p>
-<p><strong>Worked solution:</strong> D(2)=(100−5×.95)/105=95.25/105.</p>
+<p><strong>Problem:</strong> Price 100, annual coupon 5, face 100, D(1)=0.95.</p>
+<p><strong>Worked solution:</strong> D(2)=(100−5×0.95)/105=95.25/105.</p>
 <h3 id="exercise-08--bootstrap-validity">Exercise 08 — Bootstrap validity</h3>
 <p><strong>Problem:</strong> Computed D(2)≤0.</p>
 <p><strong>Worked solution:</strong> Invalid under positive discount-factor model.</p>
@@ -473,7 +473,7 @@ python -m compileall -q curve_construction.py</code></pre>
 <p><strong>Worked solution:</strong> Different cash-flow and accrual conventions require instrument-specific pricing.</p>
 <h3 id="exercise-11--tenor-convention">Exercise 11 — Tenor convention</h3>
 <p><strong>Problem:</strong> Six months.</p>
-<p><strong>Worked solution:</strong> Use a consistent year fraction, not an unexamined .5.</p>
+<p><strong>Worked solution:</strong> Use a consistent year fraction, not an unexamined 0.5.</p>
 <h3 id="exercise-12--day-count">Exercise 12 — Day count</h3>
 <p><strong>Problem:</strong> ACT/360 vs ACT/365.</p>
 <p><strong>Worked solution:</strong> Accrual fractions differ and affect pricing.</p>
@@ -487,11 +487,11 @@ python -m compileall -q curve_construction.py</code></pre>
 <p><strong>Problem:</strong> Maturity of calibration instrument.</p>
 <p><strong>Worked solution:</strong> Often becomes a node in a bootstrapped curve.</p>
 <h3 id="exercise-16--log-df-interpolation">Exercise 16 — Log DF interpolation</h3>
-<p><strong>Problem:</strong> D1=.9, D3=.81, t=2.</p>
-<p><strong>Worked solution:</strong> D2=√(.9×.81).</p>
+<p><strong>Problem:</strong> D1=0.9, D3=0.81, t=2.</p>
+<p><strong>Worked solution:</strong> D2=√(0.9×0.81).</p>
 <h3 id="exercise-17--forward-rate">Exercise 17 — Forward rate</h3>
-<p><strong>Problem:</strong> D1=e^(−.04), D2=e^(−.10), t1=1,t2=2.</p>
-<p><strong>Worked solution:</strong> f=.06.</p>
+<p><strong>Problem:</strong> D1=e^(−0.04), D2=e^(−0.10), t1=1,t2=2.</p>
+<p><strong>Worked solution:</strong> f=0.06.</p>
 <h3 id="exercise-18--forward-sign">Exercise 18 — Forward sign</h3>
 <p><strong>Problem:</strong> D2&gt;D1.</p>
 <p><strong>Worked solution:</strong> Continuously compounded forward is negative.</p>
@@ -544,7 +544,7 @@ python -m compileall -q curve_construction.py</code></pre>
 <p><strong>Problem:</strong> PV change for 1 bp shift.</p>
 <p><strong>Worked solution:</strong> Define bump direction and sign convention.</p>
 <h3 id="exercise-35--parallel-shift">Exercise 35 — Parallel shift</h3>
-<p><strong>Problem:</strong> All zero rates +.0001.</p>
+<p><strong>Problem:</strong> All zero rates +0.0001.</p>
 <p><strong>Worked solution:</strong> Discount factors generally fall for positive maturities.</p>
 <h3 id="exercise-36--key-rate-sensitivity">Exercise 36 — Key-rate sensitivity</h3>
 <p><strong>Problem:</strong> Bump selected tenor.</p>

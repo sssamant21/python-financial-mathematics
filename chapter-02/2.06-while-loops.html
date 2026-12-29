@@ -158,7 +158,7 @@ while → repetition naturally driven by a continuation condition</code></pre>
 <p>can behave differently depending on whether <code>balance</code> represents a raw calculated, rounded, posted, or settled value. Likewise, tolerance comparisons can change if values are rounded before comparison.</p>
 <p>Apply the continuation condition to the numerical representation defined by the model. Limited arithmetic precision can round an update back to the previous state even without explicit quantization. For example, under a three-significant-digit Decimal context, adding 1 to 1000 yields 1000; a target of 1001 is not reached by repeating that operation. A positive mathematical increment alone does not guarantee computational progress.</p>
 <h2 id="2621-non-finite-numerical-state">2.6.21 Non-Finite Numerical State</h2>
-<p><code>Decimal</code> supports non-finite values including infinities and NaNs. An ordering comparison such as <code>value &lt; target</code> must not be treated as validation of <code>value</code>. Ordering comparisons involving a Decimal NaN can signal <code>InvalidOperation</code>; if that signal is not trapped, the comparison returns <code>False</code>.</p>
+<p><code>Decimal</code> supports nonfinite values including infinities and NaNs. An ordering comparison such as <code>value &lt; target</code> must not be treated as validation of <code>value</code>. Ordering comparisons involving a Decimal NaN can signal <code>InvalidOperation</code>; if that signal is not trapped, the comparison returns <code>False</code>.</p>
 <p><code>value.is_finite()</code> can help distinguish finite values from infinities and NaNs, but:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 25" class="text"><code>finite ≠ financially valid</code></pre>
 <p>Detailed defensive validation is developed in Section 2.11.</p>
@@ -248,11 +248,11 @@ else:
 15. Verify the final financial result</code></pre>
 <h2 id="2627-production-minded-perspective">2.6.27 Production-Minded Perspective</h2>
 <p>Condition-controlled loops can appear in iterative numerical procedures, reconciliation workflows, payment simulations, threshold searches, scenario adjustments, convergence-style procedures, and retry-like processing.</p>
-<p>Production systems may require stronger controls around maximum iterations, timeouts, observability, logging, non-finite numerical states, unexpected non-convergence, partial failures, deterministic behavior, numerical precision, performance, and auditability.</p>
+<p>Production systems may require stronger controls around maximum iterations, timeouts, observability, logging, nonfinite numerical states, unexpected non-convergence, partial failures, deterministic behavior, numerical precision, performance, and auditability.</p>
 <p>A production design should be able to explain why repetition began, what state controlled continuation, what changed, what demonstrated progress, why repetition stopped, whether the financial objective was achieved, whether a safeguard was reached instead, and which numerical representation drove the decision.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 31" class="text"><code>program stopped ≠ model succeeded</code></pre>
 <h2 id="2628-section-summary">2.6.28 Section Summary</h2>
-<p>A <code>while</code> statement provides condition-controlled repetition. The condition is tested before each iteration, so the suite may execute zero times. Financial models should distinguish changing state from fixed parameters, define what an iteration means, specify boundary inclusivity, reason about progress and termination, preserve event timing and numerical policy, handle non-finite state deliberately, and distinguish safety limits from financial success.</p>
+<p>A <code>while</code> statement provides condition-controlled repetition. The condition is tested before each iteration, so the suite may execute zero times. Financial models should distinguish changing state from fixed parameters, define what an iteration means, specify boundary inclusivity, reason about progress and termination, preserve event timing and numerical policy, handle nonfinite state deliberately, and distinguish safety limits from financial success.</p>
 <p>The most important reliability principle is:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 32" class="text"><code>loop terminated ≠ financial objective achieved</code></pre>
 <p>The next section applies iteration more directly to ordered financial values and modeled periods:</p>

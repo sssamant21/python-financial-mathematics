@@ -7,7 +7,7 @@
 <p>This companion answers the <a href="7.18-exercises-and-applied-problems.html">twenty chapter-wide problems</a>. It is supplementary material within Section 7.18, not another canonical numbered section. Read each explanation as well as its check: numerical assertions alone do not capture every data or financial requirement.</p>
 <h2 id="answers">Answers</h2>
 <h3 id="solution-01--label-alignment">Solution 01 — Label alignment</h3>
-<p>Contributions are .06, -.015, 0 and return .045. Positional pairing would give .025. Require unique complete matching identities before using alignment in an application.</p>
+<p>Contributions are 0.06, -0.015, 0 and return 0.045. Positional pairing would give 0.025. Require unique complete matching identities before using alignment in an application.</p>
 <h3 id="solution-02--series-metadata-and-access">Solution 02 — Series metadata and access</h3>
 <p>Construct A=600.0 and B=300.0 as a Series with name opening_value, index name asset and explicit dtype float64. loc addresses identity, iloc addresses position. With index [1,0], loc[0] is the second value while iloc[0] is the first.</p>
 <h3 id="solution-03--table-dimensions-and-units">Solution 03 — Table dimensions and units</h3>
@@ -21,7 +21,7 @@
 <h3 id="solution-07--conversion-audit">Solution 07 — Conversion audit</h3>
 <p>One nonmissing source token becomes missing; two output cells are missing in total. bool(false-text) is true for a nonempty string, so use an explicit documented Boolean-token mapping.</p>
 <h3 id="solution-08--incomplete-aggregation">Solution 08 — Incomplete aggregation</h3>
-<p>Default and min_count=1 give .06, while skipna=False remains missing. None of these validates an independently expected asset population. A partial observed contribution is not full portfolio return.</p>
+<p>Default and min_count=1 give 0.06, while skipna=False remains missing. None of these validates an independently expected asset population. A partial observed contribution is not full portfolio return.</p>
 <h3 id="solution-09--audited-duplicate-normalization">Solution 09 — Audited duplicate normalization</h3>
 <p>The first two rows are ambiguous duplicates and must both be reviewed under the one-record-per-asset policy. Preserve original tokens, row/batch identity and change/rejection reasons. Case normalization needs its own contract.</p>
 <h3 id="solution-10--utc-identity">Solution 10 — UTC identity</h3>
@@ -31,7 +31,7 @@
 <h3 id="solution-12--deterministic-screening">Solution 12 — Deterministic screening</h3>
 <p>Filter first, sort value descending and asset ascending, then limit. A and B are selected in that order, both with value 600. The mask (market_value &gt;= 300) &amp; (sector == equity) and fixed query <code>market_value &gt;= @floor and sector == @sector</code> (floor=300, sector=equity) select the same three eligible records before sorting and limiting. Keep query text authored and pass values through local variables; do not accept arbitrary expressions.</p>
 <h3 id="solution-13--sector-return-denominators">Solution 13 — Sector return denominators</h3>
-<p>Equity P&amp;L is 45 on 900, so its return is .05. Simple asset mean is .025. Equity contributes .045 to the 1000-value portfolio. Contributions sum to portfolio return; sector returns do not generally sum.</p>
+<p>Equity P&amp;L is 45 on 900, so its return is 0.05. Simple asset mean is 0.025. Equity contributes 0.045 to the 1000-value portfolio. Contributions sum to portfolio return; sector returns do not generally sum.</p>
 <h3 id="solution-14--merge-cardinality">Solution 14 — Merge cardinality</h3>
 <p>The unvalidated merge yields four pairs. many_to_one requires a unique right reference key and raises MergeError here. Cardinality alone would still not establish coverage.</p>
 <h3 id="solution-15--merge-coverage">Solution 15 — Merge coverage</h3>
@@ -41,11 +41,11 @@
 <h3 id="solution-17--rolling-and-expanding">Solution 17 — Rolling and expanding</h3>
 <p>Rolling means [NaN,NaN,102,104]; expanding [100,101,102,103]; prior rolling [NaN,NaN,NaN,102]. Row lag does not prove historical information availability or a fixed elapsed delay.</p>
 <h3 id="solution-18--price-return-linking">Solution 18 — Price return linking</h3>
-<p>Simple returns [.1,-.1] sum to zero but link to -.01, matching 99/100-1. The first return is undefined. This is price-only return under consistent conventions with no distributions or FX.</p>
+<p>Simple returns [0.1, -0.1] sum to zero but link to -0.01, matching 99/100-1. The first return is undefined. This is price-only return under consistent conventions with no distributions or FX.</p>
 <h3 id="solution-19--expected-multi-asset-grid">Solution 19 — Expected multi-asset grid</h3>
-<p>In time order, the wide price columns are A=[100,110,99] and B=[200,NaN,220]. A returns are [NaN,.1,-.1]; B returns are [NaN,NaN,NaN]. B own observed-endpoint change is .1 over two steps, not the missing final single-step return. There are no complete aligned intervals.</p>
+<p>In chronological order, the prices are A = [100, 110, 99] and B = [200, NaN, 220]. The corresponding returns are [NaN, 0.1, -0.1] for A and [NaN, NaN, NaN] for B. The return of 0.1 for B spans two intervals. It cannot supply the missing return for the final interval. No single interval has a return for both assets.</p>
 <h3 id="solution-20--analyzer-evidence-and-release-decision">Solution 20 — Analyzer evidence and release decision</h3>
-<p>There are five source records on an expected grid of three times and two assets (six cells). A has 3/3 prices, complete path true, endpoint -.01 and linked -.01; B has 2/3 prices, complete path false, endpoint .10 and linked unknown. Preserve source bytes/hash, versions, expected grid and policy. A hash identifies bytes, not vendor authenticity; no linked B path is released until every required price is observed and validated.</p>
+<p>There are five source records on an expected grid of three times and two assets (six cells). A has 3/3 prices, complete path true, endpoint -0.01 and linked -0.01; B has 2/3 prices, complete path false, endpoint 0.10 and linked unknown. Preserve source bytes/hash, versions, expected grid and policy. A hash identifies bytes, not vendor authenticity; no linked B path is released until every required price is observed and validated.</p>
 <h2 id="complete-runnable-reference-suite">Complete Runnable Reference Suite</h2>
 <p>Save the following listing as pandas_lab_718/chapter07_solutions.py. It imports no earlier lab modules and uses only pandas, NumPy and Python's standard library. It checks the supplied fixtures and is not a reusable financial API for arbitrary inputs.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""Standalone reference checks for twenty Chapter 7 problems."""
@@ -207,7 +207,7 @@ python -m compileall -q pandas_lab_718</code></pre>
 <p>Recorded evidence: Python 3.12.14, pandas 2.2.3 and NumPy 2.3.5 on Linux; all twenty methods and compilation passed. The suite also passed with FutureWarning treated as an error. Windows setup and external sources were not exercised.</p>
 <h2 id="interpreting-the-checks">Interpreting the Checks</h2>
 <p>Checks use exact fixture results or explicit tolerances where appropriate. Small decimal return tolerances do not define universal financial thresholds. Source-file hashes establish byte identity rather than authenticity. Group/matrix shape agreement does not establish label identity. Missingness, partial-population totals, stale or future observations, and unsupported adjustment conventions need explicit policies beyond a numeric comparison.</p>
-<p>Problem20 is a compact release-policy illustration. Section 7.17 retains the complete CSV parser, coverage report, numerical validation and end-to-end suite. Passing these reference checks does not mean that every possible malformed input has been tested or that the full chapter has received independent audit.</p>
+<p>Problem 20 is a compact release-policy illustration. Section 7.17 retains the complete CSV parser, coverage report, numerical validation and end-to-end suite. Passing these reference checks does not mean that every possible malformed input has been tested or that the full chapter has received independent audit.</p>
 <h2 id="primary-references">Primary References</h2>
 <ul>
 <li><a href="https://pandas.pydata.org/pandas-docs/version/2.2.3/user_guide/merging.html">pandas 2.2.3: Merge, join, concatenate and compare</a>, for keyed combination and cardinality context.</li>

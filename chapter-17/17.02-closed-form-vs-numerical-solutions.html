@@ -74,7 +74,7 @@
 <p>Forward calculation:</p>
 <p><strong>FV=100(1.10)²=121</strong>.</p>
 <p>Inverse calculation:</p>
-<p><strong>r=(121/100)^(1/2)−1=.10</strong>.</p>
+<p><strong>r=(121/100)^(1/2)−1=0.10</strong>.</p>
 <p>The corrected code forms FV/PV exactly under its integer/displayed-decimal input policy, then evaluates the inverse using Decimal logarithm/exponential with precision increased for small relative differences. This retains integer-offset rate differences and avoids intermediate float ratio overflow. An implied rate that rounds to −1 despite positive future value is rejected as unreportable.</p>
 <h2 id="5-worked-example--ordinary-annuity">5. Worked example — ordinary annuity</h2>
 <p>For a payment C at the end of each period, positive integer n, and periodic rate r≠0:</p>
@@ -123,8 +123,8 @@
 <p>For this smooth function, increasing N reduces discretization error. The exact integral is an independent benchmark for testing the numerical algorithm.</p>
 <p>Finance applications include discounted continuous cash flows, expected payoffs, probability calculations, and numerical option valuation.</p>
 <h2 id="12-analytic-versus-numerical-optimization">12. Analytic versus numerical optimization</h2>
-<p>The unconstrained minimum of <strong>f(x)=(x−.3)²</strong> is x=.3.</p>
-<p>If a constraint requires <strong>x∈[.5,1]</strong>, the constrained optimum is x=.5.</p>
+<p>The unconstrained minimum of <strong>f(x)=(x−0.3)²</strong> is x=0.3.</p>
+<p>If a constraint requires <strong>x∈[0.5,1]</strong>, the constrained optimum is x=0.5.</p>
 <p>Real portfolio optimization may involve many weights, a covariance matrix, issuer and sector caps, transaction costs, and turnover limits. Numerical constrained optimization is generally more flexible than deriving a closed-form solution for each mandate.</p>
 <p>Even if an algorithm reports success, independently check budget constraints, bounds, risk units, and objective value.</p>
 <h2 id="13-model-calibration-and-curve-construction">13. Model calibration and curve construction</h2>
@@ -547,7 +547,7 @@ if __name__ == "__main__":
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python closed_form_vs_numerical_solutions.py
 python -m compileall -q closed_form_vs_numerical_solutions.py</code></pre>
 <p><strong>Validation boundary:</strong> Standard-library educational comparison, not a continuous optimizer, all-IRR enumerator, financial calibration engine or certification. Forward compounding, NPV and the closed-form geometric annuity use integer/displayed-decimal rational arithmetic before finite float reporting. The direct annuity sum is a separate finite discounted-payment algorithm. Required nonzero outputs that would become zero and nonfinite outputs raise <code>ValueError</code>.</p>
-<p>Implied rates use Decimal precision increased for small relative amount differences/large period counts; quadratic discriminants are exact rational quantities and stable-q roots use80-digit Decimal arithmetic before reporting. This avoids overflow/underflow of the discriminant, but does not prove that noisy coefficients or financially inferred parameters are well-conditioned. Both quadratic roots must be reportable; negative discriminants reject. An implied rate at or below−1 after rounding rejects despite positive input amounts.</p>
+<p>Implied rates use Decimal precision increased for small relative amount differences/large period counts; quadratic discriminants are exact rational quantities and stable-q roots use 80-digit Decimal arithmetic before reporting. This avoids overflow/underflow of the discriminant, but does not prove that noisy coefficients or financially inferred parameters are well-conditioned. Both quadratic roots must be reportable; negative discriminants reject. An implied rate at or below−1 after rounding rejects despite positive input amounts.</p>
 <p>Bisection/quadrature use the corrected finite-float callback protocol from Section 17.1, stable coordinate construction, distinct-node checks, typed finite callbacks and stagnation/iteration failure. Public <code>bisect</code>/<code>irr</code> retain scalar-root returns here; residual substitution is recorded independently, not presented as a complete solver-status interface. Width inference still requires continuity and correctly evaluated signs. All-zero IRR rejects as non-identifiable. No SciPy backend is executed in this section.</p>
 <p>Scoped exact-source execution, independent comparisons and limits: <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-17-closed-form-review/README.md">Section 17.2 review</a>. Equal period timing, units and yield conventions remain caller contracts; actual source/platform, empirical calibration and independent acceptance remain open.</p>
 <h2 id="18-twelve-step-hands-on-lab">18. Twelve-step hands-on lab</h2>
@@ -555,41 +555,41 @@ python -m compileall -q closed_form_vs_numerical_solutions.py</code></pre>
 <li>Create a clean project directory and save the reference Python file.</li>
 <li>Calculate future value for $100 at 10% for two years.</li>
 <li>Recover the rate analytically from $100 and $121.</li>
-<li>Compare end-of-period payment100, rate.05, periods5 through the geometric closed form and the independently summed discounted payments; verify against exact rational expectation, not only agreement between implementations.</li>
+<li>Compare end-of-period payment 100, rate 0.05, periods 5 through the geometric closed form and the independently summed discounted payments; verify against exact rational expectation, not only agreement between implementations.</li>
 <li>Verify the zero-rate annuity special case.</li>
 <li>Calculate NPV for [-100,110] at 10%.</li>
 <li>Recover IRR numerically using a sign-changing bracket.</li>
-<li>Verify both NPV roots.1/.2 and solve separately on brackets[.05,.15] and[.15,.25], with t0/t1/t2 equally spaced fictional USD cashflows. Do not treat a returned root as unique.</li>
+<li>Use fictional USD cash flows at equally spaced times t0, t1 and t2. Verify that NPV is zero at both 0.1 and 0.2. Solve separately on [0.05, 0.15] and [0.15, 0.25]. Finding one root does not establish uniqueness.</li>
 <li>Solve x²−3x+2 using the stable quadratic reference.</li>
-<li>Compare N10/N20 trapezoids with exact finite-grid oracle1/3+1/(6N²); the error ratio is4 for this quadratic.</li>
+<li>Compare N10/N20 trapezoids with exact finite-grid oracle 1/3+1/(6N²); the error ratio is 4 for this quadratic.</li>
 <li>Attempt invalid brackets and discount rates to verify error handling.</li>
 <li>Retain exact demonstration/tests, silent import/compile output, runtime, input/listing/source hashes, original-equation residuals, independent benchmarks and limits. Extended-scale probes are separate from the ordinary lab; no empirical/backend/independent acceptance is implied.</li>
 </ol>
 <h2 id="19-forty-worked-exercises">19. Forty worked exercises</h2>
 <h3 id="exercise-01--compound-interest">Exercise 01 — Compound interest</h3>
-<p><strong>Problem:</strong> P=100, r=.10, t=2.</p>
+<p><strong>Problem:</strong> P=100, r=0.10, t=2.</p>
 <p><strong>Worked solution:</strong> FV=100(1.1)²=121.</p>
 <h3 id="exercise-02--inverse-compound-rate">Exercise 02 — Inverse compound rate</h3>
 <p><strong>Problem:</strong> PV=100, FV=121, t=2.</p>
-<p><strong>Worked solution:</strong> r=(121/100)^(1/2)−1=.10.</p>
+<p><strong>Worked solution:</strong> r=(121/100)^(1/2)−1=0.10.</p>
 <h3 id="exercise-03--discounting">Exercise 03 — Discounting</h3>
-<p><strong>Problem:</strong> Receive 121 in two years, r=.10.</p>
+<p><strong>Problem:</strong> Receive 121 in two years, r=0.10.</p>
 <p><strong>Worked solution:</strong> PV=121/(1.1)²=100.</p>
 <h3 id="exercise-04--zero-rate-annuity">Exercise 04 — Zero-rate annuity</h3>
 <p><strong>Problem:</strong> Five annual payments of $100, r=0.</p>
 <p><strong>Worked solution:</strong> PV=5×100=$500.</p>
 <h3 id="exercise-05--annuity-formula">Exercise 05 — Annuity formula</h3>
-<p><strong>Problem:</strong> Five payments of $100, r=.05.</p>
-<p><strong>Worked solution:</strong> PV=100[1−(1.05)^−5]/.05.</p>
+<p><strong>Problem:</strong> Five payments of $100, r=0.05.</p>
+<p><strong>Worked solution:</strong> PV=100[1−(1.05)^−5]/0.05.</p>
 <h3 id="exercise-06--annuity-numerical-sum">Exercise 06 — Annuity numerical sum</h3>
 <p><strong>Problem:</strong> Same five payments.</p>
 <p><strong>Worked solution:</strong> Sum 100/(1.05)^t for t=1..5; equals closed-form PV.</p>
 <h3 id="exercise-07--npv">Exercise 07 — NPV</h3>
-<p><strong>Problem:</strong> Cash flows [-100,110] and r=.10.</p>
+<p><strong>Problem:</strong> Cash flows [-100,110] and r=0.10.</p>
 <p><strong>Worked solution:</strong> NPV=0.</p>
 <h3 id="exercise-08--irr">Exercise 08 — IRR</h3>
 <p><strong>Problem:</strong> Cash flows [-100,110].</p>
-<p><strong>Worked solution:</strong> IRR=.10.</p>
+<p><strong>Worked solution:</strong> IRR=0.10.</p>
 <h3 id="exercise-09--root-function">Exercise 09 — Root function</h3>
 <p><strong>Problem:</strong> IRR on [-100,110].</p>
 <p><strong>Worked solution:</strong> f(r)=−100+110/(1+r).</p>
@@ -601,7 +601,7 @@ python -m compileall -q closed_form_vs_numerical_solutions.py</code></pre>
 <p><strong>Worked solution:</strong> Discriminant −4; no real roots.</p>
 <h3 id="exercise-12--multiple-irr">Exercise 12 — Multiple IRR</h3>
 <p><strong>Problem:</strong> Cash flows [-100,230,-132].</p>
-<p><strong>Worked solution:</strong> IRR roots .10 and .20.</p>
+<p><strong>Worked solution:</strong> IRR roots 0.10 and 0.20.</p>
 <h3 id="exercise-13--sign-changing-bracket">Exercise 13 — Sign-changing bracket</h3>
 <p><strong>Problem:</strong> f(a)&lt;0 and f(b)&gt;0; continuous f.</p>
 <p><strong>Worked solution:</strong> At least one root exists between a and b.</p>
@@ -610,10 +610,10 @@ python -m compileall -q closed_form_vs_numerical_solutions.py</code></pre>
 <p><strong>Worked solution:</strong> Midpoint=1.</p>
 <h3 id="exercise-15--bisection-width">Exercise 15 — Bisection width</h3>
 <p><strong>Problem:</strong> Initial width 2, n=10 interval halvings.</p>
-<p><strong>Worked solution:</strong> Width=2/1024=.001953125.</p>
+<p><strong>Worked solution:</strong> Width=2/1024=0.001953125.</p>
 <h3 id="exercise-16--residual-check">Exercise 16 — Residual check</h3>
-<p><strong>Problem:</strong> Solver reports r=.1 for [-100,110].</p>
-<p><strong>Worked solution:</strong> NPV(.1)=0 verifies original equation.</p>
+<p><strong>Problem:</strong> Solver reports r=0.1 for [-100,110].</p>
+<p><strong>Worked solution:</strong> NPV(0.1)=0 verifies original equation.</p>
 <h3 id="exercise-17--poor-bracket">Exercise 17 — Poor bracket</h3>
 <p><strong>Problem:</strong> f(x)=x²+1 on [-1,1].</p>
 <p><strong>Worked solution:</strong> No sign-changing bracket and no real root.</p>
@@ -636,14 +636,14 @@ python -m compileall -q closed_form_vs_numerical_solutions.py</code></pre>
 <p><strong>Problem:</strong> N=10 then N=20 for x².</p>
 <p><strong>Worked solution:</strong> Finer grid reduces error for this smooth function.</p>
 <h3 id="exercise-24--optimization-analytic">Exercise 24 — Optimization analytic</h3>
-<p><strong>Problem:</strong> Minimize (x−.3)².</p>
-<p><strong>Worked solution:</strong> Minimum x=.3.</p>
+<p><strong>Problem:</strong> Minimize (x−0.3)².</p>
+<p><strong>Worked solution:</strong> Minimum x=0.3.</p>
 <h3 id="exercise-25--optimization-constrained">Exercise 25 — Optimization constrained</h3>
-<p><strong>Problem:</strong> Minimize (x−.3)² on [.5,1].</p>
-<p><strong>Worked solution:</strong> Minimum x=.5.</p>
+<p><strong>Problem:</strong> Minimize (x−0.3)² on [0.5,1].</p>
+<p><strong>Worked solution:</strong> Minimum x=0.5.</p>
 <h3 id="exercise-26--portfolio-variance">Exercise 26 — Portfolio variance</h3>
-<p><strong>Problem:</strong> Weights [.5,.5], variances [.04,.09], covariance 0.</p>
-<p><strong>Worked solution:</strong> Variance=.25(.04)+.25(.09)=.0325.</p>
+<p><strong>Problem:</strong> Weights [0.5, 0.5], variances [0.04, 0.09], covariance 0.</p>
+<p><strong>Worked solution:</strong> Variance=0.25(0.04)+0.25(0.09)=0.0325.</p>
 <h3 id="exercise-27--portfolio-optimization">Exercise 27 — Portfolio optimization</h3>
 <p><strong>Problem:</strong> Minimize wᵀΣw with weights summing to 1.</p>
 <p><strong>Worked solution:</strong> A constrained optimization formulation.</p>

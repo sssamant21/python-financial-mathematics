@@ -9,12 +9,12 @@
 <p>Let qᵢ be the quantity of asset i, Pᵢ its consistently timed and currency-converted price, and Vᵢ=qᵢPᵢ its market value. Let total net asset value be V=ΣVᵢ, assuming all relevant positions and cash are represented and V&gt;0.</p>
 <p>The <strong>portfolio value weight</strong> is:</p>
 <p><strong>wᵢ=Vᵢ/V.</strong></p>
-<p>For long-only assets worth $600 and $400, V=$1,000 and weights are <strong>[.60,.40]</strong>.</p>
+<p>For long-only assets worth $600 and $400, V=$1,000 and weights are <strong>[0.60, 0.40]</strong>.</p>
 <p>This is a <em>point-in-time</em> measure. Weights change with prices, deposits, withdrawals, and trades.</p>
 <h2 id="2-fully-invested-weights-and-cash">2. Fully invested weights and cash</h2>
 <p>If every asset, cash balance, and liability relevant to the chosen portfolio definition is included:</p>
 <p><strong>Σᵢwᵢ=1.</strong></p>
-<p>A portfolio with risky-asset weights [.6,.3] and cash .1 is fully represented as [.6,.3,.1]. Calling [.6,.3] a fully invested portfolio without recording cash would omit an exposure.</p>
+<p>A portfolio with risky-asset weights [0.6, 0.3] and cash 0.1 is fully represented as [0.6, 0.3, 0.1]. Calling [0.6, 0.3] a fully invested portfolio without recording cash would omit an exposure.</p>
 <p>A residual weight can be calculated as <strong>w_cash=1−Σw_risky</strong>, but only when the denominator, leverage, and balance-sheet treatment are clear.</p>
 <h2 id="3-from-shares-and-prices-to-weights">3. From shares and prices to weights</h2>
 <p>Suppose a portfolio holds:</p>
@@ -52,12 +52,12 @@
 <p>For securities in different currencies, convert market values into one base currency at a documented valuation timestamp before calculating weights.</p>
 <h2 id="4-long-only-and-signed-weights">4. Long-only and signed weights</h2>
 <p>A <strong>long-only</strong> portfolio has nonnegative weights. A short position may produce a negative value weight, but signed weights alone do not model collateral, margin, financing, and derivative notional conventions.</p>
-<p>For signed weights <strong>[1.2,−.2]</strong>:</p>
+<p>For signed weights <strong>[1.2, −0.2]</strong>:</p>
 <ul>
-<li>Net exposure: 1.2−.2=<strong>1.0</strong>.</li>
+<li>Net exposure: 1.2−0.2=<strong>1.0</strong>.</li>
 <li>Long exposure: <strong>1.2</strong>.</li>
-<li>Signed short exposure: <strong>−.2</strong>.</li>
-<li>Gross exposure: |1.2|+|−.2|=<strong>1.4</strong>.</li>
+<li>Signed short exposure: <strong>−0.2</strong>.</li>
+<li>Gross exposure: |1.2|+|−0.2|=<strong>1.4</strong>.</li>
 </ul>
 <p>Gross exposure above 1 indicates leveraged gross positions relative to the chosen NAV denominator. Net exposure of 1 does not imply unleveraged risk.</p>
 <h2 id="5-weight-normalization-and-validation">5. Weight normalization and validation</h2>
@@ -76,27 +76,27 @@
 <h2 id="6-concentration-measures">6. Concentration measures</h2>
 <p>A simple concentration metric for <strong>long-only, nonnegative weights</strong> is the Herfindahl–Hirschman Index:</p>
 <p><strong>HHI=Σᵢwᵢ².</strong></p>
-<p>For equal weights [.5,.5], HHI=.25+.25=.5. For [1,0], HHI=1.</p>
+<p>For equal weights [0.5, 0.5], HHI=0.25+0.25=0.5. For [1,0], HHI=1.</p>
 <p>The <strong>concentration-equivalent number of holdings</strong> is:</p>
 <p><strong>N_eff=1/HHI</strong>.</p>
-<p>For two equal holdings, N_eff=2. For four equal holdings, HHI=.25 and N_eff=4.</p>
+<p>For two equal holdings, N_eff=2. For four equal holdings, HHI=0.25 and N_eff=4.</p>
 <p>HHI is not a covariance-aware risk measure: two equally weighted assets can still be highly correlated. Signed leveraged portfolios require more carefully defined concentration metrics.</p>
 <h2 id="7-portfolio-return-and-starting-weights">7. Portfolio return and starting weights</h2>
 <p>If wᵢ,0 are <strong>beginning-of-period</strong> weights and Rᵢ are consistent one-period asset returns, then, before external cash flows and costs:</p>
 <p><strong>Rₚ=Σᵢwᵢ,0Rᵢ.</strong></p>
-<p>For weights [.6,.4] and returns [.10,−.05], portfolio return=.06−.02=.04, or <strong>4%</strong>.</p>
+<p>For weights [0.6, 0.4] and returns [0.10, −0.05], portfolio return=0.06−0.02=0.04, or <strong>4%</strong>.</p>
 <p>Using end-of-period weights in this formula generally creates an error. The distinction becomes important in rebalancing and performance attribution.</p>
 <h2 id="8-weight-drift-after-market-returns">8. Weight drift after market returns</h2>
 <p>For a long-only portfolio with no interim trades or external cash flows:</p>
 <p><strong>wᵢ,1=wᵢ,0(1+Rᵢ)/Σⱼwⱼ,0(1+Rⱼ).</strong></p>
-<p>For equal starting weights and returns [.10,0]:</p>
-<p><strong>w_A,1=.55/1.05=1.1/2.1≈.52381</strong>.</p>
-<p><strong>w_B,1=.50/1.05=1/2.1≈.47619</strong>.</p>
+<p>For equal starting weights and returns [0.10,0]:</p>
+<p><strong>w_A,1=0.55/1.05=1.1/2.1≈0.52381</strong>.</p>
+<p><strong>w_B,1=0.50/1.05=1/2.1≈0.47619</strong>.</p>
 <p>The denominator is <strong>1+Rₚ</strong>. This example assumes no complete loss of a position; the reference helper requires individual returns greater than −100%.</p>
 <h2 id="9-rebalancing-to-target-weights">9. Rebalancing to target weights</h2>
 <p>Given current position values Vᵢ and a target allocation wᵢ*, a simple <strong>pre-cost, fully invested</strong> dollar trade is:</p>
 <p><strong>Tradeᵢ=wᵢ*V−Vᵢ.</strong></p>
-<p>For current values [$600,$400], total V=$1,000, and target [.5,.5]:</p>
+<p>For current values [$600,$400], total V=$1,000, and target [0.5, 0.5]:</p>
 <p><strong>Trade_A=$500−$600=−$100</strong> (sell).</p>
 <p><strong>Trade_B=$500−$400=+$100</strong> (buy).</p>
 <p>The trades sum to zero before costs. Real implementations must account for transaction costs, whole shares, cash reserves, tax lots, settlement, and liquidity constraints.</p>
@@ -257,39 +257,39 @@ python -m compileall -q portfolio_weights.py</code></pre>
 <li>Calculate initial weights.</li>
 <li>Verify full investment.</li>
 <li>Compute long-only concentration HHI.</li>
-<li>Model returns [.10,−.05] and calculate the portfolio return.</li>
+<li>Model returns [0.10, −0.05] and calculate the portfolio return.</li>
 <li>Compute end-of-period weights without trading.</li>
 <li>Distinguish stages: an independent initial 50/50 rebalance of [600,400] trades [−100,+100]. After the modeled returns, current values are [660,380], NAV=1040 and the main post-return 50/50 rebalance trades [−140,+140] before costs.</li>
-<li>Initial-stage gross traded value is 200 and one-way turnover=.10; post-return gross traded value is 280 and turnover=140/1040=7/52. Do not mix the two valuation times.</li>
-<li>At the post-return stage, hypothetical cost .001 times gross traded value is .28. Fund it from wealth: post-cost NAV=1039.72, equal target values=519.86 and trades=[−140.14,+139.86], summing to −.28. This supplemental cost design is separate from the source pre-cost helper; the initial-stage cost quote remains .20.</li>
-<li>Post-return prices [110,47.5] imply fractional target shares, so exact whole-share implementation may be infeasible. A 5% cash minimum requires an explicit cash slot, for example [.475,.475,.05]; the separate pre-cost target for current [660,380,0] trades [−166,+114,+52]. This is not a constrained order optimizer.</li>
+<li>Initial-stage gross traded value is 200 and one-way turnover=0.10; post-return gross traded value is 280 and turnover=140/1040=7/52. Do not mix the two valuation times.</li>
+<li>At the post-return stage, hypothetical cost 0.001 times gross traded value is 0.28. Fund it from wealth: post-cost NAV=1039.72, equal target values=519.86 and trades=[−140.14,+139.86], summing to −0.28. This supplemental cost design is separate from the source pre-cost helper; the initial-stage cost quote remains 0.20.</li>
+<li>Post-return prices [110,47.5] imply fractional target shares, so exact whole-share implementation may be infeasible. A 5% cash minimum requires an explicit cash slot, for example [0.475, 0.475, 0.05]; the separate pre-cost target for current [660,380,0] trades [−166,+114,+52]. This is not a constrained order optimizer.</li>
 <li>Record synthetic initial/post-return labels, fictional USD, source hash and assumptions; real dates and actual execution prices, taxes, lot sizes, liquidity and financing are unavailable.</li>
 </ol>
-<p><strong>Acceptance reference:</strong> Initial weights [.6,.4], HHI=.52, portfolio return=.04. The initial pre-cost rebalance to [.5,.5] requires selling $100 of A and buying $100 of B.</p>
+<p><strong>Acceptance reference:</strong> Initial weights [0.6, 0.4], HHI=0.52, portfolio return=0.04. The initial pre-cost rebalance to [0.5, 0.5] requires selling $100 of A and buying $100 of B.</p>
 <h2 id="14-twenty-four-worked-exercises">14. Twenty-four worked exercises</h2>
 <ol type="1">
-<li><p><strong>Value weights:</strong> Asset values $600 and $400. <strong>Worked solution:</strong> [.6,.4].</p></li>
+<li><p><strong>Value weights:</strong> Asset values $600 and $400. <strong>Worked solution:</strong> [0.6, 0.4].</p></li>
 <li><p><strong>Share holdings:</strong> 2 shares at $100, 3 at $50. <strong>Worked solution:</strong> Values $200,$150; weights 4/7,3/7.</p></li>
-<li><p><strong>Cash:</strong> Weights [.6,.3,.1]. <strong>Worked solution:</strong> Includes 10% cash; sums to 1.</p></li>
-<li><p><strong>Unallocated cash:</strong> Weights [.6,.3]. <strong>Worked solution:</strong> Missing 10% if fully invested including cash.</p></li>
-<li><p><strong>Long-only:</strong> Weights [.7,.3]. <strong>Worked solution:</strong> Valid nonnegative allocations.</p></li>
-<li><p><strong>Short position:</strong> Weights [1.2,−.2]. <strong>Worked solution:</strong> Net=1, gross=1.4.</p></li>
-<li><p><strong>Long exposure:</strong> Weights [1.2,−.2]. <strong>Worked solution:</strong> 1.2.</p></li>
-<li><p><strong>Short exposure:</strong> Weights [1.2,−.2]. <strong>Worked solution:</strong> −.2 signed; absolute short exposure .2.</p></li>
-<li><p><strong>Concentration HHI:</strong> Weights [.5,.5]. <strong>Worked solution:</strong> HHI=.5.</p></li>
+<li><p><strong>Cash:</strong> Weights [0.6, 0.3, 0.1]. <strong>Worked solution:</strong> Includes 10% cash; sums to 1.</p></li>
+<li><p><strong>Unallocated cash:</strong> Weights [0.6, 0.3]. <strong>Worked solution:</strong> Missing 10% if fully invested including cash.</p></li>
+<li><p><strong>Long-only:</strong> Weights [0.7, 0.3]. <strong>Worked solution:</strong> Valid nonnegative allocations.</p></li>
+<li><p><strong>Short position:</strong> Weights [1.2, −0.2]. <strong>Worked solution:</strong> Net=1, gross=1.4.</p></li>
+<li><p><strong>Long exposure:</strong> Weights [1.2, −0.2]. <strong>Worked solution:</strong> 1.2.</p></li>
+<li><p><strong>Short exposure:</strong> Weights [1.2, −0.2]. <strong>Worked solution:</strong> −0.2 signed; absolute short exposure 0.2.</p></li>
+<li><p><strong>Concentration HHI:</strong> Weights [0.5, 0.5]. <strong>Worked solution:</strong> HHI=0.5.</p></li>
 <li><p><strong>Concentration HHI:</strong> Weights [1,0]. <strong>Worked solution:</strong> HHI=1.</p></li>
-<li><p><strong>Effective holdings:</strong> HHI=.25. <strong>Worked solution:</strong> 1/HHI=4 as concentration-equivalent count.</p></li>
-<li><p><strong>Weight drift:</strong> 50/50 portfolio, returns 10%,0%. <strong>Worked solution:</strong> New weights ≈.52381,.47619.</p></li>
-<li><p><strong>Return weighting:</strong> Weights [.6,.4], returns .10,−.05. <strong>Worked solution:</strong> Portfolio return=.04.</p></li>
+<li><p><strong>Effective holdings:</strong> HHI=0.25. <strong>Worked solution:</strong> 1/HHI=4 as concentration-equivalent count.</p></li>
+<li><p><strong>Weight drift:</strong> 50/50 portfolio, returns 10%,0%. <strong>Worked solution:</strong> New weights ≈0.52381, 0.47619.</p></li>
+<li><p><strong>Return weighting:</strong> Weights [0.6, 0.4], returns 0.10, −0.05. <strong>Worked solution:</strong> Portfolio return=0.04.</p></li>
 <li><p><strong>Target trade:</strong> Current values $600,$400, target 50/50. <strong>Worked solution:</strong> Sell $100 A, buy $100 B before costs.</p></li>
-<li><p><strong>Turnover:</strong> Trades −$100,+$100, NAV $1,000. <strong>Worked solution:</strong> One-way turnover=100/1000=.10 under half-absolute convention.</p></li>
+<li><p><strong>Turnover:</strong> Trades −$100,+$100, NAV $1,000. <strong>Worked solution:</strong> One-way turnover=100/1000=0.10 under half-absolute convention.</p></li>
 <li><p><strong>Fee impact:</strong> Gross traded $200, 10bp cost per dollar traded. <strong>Worked solution:</strong> Cost=$0.20.</p></li>
-<li><p><strong>Tolerance:</strong> Weights sum .999999999999. <strong>Worked solution:</strong> Small floating error can be accepted under declared tolerance.</p></li>
+<li><p><strong>Tolerance:</strong> Weights sum 0.999999999999. <strong>Worked solution:</strong> Small floating error can be accepted under declared tolerance.</p></li>
 <li><p><strong>Negative NAV:</strong> Signed position values total ≤0. <strong>Worked solution:</strong> Conventional NAV weight normalization invalid or economically problematic.</p></li>
 <li><p><strong>Price timing:</strong> One asset close at 4pm, another stale. <strong>Worked solution:</strong> Weights may be mismeasured; align valuation timestamps.</p></li>
 <li><p><strong>FX conversion:</strong> €100 position, USD/EUR 1.10. <strong>Worked solution:</strong> Base-currency value=$110.</p></li>
 <li><p><strong>Leverage:</strong> Gross exposure 1.4. <strong>Worked solution:</strong> Gross exposures exceed 100% of NAV.</p></li>
-<li><p><strong>Weight cap:</strong> Issuer maximum .30. <strong>Worked solution:</strong> Weight .40 violates limit.</p></li>
+<li><p><strong>Weight cap:</strong> Issuer maximum 0.30. <strong>Worked solution:</strong> Weight 0.40 violates limit.</p></li>
 <li><p><strong>Rebalancing:</strong> Target and current weights differ. <strong>Worked solution:</strong> Trade sizes depend on current NAV, costs, and constraints.</p></li>
 <li><p><strong>Rounding:</strong> Whole-share portfolio. <strong>Worked solution:</strong> Exact target weights may be infeasible after lot-size constraints.</p></li>
 </ol>
@@ -304,7 +304,7 @@ python -m compileall -q portfolio_weights.py</code></pre>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Weights sum to .9</td>
+<td>Weights sum to 0.9</td>
 <td>Cash or position omitted</td>
 <td>Reconcile all assets and liabilities</td>
 </tr>

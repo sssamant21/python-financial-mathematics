@@ -39,19 +39,19 @@
 <tr class="odd">
 <td>A</td>
 <td style="text-align: right;">8%</td>
-<td style="text-align: right;">.020</td>
+<td style="text-align: right;">0.020</td>
 <td>Dominates B</td>
 </tr>
 <tr class="even">
 <td>B</td>
 <td style="text-align: right;">6%</td>
-<td style="text-align: right;">.030</td>
+<td style="text-align: right;">0.030</td>
 <td>Dominated</td>
 </tr>
 <tr class="odd">
 <td>C</td>
 <td style="text-align: right;">9%</td>
-<td style="text-align: right;">.040</td>
+<td style="text-align: right;">0.040</td>
 <td>Tradeoff versus A</td>
 </tr>
 </tbody>
@@ -68,11 +68,11 @@
 <p><strong>min_w wᵀΣw</strong></p>
 <p>subject to the relevant feasibility constraints.</p>
 <p>The GMV portfolio has the smallest modeled variance in the feasible set, regardless of expected return.</p>
-<p>For two assets with σ_A=.2, σ_B=.3, and zero covariance:</p>
-<p><strong>w_A,GMV=.09/(.04+.09)=.09/.13≈.6923</strong>.</p>
-<p><strong>w_B,GMV≈.3077</strong>.</p>
+<p>For two assets with σ_A=0.2, σ_B=0.3, and zero covariance:</p>
+<p><strong>w_A,GMV=0.09/(0.04+0.09)=0.09/0.13≈0.6923</strong>.</p>
+<p><strong>w_B,GMV≈0.3077</strong>.</p>
 <p>The minimum variance is:</p>
-<p><strong>(.04×.09)/(.04+.09)=.0036/.13≈.0276923</strong>.</p>
+<p><strong>(0.04×0.09)/(0.04+0.09)=0.0036/0.13≈0.0276923</strong>.</p>
 <p>Thus <strong>σ_GMV≈16.64%</strong>.</p>
 <p>This is the analytical optimum for this simple two-asset example, not a numerical grid approximation.</p>
 <h2 id="7-minimum-variance-for-a-required-expected-return">7. Minimum variance for a required expected return</h2>
@@ -80,10 +80,10 @@
 <p><strong>min_w wᵀΣw</strong></p>
 <p>subject to:</p>
 <p><strong>wᵀμ≥μ_target</strong>, <strong>Σᵢwᵢ=1</strong>, and <strong>wᵢ≥0</strong>.</p>
-<p>For two assets with μ_A=.08 and μ_B=.04:</p>
-<p><strong>μₚ=.04+.04w_A</strong>.</p>
+<p>For two assets with μ_A=0.08 and μ_B=0.04:</p>
+<p><strong>μₚ=0.04+0.04w_A</strong>.</p>
 <p>A target of 7% requires:</p>
-<p><strong>.04+.04w_A≥.07</strong>, so <strong>w_A≥.75</strong>.</p>
+<p><strong>0.04+0.04w_A≥0.07</strong>, so <strong>w_A≥0.75</strong>.</p>
 <p>A target of 10% is infeasible in this long-only two-asset universe because neither asset has an expected return above 8%.</p>
 <h2 id="8-the-upper-efficient-branch">8. The upper efficient branch</h2>
 <p>For two assets with different expected returns and a nondegenerate covariance matrix, the opportunity set generally contains a lower-return branch and a higher-return branch around the GMV point.</p>
@@ -103,8 +103,8 @@
 <h2 id="11-sharpe-ratio">11. Sharpe ratio</h2>
 <p>For positive volatility:</p>
 <p><strong>Sharpe=(μₚ−r_f)/σₚ</strong>.</p>
-<p>If μₚ=.08, r_f=.02, and σₚ=.20:</p>
-<p><strong>Sharpe=(.08−.02)/.20=.30</strong>.</p>
+<p>If μₚ=0.08, r_f=0.02, and σₚ=0.20:</p>
+<p><strong>Sharpe=(0.08−0.02)/0.20=0.30</strong>.</p>
 <p>This is an expected Sharpe ratio under the assumed inputs, not an observed performance statistic.</p>
 <p>A zero-volatility portfolio requires separate handling; the usual ratio divides by zero. Sharpe ratios also do not fully describe skewness, tail risk, or nonlinear payoffs.</p>
 <h2 id="12-capital-allocation-line-intuition">12. Capital allocation line intuition</h2>
@@ -125,7 +125,7 @@
 <p>A portfolio efficient in an unconstrained model may be infeasible for a real account.</p>
 <h2 id="14-discrete-grids-versus-continuous-optimization">14. Discrete grids versus continuous optimization</h2>
 <p>A simple way to explore an efficient set is to enumerate feasible weight vectors on a grid.</p>
-<p>For two assets with weights in increments of .1, the grid contains <strong>11 portfolios</strong>. For three assets with weights in increments of .25, it contains <strong>15 portfolios</strong>.</p>
+<p>For two assets with weights in increments of 0.1, the grid contains <strong>11 portfolios</strong>. For three assets with weights in increments of 0.25, it contains <strong>15 portfolios</strong>.</p>
 <p>A grid is transparent and useful for teaching, but it is only an approximation to a continuous optimization problem. The true optimum may lie between grid points, and the number of grid portfolios grows rapidly with asset count and resolution.</p>
 <h2 id="15-pareto-filtering">15. Pareto filtering</h2>
 <p>After generating candidate portfolios:</p>
@@ -373,88 +373,88 @@ python -m compileall -q efficient_portfolio_concepts.py</code></pre>
 <p>Default dominance and target filtering now use <code>tol=0</code>: exact comparisons of the supplied finite candidate metrics under the displayed-decimal policy. This avoids erasing small tradeoffs or silently accepting a below-target return. Explicit positive <code>tol</code> selects an approximate rule: in <code>dominates</code> the same numerical tolerance applies separately in return and squared-return units; the rule can permit a slight worsening of one criterion and need not be transitive. Such output is a tolerance-filtered set, not a strict Pareto guarantee. Target <code>tol&gt;0</code> explicitly relaxes the return requirement by that amount. Tolerances must be finite and nonnegative. Candidate records are validated for finite mean/nonnegative variance; externally supplied records are not thereby proven feasible in any portfolio universe.</p>
 <p>Scoped source execution and lab evidence: <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-16-efficiency-review/README.md">Section 16.12 review</a>. Actual source timing/FX, estimator suitability, borrowing/costs, platform coverage and independent acceptance remain outside scope.</p>
 <h2 id="19-hands-on-lab--build-a-discrete-efficient-frontier">19. Hands-on lab — Build a discrete efficient frontier</h2>
-<p><strong>Scenario:</strong> Fictional asset order [A,B], means [.08,.04], variances [.04,.09], covariance0, one common hypothetical return period and fictional common USD. Long-only fully invested weights, decimal simple-return means and squared decimal covariance. No real dates, estimator window or calibration are supplied.</p>
+<p><strong>Scenario:</strong> Fictional asset order [A,B], means [0.08, 0.04], variances [0.04, 0.09], covariance 0, one common hypothetical return period and fictional common USD. Long-only fully invested weights, decimal simple-return means and squared decimal covariance. No real dates, estimator window or calibration are supplied.</p>
 <ol type="1">
 <li>Record asset means, covariance, and investment constraints.</li>
-<li>Enumerate weights in increments of .05.</li>
+<li>Enumerate weights in increments of 0.05.</li>
 <li>Calculate expected return for each portfolio.</li>
 <li>Calculate variance and volatility for each portfolio.</li>
-<li>At steps=20, identify grid GMV weights [.7,.3], variance .0277.</li>
-<li>Independently derive analytical A weight9/13 and variance9/325; the source here exports only grid search.</li>
-<li>Compare the grid variance .0277 with analytical9/325: gap1/130000≈.0000076923077. A steps=13 grid contains9/13 and recovers that allocation within reporting precision.</li>
-<li>Using default strict comparisons, verify seven grid-efficient A weights [.7,.75,.8,.85,.9,.95,1]. These are efficient only among the supplied candidates, not certified continuous optima.</li>
-<li>Require mean≥.07 without default slack: source grid target solution [.75,.25], variance .028125.</li>
-<li>Calculate each source grid Sharpe at hypothetical matched-horizon rf=.02. Grid maximum is A=.85, distinct from grid GMV=.7. No empirical/risk-free instrument or borrowing arrangement is established.</li>
-<li>Keep means/variances fixed and use rho.5 then1 (symmetric off-diagonals .03 then.06). Source grid GMV A weights become .85 and1, variances .038575 and .04. Recompute each grid-efficient set; these are feasible synthetic model stresses, not observed crisis forecasts.</li>
-<li>Preserve resolution, strict/tolerant comparison policy, labelled fixtures, hashes, actual outputs and approximation error. Actual timestamps, borrowing/costs, unseen evaluation and independent acceptance remain unexecuted.</li>
+<li>At steps=20, identify grid GMV weights [0.7, 0.3], variance 0.0277.</li>
+<li>Independently derive analytical A weight 9/13 and variance 9/325; the source here exports only grid search.</li>
+<li>Compare the grid variance 0.0277 with analytical 9/325: gap 1/130000≈0.0000076923077. A steps=13 grid contains 9/13 and recovers that allocation within reporting precision.</li>
+<li>Using default strict comparisons, verify seven grid-efficient A weights [0.7, 0.75, 0.8, 0.85, 0.9, 0.95,1]. These are efficient only among the supplied candidates, not certified continuous optima.</li>
+<li>Require mean≥0.07 without default slack: source grid target solution [0.75, 0.25], variance 0.028125.</li>
+<li>Calculate each source grid Sharpe at hypothetical matched-horizon rf=0.02. Grid maximum is A=0.85, distinct from grid GMV=0.7. No empirical/risk-free instrument or borrowing arrangement is established.</li>
+<li>Hold the means and variances fixed. Set the correlation ρ to 0.5 and then to 1. The symmetric off-diagonal entries are 0.03 and 0.06, respectively. On the grid, the global minimum-variance portfolios assign weights of 0.85 and 1 to A, with respective variances of 0.038575 and 0.04. Recompute each grid-efficient set; these are feasible synthetic model stresses, not observed crisis forecasts.</li>
+<li>Preserve resolution, strict/tolerant comparison policy, labeled fixtures, hashes, actual outputs and approximation error. Actual timestamps, borrowing/costs, unseen evaluation and independent acceptance remain unexecuted.</li>
 </ol>
-<p><strong>Acceptance references:</strong> Analytical GMV weight A≈.6923; minimum variance≈.0276923; minimum volatility≈16.64%; target expected return of 7% requires A weight at least .75.</p>
+<p><strong>Acceptance references:</strong> Analytical GMV weight A≈0.6923; minimum variance≈0.0276923; minimum volatility≈16.64%; target expected return of 7% requires A weight at least 0.75.</p>
 <h2 id="20-thirty-worked-exercises">20. Thirty worked exercises</h2>
 <h3 id="exercise-01--expected-return">Exercise 01 — Expected return</h3>
-<p><strong>Question:</strong> w=[.5,.5], means [.08,.04].</p>
-<p><strong>Worked solution:</strong> μp=.06.</p>
+<p><strong>Question:</strong> w=[0.5, 0.5], means [0.08, 0.04].</p>
+<p><strong>Worked solution:</strong> μp=0.06.</p>
 <h3 id="exercise-02--portfolio-variance">Exercise 02 — Portfolio variance</h3>
-<p><strong>Question:</strong> w=[.5,.5], variances [.04,.09], zero covariance.</p>
-<p><strong>Worked solution:</strong> Var=.0325.</p>
+<p><strong>Question:</strong> w=[0.5, 0.5], variances [0.04, 0.09], zero covariance.</p>
+<p><strong>Worked solution:</strong> Var=0.0325.</p>
 <h3 id="exercise-03--portfolio-volatility">Exercise 03 — Portfolio volatility</h3>
-<p><strong>Question:</strong> Variance .0325.</p>
+<p><strong>Question:</strong> Variance 0.0325.</p>
 <p><strong>Worked solution:</strong> σ≈18.03%.</p>
 <h3 id="exercise-04--two-asset-grid-count">Exercise 04 — Two-asset grid count</h3>
-<p><strong>Question:</strong> Weights from 0 to 1 in steps .1.</p>
+<p><strong>Question:</strong> Weights from 0 to 1 in steps 0.1.</p>
 <p><strong>Worked solution:</strong> 11 candidates.</p>
 <h3 id="exercise-05--three-asset-grid-count">Exercise 05 — Three-asset grid count</h3>
-<p><strong>Question:</strong> Weights multiples of .25.</p>
+<p><strong>Question:</strong> Weights multiples of 0.25.</p>
 <p><strong>Worked solution:</strong> 15 candidates.</p>
 <h3 id="exercise-06--budget-constraint">Exercise 06 — Budget constraint</h3>
-<p><strong>Question:</strong> w=[.2,.3,.5].</p>
+<p><strong>Question:</strong> w=[0.2, 0.3, 0.5].</p>
 <p><strong>Worked solution:</strong> Weights sum to one.</p>
 <h3 id="exercise-07--dominance-a">Exercise 07 — Dominance A</h3>
-<p><strong>Question:</strong> A μ=.08, variance=.02; B μ=.06, variance=.03.</p>
+<p><strong>Question:</strong> A μ=0.08, variance=0.02; B μ=0.06, variance=0.03.</p>
 <p><strong>Worked solution:</strong> A dominates B.</p>
 <h3 id="exercise-08--tradeoff">Exercise 08 — Tradeoff</h3>
-<p><strong>Question:</strong> A μ=.08, variance=.04; B μ=.06, variance=.02.</p>
+<p><strong>Question:</strong> A μ=0.08, variance=0.04; B μ=0.06, variance=0.02.</p>
 <p><strong>Worked solution:</strong> Neither dominates the other.</p>
 <h3 id="exercise-09--equal-risk">Exercise 09 — Equal risk</h3>
-<p><strong>Question:</strong> A and B variance=.02; A has higher expected return.</p>
+<p><strong>Question:</strong> A and B variance=0.02; A has higher expected return.</p>
 <p><strong>Worked solution:</strong> A dominates B.</p>
 <h3 id="exercise-10--equal-return">Exercise 10 — Equal return</h3>
-<p><strong>Question:</strong> A and B mean=.06; A has lower variance.</p>
+<p><strong>Question:</strong> A and B mean=0.06; A has lower variance.</p>
 <p><strong>Worked solution:</strong> A dominates B.</p>
 <h3 id="exercise-11--global-minimum-variance">Exercise 11 — Global minimum variance</h3>
-<p><strong>Question:</strong> Two assets σA=.2, σB=.3, zero covariance.</p>
-<p><strong>Worked solution:</strong> wA=.09/.13≈.6923.</p>
+<p><strong>Question:</strong> Two assets σA=0.2, σB=0.3, zero covariance.</p>
+<p><strong>Worked solution:</strong> wA=0.09/0.13≈0.6923.</p>
 <h3 id="exercise-12--minimum-variance">Exercise 12 — Minimum variance</h3>
 <p><strong>Question:</strong> Same example.</p>
-<p><strong>Worked solution:</strong> Variance=.0036/.13≈.0276923.</p>
+<p><strong>Worked solution:</strong> Variance=0.0036/0.13≈0.0276923.</p>
 <h3 id="exercise-13--minimum-volatility">Exercise 13 — Minimum volatility</h3>
 <p><strong>Question:</strong> Previous.</p>
 <p><strong>Worked solution:</strong> ≈16.64%.</p>
 <h3 id="exercise-14--return-target">Exercise 14 — Return target</h3>
-<p><strong>Question:</strong> μA=.08, μB=.04, target=.07.</p>
-<p><strong>Worked solution:</strong> wA≥.75 in long-only universe.</p>
+<p><strong>Question:</strong> μA=0.08, μB=0.04, target=0.07.</p>
+<p><strong>Worked solution:</strong> wA≥0.75 in long-only universe.</p>
 <h3 id="exercise-15--target-infeasibility">Exercise 15 — Target infeasibility</h3>
-<p><strong>Question:</strong> Target=.10, max asset mean=.08.</p>
+<p><strong>Question:</strong> Target=0.10, max asset mean=0.08.</p>
 <p><strong>Worked solution:</strong> Infeasible long-only.</p>
 <h3 id="exercise-16--sharpe-ratio">Exercise 16 — Sharpe ratio</h3>
-<p><strong>Question:</strong> μ=.08, rf=.02, σ=.2.</p>
-<p><strong>Worked solution:</strong> Sharpe=.30.</p>
+<p><strong>Question:</strong> μ=0.08, rf=0.02, σ=0.2.</p>
+<p><strong>Worked solution:</strong> Sharpe=0.30.</p>
 <h3 id="exercise-17--excess-return">Exercise 17 — Excess return</h3>
-<p><strong>Question:</strong> μ=.08, rf=.02.</p>
-<p><strong>Worked solution:</strong> Excess expected return=.06.</p>
+<p><strong>Question:</strong> μ=0.08, rf=0.02.</p>
+<p><strong>Worked solution:</strong> Excess expected return=0.06.</p>
 <h3 id="exercise-18--zero-volatility-sharpe">Exercise 18 — Zero-volatility Sharpe</h3>
 <p><strong>Question:</strong> σ=0.</p>
 <p><strong>Worked solution:</strong> Standard Sharpe division undefined.</p>
 <h3 id="exercise-19--risk-free-asset">Exercise 19 — Risk-free asset</h3>
-<p><strong>Question:</strong> Cash return=.02.</p>
+<p><strong>Question:</strong> Cash return=0.02.</p>
 <p><strong>Worked solution:</strong> Cash can alter efficient set if permitted.</p>
 <h3 id="exercise-20--correlation-sensitivity">Exercise 20 — Correlation sensitivity</h3>
 <p><strong>Question:</strong> ρ increases, weights positive.</p>
 <p><strong>Worked solution:</strong> Variance increases when standalone risks fixed.</p>
 <h3 id="exercise-21--short-constraints">Exercise 21 — Short constraints</h3>
-<p><strong>Question:</strong> Weight −.2.</p>
+<p><strong>Question:</strong> Weight −0.2.</p>
 <p><strong>Worked solution:</strong> Not feasible in long-only grid.</p>
 <h3 id="exercise-22--gross-exposure">Exercise 22 — Gross exposure</h3>
-<p><strong>Question:</strong> Weights [1.2,−.2].</p>
+<p><strong>Question:</strong> Weights [1.2, −0.2].</p>
 <p><strong>Worked solution:</strong> Gross exposure=1.4.</p>
 <h3 id="exercise-23--discrete-grid">Exercise 23 — Discrete grid</h3>
 <p><strong>Question:</strong> 20 steps for 2 assets.</p>

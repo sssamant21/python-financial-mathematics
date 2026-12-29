@@ -29,14 +29,14 @@
 <p>An investment costs $100 today and pays $110 in one year.</p>
 <p><strong>NPV(r)=−100+110/(1+r).</strong></p>
 <p>Set NPV(r)=0:</p>
-<p><strong>r=.10=10%.</strong></p>
+<p><strong>r=0.10=10%.</strong></p>
 <p>This example has a simple analytic answer, so it is ideal for verifying a numerical solver. A correct root finder should recover 10% and a near-zero NPV residual.</p>
 <p>For multiple cash flows, the equation is more complicated. With changes in cash-flow sign, multiple IRRs may exist.</p>
 <h2 id="5-why-irr-can-be-ambiguous">5. Why IRR can be ambiguous</h2>
 <p>Consider cash flows <strong>[-100,230,-132]</strong>.</p>
 <p>Setting NPV=0 and multiplying by (1+r)² gives:</p>
 <p><strong>−100(1+r)²+230(1+r)−132=0.</strong></p>
-<p>This quadratic has roots <strong>r=.10</strong> and <strong>r=.20</strong>.</p>
+<p>This quadratic has roots <strong>r=0.10</strong> and <strong>r=0.20</strong>.</p>
 <p>A numerical solver can return either depending on its bracket and starting conditions. Reporting one root as <em>the</em> IRR without inspecting the cash-flow pattern can be misleading.</p>
 <h2 id="6-bisection-newton-and-brent-type-methods">6. Bisection, Newton, and Brent-type methods</h2>
 <p><strong>Bisection</strong> is simple and robust when a valid continuous sign-changing bracket exists. It converges linearly and does not require derivatives.</p>
@@ -73,7 +73,7 @@
 <p>The <strong>trapezoidal rule</strong> on a uniform grid approximates:</p>
 <p><strong>∫ₐᵇf(x)dx≈h[f(a)/2+Σᵢ₌₁ᴺ⁻¹f(a+ih)+f(b)/2]</strong>,</p>
 <p>where <strong>h=(b−a)/N</strong>.</p>
-<p>For f(x)=x on [0,1], the trapezoidal rule is exact and returns .5. For f(x)=x², it converges to 1/3 as the grid is refined.</p>
+<p>For f(x)=x on [0,1], the trapezoidal rule is exact and returns 0.5. For f(x)=x², it converges to 1/3 as the grid is refined.</p>
 <h2 id="10-interpolation-and-curve-construction">10. Interpolation and curve construction</h2>
 <p>Market data may provide bond yields or discount factors only at a limited set of maturities. Pricing a security at an intermediate date requires an interpolation convention.</p>
 <p>Possible approaches include linear interpolation, cubic splines, and monotonicity-preserving methods. The interpolated quantity also matters: interpolating yields, discount factors, or log discount factors generally gives different results.</p>
@@ -352,7 +352,7 @@ python -m compileall -q why_numerical_methods_are_needed.py</code></pre>
 <p><strong>Numerical contracts and limits:</strong> This standard-library reference does not execute SciPy. It uses integer/displayed-decimal rational arithmetic for NPV and quadrature accumulation before finite float reporting; nonzero results that would underflow and nonfinite outputs raise <code>ValueError</code>. Objective callback values retain their supplied int/float type. Callback coordinates use finite floats, stable rational midpoint/grid construction from their binary values, and rejection when integer bounds cannot be represented under that protocol or grid nodes collapse. Exact accumulation does not remove callback roundoff or discretization error.</p>
 <p>Bisection compares signs directly, never their potentially underflowing product. Callback results must be finite int/float, excluding booleans. The reported root-radius bound accounts for the actual rounded midpoint within the current bracket. <code>iterations</code> counts midpoint evaluations; <code>interval_halvings</code> counts earlier bracket reductions, so neither should be confused with the general n-halvings formula. Float stagnation before the requested tolerance and iteration exhaustion raise <code>RuntimeError</code>.</p>
 <p><code>termination</code> distinguishes callback-zero from bracket-radius convergence. Bounds are conditional on a continuous function and correctly evaluated bracketing signs; the solver cannot prove continuity, existence, uniqueness or financial plausibility. A discontinuous sign change can terminate with a nonzero residual and is not accepted as a root. A zero callback value is numerical evidence for that callable, not a proof about an unrounded economic equation. Always substitute independently and interpret units/sensitivity.</p>
-<p>IRR returns at most one bracketed root, not all possible IRRs; all-zero cashflows now explicitly reject as non-identifiable. Rates must exceed −1, equally spaced periods start at t0, and no irregular-date/XIRR convention is implied. Quadrature is nonadaptive; grid optimization is discrete, with the earliest point chosen on exact objective ties. Scoped exact-source execution and independent references: <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-17-motivation-review/README.md">Section 17.1 review</a>. Broader platform/integration and independent acceptance remain open.</p>
+<p>IRR returns at most one bracketed root, not all possible IRRs; all-zero cash flows now explicitly reject as non-identifiable. Rates must exceed −1, equally spaced periods start at t0, and no irregular-date/XIRR convention is implied. Quadrature is nonadaptive; grid optimization is discrete, with the earliest point chosen on exact objective ties. Scoped exact-source execution and independent references: <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-17-motivation-review/README.md">Section 17.1 review</a>. Broader platform/integration and independent acceptance remain open.</p>
 <h2 id="18-twelve-step-hands-on-lab">18. Twelve-step hands-on lab</h2>
 <ol type="1">
 <li>Create the Python reference file in an isolated directory.</li>
@@ -360,12 +360,12 @@ python -m compileall -q why_numerical_methods_are_needed.py</code></pre>
 <li>Recover the 10% IRR using bisection.</li>
 <li>Record the returned root, residual, and iteration count.</li>
 <li>Solve x²−2=0 over [0,2].</li>
-<li>Use absolute coordinate tolerances1e-6,1e-9,1e-12 for x²−2 on[0,2]. Record midpoint-evaluation counts, bracket/radius, termination reason and independent root error. Float accuracy is not guaranteed by a tiny residual alone.</li>
+<li>Solve x² − 2 = 0 on [0, 2] with absolute coordinate tolerances of 1e-6, 1e-9 and 1e-12. For each run, record the number of midpoint evaluations, the final bracket and its radius, the stopping reason and an independent estimate of the root error. A small residual alone cannot guarantee accuracy in the root.</li>
 <li>Attempt a nonbracketing function and inspect the error.</li>
-<li>For fictional USD cashflows at t0 and annual t1,t2, verify NPV at .1 and .2, and solve separately on brackets[.05,.15] and[.15,.25]. The default broad bracket need not expose both roots; no uniqueness/economic choice is implied. Treat all-zero cashflows separately as non-identifiable.</li>
+<li>For fictional USD cash flows at t0 and annual t1,t2, verify NPV at 0.1 and 0.2, and solve separately on brackets [0.05, 0.15] and [0.15, 0.25]. The default broad bracket need not expose both roots; no uniqueness/economic choice is implied. Treat all-zero cash flows separately as non-identifiable.</li>
 <li>Approximate ∫₀¹x dx using trapezoidal quadrature.</li>
-<li>Approximate ∫₀¹x² dx at N=10,100,1000. Independently compare with exact trapezoid value1/3+1/(6N²), not only the limiting integral1/3.</li>
-<li>Confirm (x−.3)² hits zero on steps10. Separately use (x−.34)² at steps10,20,100 to expose discretization: the coarse optimum is .3 and steps100 includes .34.</li>
+<li>Approximate ∫₀¹x² dx at N=10,100,1000. Independently compare with exact trapezoid value 1/3+1/(6N²), not only the limiting integral 1/3.</li>
+<li>Confirm (x−0.3)² hits zero on steps 10. Separately use (x−0.34)² at steps 10,20,100 to expose discretization: the coarse optimum is 0.3 and steps 100 includes 0.34.</li>
 <li>Retain printed tests/demonstration, silent import/compile output, runtime, fixture/listing/source hashes, numerical budgets and limits. Root bounds are conditional on the callable contracts; no SciPy backend, real financial calibration, platform or independent acceptance is established.</li>
 </ol>
 <h2 id="19-thirty-five-worked-exercises">19. Thirty-five worked exercises</h2>
@@ -386,7 +386,7 @@ python -m compileall -q why_numerical_methods_are_needed.py</code></pre>
 <p><strong>Worked solution:</strong> Midpoint=1.</p>
 <h3 id="exercise-06--bisection-interval-width">Exercise 06 — Bisection interval width</h3>
 <p><strong>Problem:</strong> Initial width=2, ten interval halvings.</p>
-<p><strong>Worked solution:</strong> Remaining width=2/2¹⁰≈.001953.</p>
+<p><strong>Worked solution:</strong> Remaining width=2/2¹⁰≈0.001953.</p>
 <h3 id="exercise-07--bisection-error-bound">Exercise 07 — Bisection error bound</h3>
 <p><strong>Problem:</strong> Initial width=2, n interval halvings; then take the midpoint of the remaining bracket.</p>
 <p><strong>Worked solution:</strong> Midpoint error≤2/2^(n+1) under valid bracketing.</p>
@@ -406,11 +406,11 @@ python -m compileall -q why_numerical_methods_are_needed.py</code></pre>
 <p><strong>Problem:</strong> Newton iteration near f′(x)=0.</p>
 <p><strong>Worked solution:</strong> Step may explode or fail; use safeguards.</p>
 <h3 id="exercise-13--grid-optimization">Exercise 13 — Grid optimization</h3>
-<p><strong>Problem:</strong> f(x)=(x−.3)² on [0,1], step .1.</p>
-<p><strong>Worked solution:</strong> Grid finds x=.3 with value 0.</p>
+<p><strong>Problem:</strong> f(x)=(x−0.3)² on [0,1], step 0.1.</p>
+<p><strong>Worked solution:</strong> Grid finds x=0.3 with value 0.</p>
 <h3 id="exercise-14--grid-approximation">Exercise 14 — Grid approximation</h3>
-<p><strong>Problem:</strong> True minimum x=.34, grid step .1.</p>
-<p><strong>Worked solution:</strong> Closest grid point is .3; grid is approximate.</p>
+<p><strong>Problem:</strong> True minimum x=0.34, grid step 0.1.</p>
+<p><strong>Worked solution:</strong> Closest grid point is 0.3; grid is approximate.</p>
 <h3 id="exercise-15--constraint">Exercise 15 — Constraint</h3>
 <p><strong>Problem:</strong> Long-only weight w∈[0,1].</p>
 <p><strong>Worked solution:</strong> Search only feasible interval.</p>
@@ -422,7 +422,7 @@ python -m compileall -q why_numerical_methods_are_needed.py</code></pre>
 <p><strong>Worked solution:</strong> Variance is squared-return units; volatility is return units.</p>
 <h3 id="exercise-18--trapezoid-linear">Exercise 18 — Trapezoid linear</h3>
 <p><strong>Problem:</strong> Integrate f(x)=x from 0 to 1.</p>
-<p><strong>Worked solution:</strong> Exact result=.5 for any uniform trapezoid partition.</p>
+<p><strong>Worked solution:</strong> Exact result=0.5 for any uniform trapezoid partition.</p>
 <h3 id="exercise-19--trapezoid-quadratic">Exercise 19 — Trapezoid quadratic</h3>
 <p><strong>Problem:</strong> Integrate x² from 0 to 1.</p>
 <p><strong>Worked solution:</strong> Exact result=1/3; trapezoid converges as grid refines.</p>

@@ -26,18 +26,18 @@
 <h2 id="4-composite-midpoint-rule">4. Composite midpoint rule</h2>
 <p>The midpoint approximation is:</p>
 <p><strong>I_mid≈h Σᵢ₌₀ⁿ⁻¹ f(a+(i+1/2)h)</strong>.</p>
-<p>For f(x)=x on [0,1], the one-panel midpoint is x=.5, yielding the exact integral .5.</p>
+<p>For f(x)=x on [0,1], the one-panel midpoint is x=0.5, yielding the exact integral 0.5.</p>
 <p>For sufficiently smooth functions, composite midpoint error is generally O(h²).</p>
 <h2 id="5-composite-trapezoidal-rule">5. Composite trapezoidal rule</h2>
 <p>The trapezoidal approximation is:</p>
 <p><strong>I_trap≈h[f(a)/2+Σᵢ₌₁ⁿ⁻¹ f(a+ih)+f(b)/2]</strong>.</p>
-<p>For f(x)=x on [0,1], one trapezoid gives (0+1)/2=.5, the exact result.</p>
+<p>For f(x)=x on [0,1], one trapezoid gives (0+1)/2=0.5, the exact result.</p>
 <p>For sufficiently smooth functions, composite trapezoidal error is generally O(h²).</p>
 <h2 id="6-composite-simpsons-rule">6. Composite Simpson's rule</h2>
 <p>Composite Simpson quadrature uses piecewise quadratic interpolation and requires an even number of panels:</p>
 <p><strong>I_S≈(h/3)[f(x₀)+4f(x₁)+2f(x₂)+⋯+4f(xₙ₋₁)+f(xₙ)]</strong>.</p>
 <p>For f(x)=x² over [0,1] with n=2:</p>
-<p><strong>I_S=(1/6)[0+4(.25)+1]=1/3</strong>.</p>
+<p><strong>I_S=(1/6)[0+4(0.25)+1]=1/3</strong>.</p>
 <p>For sufficiently smooth functions, composite Simpson error is generally O(h⁴). It integrates polynomials of degree at most three exactly in exact arithmetic.</p>
 <h2 id="7-error-orders-and-smoothness">7. Error orders and smoothness</h2>
 <p>The usual O(h²) and O(h⁴) error statements rely on sufficient differentiability and bounded derivatives.</p>
@@ -55,24 +55,24 @@
 <p>For the standard normal distribution:</p>
 <p><strong>φ(x)=exp(−x²/2)/√(2π)</strong>.</p>
 <p>Using symmetry:</p>
-<p><strong>Φ(z)=.5+∫₀ᶻφ(x)dx</strong>, interpreted as a signed integral for negative z.</p>
+<p><strong>Φ(z)=0.5+∫₀ᶻφ(x)dx</strong>, interpreted as a signed integral for negative z.</p>
 <p>Numerical integration can approximate Φ, although specialized library functions are generally more efficient and accurate.</p>
 <h2 id="10-expected-value-as-an-integral">10. Expected value as an integral</h2>
 <p>For a continuous random variable with density p(x):</p>
 <p><strong>E[g(X)]=∫g(x)p(x)dx</strong>.</p>
 <p>If X is uniform on [0,1]:</p>
-<p><strong>E[X]=∫₀¹x dx=.5</strong>.</p>
+<p><strong>E[X]=∫₀¹x dx=0.5</strong>.</p>
 <p><strong>E[X²]=∫₀¹x²dx=1/3</strong>.</p>
 <p>Thus:</p>
 <p><strong>Var(X)=E[X²]−E[X]²=1/3−1/4=1/12</strong>.</p>
 <p>This connection between integration and moments underpins financial risk analytics.</p>
 <h2 id="11-expected-payoff-example">11. Expected payoff example</h2>
 <p>Suppose X is uniform on [0,1] and a payoff is:</p>
-<p><strong>H(X)=max(X−.5,0)</strong>.</p>
+<p><strong>H(X)=max(X−0.5,0)</strong>.</p>
 <p>Then:</p>
-<p><strong>E[H]=∫.5¹(x−.5)dx=.125</strong>.</p>
+<p><strong>E[H]=∫0.5¹(x−0.5)dx=0.125</strong>.</p>
 <p>If the payoff is received at time T and discounted continuously at rate r under an appropriate valuation model, its present value is:</p>
-<p><strong>PV=e^(−rT)×.125</strong>.</p>
+<p><strong>PV=e^(−rT)×0.125</strong>.</p>
 <p>This is an illustrative payoff expectation, not a claim that the uniform model is a realistic market model.</p>
 <h2 id="12-continuous-cash-flow-present-value">12. Continuous cash-flow present value</h2>
 <p>For continuous cash-flow intensity c(t) and continuously compounded rate r:</p>
@@ -80,8 +80,8 @@
 <p>If c(t)=C is constant and r≠0:</p>
 <p><strong>PV=C(1−e^(−rT))/r</strong>.</p>
 <p>At r=0, the limiting value is <strong>PV=CT</strong>.</p>
-<p>For C=100, T=2, r=.05:</p>
-<p><strong>PV=100(1−e^(−.1))/.05≈190.325</strong>.</p>
+<p>For C=100, T=2, r=0.05:</p>
+<p><strong>PV=100(1−e^(−0.1))/0.05≈190.325</strong>.</p>
 <p>The expression <strong>−expm1(−rT)</strong> improves numerical stability when rT is small.</p>
 <h2 id="13-risk-neutral-expectation-and-pricing">13. Risk-neutral expectation and pricing</h2>
 <p>Under suitable no-arbitrage assumptions and a risk-neutral measure Q, a terminal payoff H(S_T) can be valued as:</p>
@@ -408,11 +408,11 @@ if __name__ == "__main__":
 python -m compileall -q numerical_integration.py</code></pre>
 <p><strong>Scope limits:</strong> This is educational fixed-grid quadrature. It does not automatically detect singularities, certify error bounds, integrate infinite domains directly, or perform adaptive refinement. The normal CDF approximation still integrates from zero and loses relative accuracy toward the tails; its educational domain is now restricted to|z|≤6 rather than reporting arbitrary extreme values. Use specialized CDF/survival functions outside that domain or for relative-tail accuracy. Scoped source runs and independent numerical expectations are retained in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-17-integration-review/README.md">Section 17.8 QA evidence</a>; comprehensive/external independent acceptance remain open.</p>
 <p><strong>Numeric/domain contract:</strong> Finite Python int/float inputs and callback values only, booleans excluded. Float nodes use rational binary endpoint coordinates before rounding and reject repeated or unrepresentable midpoint coordinates. Bounds must strictly increase; reverse orientation explicitly by negating a supported swapped-bound integral. Panel counts are positive integers; Simpson requires even panels, including CDF(0) validation. Integer/displayed-decimal callback quantities are accumulated and weighted rationally before float reporting. This preserves supplied values but cannot undo rounding already performed inside a callback. Required nonzero final outputs must remain finite/nonzero or raise ValueError. No error bound or stopping tolerance is implemented by these fixed-grid APIs.</p>
-<p>Financial wrappers combine cashflow/density, quadrature weights and100-digit Decimal continuous discounting before final float reporting, avoiding avoidable intermediate overflow/underflow. Callback densities must be nonnegative; normalization, truncation and valuation measure remain caller responsibilities. <code>discounted_payoff_expectation</code> now accepts explicit <code>rate</code> and <code>horizon</code>; defaults0/0 preserve its former undiscounted expectation. A nonzero horizon with nonzero rate applies exp(−rate*horizon). It is not an automatic risk-neutral or market pricing engine. Zero cashflow avoids irrelevant exponentiation. Normal probabilities outside[0,1] reject rather than clip; remaining quadrature/relative-tail error within the disclosed CDF domain is not certified. The separate normal-tail helper evaluates erfc directly, with a selected bounded-domain comparison against independent high-precision positive-integral expectations; see <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/f165-f185-model-boundaries-2026-12-21/README.md">model-boundary evidence</a>. Its selected relative-error observations are not a uniform error certificate for libm or arbitrary integrals.</p>
+<p>The financial wrappers combine the cash flow or density with quadrature weights and apply continuous discounting using 100-digit Decimal arithmetic. Delaying conversion to float reduces the risk of intermediate overflow and underflow. Callback densities must be nonnegative; normalization, truncation and valuation measure remain caller responsibilities. <code>discounted_payoff_expectation</code> now accepts explicit <code>rate</code> and <code>horizon</code>; the default values of 0 for both parameters preserve its former undiscounted expectation. A nonzero horizon with nonzero rate applies exp(−rate*horizon). It is not an automatic risk-neutral or market pricing engine. Zero cash flow avoids irrelevant exponentiation. The function rejects probabilities outside [0, 1] without clipping them; remaining quadrature/relative-tail error within the disclosed CDF domain is not certified. The separate normal-tail helper evaluates erfc directly, with a selected bounded-domain comparison against independent high-precision positive-integral expectations; see <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/f165-f185-model-boundaries-2026-12-21/README.md">model-boundary evidence</a>. Its selected relative-error observations are not a uniform error certificate for libm or arbitrary integrals.</p>
 <h2 id="18-twelve-step-hands-on-lab">18. Twelve-step hands-on lab</h2>
 <ol type="1">
 <li>Save the reference implementation and record Python version.</li>
-<li>Integrate x² on[0,1] using midpoint quadrature with n=2,10,100.</li>
+<li>Integrate x² on [0,1] using midpoint quadrature with n=2,10,100.</li>
 <li>Repeat at the same n using trapezoidal quadrature.</li>
 <li>Repeat at the same even n using Simpson quadrature.</li>
 <li>Compare all three results with 1/3.</li>
@@ -421,7 +421,7 @@ python -m compileall -q numerical_integration.py</code></pre>
 <li>Approximate Φ(1) and check symmetry with Φ(−1).</li>
 <li>Price a constant continuously paid cash flow.</li>
 <li>Compare numerical cash-flow PV with the analytic formula.</li>
-<li>Evaluate uniform[0,1] payoff max(x−.5,0): undiscounted expectation.125; separately set rate=.05,horizon=2 to obtain exp(−.1)/8. Split at the kink when needed; do not conflate expectation and discounted PV.</li>
+<li>For x uniformly distributed on [0, 1], verify that the expected payoff max(x − 0.5, 0) before discounting is 0.125. Then set the rate to 0.05 and the horizon to 2. The present value is exp(−0.1)/8. Split the integral at the kink if necessary and report the two results separately.</li>
 <li>Run reference tests locally and retain outputs for deferred Book 1 QA.</li>
 </ol>
 <h2 id="19-forty-worked-exercises">19. Forty worked exercises</h2>
@@ -442,25 +442,25 @@ python -m compileall -q numerical_integration.py</code></pre>
 <p><strong>Worked solution:</strong> Reversing limits changes the sign.</p>
 <h3 id="exercise-06--midpoint-rule">Exercise 06 — Midpoint rule</h3>
 <p><strong>Problem:</strong> f(x)=x, interval [0,1], one panel.</p>
-<p><strong>Worked solution:</strong> Midpoint=.5; approximation=.5.</p>
+<p><strong>Worked solution:</strong> Midpoint=0.5; approximation=0.5.</p>
 <h3 id="exercise-07--trapezoid-rule">Exercise 07 — Trapezoid rule</h3>
 <p><strong>Problem:</strong> f(x)=x, interval [0,1], one panel.</p>
-<p><strong>Worked solution:</strong> (.5)(f(0)+f(1))=.5.</p>
+<p><strong>Worked solution:</strong> (0.5)(f(0)+f(1))=0.5.</p>
 <h3 id="exercise-08--simpson-rule">Exercise 08 — Simpson rule</h3>
 <p><strong>Problem:</strong> f(x)=x², interval [0,1], two panels.</p>
-<p><strong>Worked solution:</strong> (1/6)[0+4(.25)+1]=1/3.</p>
+<p><strong>Worked solution:</strong> (1/6)[0+4(0.25)+1]=1/3.</p>
 <h3 id="exercise-09--panel-count">Exercise 09 — Panel count</h3>
 <p><strong>Problem:</strong> Composite Simpson with n=7.</p>
 <p><strong>Worked solution:</strong> Invalid; use an even number of panels.</p>
 <h3 id="exercise-10--grid-spacing">Exercise 10 — Grid spacing</h3>
 <p><strong>Problem:</strong> Interval [0,2], n=10.</p>
-<p><strong>Worked solution:</strong> h=.2.</p>
+<p><strong>Worked solution:</strong> h=0.2.</p>
 <h3 id="exercise-11--midpoint-nodes">Exercise 11 — Midpoint nodes</h3>
 <p><strong>Problem:</strong> [0,1], n=2.</p>
-<p><strong>Worked solution:</strong> Nodes .25 and .75.</p>
+<p><strong>Worked solution:</strong> Nodes 0.25 and 0.75.</p>
 <h3 id="exercise-12--trapezoid-nodes">Exercise 12 — Trapezoid nodes</h3>
 <p><strong>Problem:</strong> [0,1], n=2.</p>
-<p><strong>Worked solution:</strong> Nodes 0,.5,1.</p>
+<p><strong>Worked solution:</strong> Nodes 0, 0.5,1.</p>
 <h3 id="exercise-13--simpson-weights">Exercise 13 — Simpson weights</h3>
 <p><strong>Problem:</strong> n=4 panels.</p>
 <p><strong>Worked solution:</strong> Weights 1,4,2,4,1.</p>
@@ -484,7 +484,7 @@ python -m compileall -q numerical_integration.py</code></pre>
 <p><strong>Worked solution:</strong> Total probability=1.</p>
 <h3 id="exercise-20--normal-symmetry">Exercise 20 — Normal symmetry</h3>
 <p><strong>Problem:</strong> Φ(0).</p>
-<p><strong>Worked solution:</strong> Value=.5.</p>
+<p><strong>Worked solution:</strong> Value=0.5.</p>
 <h3 id="exercise-21--normal-symmetry-2">Exercise 21 — Normal symmetry 2</h3>
 <p><strong>Problem:</strong> Φ(−z)+Φ(z).</p>
 <p><strong>Worked solution:</strong> Sum=1.</p>
@@ -493,7 +493,7 @@ python -m compileall -q numerical_integration.py</code></pre>
 <p><strong>Worked solution:</strong> exp(−x²/2)/√(2π).</p>
 <h3 id="exercise-23--expected-value">Exercise 23 — Expected value</h3>
 <p><strong>Problem:</strong> X uniform on [0,1].</p>
-<p><strong>Worked solution:</strong> E[X]=∫₀¹x dx=.5.</p>
+<p><strong>Worked solution:</strong> E[X]=∫₀¹x dx=0.5.</p>
 <h3 id="exercise-24--second-moment">Exercise 24 — Second moment</h3>
 <p><strong>Problem:</strong> X uniform on [0,1].</p>
 <p><strong>Worked solution:</strong> E[X²]=1/3.</p>
@@ -501,8 +501,8 @@ python -m compileall -q numerical_integration.py</code></pre>
 <p><strong>Problem:</strong> Uniform [0,1].</p>
 <p><strong>Worked solution:</strong> Var(X)=1/3−1/4=1/12.</p>
 <h3 id="exercise-26--payoff-expectation">Exercise 26 — Payoff expectation</h3>
-<p><strong>Problem:</strong> X uniform [0,1], payoff max(X−.5,0).</p>
-<p><strong>Worked solution:</strong> Expected payoff=∫.5¹(x−.5)dx=.125.</p>
+<p><strong>Problem:</strong> X uniform [0,1], payoff max(X−0.5,0).</p>
+<p><strong>Worked solution:</strong> Expected payoff=∫0.5¹(x−0.5)dx=0.125.</p>
 <h3 id="exercise-27--discounting">Exercise 27 — Discounting</h3>
 <p><strong>Problem:</strong> Continuous rate r, payoff at T.</p>
 <p><strong>Worked solution:</strong> PV=e^(−rT)×expected payoff.</p>
@@ -516,9 +516,9 @@ python -m compileall -q numerical_integration.py</code></pre>
 <p><strong>Problem:</strong> 1−exp(−x) for small x.</p>
 <p><strong>Worked solution:</strong> Compute as −expm1(−x).</p>
 <h3 id="exercise-31--continuous-annuity-example">Exercise 31 — Continuous annuity example</h3>
-<p><strong>Problem:</strong> C=100, T=2, r=.05.</p>
-<p><strong>Worked solution:</strong> PV=100(1−e^(−.1))/.05≈190.325.</p>
-<h3 id="exercise-32--continuous-cashflow">Exercise 32 — Continuous cashflow</h3>
+<p><strong>Problem:</strong> C=100, T=2, r=0.05.</p>
+<p><strong>Worked solution:</strong> PV=100(1−e^(−0.1))/0.05≈190.325.</p>
+<h3 id="exercise-32--continuous-cashflow">Exercise 32 — Continuous cash flow</h3>
 <p><strong>Problem:</strong> c(t) variable.</p>
 <p><strong>Worked solution:</strong> PV=∫₀ᵀc(t)e^(−rt)dt.</p>
 <h3 id="exercise-33--risk-neutral-pricing">Exercise 33 — Risk-neutral pricing</h3>
@@ -528,7 +528,7 @@ python -m compileall -q numerical_integration.py</code></pre>
 <p><strong>Problem:</strong> Terminal density p(s).</p>
 <p><strong>Worked solution:</strong> E[H]=∫H(s)p(s)ds.</p>
 <h3 id="exercise-35--density-normalization">Exercise 35 — Density normalization</h3>
-<p><strong>Problem:</strong> Numerical pdf integrates to .98.</p>
+<p><strong>Problem:</strong> Numerical pdf integrates to 0.98.</p>
 <p><strong>Worked solution:</strong> Check truncation or model error before pricing.</p>
 <h3 id="exercise-36--tail-truncation">Exercise 36 — Tail truncation</h3>
 <p><strong>Problem:</strong> Integrate normal only on [−3,3].</p>

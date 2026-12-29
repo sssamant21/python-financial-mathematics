@@ -234,7 +234,7 @@ assert one_period_amount(Decimal("1000"), Decimal("0.05")) == Decimal("1050")</c
 <p>Save this complete program as type_hints_lab.py. It requires Python 3.10 or later and uses only the standard library for execution.</p>
 <p>The model compounds a period-0 principal using a constant effective periodic rate for matching periods. There are no intermediate cash flows, taxes, or fees. Inputs and returned amounts use the same currency.</p>
 <p>Supported values are finite nonnegative Decimal principal, finite Decimal rate greater than -1, and integer periods from 0 through 1000, excluding bool. Arithmetic follows the active Decimal context with no explicit quantization.</p>
-<p>The complete lab requires exact <code>Decimal</code> amounts, observations and rates, and exact <code>int</code> periods (not subclasses). The valuation returns the original amount at zero horizon after validation. It rejects unusable growth factors, non-finite amounts and a positive principal rounded to zero; trapped Decimal exceptions propagate. Finite rounding and subnormal results can still occur; this is not a fixed-context policy. Target search requires a non-text sequence and validates a tuple snapshot of all observations before searching. The observations may be signed, and concurrent mutation during snapshot construction is outside the contract.</p>
+<p>The complete lab requires exact <code>Decimal</code> amounts, observations and rates, and exact <code>int</code> periods (not subclasses). The valuation returns the original amount at zero horizon after validation. It rejects unusable growth factors, nonfinite amounts and a positive principal rounded to zero; trapped Decimal exceptions propagate. Finite rounding and subnormal results can still occur; this is not a fixed-context policy. Target search requires a non-text sequence and validates a tuple snapshot of all observations before searching. The observations may be signed, and concurrent mutation during snapshot construction is outside the contract.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>from collections.abc import Sequence
 from decimal import Decimal
 
@@ -348,7 +348,7 @@ print("PASS: typed financial function runtime checks")</code></pre>
 First target period: 1
 PASS: typed financial function runtime checks</code></pre>
 <p>Run without -O so the instructional assertions execute. Runtime input checks use exceptions. Arithmetic follows the active Decimal context and may set its flags. The guards reject selected unusable outcomes, but do not detect all finite rounding errors or establish accuracy for arbitrary contexts.</p>
-<p>The sequence is validated fully before search so a qualifying first item does not hide a later non-finite observation.</p>
+<p>The sequence is validated fully before search so a qualifying first item does not hide a later nonfinite observation.</p>
 <h2 id="3716-static-checking-exercise">3.7.16 Static Checking Exercise</h2>
 <p>Install mypy in an isolated environment, then check the lab.</p>
 <p>Windows:</p>

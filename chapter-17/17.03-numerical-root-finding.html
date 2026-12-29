@@ -34,7 +34,7 @@
 <li>Otherwise retain the half interval whose endpoints have opposite signs.</li>
 <li>Repeat until a documented stopping criterion is met.</li>
 </ol>
-<p>For <strong>f(x)=x²−2</strong> on [1,2], the first midpoint is 1.5 with f(1.5)=.25, so the next bracket is [1,1.5]. The second midpoint is 1.25 with f(1.25)=−.4375, so the next bracket is [1.25,1.5].</p>
+<p>For <strong>f(x)=x²−2</strong> on [1,2], the first midpoint is 1.5 with f(1.5)=0.25, so the next bracket is [1,1.5]. The second midpoint is 1.25 with f(1.25)=−0.4375, so the next bracket is [1.25,1.5].</p>
 <h2 id="5-bisection-convergence-and-error-bounds">5. Bisection convergence and error bounds</h2>
 <p>Starting with interval width L=b−a, after n interval halvings the retained bracket has width <strong>L/2ⁿ</strong>.</p>
 <p>The midpoint of that bracket is within at most <strong>L/2ⁿ⁺¹</strong> of any root contained in it.</p>
@@ -46,7 +46,7 @@
 <p>For f(x)=x²−2 starting at x₀=1:</p>
 <p><strong>x₁=1−(−1)/2=1.5</strong>.</p>
 <p>Then:</p>
-<p><strong>x₂=1.5−(.25)/3≈1.416667</strong>.</p>
+<p><strong>x₂=1.5−(0.25)/3≈1.416667</strong>.</p>
 <p>Newton's method can converge quadratically near a simple root when its assumptions hold. But a poor initial guess, zero derivative, discontinuity, or invalid iterate can cause failure.</p>
 <h2 id="7-secant-method">7. Secant method</h2>
 <p>The secant method approximates the derivative from two prior points:</p>
@@ -114,14 +114,14 @@
 <h2 id="10-financial-example--simple-irr">10. Financial example — simple IRR</h2>
 <p>An investment costs $100 and returns $110 in one year.</p>
 <p><strong>f(r)=−100+110/(1+r)</strong>.</p>
-<p>For r=.10, f(.10)=0.</p>
-<p>A bisection solver with a bracket spanning .10 should recover the root, and a Newton or secant solver can be compared against the analytic answer.</p>
+<p>For r=0.10, f(0.10)=0.</p>
+<p>A bisection solver with a bracket spanning 0.10 should recover the root, and a Newton or secant solver can be compared against the analytic answer.</p>
 <p>The reference implementation restricts discount rates to r&gt;−1.</p>
 <h2 id="11-multiple-irrs">11. Multiple IRRs</h2>
 <p>Consider cash flows <strong>[-100,230,-132]</strong>.</p>
 <p>Their NPV equation is:</p>
 <p><strong>−100+230/(1+r)−132/(1+r)²=0</strong>.</p>
-<p>The two solutions are <strong>r=.10</strong> and <strong>r=.20</strong>.</p>
+<p>The two solutions are <strong>r=0.10</strong> and <strong>r=0.20</strong>.</p>
 <p>A solver operating on a single bracket can return one of these roots but does not establish uniqueness. A financial report should inspect cash-flow sign changes, scan economically relevant intervals where appropriate, and explain any ambiguity.</p>
 <h2 id="12-bond-yield-and-price-monotonicity">12. Bond yield and price monotonicity</h2>
 <p>For conventional positive bond cash flows discounted at a single yield, modeled price typically declines as yield rises over the valid domain. This monotonicity can help establish a unique yield in a bracket.</p>
@@ -522,7 +522,7 @@ python -m compileall -q numerical_root_finding.py</code></pre>
 <li>Attempt a function with no sign-changing bracket.</li>
 <li>Trigger Newton's zero-derivative guard.</li>
 <li>Calculate NPV for [-100,110] and recover its 10% IRR.</li>
-<li>Verify that [-100,230,-132] has two IRRs using separate brackets [.05,.15] and [.15,.25], then substitute .10 and .20 in NPV. This does not establish global uniqueness.</li>
+<li>Verify that [-100,230,-132] has two IRRs using separate brackets [0.05, 0.15] and [0.15, 0.25], then substitute 0.10 and 0.20 in NPV. This does not establish global uniqueness.</li>
 <li>Compare the SciPy <code>root_scalar</code> example if SciPy is available.</li>
 <li>Run reference tests locally and retain outputs as scoped QA evidence.</li>
 </ol>
@@ -535,10 +535,10 @@ python -m compileall -q numerical_root_finding.py</code></pre>
 <p><strong>Worked solution:</strong> f(1)=−1 and f(2)=2; at least one root exists.</p>
 <h3 id="exercise-03--bisection-first-midpoint">Exercise 03 — Bisection first midpoint</h3>
 <p><strong>Problem:</strong> [1,2].</p>
-<p><strong>Worked solution:</strong> m=1.5; f(m)=.25, so retain [1,1.5].</p>
+<p><strong>Worked solution:</strong> m=1.5; f(m)=0.25, so retain [1,1.5].</p>
 <h3 id="exercise-04--bisection-second-midpoint">Exercise 04 — Bisection second midpoint</h3>
 <p><strong>Problem:</strong> [1,1.5].</p>
-<p><strong>Worked solution:</strong> m=1.25; f(m)=−.4375, so retain [1.25,1.5].</p>
+<p><strong>Worked solution:</strong> m=1.25; f(m)=−0.4375, so retain [1.25,1.5].</p>
 <h3 id="exercise-05--bisection-width">Exercise 05 — Bisection width</h3>
 <p><strong>Problem:</strong> Initial width 1, 10 interval halvings.</p>
 <p><strong>Worked solution:</strong> Width=1/1024.</p>
@@ -565,7 +565,7 @@ python -m compileall -q numerical_root_finding.py</code></pre>
 <p><strong>Worked solution:</strong> x1=1.5.</p>
 <h3 id="exercise-13--newton-second-step">Exercise 13 — Newton second step</h3>
 <p><strong>Problem:</strong> x1=1.5, f=x²−2.</p>
-<p><strong>Worked solution:</strong> x2=1.5−.25/3≈1.416667.</p>
+<p><strong>Worked solution:</strong> x2=1.5−0.25/3≈1.416667.</p>
 <h3 id="exercise-14--newton-zero-derivative">Exercise 14 — Newton zero derivative</h3>
 <p><strong>Problem:</strong> f=x²+1 at x=0.</p>
 <p><strong>Worked solution:</strong> Derivative 0; cannot compute Newton step.</p>
@@ -583,7 +583,7 @@ python -m compileall -q numerical_root_finding.py</code></pre>
 <p><strong>Worked solution:</strong> f(r)=−100+110/(1+r).</p>
 <h3 id="exercise-19--irr-root">Exercise 19 — IRR root</h3>
 <p><strong>Problem:</strong> Same cash flows.</p>
-<p><strong>Worked solution:</strong> r=.10.</p>
+<p><strong>Worked solution:</strong> r=0.10.</p>
 <h3 id="exercise-20--bond-yield-equation">Exercise 20 — Bond yield equation</h3>
 <p><strong>Problem:</strong> Bond model P(y), observed Pm.</p>
 <p><strong>Worked solution:</strong> Solve P(y)−Pm=0.</p>
@@ -595,10 +595,10 @@ python -m compileall -q numerical_root_finding.py</code></pre>
 <p><strong>Worked solution:</strong> Undefined due to zero discount base.</p>
 <h3 id="exercise-23--residual">Exercise 23 — Residual</h3>
 <p><strong>Problem:</strong> f(x)=x²−2, x=1.4.</p>
-<p><strong>Worked solution:</strong> Residual=−.04.</p>
+<p><strong>Worked solution:</strong> Residual=−0.04.</p>
 <h3 id="exercise-24--root-error">Exercise 24 — Root error</h3>
 <p><strong>Problem:</strong> x=1.4, true root √2.</p>
-<p><strong>Worked solution:</strong> Absolute error≈.0142136.</p>
+<p><strong>Worked solution:</strong> Absolute error≈0.0142136.</p>
 <h3 id="exercise-25--residual-vs-error">Exercise 25 — Residual vs error</h3>
 <p><strong>Problem:</strong> Very flat f near root.</p>
 <p><strong>Worked solution:</strong> Small residual need not mean small root error.</p>

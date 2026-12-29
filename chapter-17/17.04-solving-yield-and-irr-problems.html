@@ -13,14 +13,14 @@
 <p><strong>NPV(r)=Σₜ₌₀ⁿ CFₜ/(1+r)ᵗ</strong>, with <strong>r&gt;−1</strong> under the reference's periodic convention.</p>
 <p>The initial investment is typically a negative CF₀. Positive future receipts increase NPV. The function's units are currency.</p>
 <p>An IRR is a rate r satisfying <strong>NPV(r)=0</strong>.</p>
-<p>For [-100,110], <strong>−100+110/(1+r)=0</strong>, so <strong>r=.10</strong>.</p>
+<p>For [-100,110], <strong>−100+110/(1+r)=0</strong>, so <strong>r=0.10</strong>.</p>
 <h2 id="3-why-numerical-irr-is-needed">3. Why numerical IRR is needed</h2>
 <p>With many irregular cash flows, the NPV equation is a polynomial-like rational equation in the discount factor. Closed-form expressions may not exist or may be impractical. A numerical root finder evaluates NPV at candidate rates until a root is isolated.</p>
 <p>Before solving, determine whether the cash flows are periodic, whether the sign pattern permits multiple roots, and which rate interval is economically relevant.</p>
 <h2 id="4-worked-periodic-irr-example">4. Worked periodic IRR example</h2>
 <p>An investment costs $100 today and pays $60 at the end of each of the next two years.</p>
 <p><strong>NPV(r)=−100+60/(1+r)+60/(1+r)²</strong>.</p>
-<p>At r=0, NPV=20. At r=.20, NPV=−100+50+41.6667≈−8.3333. Thus the continuous NPV function changes sign between 0% and 20%.</p>
+<p>At r=0, NPV=20. At r=0.20, NPV=−100+50+41.6667≈−8.3333. Thus the continuous NPV function changes sign between 0% and 20%.</p>
 <p>Bisection can locate the root. Repricing at the returned IRR should reproduce an NPV close to zero.</p>
 <h2 id="5-multiple-irrs-and-nonconventional-cash-flows">5. Multiple IRRs and nonconventional cash flows</h2>
 <p>Consider [-100,230,-132]:</p>
@@ -44,7 +44,7 @@
 <p>This simplified model assumes annual coupons, no default, no embedded options, exact annual periods, and no accrued interest. Real bond markets require additional conventions.</p>
 <h2 id="8-worked-bond-price-example">8. Worked bond price example</h2>
 <p>A three-year bond has face value $100 and an annual 5% coupon. At a 6% annual yield:</p>
-<p><strong>P(.06)=5/1.06+5/1.06²+105/1.06³</strong>.</p>
+<p><strong>P(0.06)=5/1.06+5/1.06²+105/1.06³</strong>.</p>
 <p>The price is below par because the coupon rate is below the required yield.</p>
 <p>At a 5% yield, the bond prices at $100. At a 4% yield, the bond prices above $100.</p>
 <p>These three cases are useful unit tests for any yield engine.</p>
@@ -76,7 +76,7 @@
 <p>The equation becomes:</p>
 <p><strong>−100+110/(1+r)=0</strong>.</p>
 <p>Thus XIRR=10%.</p>
-<p>For 182 days, the exponent would be 182/365, not .5 exactly.</p>
+<p>For 182 days, the exponent would be 182/365, not 0.5 exactly.</p>
 <h2 id="14-numerical-methods-for-yields-and-irr">14. Numerical methods for yields and IRR</h2>
 <p><strong>Bisection:</strong> Requires a continuous sign-changing bracket. Simple, predictable, and robust.</p>
 <p><strong>Brent-type methods:</strong> Combine bracketing reliability with faster interpolation steps. Often preferable for practical scalar yield problems.</p>
@@ -453,8 +453,8 @@ python -m compileall -q solving_yield_and_irr_problems.py</code></pre>
 <li>Save the Python reference file and record interpreter version.</li>
 <li>Calculate NPV for [-100,110] at 10%.</li>
 <li>Solve its IRR and check the residual.</li>
-<li>Solve IRR for [-100,60,60] on [0,.2]; justify endpoint signs and reprice the returned rate.</li>
-<li>Demonstrate both IRRs for [-100,230,-132] using separate [.05,.15] and [.15,.25] brackets, then substitute .1/.2 in NPV.</li>
+<li>Solve IRR for [-100,60,60] on [0, 0.2]; justify endpoint signs and reprice the returned rate.</li>
+<li>Demonstrate both IRRs for [-100,230,-132] using separate [0.05, 0.15] and [0.15, 0.25] brackets, then substitute 0.1/0.2 in NPV.</li>
 <li>Price a three-year 5% coupon bond at 5% yield.</li>
 <li>Price the same bond at 4% and 6%; verify price-yield direction.</li>
 <li>Recover the 6% yield from its calculated price.</li>
@@ -466,19 +466,19 @@ python -m compileall -q solving_yield_and_irr_problems.py</code></pre>
 <h2 id="20-forty-worked-exercises-and-answers">20. Forty worked exercises and answers</h2>
 <h3 id="exercise-01--single-payment-irr">Exercise 01 — Single payment IRR</h3>
 <p><strong>Problem:</strong> Invest 100 now, receive 110 in one year.</p>
-<p><strong>Worked solution:</strong> IRR=110/100−1=.10.</p>
+<p><strong>Worked solution:</strong> IRR=110/100−1=0.10.</p>
 <h3 id="exercise-02--two-year-zero-coupon">Exercise 02 — Two-year zero coupon</h3>
 <p><strong>Problem:</strong> Invest 100, receive 121 in two years.</p>
-<p><strong>Worked solution:</strong> Annual yield=√1.21−1=.10.</p>
+<p><strong>Worked solution:</strong> Annual yield=√1.21−1=0.10.</p>
 <h3 id="exercise-03--npv-at-zero">Exercise 03 — NPV at zero</h3>
 <p><strong>Problem:</strong> Flows [-100,60,60], r=0.</p>
 <p><strong>Worked solution:</strong> NPV=20.</p>
 <h3 id="exercise-04--npv-at-10">Exercise 04 — NPV at 10%</h3>
-<p><strong>Problem:</strong> Flows [-100,60,60], r=.10.</p>
+<p><strong>Problem:</strong> Flows [-100,60,60], r=0.10.</p>
 <p><strong>Worked solution:</strong> NPV=−100+60/1.1+60/1.1²≈4.13223.</p>
 <h3 id="exercise-05--irr-bracket">Exercise 05 — IRR bracket</h3>
 <p><strong>Problem:</strong> Flows [-100,60,60].</p>
-<p><strong>Worked solution:</strong> NPV(0)=20&gt;0; NPV(.2)=−8.3333&lt;0, so [0,.2] brackets a root.</p>
+<p><strong>Worked solution:</strong> NPV(0)=20&gt;0; NPV(0.2)=−8.3333&lt;0, so [0, 0.2] brackets a root.</p>
 <h3 id="exercise-06--zero-coupon-price">Exercise 06 — Zero coupon price</h3>
 <p><strong>Problem:</strong> Face 100, two years, yield 10%.</p>
 <p><strong>Worked solution:</strong> Price=100/1.1²≈82.64463.</p>
@@ -511,7 +511,7 @@ python -m compileall -q solving_yield_and_irr_problems.py</code></pre>
 <p><strong>Worked solution:</strong> dP/dy=−Σt CFt/(1+y)^(t+1)&lt;0 for future positive CF.</p>
 <h3 id="exercise-16--yield-unit">Exercise 16 — Yield unit</h3>
 <p><strong>Problem:</strong> Quoted 6% annual effective.</p>
-<p><strong>Worked solution:</strong> Use decimal .06 with annual end-period cash flows.</p>
+<p><strong>Worked solution:</strong> Use decimal 0.06 with annual end-period cash flows.</p>
 <h3 id="exercise-17--semiannual-caution">Exercise 17 — Semiannual caution</h3>
 <p><strong>Problem:</strong> Bond has two coupons per year.</p>
 <p><strong>Worked solution:</strong> Adjust coupon and yield periodicity; annual example code does not support this directly.</p>
@@ -570,7 +570,7 @@ python -m compileall -q solving_yield_and_irr_problems.py</code></pre>
 <p><strong>Problem:</strong> Approximate modified duration Dmod.</p>
 <p><strong>Worked solution:</strong> ΔP/P≈−Dmod Δy for small yield shifts.</p>
 <h3 id="exercise-36--yield-sensitivity">Exercise 36 — Yield sensitivity</h3>
-<p><strong>Problem:</strong> Price decreases 2% when yield increases .01.</p>
+<p><strong>Problem:</strong> Price decreases 2% when yield increases 0.01.</p>
 <p><strong>Worked solution:</strong> Approximate modified duration=2.</p>
 <h3 id="exercise-37--risk-free-benchmark">Exercise 37 — Risk-free benchmark</h3>
 <p><strong>Problem:</strong> Project IRR 9%, discount rate 12%.</p>

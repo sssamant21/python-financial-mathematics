@@ -27,13 +27,13 @@
 <p>For long-only weights:</p>
 <p><strong>wᵢ≥0</strong>, equivalently <strong>−wᵢ≤0</strong>.</p>
 <p>For an asset cap:</p>
-<p><strong>wA≤.4</strong>, equivalently <strong>wA−.4≤0</strong>.</p>
+<p><strong>wA≤0.4</strong>, equivalently <strong>wA−0.4≤0</strong>.</p>
 <p>For a sector cap:</p>
-<p><strong>Σᵢ∈sector wᵢ≤.3</strong>.</p>
+<p><strong>Σᵢ∈sector wᵢ≤0.3</strong>.</p>
 <p>The sign convention matters when interpreting Lagrange multipliers and KKT conditions.</p>
 <h2 id="5-feasible-sets-and-infeasibility">5. Feasible sets and infeasibility</h2>
-<p>Suppose two assets must sum to 1, and each has a maximum weight of .4.</p>
-<p>Then <strong>wA+wB≤.8</strong>, which contradicts <strong>wA+wB=1</strong>. The problem is infeasible.</p>
+<p>Suppose two assets must sum to 1, and each has a maximum weight of 0.4.</p>
+<p>Then <strong>wA+wB≤0.8</strong>, which contradicts <strong>wA+wB=1</strong>. The problem is infeasible.</p>
 <p>A well-engineered optimization workflow checks simple feasibility conditions before calling a numerical solver, and reports infeasibility rather than silently relaxing policy.</p>
 <h2 id="6-bound-reduction-for-two-assets">6. Bound reduction for two assets</h2>
 <p>Let w denote the weight in asset A, so B has weight 1−w.</p>
@@ -56,15 +56,15 @@
 <p>With interval constraints, the constrained optimum is the projection of w* onto the feasible interval.</p>
 <p>If the covariance matrix is PSD and the denominator is zero, the portfolio variance is constant over budget-feasible weights, so the minimum is nonunique.</p>
 <h2 id="8-worked-example--position-cap-changes-the-optimum">8. Worked example — position cap changes the optimum</h2>
-<p>Let <strong>A=.04</strong>, <strong>B=.09</strong>, and <strong>C=0</strong>.</p>
+<p>Let <strong>A=0.04</strong>, <strong>B=0.09</strong>, and <strong>C=0</strong>.</p>
 <p>The unconstrained minimum-variance weight in A is:</p>
-<p><em><em>w</em>=.09/(.04+.09)=9/13≈.6923077</em>*.</p>
-<p>Suppose policy imposes <strong>wA≤.4</strong> and both weights must be nonnegative.</p>
-<p>The feasible interval is [0,.4]. Since the unconstrained minimum is outside the interval, the constrained optimum is:</p>
-<p><strong>wA=.4, wB=.6</strong>.</p>
+<p><em><em>w</em>=0.09/(0.04+0.09)=9/13≈0.6923077</em>*.</p>
+<p>Suppose policy imposes <strong>wA≤0.4</strong> and both weights must be nonnegative.</p>
+<p>The feasible interval is [0, 0.4]. Since the unconstrained minimum is outside the interval, the constrained optimum is:</p>
+<p><strong>wA=0.4, wB=0.6</strong>.</p>
 <p>The variance becomes:</p>
-<p><strong>V=.04(.4)²+.09(.6)²=.0064+.0324=.0388</strong>.</p>
-<p>The uncapped minimum variance is approximately .0276923. The increase in variance is the cost, under this model, of the binding concentration limit.</p>
+<p><strong>V=0.04(0.4)²+0.09(0.6)²=0.0064+0.0324=0.0388</strong>.</p>
+<p>The uncapped minimum variance is approximately 0.0276923. The increase in variance is the cost, under this model, of the binding concentration limit.</p>
 <h2 id="9-active-constraints-and-slack">9. Active constraints and slack</h2>
 <p>For an inequality <strong>g(x)≤0</strong>, define slack <strong>s=−g(x)</strong>.</p>
 <ul>
@@ -72,8 +72,8 @@
 <li><strong>Inactive constraint:</strong> s&gt;0.</li>
 <li><strong>Violation:</strong> s&lt;0.</li>
 </ul>
-<p>At wA=.4 with a cap of .4, the upper-bound slack is zero: the cap is active.</p>
-<p>At wA=.3, slack is .1: the cap is inactive.</p>
+<p>At wA=0.4 with a cap of 0.4, the upper-bound slack is zero: the cap is active.</p>
+<p>At wA=0.3, slack is 0.1: the cap is inactive.</p>
 <p>Checking slacks independently is a simple and effective solver validation technique.</p>
 <h2 id="10-lagrange-multipliers">10. Lagrange multipliers</h2>
 <p>For an equality-constrained problem:</p>
@@ -115,7 +115,7 @@
 <p><strong>Σᵢ|w_new,i−w_old,i|≤T_max</strong>.</p>
 <p>A gross leverage constraint can take the form:</p>
 <p><strong>Σᵢ|wᵢ|≤L_max</strong>.</p>
-<p>Net budget <strong>Σw=1</strong> does not itself prevent leveraged long-short portfolios. For example, weights [1.2,−.2] have net exposure 1 but gross exposure 1.4.</p>
+<p>Net budget <strong>Σw=1</strong> does not itself prevent leveraged long-short portfolios. For example, weights [1.2, −0.2] have net exposure 1 but gross exposure 1.4.</p>
 <p>Costs and turnover limits should be specified in compatible units and checked against the actual trade list.</p>
 <h2 id="16-penalty-methods-versus-hard-constraints">16. Penalty methods versus hard constraints</h2>
 <p>A penalty approach adds a cost for violations:</p>
@@ -413,7 +413,7 @@ python -m compileall -q constrained_optimization.py</code></pre>
 <li>Calculate the constrained weights and variance.</li>
 <li>Compare constrained and unconstrained objective values.</li>
 <li>Evaluate constraint slacks and identify the active cap.</li>
-<li>Cross-check the capped objective with a 1000-subinterval grid on its feasible interval [0,.4]; compare the boundary winner.4 and variance.0388, and retain grid spacing/evaluation count.</li>
+<li>Cross-check the capped objective with a 1000-subinterval grid on its feasible interval [0, 0.4]; compare the boundary winner 0.4 and variance 0.0388, and retain grid spacing/evaluation count.</li>
 <li>Trigger an invalid covariance matrix and record the rejection.</li>
 <li>Run the SciPy SLSQP example if dependencies are available.</li>
 <li>Execute reference tests locally and retain actual outputs for deferred Book 1 QA.</li>
@@ -429,41 +429,41 @@ python -m compileall -q constrained_optimization.py</code></pre>
 <p><strong>Problem:</strong> wA≥0 and wB≥0.</p>
 <p><strong>Worked solution:</strong> wA∈[0,1].</p>
 <h3 id="exercise-04--asset-a-cap">Exercise 04 — Asset A cap</h3>
-<p><strong>Problem:</strong> wA≤.4.</p>
-<p><strong>Worked solution:</strong> Upper bound on wA is .4.</p>
+<p><strong>Problem:</strong> wA≤0.4.</p>
+<p><strong>Worked solution:</strong> Upper bound on wA is 0.4.</p>
 <h3 id="exercise-05--asset-b-cap">Exercise 05 — Asset B cap</h3>
-<p><strong>Problem:</strong> wB≤.6.</p>
-<p><strong>Worked solution:</strong> Lower bound on wA is .4.</p>
+<p><strong>Problem:</strong> wB≤0.6.</p>
+<p><strong>Worked solution:</strong> Lower bound on wA is 0.4.</p>
 <h3 id="exercise-06--both-caps">Exercise 06 — Both caps</h3>
-<p><strong>Problem:</strong> wA≤.4 and wB≤.4.</p>
+<p><strong>Problem:</strong> wA≤0.4 and wB≤0.4.</p>
 <p><strong>Worked solution:</strong> Infeasible because weights cannot sum to 1.</p>
 <h3 id="exercise-07--minimum-a">Exercise 07 — Minimum A</h3>
-<p><strong>Problem:</strong> wA≥.3.</p>
-<p><strong>Worked solution:</strong> Lower bound .3.</p>
+<p><strong>Problem:</strong> wA≥0.3.</p>
+<p><strong>Worked solution:</strong> Lower bound 0.3.</p>
 <h3 id="exercise-08--minimum-b">Exercise 08 — Minimum B</h3>
-<p><strong>Problem:</strong> wB≥.2.</p>
-<p><strong>Worked solution:</strong> Upper bound wA≤.8.</p>
+<p><strong>Problem:</strong> wB≥0.2.</p>
+<p><strong>Worked solution:</strong> Upper bound wA≤0.8.</p>
 <h3 id="exercise-09--combined-interval">Exercise 09 — Combined interval</h3>
-<p><strong>Problem:</strong> A∈[.2,.6], B∈[.1,.7].</p>
-<p><strong>Worked solution:</strong> A∈[.3,.6].</p>
+<p><strong>Problem:</strong> A∈[0.2, 0.6], B∈[0.1, 0.7].</p>
+<p><strong>Worked solution:</strong> A∈[0.3, 0.6].</p>
 <h3 id="exercise-10--inverted-bounds">Exercise 10 — Inverted bounds</h3>
-<p><strong>Problem:</strong> A min .5, A max .3.</p>
+<p><strong>Problem:</strong> A min 0.5, A max 0.3.</p>
 <p><strong>Worked solution:</strong> Infeasible.</p>
 <h3 id="exercise-11--quadratic-variance">Exercise 11 — Quadratic variance</h3>
-<p><strong>Problem:</strong> σA²=.04, σB²=.09, cov=0.</p>
-<p><strong>Worked solution:</strong> V(w)=.04w²+.09(1−w)².</p>
+<p><strong>Problem:</strong> σA²=0.04, σB²=0.09, cov=0.</p>
+<p><strong>Worked solution:</strong> V(w)=0.04w²+0.09(1−w)².</p>
 <h3 id="exercise-12--unconstrained-gmv">Exercise 12 — Unconstrained GMV</h3>
 <p><strong>Problem:</strong> Same covariance.</p>
-<p><strong>Worked solution:</strong> wA=.09/.13=9/13.</p>
+<p><strong>Worked solution:</strong> wA=0.09/0.13=9/13.</p>
 <h3 id="exercise-13--cap-active">Exercise 13 — Cap active</h3>
-<p><strong>Problem:</strong> GMV wA=9/13, cap .4.</p>
-<p><strong>Worked solution:</strong> Constrained optimum wA=.4.</p>
+<p><strong>Problem:</strong> GMV wA=9/13, cap 0.4.</p>
+<p><strong>Worked solution:</strong> Constrained optimum wA=0.4.</p>
 <h3 id="exercise-14--variance-capped">Exercise 14 — Variance capped</h3>
-<p><strong>Problem:</strong> wA=.4, wB=.6, zero covariance.</p>
-<p><strong>Worked solution:</strong> V=.04(.16)+.09(.36)=.0388.</p>
+<p><strong>Problem:</strong> wA=0.4, wB=0.6, zero covariance.</p>
+<p><strong>Worked solution:</strong> V=0.04(0.16)+0.09(0.36)=0.0388.</p>
 <h3 id="exercise-15--variance-uncapped">Exercise 15 — Variance uncapped</h3>
 <p><strong>Problem:</strong> GMV with zero covariance.</p>
-<p><strong>Worked solution:</strong> V=.0036/.13≈.0276923.</p>
+<p><strong>Worked solution:</strong> V=0.0036/0.13≈0.0276923.</p>
 <h3 id="exercise-16--risk-penalty">Exercise 16 — Risk penalty</h3>
 <p><strong>Problem:</strong> min variance+λ turnover.</p>
 <p><strong>Worked solution:</strong> λ expresses tradeoff and must have consistent units.</p>
@@ -471,16 +471,16 @@ python -m compileall -q constrained_optimization.py</code></pre>
 <p><strong>Problem:</strong> Σw=1.</p>
 <p><strong>Worked solution:</strong> Equality constraint h(w)=Σw−1=0.</p>
 <h3 id="exercise-18--inequality">Exercise 18 — Inequality</h3>
-<p><strong>Problem:</strong> wA≤.4.</p>
-<p><strong>Worked solution:</strong> Write g(w)=wA−.4≤0.</p>
+<p><strong>Problem:</strong> wA≤0.4.</p>
+<p><strong>Worked solution:</strong> Write g(w)=wA−0.4≤0.</p>
 <h3 id="exercise-19--slack">Exercise 19 — Slack</h3>
-<p><strong>Problem:</strong> wA=.3, cap .4.</p>
-<p><strong>Worked solution:</strong> Slack=.1.</p>
+<p><strong>Problem:</strong> wA=0.3, cap 0.4.</p>
+<p><strong>Worked solution:</strong> Slack=0.1.</p>
 <h3 id="exercise-20--active-constraint">Exercise 20 — Active constraint</h3>
-<p><strong>Problem:</strong> wA=.4, cap .4.</p>
+<p><strong>Problem:</strong> wA=0.4, cap 0.4.</p>
 <p><strong>Worked solution:</strong> Slack=0; bound is active.</p>
 <h3 id="exercise-21--inactive-constraint">Exercise 21 — Inactive constraint</h3>
-<p><strong>Problem:</strong> wA=.3, cap .4.</p>
+<p><strong>Problem:</strong> wA=0.3, cap 0.4.</p>
 <p><strong>Worked solution:</strong> Positive slack; bound inactive.</p>
 <h3 id="exercise-22--lagrangian">Exercise 22 — Lagrangian</h3>
 <p><strong>Problem:</strong> min f(w) subject h(w)=0.</p>
@@ -504,10 +504,10 @@ python -m compileall -q constrained_optimization.py</code></pre>
 <p><strong>Problem:</strong> Exactly 5 nonzero assets.</p>
 <p><strong>Worked solution:</strong> Cardinality introduces nonconvex feasible choices.</p>
 <h3 id="exercise-29--sector-limit">Exercise 29 — Sector limit</h3>
-<p><strong>Problem:</strong> Tech weights sum ≤.3.</p>
+<p><strong>Problem:</strong> Tech weights sum ≤0.3.</p>
 <p><strong>Worked solution:</strong> Linear inequality constraint.</p>
 <h3 id="exercise-30--turnover">Exercise 30 — Turnover</h3>
-<p><strong>Problem:</strong> Σ|w_new−w_old|≤.2.</p>
+<p><strong>Problem:</strong> Σ|w_new−w_old|≤0.2.</p>
 <p><strong>Worked solution:</strong> Convex absolute-value constraint.</p>
 <h3 id="exercise-31--transaction-costs">Exercise 31 — Transaction costs</h3>
 <p><strong>Problem:</strong> Trading fee proportional to absolute turnover.</p>
@@ -519,14 +519,14 @@ python -m compileall -q constrained_optimization.py</code></pre>
 <p><strong>Problem:</strong> Σw=1.</p>
 <p><strong>Worked solution:</strong> Does not alone restrict gross leverage.</p>
 <h3 id="exercise-34--shorting">Exercise 34 — Shorting</h3>
-<p><strong>Problem:</strong> wA=1.2, wB=−.2.</p>
+<p><strong>Problem:</strong> wA=1.2, wB=−0.2.</p>
 <p><strong>Worked solution:</strong> Budget holds, but long-only constraint violated.</p>
 <h3 id="exercise-35--target-return">Exercise 35 — Target return</h3>
-<p><strong>Problem:</strong> μᵀw≥.08.</p>
+<p><strong>Problem:</strong> μᵀw≥0.08.</p>
 <p><strong>Worked solution:</strong> Linear return floor if μ fixed.</p>
 <h3 id="exercise-36--target-infeasible">Exercise 36 — Target infeasible</h3>
-<p><strong>Problem:</strong> All asset means &lt;.08, long-only.</p>
-<p><strong>Worked solution:</strong> Return floor .08 is infeasible for a fully invested finite long-only universe when every asset mean is strictly below .08.</p>
+<p><strong>Problem:</strong> All asset means &lt;0.08, long-only.</p>
+<p><strong>Worked solution:</strong> Return floor 0.08 is infeasible for a fully invested finite long-only universe when every asset mean is strictly below 0.08.</p>
 <h3 id="exercise-37--solver-success">Exercise 37 — Solver success</h3>
 <p><strong>Problem:</strong> Result claims converged.</p>
 <p><strong>Worked solution:</strong> Still inspect all constraints and objective.</p>
@@ -534,7 +534,7 @@ python -m compileall -q constrained_optimization.py</code></pre>
 <p><strong>Problem:</strong> Violation 1e−6.</p>
 <p><strong>Worked solution:</strong> Accept only if policy tolerance permits.</p>
 <h3 id="exercise-39--scaling">Exercise 39 — Scaling</h3>
-<p><strong>Problem:</strong> Variance .0001, costs in dollars.</p>
+<p><strong>Problem:</strong> Variance 0.0001, costs in dollars.</p>
 <p><strong>Worked solution:</strong> Normalize objective terms and constraints carefully.</p>
 <h3 id="exercise-40--audit">Exercise 40 — Audit</h3>
 <p><strong>Problem:</strong> Production optimization run.</p>

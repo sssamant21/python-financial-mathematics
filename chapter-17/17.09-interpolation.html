@@ -26,7 +26,7 @@
 <p>Then:</p>
 <p><strong>y(x)=(1−λ)y₀+λy₁</strong>.</p>
 <p>For x between the nodes, λ∈[0,1].</p>
-<p>Example: y₀=2 at x₀=1, and y₁=6 at x₁=3. At x=2, λ=.5, so y=4.</p>
+<p>Example: y₀=2 at x₀=1, and y₁=6 at x₁=3. At x=2, λ=0.5, so y=4.</p>
 <h2 id="4-piecewise-linear-interpolation">4. Piecewise-linear interpolation</h2>
 <p>For multiple ordered nodes, locate the interval containing the query x and apply the linear formula to that pair.</p>
 <p>The interpolated function is continuous across knots, but its slope may change abruptly at knot locations.</p>
@@ -80,7 +80,7 @@
 <p>Conversely, for t&gt;0 and D(t)&gt;0:</p>
 <p><strong>z(t)=−ln D(t)/t</strong>.</p>
 <p>For a 5% continuously compounded two-year zero rate:</p>
-<p><strong>D(2)=exp(−.05×2)=exp(−.1)≈.904837</strong>.</p>
+<p><strong>D(2)=exp(−0.05×2)=exp(−0.1)≈0.904837</strong>.</p>
 <p>The reference implementation explicitly uses continuous compounding for zero-rate conversions.</p>
 <h2 id="11-linear-interpolation-of-zero-rates">11. Linear interpolation of zero rates</h2>
 <p>Suppose observed continuously compounded zero rates are:</p>
@@ -90,7 +90,7 @@
 </ul>
 <p>Linear interpolation at 2 years yields 5%.</p>
 <p>The corresponding discount factor is:</p>
-<p><strong>D(2)=exp(−.05×2)=exp(−.1)</strong>.</p>
+<p><strong>D(2)=exp(−0.05×2)=exp(−0.1)</strong>.</p>
 <p>This differs from linearly interpolating the endpoint discount factors.</p>
 <h2 id="12-log-discount-interpolation">12. Log-discount interpolation</h2>
 <p>Suppose discount factors D₁ and D₂ are observed at tenors t₁ and t₂.</p>
@@ -100,8 +100,8 @@
 <p>Exponentiating gives:</p>
 <p><strong>D(t)=D₁^(1−λ) D₂^λ</strong>.</p>
 <p>At the midpoint, the interpolated discount factor is the geometric mean of endpoint discount factors.</p>
-<p>For D₁=.9 and D₂=.81:</p>
-<p><strong>D_mid=√(.9×.81)≈.853815</strong>.</p>
+<p>For D₁=0.9 and D₂=0.81:</p>
+<p><strong>D_mid=√(0.9×0.81)≈0.853815</strong>.</p>
 <h2 id="13-forward-rates-implied-by-discount-factors">13. Forward rates implied by discount factors</h2>
 <p>For two maturities t₁&lt;t₂ and positive discount factors:</p>
 <p><strong>f(t₁,t₂)=ln[D(t₁)/D(t₂)]/(t₂−t₁)</strong>.</p>
@@ -403,7 +403,7 @@ if __name__ == "__main__":
 python -m compileall -q interpolation.py</code></pre>
 <p><strong>Scope limits:</strong> The reference assumes strictly increasing tenors and positive discount factors for log interpolation. It does not bootstrap a market curve, handle holiday calendars, reconcile mixed day-count conventions, or certify arbitrage-free prices. Scoped exact-source runs, independent rational/Decimal expectations and limits are retained in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-17-interpolation-review/README.md">Section 17.9 QA evidence</a>; comprehensive/external independent acceptance remain open.</p>
 <p><strong>Numeric/input contract:</strong> Finite Python int/float quantities only, booleans excluded; nodes must be reusable paired lists/tuples in strictly increasing order. Integers and displayed-decimal floats are preserved as rational quantities for ordering, coordinate differences, affine weights and interpolation. Exact query knots return the original supplied ordinate/discount, including integer identity; interior/extrapolated outputs report floats. Required nonzero reports must remain finite and nonzero or raise ValueError. <code>extrapolate</code> must be a boolean; only the linear API permits explicit extrapolation.</p>
-<p>Discount/log/forward paths use Decimal log/exp with100 guard digits plus a scale-dependent allowance for input fraction lengths. Interval forward forms the exact discount ratio before logarithm; piecewise forward subtracts interpolated log discounts before either discount is rounded for reporting. These guard against the recorded scale/cancellation cases, not arbitrary-conditioning or correctly rounded transcendental proof. Positive discount factors and nonnegative curve tenors are required; negative zero/forward rates remain allowed. All compounding is continuous with compatible year fractions. No calendar/day-count conversion, market bootstrap or repricing acceptance is implemented.</p>
+<p>Discount/log/forward paths use Decimal log/exp with 100 guard digits plus a scale-dependent allowance for input fraction lengths. Interval forward forms the exact discount ratio before logarithm; piecewise forward subtracts interpolated log discounts before either discount is rounded for reporting. These guard against the recorded scale/cancellation cases, not arbitrary-conditioning or correctly rounded transcendental proof. Positive discount factors and nonnegative curve tenors are required; negative zero/forward rates remain allowed. All compounding is continuous with compatible year fractions. No calendar/day-count conversion, market bootstrap or repricing acceptance is implemented.</p>
 <h2 id="18-twelve-step-hands-on-lab">18. Twelve-step hands-on lab</h2>
 <ol type="1">
 <li>Save the reference implementation.</li>
@@ -411,12 +411,12 @@ python -m compileall -q interpolation.py</code></pre>
 <li>Verify both endpoint values are preserved.</li>
 <li>Trigger duplicate-node and unsorted-node errors.</li>
 <li>Compare interpolation with explicit extrapolation.</li>
-<li>Build the fictional three-node continuous-zero table tenors[1,2,3] years, rates[.04,.05,.06].</li>
+<li>Build the fictional three-node continuous-zero table tenors [1,2,3] years, rates [0.04, 0.05, 0.06].</li>
 <li>Convert zero rates to discount factors.</li>
-<li>Interpolate t=2.5 within the three-node table using log discount factors; separately compare the outer-node[1,3] midpoint t=2 for the representation experiment.</li>
+<li>Interpolate t=2.5 within the three-node table using log discount factors; separately compare the outer-node [1,3] midpoint t=2 for the representation experiment.</li>
 <li>Recover the continuously compounded zero rate.</li>
 <li>Calculate an interval forward rate from two discount factors.</li>
-<li>At t=2, use only outer nodes1y/.04 and3y/.06: linear-zero gives.05 and DF exp(−.1), while log-DF interpolation gives exp(−.11). The three-node curve retains the actual2y quote; do not silently remove it outside this controlled comparison.</li>
+<li>At t=2, use only outer nodes 1y/0.04 and 3y/0.06: linear-zero gives 0.05 and DF exp(−0.1), while log-DF interpolation gives exp(−0.11). The three-node curve retains the actual 2y quote; do not silently remove it outside this controlled comparison.</li>
 <li>Run the 12 reference tests locally and retain outputs for deferred Book 1 QA.</li>
 </ol>
 <h2 id="19-forty-worked-exercises">19. Forty worked exercises</h2>
@@ -425,7 +425,7 @@ python -m compileall -q interpolation.py</code></pre>
 <p><strong>Worked solution:</strong> Value 4.</p>
 <h3 id="exercise-02--linear-weight">Exercise 02 — Linear weight</h3>
 <p><strong>Problem:</strong> x=2 between 1 and 3.</p>
-<p><strong>Worked solution:</strong> Weight (2−1)/(3−1)=.5.</p>
+<p><strong>Worked solution:</strong> Weight (2−1)/(3−1)=0.5.</p>
 <h3 id="exercise-03--left-endpoint">Exercise 03 — Left endpoint</h3>
 <p><strong>Problem:</strong> Nodes (1,2),(3,6); query 1.</p>
 <p><strong>Worked solution:</strong> Value 2.</p>
@@ -469,20 +469,20 @@ python -m compileall -q interpolation.py</code></pre>
 <p><strong>Problem:</strong> 1y 4%, 3y 6%; 2y.</p>
 <p><strong>Worked solution:</strong> Linear zero rate=5%.</p>
 <h3 id="exercise-17--continuous-discount">Exercise 17 — Continuous discount</h3>
-<p><strong>Problem:</strong> z=.05, t=2.</p>
-<p><strong>Worked solution:</strong> D=e^(−.1)≈.904837.</p>
+<p><strong>Problem:</strong> z=0.05, t=2.</p>
+<p><strong>Worked solution:</strong> D=e^(−0.1)≈0.904837.</p>
 <h3 id="exercise-18--zero-rate-recovery">Exercise 18 — Zero rate recovery</h3>
-<p><strong>Problem:</strong> D=e^(−.1), t=2.</p>
-<p><strong>Worked solution:</strong> z=−ln(D)/t=.05.</p>
+<p><strong>Problem:</strong> D=e^(−0.1), t=2.</p>
+<p><strong>Worked solution:</strong> z=−ln(D)/t=0.05.</p>
 <h3 id="exercise-19--log-df-midpoint">Exercise 19 — Log DF midpoint</h3>
-<p><strong>Problem:</strong> D1=.9, D3=.81, t=2.</p>
-<p><strong>Worked solution:</strong> D2=√(.9×.81)≈.853815.</p>
+<p><strong>Problem:</strong> D1=0.9, D3=0.81, t=2.</p>
+<p><strong>Worked solution:</strong> D2=√(0.9×0.81)≈0.853815.</p>
 <h3 id="exercise-20--log-df-interpolation">Exercise 20 — Log DF interpolation</h3>
 <p><strong>Problem:</strong> ln D linear in tenor.</p>
 <p><strong>Worked solution:</strong> Piecewise constant continuously compounded instantaneous forward on each interval.</p>
 <h3 id="exercise-21--forward-rate">Exercise 21 — Forward rate</h3>
-<p><strong>Problem:</strong> D1=e^(−.05), D2=e^(−.1), t1=1,t2=2.</p>
-<p><strong>Worked solution:</strong> f=ln(D1/D2)/(2−1)=.05.</p>
+<p><strong>Problem:</strong> D1=e^(−0.05), D2=e^(−0.1), t1=1,t2=2.</p>
+<p><strong>Worked solution:</strong> f=ln(D1/D2)/(2−1)=0.05.</p>
 <h3 id="exercise-22--negative-rates">Exercise 22 — Negative rates</h3>
 <p><strong>Problem:</strong> D(t)&gt;1 at positive tenor.</p>
 <p><strong>Worked solution:</strong> Possible with negative rates; not automatically invalid.</p>

@@ -30,7 +30,7 @@
 <h2 id="5-worked-example--5050-portfolio">5. Worked example — 50/50 portfolio</h2>
 <p>Suppose a portfolio begins with 50% in A and 50% in B.</p>
 <p>Asset A earns +10% and B earns 0%.</p>
-<p><strong>Rₚ=.5(.10)+.5(0)=.05</strong>.</p>
+<p><strong>Rₚ=0.5(0.10)+0.5(0)=0.05</strong>.</p>
 <p>Starting from $100 NAV:</p>
 <ul>
 <li>A grows from $50 to $55.</li>
@@ -50,8 +50,8 @@
 <p>where V is pre-trade NAV.</p>
 <p>A positive trade is a buy; a negative trade is a sale.</p>
 <h2 id="7-worked-example--restoring-target-weights">7. Worked example — restoring target weights</h2>
-<p>Current weights: [.4,.6]. Target weights: [.5,.5]. NAV: $100.</p>
-<p><strong>Δw=[+.1,−.1]</strong>.</p>
+<p>Current weights: [0.4, 0.6]. Target weights: [0.5, 0.5]. NAV: $100.</p>
+<p><strong>Δw=[+0.1, −0.1]</strong>.</p>
 <p>Thus:</p>
 <ul>
 <li>Buy $10 of A.</li>
@@ -61,9 +61,9 @@
 <p>Actual order sizes may differ due to commissions, spreads, taxes, lot sizes, and price movements during execution.</p>
 <h2 id="8-one-way-turnover">8. One-way turnover</h2>
 <p>A common one-way turnover definition for a self-financing, fully invested rebalance is:</p>
-<p><strong>T=.5Σᵢ|w_target,ᵢ−w_current,ᵢ|</strong>.</p>
-<p>For [.4,.6] to [.5,.5]:</p>
-<p><strong>T=.5(.1+.1)=.1=10% of NAV</strong>.</p>
+<p><strong>T=0.5Σᵢ|w_target,ᵢ−w_current,ᵢ|</strong>.</p>
+<p>For [0.4, 0.6] to [0.5, 0.5]:</p>
+<p><strong>T=0.5(0.1+0.1)=0.1=10% of NAV</strong>.</p>
 <p>The one-half factor avoids counting both the sale and the purchase as separate turnover in the summary statistic.</p>
 <p>Some reports instead use total buys plus sells. Always state which convention is used.</p>
 <h2 id="9-gross-traded-notional">9. Gross traded notional</h2>
@@ -71,14 +71,14 @@
 <p><strong>GrossTraded=Σᵢ|Tradeᵢ|</strong>.</p>
 <p>Under a frictionless self-financing rebalance:</p>
 <p><strong>GrossTraded=2VT</strong>.</p>
-<p>For NAV=$100 and one-way turnover=.1:</p>
+<p>For NAV=$100 and one-way turnover=0.1:</p>
 <p><strong>GrossTraded=$20</strong>.</p>
 <p>A broker's fee schedule may charge on both buy and sell notional, so cost models must use the correct trading volume definition.</p>
 <h2 id="10-transaction-cost-approximation">10. Transaction-cost approximation</h2>
 <p>A simple proportional transaction-cost model is:</p>
 <p><strong>Cost=cΣᵢ|Tradeᵢ|</strong>,</p>
 <p>where c is a per-dollar traded rate.</p>
-<p>For $20 gross traded notional and c=.001 (0.1%):</p>
+<p>For $20 gross traded notional and c=0.001 (0.1%):</p>
 <p><strong>Cost≈$0.02</strong>.</p>
 <p>This approximation uses trade amounts computed from pre-cost NAV. If target weights must be exact <strong>after</strong> costs, trade amounts and cost must be solved together.</p>
 <h2 id="11-exact-post-cost-nav-accounting">11. Exact post-cost NAV accounting</h2>
@@ -116,7 +116,7 @@
 <p>A partial rebalance may move only part of the way:</p>
 <p><strong>w_new=w_current+α(w_target−w_current)</strong>,</p>
 <p>where <strong>0≤α≤1</strong>.</p>
-<p>For α=.5, the portfolio closes half of each weight gap before costs.</p>
+<p>For α=0.5, the portfolio closes half of each weight gap before costs.</p>
 <p>Partial rebalancing can reduce turnover but leaves residual allocation drift.</p>
 <h2 id="17-cash-flows-dividends-and-distributions">17. Cash flows, dividends, and distributions</h2>
 <p>External deposits and withdrawals must be separated from investment performance.</p>
@@ -331,32 +331,32 @@ python -m compileall -q rebalancing_mathematics.py</code></pre>
 <p>Reported weight sums reconcile within <code>1e-12</code> of unit mass, and reported trade cash sums within <code>1e-12</code> times the exact gross-trades-plus-cost scale (gross trades for frictionless plans). Algebraic self-financing is exact internally; displayed floats are rounded and cannot preserve every tiny fee increment against much larger holdings/trades. Absolute-band comparisons are strict at the exact normalized input values: equality to the band does not trigger.</p>
 <p>Scoped source execution and accounting evidence: <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-16-rebalancing-review/README.md">Section 16.14 review</a>. Actual as-of inputs, NAV/FX/settlement integration, production performance, platform coverage and independent acceptance remain open.</p>
 <h2 id="24-hands-on-lab--rebalance-a-drifting-portfolio">24. Hands-on lab — Rebalance a drifting portfolio</h2>
-<p><strong>Scenario:</strong> Fictional order [A,B], common USD NAV $100 at synthetic t0, 50/50 beginning weights. Over one shared hypothetical period, total returns are [.10,0]. Rebalance at synthetic t1 close at fixed post-return values, no external flows, to 50/50 of post-cost NAV. No real price dates, fills or calibration are supplied.</p>
+<p><strong>Scenario:</strong> Fictional order [A,B], common USD NAV $100 at synthetic t0, 50/50 beginning weights. Over one shared hypothetical period, total returns are [0.10,0]. Rebalance at synthetic t1 close at fixed post-return values, no external flows, to 50/50 of post-cost NAV. No real price dates, fills or calibration are supplied.</p>
 <ol type="1">
 <li>Record initial weights and dollar holdings.</li>
 <li>Calculate the one-period portfolio return.</li>
 <li>Calculate ending NAV before rebalancing.</li>
 <li>Calculate ending dollar holdings.</li>
 <li>Derive the drifted weights.</li>
-<li>Feed source drifted weights and NAV105 into the source frictionless plan: sell2.50 A and buy2.50 B. This differs from the separate [.4,.6]/NAV100 worked example.</li>
-<li>Source one-way turnover is1/42≈.0238095, gross frictionless traded notional5 USD.</li>
+<li>Use the drifted weights and a net asset value (NAV) of 105 in the frictionless rebalancing plan. Sell 2.50 worth of A and buy 2.50 worth of B. Keep this case separate from the worked example with weights [0.4, 0.6] and NAV 100.</li>
+<li>Source one-way turnover is 1/42≈0.0238095, gross frictionless traded notional 5 USD.</li>
 <li>Add a proportional transaction-cost rate of 0.1%.</li>
-<li>Solve the source post-cost target plan at c=.001: fee .005 USD, post-cost NAV104.995, trades [−2.5025,+2.4975] to reporting precision.</li>
-<li>Reconstruct holdings from original [55,50] plus trades: [52.4975,52.4975], sum104.995; signed trades sum−.005, funding fees.</li>
+<li>Solve the source post-cost target plan at c=0.001: fee 0.005 USD, post-cost NAV 104.995, trades [−2.5025,+2.4975] to reporting precision.</li>
+<li>Reconstruct holdings from original [55,50] plus trades: [52.4975,52.4975], sum 104.995; signed trades sum−0.005, funding fees.</li>
 <li>Evaluate an absolute five-percentage-point rebalance band.</li>
 <li>Preserve observation/decision labels, cost convention, input/listing hashes, source revision, actual outputs and rounding limits. This is one source-executed local chain, not actual execution, mandate authorization or out-of-sample performance evidence.</li>
 </ol>
-<p><strong>Acceptance references:</strong> Pre-trade NAV=$105; weights ≈[.52381,.47619]. A five-percentage-point absolute band does <strong>not</strong> trigger because the largest deviation is about 2.381 percentage points.</p>
+<p><strong>Acceptance references:</strong> Pre-trade NAV=$105; weights ≈[0.52381, 0.47619]. A five-percentage-point absolute band does <strong>not</strong> trigger because the largest deviation is about 2.381 percentage points.</p>
 <h2 id="25-thirty-worked-exercises">25. Thirty worked exercises</h2>
 <h3 id="exercise-01--portfolio-realized-return">Exercise 01 — Portfolio realized return</h3>
-<p><strong>Question:</strong> Starting weights [.5,.5], returns [.1,0].</p>
-<p><strong>Worked solution:</strong> Return=.05=5%.</p>
+<p><strong>Question:</strong> Starting weights [0.5, 0.5], returns [0.1,0].</p>
+<p><strong>Worked solution:</strong> Return=0.05=5%.</p>
 <h3 id="exercise-02--ending-weight-a">Exercise 02 — Ending weight A</h3>
 <p><strong>Question:</strong> Same portfolio.</p>
-<p><strong>Worked solution:</strong> wA=.55/1.05≈.52381.</p>
+<p><strong>Worked solution:</strong> wA=0.55/1.05≈0.52381.</p>
 <h3 id="exercise-03--ending-weight-b">Exercise 03 — Ending weight B</h3>
 <p><strong>Question:</strong> Same portfolio.</p>
-<p><strong>Worked solution:</strong> wB=.5/1.05≈.47619.</p>
+<p><strong>Worked solution:</strong> wB=0.5/1.05≈0.47619.</p>
 <h3 id="exercise-04--ending-nav">Exercise 04 — Ending NAV</h3>
 <p><strong>Question:</strong> Initial NAV $100, portfolio return 5%.</p>
 <p><strong>Worked solution:</strong> $105.</p>
@@ -367,14 +367,14 @@ python -m compileall -q rebalancing_mathematics.py</code></pre>
 <p><strong>Question:</strong> All assets return 10%.</p>
 <p><strong>Worked solution:</strong> Weights unchanged.</p>
 <h3 id="exercise-07--target-trade-a">Exercise 07 — Target trade A</h3>
-<p><strong>Question:</strong> Current [.4,.6], target [.5,.5], NAV $100.</p>
+<p><strong>Question:</strong> Current [0.4, 0.6], target [0.5, 0.5], NAV $100.</p>
 <p><strong>Worked solution:</strong> Buy $10 A before costs.</p>
 <h3 id="exercise-08--target-trade-b">Exercise 08 — Target trade B</h3>
 <p><strong>Question:</strong> Same.</p>
 <p><strong>Worked solution:</strong> Sell $10 B before costs.</p>
 <h3 id="exercise-09--one-way-turnover">Exercise 09 — One-way turnover</h3>
-<p><strong>Question:</strong> Current [.4,.6], target [.5,.5].</p>
-<p><strong>Worked solution:</strong> T=.5(.1+.1)=.1.</p>
+<p><strong>Question:</strong> Current [0.4, 0.6], target [0.5, 0.5].</p>
+<p><strong>Worked solution:</strong> T=0.5(0.1+0.1)=0.1.</p>
 <h3 id="exercise-10--gross-traded-notional">Exercise 10 — Gross traded notional</h3>
 <p><strong>Question:</strong> Same, NAV $100.</p>
 <p><strong>Worked solution:</strong> $20 before costs.</p>
@@ -382,22 +382,22 @@ python -m compileall -q rebalancing_mathematics.py</code></pre>
 <p><strong>Question:</strong> NAV $100, zero fees.</p>
 <p><strong>Worked solution:</strong> NAV remains $100.</p>
 <h3 id="exercise-12--cost-estimate">Exercise 12 — Cost estimate</h3>
-<p><strong>Question:</strong> Total traded $20, cost rate .1%.</p>
-<p><strong>Worked solution:</strong> Approximate cost $.02.</p>
+<p><strong>Question:</strong> Total traded $20, cost rate 0.1%.</p>
+<p><strong>Worked solution:</strong> Approximate cost $0.02.</p>
 <h3 id="exercise-13--post-cost-nav-approximation">Exercise 13 — Post-cost NAV approximation</h3>
-<p><strong>Question:</strong> NAV $100, approximate cost $.02.</p>
+<p><strong>Question:</strong> NAV $100, approximate cost $0.02.</p>
 <p><strong>Worked solution:</strong> ≈$99.98.</p>
 <h3 id="exercise-14--band-trigger">Exercise 14 — Band trigger</h3>
-<p><strong>Question:</strong> Current [.4,.6], target [.5,.5], band .05.</p>
-<p><strong>Worked solution:</strong> Trigger; max deviation .1.</p>
+<p><strong>Question:</strong> Current [0.4, 0.6], target [0.5, 0.5], band 0.05.</p>
+<p><strong>Worked solution:</strong> Trigger; max deviation 0.1.</p>
 <h3 id="exercise-15--no-band-trigger">Exercise 15 — No band trigger</h3>
-<p><strong>Question:</strong> Current [.49,.51], target [.5,.5], band .02.</p>
+<p><strong>Question:</strong> Current [0.49, 0.51], target [0.5, 0.5], band 0.02.</p>
 <p><strong>Worked solution:</strong> No trigger.</p>
 <h3 id="exercise-16--absolute-band">Exercise 16 — Absolute band</h3>
-<p><strong>Question:</strong> Target .5, actual .56, band .05.</p>
+<p><strong>Question:</strong> Target 0.5, actual 0.56, band 0.05.</p>
 <p><strong>Worked solution:</strong> Trigger.</p>
 <h3 id="exercise-17--relative-band">Exercise 17 — Relative band</h3>
-<p><strong>Question:</strong> Target .2, actual .24, relative band 10%.</p>
+<p><strong>Question:</strong> Target 0.2, actual 0.24, relative band 10%.</p>
 <p><strong>Worked solution:</strong> Trigger; relative deviation 20%.</p>
 <h3 id="exercise-18--cash-flows">Exercise 18 — Cash flows</h3>
 <p><strong>Question:</strong> Investor deposits $20.</p>
@@ -427,7 +427,7 @@ python -m compileall -q rebalancing_mathematics.py</code></pre>
 <p><strong>Question:</strong> Equity rally increases equity weight.</p>
 <p><strong>Worked solution:</strong> Portfolio risk may rise.</p>
 <h3 id="exercise-27--target-change">Exercise 27 — Target change</h3>
-<p><strong>Question:</strong> Investment policy moves target from .6 to .5.</p>
+<p><strong>Question:</strong> Investment policy moves target from 0.6 to 0.5.</p>
 <p><strong>Worked solution:</strong> Differentiate policy change from drift correction.</p>
 <h3 id="exercise-28--uninvested-cash">Exercise 28 — Uninvested cash</h3>
 <p><strong>Question:</strong> Trades require funding for costs.</p>

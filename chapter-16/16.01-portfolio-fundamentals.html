@@ -16,26 +16,26 @@
 <p>For positive total portfolio value V, the value weight of asset i is:</p>
 <p><strong>wᵢ=Vᵢ/V</strong>.</p>
 <p>A fully invested portfolio satisfies <strong>Σwᵢ=1</strong>, provided all relevant holdings, including cash, are included.</p>
-<p>If asset A is worth $600 and asset B $400, weights are [.6,.4]. If 10% is held in cash, the risky-asset weights might be [.6,.3] and cash .1.</p>
+<p>If asset A is worth $600 and asset B $400, weights are [0.6, 0.4]. If 10% is held in cash, the risky-asset weights might be [0.6, 0.3] and cash 0.1.</p>
 <p>Weights must be tied to a <strong>valuation time</strong>. Beginning-of-period and end-of-period weights are generally different.</p>
 <h2 id="3-long-only-short-and-leveraged-positions">3. Long-only, short, and leveraged positions</h2>
 <p>A <strong>long-only</strong> portfolio has wᵢ≥0. A short position can be represented by a negative market-value exposure, subject to financing and margin conventions.</p>
 <p><strong>Net exposure:</strong> Σwᵢ.</p>
 <p><strong>Gross exposure:</strong> Σ|wᵢ|.</p>
-<p>For [1.2,−.2], net exposure=1 and gross exposure=1.4. This illustrates leveraged gross exposure even though the net weights sum to 1.</p>
+<p>For [1.2, −0.2], net exposure=1 and gross exposure=1.4. This illustrates leveraged gross exposure even though the net weights sum to 1.</p>
 <p>Short-sale proceeds, borrowing costs, collateral, and derivatives may require a more sophisticated capital and exposure definition. A simple signed-weight formula is not a complete margin model.</p>
 <h2 id="4-portfolio-return">4. Portfolio return</h2>
 <p>For a single holding period, if wᵢ are <strong>beginning-of-period value weights</strong> and Rᵢ are consistently defined asset total returns, a self-financing portfolio without external flows has:</p>
 <p><strong>Rₚ=ΣᵢwᵢRᵢ</strong>.</p>
-<p>For [.6,.4] and returns [.10,−.05]:</p>
-<p><strong>Rₚ=.6(.10)+.4(−.05)=.04=4%</strong>.</p>
+<p>For [0.6, 0.4] and returns [0.10, −0.05]:</p>
+<p><strong>Rₚ=0.6(0.10)+0.4(−0.05)=0.04=4%</strong>.</p>
 <p>This identity depends on consistent asset valuation, return horizons, and treatment of cash flows, financing, and costs.</p>
 <p>A 4% portfolio return does not imply both components performed well.</p>
 <h2 id="5-expected-portfolio-return">5. Expected portfolio return</h2>
 <p>By linearity of expectation, for fixed starting weights:</p>
 <p><strong>E[Rₚ]=ΣᵢwᵢE[Rᵢ]</strong>.</p>
-<p>For weights [.6,.4] and expected returns [.08,.04], the expected return is:</p>
-<p><strong>.6(.08)+.4(.04)=.064=6.4%</strong>.</p>
+<p>For weights [0.6, 0.4] and expected returns [0.08, 0.04], the expected return is:</p>
+<p><strong>0.6(0.08)+0.4(0.04)=0.064=6.4%</strong>.</p>
 <p>This is an expectation under an assumed return model, not a guaranteed result. Estimation error in expected returns can dominate portfolio decisions.</p>
 <h2 id="6-diversification-versus-asset-count">6. Diversification versus asset count</h2>
 <p>Diversification means spreading exposure across sources of uncertainty. Owning many assets does not necessarily diversify risk if their returns move together.</p>
@@ -52,8 +52,8 @@
 <h2 id="8-weight-drift">8. Weight drift</h2>
 <p>Suppose a 50/50 portfolio experiences asset returns of +10% and 0%.</p>
 <p>After the returns, before rebalancing:</p>
-<p><strong>w₁,new=.5(1.1)/[.5(1.1)+.5(1.0)]=1.1/2.1≈.52381</strong>.</p>
-<p><strong>w₂,new=1/2.1≈.47619</strong>.</p>
+<p><strong>w₁,new=0.5(1.1)/[0.5(1.1)+0.5(1.0)]=1.1/2.1≈0.52381</strong>.</p>
+<p><strong>w₂,new=1/2.1≈0.47619</strong>.</p>
 <p>The portfolio no longer has equal weights. Weight drift occurs even without trading.</p>
 <p>For long-only weights and asset returns greater than −100%, the general expression is:</p>
 <p><strong>wᵢ,new=wᵢ(1+Rᵢ)/[Σⱼwⱼ(1+Rⱼ)]</strong>.</p>
@@ -191,32 +191,32 @@ python -m compileall -q portfolio_fundamentals.py</code></pre>
 <li>Calculate each position's market value and the total.</li>
 <li>Convert position values to weights.</li>
 <li>Verify that weights sum to one.</li>
-<li>Use aligned one-period total returns [.10,−.05], giving end prices [110,47.5] under the no-cash-flow fixture. Reconcile initial value 1000 to end value 1040 and return .04.</li>
-<li>Separately assume expected returns [.08,.04], giving expected return .064; compare with realized .04 without treating the expectation as a forecast guarantee.</li>
+<li>Use aligned one-period total returns [0.10, −0.05], giving end prices [110,47.5] under the no-cash-flow fixture. Reconcile initial value 1000 to end value 1040 and return 0.04.</li>
+<li>Separately assume expected returns [0.08, 0.04], giving expected return 0.064; compare with realized 0.04 without treating the expectation as a forecast guarantee.</li>
 <li>Calculate new weights after one period without rebalancing.</li>
-<li>Design a no-cost rebalance to target [.6,.4]: current values [660,380] versus target [624,416] imply selling 36 of A and buying 36 of B, allowing fractional shares. This is a calculation, not an executed trade.</li>
-<li>For a hypothetical cost of .001 times total absolute traded notional, fund costs from the portfolio. If V' is post-cost target wealth, solve V'=1040−.001(280−.2V'), then allocate [.6V',.4V']. The no-cost turnover estimate alone omits the small funding adjustment. Actual spreads, taxes, lot sizes and financing remain outside scope.</li>
+<li>Design a no-cost rebalance to target [0.6, 0.4]: current values [660,380] versus target [624,416] imply selling 36 of A and buying 36 of B, allowing fractional shares. This is a calculation, not an executed trade.</li>
+<li>For a hypothetical cost of 0.001 times total absolute traded notional, fund costs from the portfolio. If V' is post-cost target wealth, solve V'=1040−0.001(280−0.2V'), then allocate [0.6V',0.4V']. The no-cost turnover estimate alone omits the small funding adjustment. Actual spreads, taxes, lot sizes and financing remain outside scope.</li>
 <li>Record potential concentration, FX, cash-flow, and corporate-action risks.</li>
 </ol>
-<p><strong>Acceptance reference:</strong> For weights [.6,.4] and returns [.10,−.05], portfolio return=+.04. For equal weights and returns [.10,0], drifted weights are [1.1/2.1,1/2.1].</p>
+<p><strong>Acceptance reference:</strong> For weights [0.6, 0.4] and returns [0.10, −0.05], portfolio return=+0.04. For equal weights and returns [0.10,0], drifted weights are [1.1/2.1,1/2.1].</p>
 <h2 id="14-twenty-four-worked-exercises">14. Twenty-four worked exercises</h2>
 <ol type="1">
 <li><p><strong>Portfolio definition:</strong> A portfolio holds two securities. <strong>Worked solution:</strong> It is a set of positions whose combined value and risk depend on holdings and market prices.</p></li>
 <li><p><strong>Value:</strong> 2 shares at $100 and 3 shares at $50. <strong>Worked solution:</strong> Total=$350.</p></li>
-<li><p><strong>Weights:</strong> Positions worth $600 and $400. <strong>Worked solution:</strong> Weights=.6 and .4.</p></li>
-<li><p><strong>Full investment:</strong> Weights [.6,.4]. <strong>Worked solution:</strong> Sum=1.</p></li>
-<li><p><strong>Invalid weights:</strong> Weights [.6,.3]. <strong>Worked solution:</strong> Sum=.9, so not fully invested without an explicit cash weight.</p></li>
-<li><p><strong>Cash allocation:</strong> Risky assets .6,.3 and cash .1. <strong>Worked solution:</strong> Total=1.</p></li>
-<li><p><strong>Equal weights:</strong> Two assets. <strong>Worked solution:</strong> [.5,.5].</p></li>
-<li><p><strong>Portfolio return:</strong> Weights [.6,.4], returns [.1,−.05]. <strong>Worked solution:</strong> .6(.1)+.4(−.05)=.04.</p></li>
+<li><p><strong>Weights:</strong> Positions worth $600 and $400. <strong>Worked solution:</strong> Weights=0.6 and 0.4.</p></li>
+<li><p><strong>Full investment:</strong> Weights [0.6, 0.4]. <strong>Worked solution:</strong> Sum=1.</p></li>
+<li><p><strong>Invalid weights:</strong> Weights [0.6, 0.3]. <strong>Worked solution:</strong> Sum=0.9, so not fully invested without an explicit cash weight.</p></li>
+<li><p><strong>Cash allocation:</strong> Risky assets 0.6, 0.3 and cash 0.1. <strong>Worked solution:</strong> Total=1.</p></li>
+<li><p><strong>Equal weights:</strong> Two assets. <strong>Worked solution:</strong> [0.5, 0.5].</p></li>
+<li><p><strong>Portfolio return:</strong> Weights [0.6, 0.4], returns [0.1, −0.05]. <strong>Worked solution:</strong> 0.6(0.1)+0.4(−0.05)=0.04.</p></li>
 <li><p><strong>Diversification:</strong> Two risky assets. <strong>Worked solution:</strong> Risk reduction depends on covariance, not simply asset count.</p></li>
-<li><p><strong>Concentration:</strong> Weight .9 in one asset. <strong>Worked solution:</strong> High concentration despite multiple holdings.</p></li>
-<li><p><strong>Long-only:</strong> Weights [.7,.3]. <strong>Worked solution:</strong> No negative positions.</p></li>
-<li><p><strong>Short exposure:</strong> Weights [1.2,−.2]. <strong>Worked solution:</strong> Gross exposure=1.4; net=1.0.</p></li>
-<li><p><strong>Gross exposure:</strong> Weights [1.2,−.2]. <strong>Worked solution:</strong> |1.2|+|−.2|=1.4.</p></li>
+<li><p><strong>Concentration:</strong> Weight 0.9 in one asset. <strong>Worked solution:</strong> High concentration despite multiple holdings.</p></li>
+<li><p><strong>Long-only:</strong> Weights [0.7, 0.3]. <strong>Worked solution:</strong> No negative positions.</p></li>
+<li><p><strong>Short exposure:</strong> Weights [1.2, −0.2]. <strong>Worked solution:</strong> Gross exposure=1.4; net=1.0.</p></li>
+<li><p><strong>Gross exposure:</strong> Weights [1.2, −0.2]. <strong>Worked solution:</strong> |1.2|+|−0.2|=1.4.</p></li>
 <li><p><strong>Portfolio drift:</strong> 50/50 weights, returns 10% and 0%. <strong>Worked solution:</strong> New weights 1.1/2.1 and 1/2.1.</p></li>
 <li><p><strong>Rebalancing:</strong> Drifted weights. <strong>Worked solution:</strong> Trading restores target allocations and incurs potential costs.</p></li>
-<li><p><strong>Expected return:</strong> Weights [.6,.4], expected returns [.08,.04]. <strong>Worked solution:</strong> Expected portfolio return=.064 under linearity.</p></li>
+<li><p><strong>Expected return:</strong> Weights [0.6, 0.4], expected returns [0.08, 0.04]. <strong>Worked solution:</strong> Expected portfolio return=0.064 under linearity.</p></li>
 <li><p><strong>Risk:</strong> Two assets with equal volatility. <strong>Worked solution:</strong> Portfolio volatility also depends on correlation.</p></li>
 <li><p><strong>Return timing:</strong> Weights measured after period closes. <strong>Worked solution:</strong> Cannot automatically use as starting-period weights.</p></li>
 <li><p><strong>Corporate actions:</strong> Stock split. <strong>Worked solution:</strong> Share count and price change; economic value should be preserved.</p></li>
