@@ -1,5 +1,7 @@
 # Book 2 publication review
 
+[Research papers, finance websites, courses and Python tutorial review](research-and-online-review-2026-12-29/README.md)
+
 [Commercial textbook previews and companion code review for both books](commercial-samples-2026-12-29/README.md)
 
 [Extended comparison with textbooks, lecture notes, exercises and public code](extended-similarity-2026-12-29/README.md)
