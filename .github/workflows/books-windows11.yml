@@ -14,7 +14,7 @@ jobs:
       PYTHONIOENCODING: utf-8
       QA: books/book-02-mathematical-foundations-for-finance-with-python/validation/publication-review/python313-2026-12-29
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Check Windows client and fetch the exact two published source revisions
@@ -37,13 +37,14 @@ jobs:
         if: always()
         run: |
           if (Test-Path D:/fmrun/status.json) { Get-Content D:/fmrun/status.json }
+          Get-ChildItem D:/fmrun/*.log -ErrorAction SilentlyContinue | ForEach-Object { Write-Output $_.Name; Get-Content $_ -Tail 20 }
           if (Test-Path D:/fmrun/jobs/results.json) { Get-Content D:/fmrun/jobs/results.json }
           if (Test-Path D:/fmrun/replay/results.jsonl) {
             $r = Get-Content D:/fmrun/replay/results.jsonl | ForEach-Object { $_ | ConvertFrom-Json }
             $r | Group-Object passed | Select-Object Name,Count
             $r | Where-Object { -not $_.passed } | Select-Object path,exit
           }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: windows11-books
