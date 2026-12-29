@@ -1,5 +1,28 @@
 # Citation support review for Books 1 and 2
 
+## Fifth pass on 28 December 2026
+
+[Published edition](https://github.com/sssamant21/python-financial-mathematics/commit/c60124e83a8f6f70e8e7612ede176bcf9bb6a8c8) · [Book 1 source](https://github.com/sssamant21/python-financial-mathematics/commit/5da0497e015b0ff1b9790e8de23b0de29ed4429e) · [Register](register.csv) · [Pass 5 evidence](pass5.csv) · [Unresolved selections](open5.csv)
+
+Of 746 occurrences awaiting review, this pass selected 190 across simulation, estimation, optimization, numerical methods, portfolio risk and Python implementation. It recorded 102 narrow comparisons on 77 pages against 59 distinct URLs. Book 1 accounts for 76 and Book 2 for 26. The 88 unresolved selections remain among the 644 entries marked Further review. The 55 API name matches are a separate provisional category. The complete register still reconciles to 2,219 page and URL pairs counting repeats on 543 pages.
+
+### Five changes for readers
+
+- Book 1 §17.6 and Book 2 §17.6 now explain why SLSQP omits multipliers for variable bounds. The independent check solves each portfolio with both bound and explicit inequality representations. The cap multipliers differ because the examples use different covariance matrices and caps. They are 0.076 and 0.028 respectively. Book 2 now cites the solver-specific manual.
+- Book 1 §18.10 shows how zero losses in 100 independent trials can still give a one-sided 95% upper limit near 2.95%. Solving the zero-count equation agrees with SciPy's exact binomial interval. The statistics module citation supports the dispersion calculation only.
+- Book 1 §18.12 shows how reseeding each path changes a three-draw loss count from one to zero. The example illustrates generator state, with too few draws for a risk estimate.
+- Book 2 §18.7 links directly to SciPy's trapezoid documentation. Reversing both arrays changes the integral from 3 to −3. Ascending time is a model requirement for the forward integral.
+
+### Reproduction and limits
+
+[Independent checks](pass5_checks.py) · [Results](pass5_results.txt) · [Section runs](pass5_sections.txt) · [Deployment](deployment5.csv)
+
+Run `python pass5_checks.py` with Python 3.12.16, NumPy 2.3.5 and SciPy 1.17.0. All 110 checks passed. The online manuals may describe newer versions. The 30 Book 1 suites in chapters 17–18 passed 332 tests and three additional SciPy examples ran. The first §17.14 test invocation lacked its companion module. The rerun used the preceding code block saved as financial_solver.py. All 40 Book 2 reference scripts in chapters 14, 16, 17 and 18 passed. The section log records the final exit codes.
+
+Pattern-assisted matching selected excerpts and verified search phrases in whitespace-normalized source text. Row numbers include the register header. Offsets refer to the source document, including the complete PDF where a link has a page fragment. A finding covers the stated point only. Related checks can be shared and do not establish general theorems. Some remaining NumPy citations accompany standard-library code, and broad solver indexes need more specific support.
+
+The 608 successful HTTP comparisons cover 602 HTML pages, four assets and two directory URLs. The plain URL for Book 2 §17.6 matched on recheck after a cache-bypassing retry. The final log records ordinary URLs. This also corrects the earlier description of six assets in the Pass 4 summary. Byte equality verifies delivery, not editorial completeness.
+
 ## Fourth pass on 28 December 2026
 
 [Published edition](https://github.com/sssamant21/python-financial-mathematics/commit/0f7a5f221475a015baef7d166b73ef06a31c1e6e) · [Book 1 source](https://github.com/sssamant21/python-financial-mathematics/commit/226f1e85c1bf2cef28b257469a34a9b646ac9853) · [Register](register.csv) · [Comparisons](pass4.csv) · [Open items](open4.csv)
