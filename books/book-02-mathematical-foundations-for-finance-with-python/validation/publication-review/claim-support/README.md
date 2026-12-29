@@ -1,5 +1,30 @@
 # Citation support review for Books 1 and 2
 
+## Ninth pass on 29 December 2026
+
+[Published edition](https://github.com/sssamant21/python-financial-mathematics/commit/cee69e0838f20fcc59d44645bf9be5a49d3d6049) · [Book 1 source](https://github.com/sssamant21/python-financial-mathematics/commit/6624e6f2eca6439a56c40685d152f4d01b4cd636) · [Register](register.csv) · [Comparisons](pass9.csv) · [Remaining review](open9.csv)
+
+This pass compared 205 occurrences on 131 pages with 92 source URLs. Book 1 accounts for 123 occurrences and Book 2 for 82. The selection includes 150 of the previous 213 open citations and all 55 provisional API name matches. The 63 remaining citations are listed separately. The register still includes 55 background and eight bibliographic entries. All 2,219 occurrences on 543 pages match the published external links by page, URL and multiplicity, excluding links back to the author's repositories.
+
+### Reader changes
+
+The two editions received 65 short explanations across 56 pages. Nine references now lead directly to the SR 26-2 attachment and two to the SciPy optimization reference.
+
+- In Book 1 §20.13, the earlier name match was math.exp on a random-number reference. The new example compares two draws from a local generator with a replay using a compatible seeder. It distinguishes replaying a sequence from resetting the generator at every draw. The example concerns Python random(), with no promise about all distributions or other generators.
+- Book 1 §20.14 distinguishes historical SR 11-7 terminology from the revised letter. Book 2 Chapters 20 and 21 use the April 2026 attachment, especially sections II, III, V and VI. The relevant points are scope, effective challenge, conceptual soundness, monitoring and documentation. The classroom acceptance thresholds, test formats and module inventory remain teaching choices. Passing a software test cannot establish fitness for a financial decision or regulatory compliance.
+- Book 1 Chapters 15–18 and Book 2 Chapters 13 and 16–18 show how to compare results with library routines. The examples cover covariance orientation, positive semidefiniteness, constrained optimization, root finding and QR sign ambiguity. A library citation supports the operation described. It does not validate the book's independent algorithm or its financial assumptions.
+- Other checks distinguish text from floating-point inputs, invalid dates from missing dates, empty CSV fields from zero, and presentation from settlement rounding. The pip, setuptools and JupyterLab advisory comparisons concern only the named issues.
+
+### Evidence and limits
+
+[Checks](pass9_checks.py) · [Results](pass9_results.txt) · [Section runs](pass9_sections.txt) · [Live comparisons](deployment9.csv)
+
+Run python pass9_checks.py with assertions enabled. All 51 checks passed on Linux with Python 3.12.16, NumPy 2.3.5, SciPy 1.17.0, Matplotlib 3.10.8 and pandas 2.2.3. The checks are focused examples, including explicit failure cases. The 215 Book 2 section scripts exited successfully. These runs cover unchanged executable material. Book 1 did not receive a full suite rerun. Windows execution and independent review remain pending.
+
+Register row numbers include the header. Searches located book passages and terms in whitespace-normalized publisher text. Offsets are zero-based search aids and may move as online manuals change. Some indexes identify only an interface or topic. The point checked column limits each comparison. Test labels identify related examples, with blank cells for comparisons without a linked test. The previous name match column preserves the provisional values removed from the register. A comparison is not approval of every claim on a page, and online stable documentation can differ from the installed versions.
+
+All 602 HTML files, four assets and two directory URLs returned HTTP 200 with the expected SHA-256. Unchanged pages carried their matching responses forward within this pass. After the last publication, 13 changed pages initially served the prior edition and passed on retry. The final hashes were checked against the complete final release. This verifies delivered bytes, not visual layout.
+
 ## Eighth pass on 28 December 2026
 
 [Published edition](https://github.com/sssamant21/python-financial-mathematics/commit/578fc4298ebe4f39ce752bef0ec2978066204ff2) · [Book 1 source](https://github.com/sssamant21/python-financial-mathematics/commit/6657f647e77b37f370445c0feb08d924c8287e47) · [Register](register.csv) · [Comparisons](pass8.csv) · [Open selections](open8.csv)
