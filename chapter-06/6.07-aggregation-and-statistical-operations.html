@@ -191,7 +191,7 @@ def summarize(pnl: np.ndarray, *, ddof: object = 0) -&gt; Summary:
         std = float(np.std(totals,ddof=ddof,dtype=np.float64))
     if not (np.isfinite(totals).all() and np.isfinite(position_means).all()
             and all(np.isfinite(x) for x in (minimum,maximum,mean,std))):
-        raise ValueError('nonfinite summary')
+        raise FloatingPointError('nonfinite summary')
     return {'totals':np.asarray(totals),'position_means':np.asarray(position_means),'minimum':minimum,
             'maximum':maximum,'mean':mean,'std':std,'ddof':ddof,
             'scenario_count':pnl.shape[0],'position_count':pnl.shape[1]}

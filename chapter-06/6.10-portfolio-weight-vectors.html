@@ -173,11 +173,13 @@ def weights_from_values(values: np.ndarray, ids: tuple[str, ...]) -&gt; np.ndarr
         raise ValueError('this model requires nonnegative values')
     with np.errstate(over='raise',under='raise',invalid='raise',divide='raise'):
         total = float(np.sum(values,dtype=np.float64))
+        if not np.isfinite(total):
+            raise FloatingPointError('nonfinite total value')
         if total &lt;= 0:
             raise ValueError('positive total value required')
         result = values / total
     if not np.isfinite(result).all():
-        raise ValueError('nonfinite weights')
+        raise FloatingPointError('nonfinite weights')
     return np.asarray(result)
 
 
@@ -203,7 +205,7 @@ def contributions(weights: np.ndarray, ids: tuple[str, ...],
         parts = weights * returns
         total = float(np.sum(parts,dtype=np.float64))
     if not np.isfinite(parts).all() or not np.isfinite(total):
-        raise ValueError('nonfinite contributions')
+        raise FloatingPointError('nonfinite contributions')
     return {'ids':ids,'contributions':parts,'portfolio_return':total,'weight_sum':weight_sum}
 
 

@@ -207,6 +207,8 @@ def build_figure(days: np.ndarray, prices: np.ndarray, names: tuple[str, ...]) -
             percent = 100.0 * returns
     except FloatingPointError as exc:
         raise ValueError("percentage returns exceed supported floating-point range") from exc
+    if np.any(np.isfinite(returns) &amp; ~np.isfinite(percent)):
+        raise ValueError("percentage returns exceed supported floating-point range")
     fig, axes = plt.subplots(2, 1, figsize=(9, 7), sharex=True,
                              layout="constrained")
     styles = (("#0072B2", "o", "-"), ("#D55E00", "s", "--"),

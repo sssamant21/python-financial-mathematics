@@ -143,7 +143,7 @@ def price_returns(start: object, end: np.ndarray) -&gt; np.ndarray:
     with np.errstate(over='raise', divide='raise', invalid='raise', under='ignore'):
         result = (end - start) / start
     if not np.isfinite(result).all():
-        raise ValueError('nonfinite result')
+        raise FloatingPointError('nonfinite result')
     return np.asarray(result)
 
 
@@ -235,7 +235,7 @@ ASSET-C: 0.00%
 Shape: (3,)
 Dtype: float64</code></pre>
 <p>Eight discovered tests should pass. Percentage formatting is presentation; a printed 5.00% does not change the stored fractional value to an exact decimal number. The tests compare the underlying numerical result rather than relying only on formatted output.</p>
-<p>The overflow test supplies finite but extreme operands. Valid individual numbers do not guarantee a representable ratio. The local error context restores the caller's error-handling settings after failure.</p>
+<p>The overflow test supplies finite but extreme operands. A floating-point signal can vary by platform. The explicit check also raises FloatingPointError if the calculation returns infinity or NaN without signaling. Invalid input values still raise ValueError. Valid individual numbers do not guarantee a representable ratio. The local error context restores the caller's error-handling settings after failure.</p>
 <h2 id="6112-performance-a-question-to-measure">6.1.12 Performance: A Question to Measure</h2>
 <p>NumPy can be useful when the same arithmetic is applied across many numerical entries. For a three-element demonstration, clarity and correctness are the point; no speed advantage is claimed or measured.</p>
 <p>A later benchmark should compare equivalent work, include or deliberately exclude conversion costs, verify output agreement first, repeat measurements, and record hardware and software context. Separate one-time setup from repeated computation. Section 6.15 addresses computational performance in more detail.</p>

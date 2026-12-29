@@ -122,7 +122,9 @@ def return_path(periods: np.ndarray, prices: np.ndarray) -&gt; dict[str, np.ndar
         simple = (prices[1:] - prices[:-1]) / prices[:-1]
         growth = np.cumprod(gross,dtype=np.float64)
     if not all(np.isfinite(x).all() for x in (gross,simple,growth)):
-        raise ValueError('nonfinite return output')
+        raise FloatingPointError('nonfinite return output')
+    if np.any(gross &lt;= 0) or np.any(growth &lt;= 0):
+        raise FloatingPointError('positive growth factor underflow')
     return {'start_periods':periods[:-1].copy(),'end_periods':periods[1:].copy(),
             'gross':gross,'simple':simple,'growth':growth}
 
