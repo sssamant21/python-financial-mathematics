@@ -2,10 +2,12 @@
 
 **Curriculum:** Book 1 — Python Foundations for Financial Mathematics  
 **Chapter:** 14 — Probability for Financial Mathematics  
-**Manuscript:** 17/17 sections published as drafts  
+**Manuscript:** 17/17 sections drafted  
 **Certification:** **NOT CERTIFIED**  
 **Audit phase:** Scoped source-extracted reference runtime complete; independent mathematical and editorial review pending.  
 **Scope:** Sections 14.01–14.17 only. Book 2 is out of scope.
+
+The [December 23 review](../qa/book1-audit/ch14_review.md) includes a verbatim replay of all 20 Python blocks, numerical comparisons and quantile corrections. Independent certification remains pending.
 
 ## Initial structural observations (historical)
 

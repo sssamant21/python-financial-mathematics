@@ -1,7 +1,17 @@
 """Section 5.8: withdrawal feasibility and depletion boundaries."""
 import math
+from collections.abc import Iterable
+from fractions import Fraction
+from typing import TypedDict
 
-def number(value, name):
+
+class Result(TypedDict):
+    closing_balance: float
+    first_infeasible: int | None
+    ledger: list[dict[str, float]]
+
+
+def number(value: float, name: str) -> float:
     if type(value) not in (int, float):
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
@@ -12,60 +22,65 @@ def number(value, name):
         raise ValueError(f"{name} must be finite")
     return x
 
-def simulate_withdrawals(initial, rates, withdrawals, timing="end",
-                         policy="reject"):
-    """Simulate nonnegative balances; stop at first infeasible withdrawal.
 
-    policy='reject': record rejected request, leave account at the available
-    balance, and stop. policy='partial': pay available amount, close at zero,
-    and stop. Each record includes requested and paid amounts.
-    """
-    b = number(initial, "initial")
+def _amount(value: float, name: str) -> Fraction:
+    number(value, name)
+    return Fraction(value)
+
+
+def _display(value: Fraction) -> float:
+    result = float(value)
+    if result == 0 and value:
+        raise OverflowError("nonzero amount below display range")
+    return result
+
+
+def simulate_withdrawals(initial: float, rates: Iterable[float],
+                         withdrawals: Iterable[float], timing: str = "end",
+                         policy: str = "reject") -> Result:
+    """Stop at the payment instant on failure. Display amounts are rounded."""
+    b = _amount(initial, "initial")
     if b < 0:
         raise ValueError("initial balance must be nonnegative")
     if timing not in ("end", "begin"):
         raise ValueError("timing must be 'end' or 'begin'")
     if policy not in ("reject", "partial"):
         raise ValueError("policy must be 'reject' or 'partial'")
-    rates = tuple(number(x, "rate") for x in rates)
-    withdrawals = tuple(number(x, "withdrawal") for x in withdrawals)
-    if len(rates) != len(withdrawals):
+    returns = tuple(_amount(x, "rate") for x in rates)
+    requests = tuple(_amount(x, "withdrawal") for x in withdrawals)
+    if len(returns) != len(requests):
         raise ValueError("schedule lengths differ")
-    if any(x <= -1 for x in rates):
+    if any(x <= -1 for x in returns):
         raise ValueError("growth factors must be positive")
-    if any(x < 0 for x in withdrawals):
+    if any(x < 0 for x in requests):
         raise ValueError("withdrawals must be nonnegative")
-    rows = []
+    rows: list[dict[str, float]] = []
     first_infeasible = None
-    for n, (rate, requested) in enumerate(zip(rates, withdrawals), 1):
+    for n, (rate, requested) in enumerate(zip(returns, requests), 1):
         opening = b
         available = opening * (1 + rate) if timing == "end" else opening
-        if not math.isfinite(available):
-            raise OverflowError("nonfinite available balance")
         feasible = requested <= available
-        paid = requested if feasible else (0.0 if policy == "reject" else available)
-        if timing == "end":
-            closing = available - paid
-        else:
-            closing = (available - paid) * (1 + rate)
-        if not math.isfinite(closing):
-            raise OverflowError("nonfinite closing balance")
-        rows.append({"period": n, "opening": opening, "rate": rate,
-                     "requested": requested, "available": available,
-                     "paid": paid, "feasible": feasible, "closing": closing})
-        b = closing
+        paid = requested if feasible else (Fraction(0) if policy == "reject" else available)
+        b = available - paid
+        if feasible and timing == "begin":
+            b *= 1 + rate
+        rows.append({"period": n, "opening": _display(opening), "rate": float(rate),
+                     "requested": _display(requested), "available": _display(available),
+                     "paid": _display(paid), "feasible": feasible, "closing": _display(b)})
         if not feasible:
             first_infeasible = n
             break
-    return {"closing_balance": b, "first_infeasible": first_infeasible,
+    return {"closing_balance": _display(b), "first_infeasible": first_infeasible,
             "ledger": rows}
 
-def zero_rate_first_infeasible(initial, withdrawal):
-    b = number(initial, "initial")
-    w = number(withdrawal, "withdrawal")
+
+def zero_rate_first_infeasible(initial: float, withdrawal: float) -> int:
+    b = _amount(initial, "initial")
+    w = _amount(withdrawal, "withdrawal")
     if b < 0 or w <= 0:
         raise ValueError("require nonnegative initial and positive withdrawal")
-    return math.floor(b / w) + 1
+    return b // w + 1
+
 
 if __name__ == "__main__":
     result = simulate_withdrawals(500, (0.01,)*3, (200,)*3)

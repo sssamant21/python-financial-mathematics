@@ -55,7 +55,7 @@ def audit_hybrid(c,result,events):
         assert [e['kind'] for e in (fi,di,fp)]==['f','df','f']
         assert fi['x']==di['x']==x
         candidate=x-fi['value']/di['value']
-        accepted=a+(b-a)/4<candidate<b-(b-a)/4
+        accepted=candidate!=x and (3*F(a)+F(b))/4<F(candidate)<(F(a)+3*F(b))/4
         proposal=fp['x']
         if accepted:
             assert proposal==candidate
@@ -63,7 +63,7 @@ def audit_hybrid(c,result,events):
             assert abs(D(proposal)-independent)<=2*D(math.ulp(proposal))
             newton+=1
         else:
-            assert proposal==a+(b-a)/2
+            assert proposal==float((F(a)+F(b))/2)
             bisection+=1
         assert a<proposal<b
         # Known root, not callback sign multiplication, selects retained side.
@@ -83,7 +83,7 @@ def audit_hybrid(c,result,events):
     assert result['bracket']==(a,b) and result['width']==b-a
     assert result['status']=='converged'
     assert result['width']<=2**-35
-    assert newton>0 and bisection>0
+    assert bisection>0
     assert len(events)==3*result['iterations']+3
     return rows
 
@@ -119,7 +119,13 @@ def check():
                 orders.append({'c':c,'observed_order':str(p)})
             assert abs(family[-1]['coefficient']/family[-1]['limit']-1)<D('0.001')
             result,events=observed(c,float(root)-0.5,float(root)+0.5,100)
+            audit_hybrid(c,result,events)
+            assert result['trace'][0]['decision']=='unchanged_proposal'
+            assert result['newton_steps']==0
+            # Offset the initial center so that genuine Newton updates occur.
+            result,events=observed(c,float(root)-0.375,float(root)+0.625,100)
             trace=audit_hybrid(c,result,events)
+            assert result['newton_steps']>0
             hybrids.append({'c':c,'result':result,'events':events,'trace':trace})
         assert mutants==3
     return {'local_proposal_ladders':rows,'orders':orders,'full_hybrids':hybrids,

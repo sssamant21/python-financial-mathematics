@@ -1,8 +1,13 @@
+from collections.abc import Iterable, Mapping
+from decimal import Context, Decimal, localcontext
+from fractions import Fraction
 from math import fsum, isclose, isfinite
 
+Payment = tuple[int, int | float]
 
-def finite_amount(value, name):
-    if type(value) not in (int, float):
+
+def finite_amount(value: object, name: str) -> int | float:
+    if type(value) is not int and type(value) is not float:
         raise TypeError(f"{name} must be a built-in int or float, excluding bool")
     try:
         result = float(value)
@@ -10,10 +15,12 @@ def finite_amount(value, name):
         raise ValueError(f"{name} exceeds supported range") from exc
     if not isfinite(result):
         raise ValueError(f"{name} must be finite")
-    return result
+    return value
 
 
-def dated_payments(*, periods, amounts):
+def dated_payments(
+    *, periods: Iterable[object], amounts: Iterable[object]
+) -> tuple[Payment, ...]:
     """Finite iterables; nonnegative integer dates; signed, single-currency amounts."""
     records = []
     for period, amount in zip(periods, amounts, strict=True):
@@ -25,48 +32,65 @@ def dated_payments(*, periods, amounts):
     return tuple(records)
 
 
-def periodic_payments(amounts, *, first_period=1):
+def periodic_payments(
+    amounts: Iterable[object], *, first_period: object = 1
+) -> tuple[Payment, ...]:
     """Consecutive whole periods; preserve amount order and repeated amounts."""
     if type(first_period) is not int:
         raise TypeError("first_period must be a built-in integer, excluding bool")
     if first_period < 0:
         raise ValueError("first_period must be nonnegative")
     records = tuple(enumerate(amounts, start=first_period))
-    return dated_payments(periods=(t for t, _ in records),
-                          amounts=(c for _, c in records))
+    return dated_payments(
+        periods=(t for t, _ in records), amounts=(c for _, c in records)
+    )
 
 
-def present_value(*, periods, amounts, period_rate):
+def present_value(
+    *, periods: Iterable[object], amounts: Iterable[object], period_rate: object
+) -> float:
     """Constant effective period rate; empty schedule has value zero."""
     rate = finite_amount(period_rate, "period_rate")
     if rate <= -1:
         raise ValueError("period_rate must be greater than -1")
     records = dated_payments(periods=periods, amounts=amounts)
-    terms = []
+    total = Fraction(0)
+    growth = 1 + Fraction(rate)
+    bits = max(growth.numerator.bit_length(), growth.denominator.bit_length())
     for t, cash in records:
         if cash == 0:
-            terms.append(0.0)
             continue
-        try:
-            factor = (1 + rate)**t
-            if not isfinite(factor) or factor == 0:
-                raise ArithmeticError("discount denominator outside supported range")
-            value = cash / factor
-        except OverflowError as exc:
-            raise ArithmeticError("discount calculation exceeds supported range") from exc
-        if not isfinite(value) or value == 0:
-            raise ArithmeticError("nonzero payment overflowed or underflowed")
-        terms.append(value)
-    try:
-        total = fsum(terms)
-    except OverflowError as exc:
-        raise ArithmeticError("schedule total exceeds supported range") from exc
-    if not isfinite(total):
-        raise ArithmeticError("schedule total must be finite")
-    return total
+        if rate == 0 or t == 0:
+            term = Fraction(cash)
+        elif t * bits <= 65536:
+            term = Fraction(cash) / growth**t
+        else:
+            # Avoid enormous integer powers for long horizons.
+            with localcontext(Context(prec=800)):
+                factor = (Decimal(1) + Decimal(rate)) ** t
+                discounted = Decimal(cash) / factor
+                if not isfinite(float(discounted)) or float(discounted) == 0:
+                    raise ArithmeticError("discounted payment outside supported range")
+                term = Fraction(discounted)
+        if not isfinite(float(term)) or float(term) == 0:
+            raise ArithmeticError("nonzero payment outside supported range")
+        total += term
+    result = float(total)
+    if not isfinite(result) or (total and result == 0):
+        raise ArithmeticError("schedule total outside supported range")
+    return result
 
 
-def main():
+def portfolio_value(
+    holdings: Mapping[str, float], prices: Mapping[str, float]
+) -> float:
+    """Match the example's finite, same-currency prices by instrument label."""
+    if holdings.keys() != prices.keys():
+        raise ValueError("instrument labels do not match")
+    return fsum(holdings[label] * prices[label] for label in holdings)
+
+
+def main() -> None:
     records = periodic_payments([100, 120], first_period=1)
     for position, (time, amount) in enumerate(records):
         print(f"Position {position} -> period {time}: {amount:.2f}")
@@ -79,9 +103,7 @@ def main():
     assert len(repeated) == 3
     print(f"Repeated-date records retained: {len(repeated)}")
     holdings, prices = {"A": 2, "B": 3}, {"B": 20, "A": 10}
-    if holdings.keys() != prices.keys():
-        raise ValueError("instrument labels do not match")
-    labelled_value = fsum(holdings[label] * prices[label] for label in holdings)
+    labelled_value = portfolio_value(holdings, prices)
     assert labelled_value == 80
     print(f"Value matched by instrument label: {labelled_value:.2f}")
 

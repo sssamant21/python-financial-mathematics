@@ -82,7 +82,10 @@ def check():
     with ExitStack() as stack:
         spies={name:stack.enter_context(patch.object(lab,name,wraps=getattr(lab,name))) for name in names}
         observed=final.assessment();validate(observed)
-        expected={'zero_price':22,'forward_difference':3,'central_difference':3,'second_difference':3,
+        # Price once plus 3 stencils of 2+2+3 samples, then the yield solve and verification.
+        comparison=observed['solver_comparison']
+        solve_prices=comparison['bisection_function_evaluations']+1
+        expected={'zero_price':22+solve_prices,'forward_difference':3,'central_difference':3,'second_difference':3,
                   'trapezoid':3,'simpson':3,'continuous_cashflow_pv':1}
         assert {name:spy.call_count for name,spy in spies.items()}==expected
     detected=[]

@@ -1,29 +1,42 @@
 """Section 3.4: exact inverse functions with explicit domains."""
 from fractions import Fraction
+from math import isqrt
+from typing import Literal, NotRequired, TypedDict
 
 
-def rational(value):
-    if type(value) not in (int, str, Fraction):
+class Result(TypedDict):
+    kind: Literal["all", "none", "unique", "outside_domain", "not_in_range",
+                  "irrational_or_unrepresented"]
+    x: NotRequired[Fraction]
+    input: NotRequired[Fraction]
+    quantity: NotRequired[Fraction]
+    algebraic_quantity: NotRequired[Fraction]
+
+
+def rational(value: object) -> Fraction:
+    if type(value) is not int and type(value) is not str and type(value) is not Fraction:
         raise TypeError("expected int, rational string, or Fraction")
     return Fraction(value)
 
 
-def affine_inverse(y, *, slope, intercept):
-    y, a, b = map(rational, (y, slope, intercept))
+def affine_inverse(y: object, *, slope: object, intercept: object) -> Result:
+    target, a, b = map(rational, (y, slope, intercept))
     if a == 0:
-        return {"kind": "all" if y == b else "none"}
-    return {"kind": "unique", "x": (y-b)/a}
+        return {"kind": "all" if target == b else "none"}
+    return {"kind": "unique", "x": (target-b)/a}
 
 
-def profit(quantity, *, price, unit_cost, fixed_cost):
+def profit(quantity: object, *, price: object, unit_cost: object, fixed_cost: object) -> Fraction:
     n, p, v, f = map(rational, (quantity, price, unit_cost, fixed_cost))
     if n < 0 or min(p, v, f) < 0:
         raise ValueError("quantity, price and costs must be nonnegative")
     return (p-v)*n-f
 
 
-def quantity_from_profit(target, *, price, unit_cost, fixed_cost,
-                         whole_units=True):
+def quantity_from_profit(target: object, *, price: object, unit_cost: object, fixed_cost: object,
+                         whole_units: object = True) -> Result:
+    if type(whole_units) is not bool:
+        raise TypeError("whole_units must be a Boolean")
     t, p, v, f = map(rational, (target, price, unit_cost, fixed_cost))
     if min(p, v, f) < 0:
         raise ValueError("price and costs must be nonnegative")
@@ -35,46 +48,47 @@ def quantity_from_profit(target, *, price, unit_cost, fixed_cost,
         return {"kind": "outside_domain", "algebraic_quantity": n}
     if whole_units and n.denominator != 1:
         return {"kind": "not_in_range", "algebraic_quantity": n}
-    assert profit(n, price=p, unit_cost=v, fixed_cost=f) == t
+    if profit(n, price=p, unit_cost=v, fixed_cost=f) != t:
+        raise ArithmeticError("quantity failed forward substitution")
     return {"kind": "unique", "quantity": n}
 
 
-def present_value(future_cash_flow, rate):
+def present_value(future_cash_flow: object, rate: object) -> Fraction:
     c, r = map(rational, (future_cash_flow, rate))
     if c <= 0 or r <= -1:
         raise ValueError("require future cash flow > 0 and rate > -1")
     return c/(1+r)
 
 
-def rate_from_present_value(future_cash_flow, pv):
+def rate_from_present_value(future_cash_flow: object, pv: object) -> Fraction:
     c, v = map(rational, (future_cash_flow, pv))
     if c <= 0 or v <= 0:
         raise ValueError("require future cash flow > 0 and present value > 0")
     r = c/v-1
-    assert present_value(c, r) == v
+    if present_value(c, r) != v:
+        raise ArithmeticError("rate failed forward substitution")
     return r
 
 
-def restricted_square(x):
-    x = rational(x)
-    if x < 0:
+def restricted_square(x: object) -> Fraction:
+    value = rational(x)
+    if value < 0:
         raise ValueError("restricted square domain is x >= 0")
-    return x*x
+    return value*value
 
 
-def inverse_restricted_square(y):
+def inverse_restricted_square(y: object) -> Result:
     """Exact inverse on rational perfect squares; not a general sqrt."""
-    y = rational(y)
-    if y < 0:
+    value = rational(y)
+    if value < 0:
         raise ValueError("square range is nonnegative")
-    from math import isqrt
-    n, d = isqrt(y.numerator), isqrt(y.denominator)
-    if n*n != y.numerator or d*d != y.denominator:
-        return {"kind": "irrational_or_unrepresented", "input": y}
+    n, d = isqrt(value.numerator), isqrt(value.denominator)
+    if n*n != value.numerator or d*d != value.denominator:
+        return {"kind": "irrational_or_unrepresented", "input": value}
     return {"kind": "unique", "x": Fraction(n, d)}
 
 
-def main():
+def main() -> None:
     print("Quantity for profit 80:",
           quantity_from_profit(80, price=20, unit_cost=10, fixed_cost=100))
     print("Rate recovered:", rate_from_present_value(110, 100))

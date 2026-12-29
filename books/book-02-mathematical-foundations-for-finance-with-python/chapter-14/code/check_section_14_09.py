@@ -1,18 +1,21 @@
 """Independent mathematical reference checks for Book 02 Section 14.9."""
 import math
-from section_14_09 import project
+from collections.abc import Sequence
+from section_14_09 import Project, project
 from section_14_07 import low_rank_diagonal_exposure
 
-def close(actual,expected):
+def close(actual: float | None, expected: float) -> None:
+    assert actual is not None
     assert math.isclose(actual,expected,rel_tol=1e-10,abs_tol=1e-10),(actual,expected)
 
-def vector(actual,expected):
+def vector(actual: Sequence[float], expected: Sequence[float]) -> None:
     assert len(actual)==len(expected)
     for a,b in zip(actual,expected):
         close(a,b)
 
-def run():
-    p=project()
+def validate(p: Project) -> None:
+    if not __debug__:
+        raise RuntimeError("Run checks without optimization")
     covariance=((0.04,0.01),(0.01,0.09))
     assert p["covariance_matrix"]==covariance
     values=p["covariance_eigenvalues"]
@@ -51,12 +54,30 @@ def run():
     close(p["covariance_determinant"],0.0035)
     assert p["covariance_positive_definite"]
     factor=p["cholesky_factor"]
+    assert factor[0][1] == 0 and factor[0][0] > 0 and factor[1][1] > 0
+    forward = p["cholesky_forward_solution"]
+    vector(forward, (0.14, 0.035/math.sqrt(0.0875)))
+    for i in range(2):
+        for j in range(2):
+            close(sum(factor[i][h]*factor[j][h] for h in range(2)), covariance[i][j])
+        close(sum(factor[i][h]*forward[h] for h in range(2)), (0.028,0.042)[i])
+        close(sum(factor[h][i]*p["cholesky_recovered_weights"][h] for h in range(2)),
+              forward[i])
     close(factor[0][0],0.2)
     close(factor[1][0],0.05)
     close(factor[1][1],math.sqrt(0.0875))
     close(p["cholesky_reconstruction_error"],0)
     vector(p["cholesky_recovered_weights"],(0.6,0.4))
     close(p["cholesky_solve_residual_norm"],0)
+    assert p["exposure_rank"] == 2 and p["rank_tolerance"] == 0
+    vector(p["full_exposure"], (8,4,0))
+    vector(p["compressed_exposure_at_solution"], (8,0,0))
+    gap = p["compressed_target_residual"]
+    vector(gap, (0,4,5))
+    for i in range(3):
+        close(gap[i], p["least_squares_residual"][i]+p["exposure_lost_by_compression_at_solution"][i])
+    close(p["compressed_target_residual_norm"], math.sqrt(41))
+    close(p["compressed_half_squared_residual"], 41/2)
     vector(p["exposure_singular_values"],(4,2))
     close(p["exposure_condition_number"],2)
     vector(p["least_squares_positions"],(2,2))
@@ -99,6 +120,25 @@ def run():
             close(norm,compressed["spectral_error"])
     assert p["runtime_certified"] is False
     assert p["independent_review_completed"] is False
+
+def run() -> None:
+    p = project()
+    validate(p)
+    for fault in range(4):
+        bad = p.copy()
+        if fault == 0:
+            bad["cholesky_factor"] = ((0.2, 1.), p["cholesky_factor"][1])
+        elif fault == 1:
+            bad["cholesky_forward_solution"] = (0.,0.)
+        elif fault == 2:
+            bad["compressed_target_residual"] = p["exposure_lost_by_compression_at_solution"]
+        else:
+            bad["compressed_half_squared_residual"] = 12.5
+        try:
+            validate(bad)
+        except AssertionError:
+            continue
+        raise AssertionError(f"undetected report error {fault}")
     print("PASS: Section 14.9 independent mathematical reference checks")
 
 if __name__=="__main__":

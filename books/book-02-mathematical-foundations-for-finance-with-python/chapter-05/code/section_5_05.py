@@ -1,25 +1,29 @@
 """Section 5.5: fixed points and equilibria of affine balance recurrences."""
 import math
+from fractions import Fraction
+from typing import TypedDict
 
-def finite(value, name):
-    if type(value) not in (int, float):
-        raise TypeError(f"{name} must be int or float, excluding bool")
-    try:
-        number = float(value)
-    except OverflowError as exc:
-        raise ValueError(f"{name} exceeds finite float range") from exc
-    if not math.isfinite(number):
-        raise ValueError(f"{name} must be finite")
-    return number
+from section_5_04 import closed_balance, finite as finite, periods_value as periods_value
 
-def periods_value(value):
-    if type(value) is not int:
-        raise TypeError("periods must be an integer")
-    if value < 0:
-        raise ValueError("periods must be nonnegative")
-    return value
 
-def equilibrium(rate, cash_flow, timing="end"):
+class Equilibrium(TypedDict):
+    kind: str
+    balance: float | None
+    stability: str
+
+
+def _rounded(value: Fraction) -> float:
+    result = float(value)
+    if not math.isfinite(result) or (result == 0 and value != 0):
+        raise OverflowError("result outside usable float range")
+    return result
+
+
+def _fixed_point(i: Fraction, c: Fraction, timing: str) -> Fraction:
+    return -(c if timing == "end" else (1 + i) * c) / i
+
+
+def equilibrium(rate: float, cash_flow: float, timing: str = "end") -> Equilibrium:
     i = finite(rate, "rate")
     c = finite(cash_flow, "cash_flow")
     if i <= -1:
@@ -31,30 +35,34 @@ def equilibrium(rate, cash_flow, timing="end"):
             return {"kind": "all_balances", "balance": None,
                     "stability": "neutral"}
         return {"kind": "none", "balance": None, "stability": "not_applicable"}
-    q = 1 + i
-    value = -c / i if timing == "end" else -(q * c) / i
-    if not math.isfinite(value):
-        raise OverflowError("equilibrium outside finite float range")
+    value = _rounded(_fixed_point(Fraction(i), Fraction(c), timing))
+    # A tiny negative rate can round to a growth factor of exactly one.
     return {"kind": "unique", "balance": value,
-            "stability": "attracting" if 0 < q < 1 else "repelling"}
+            "stability": "attracting" if i < 0 else "repelling"}
 
-def deviation_balance(initial, rate, cash_flow, periods, timing="end"):
-    b0 = finite(initial, "initial")
-    i = finite(rate, "rate")
-    c = finite(cash_flow, "cash_flow")
+
+def deviation_balance(initial: float, rate: float, cash_flow: float,
+                      periods: int, timing: str = "end") -> float:
+    b0 = Fraction(finite(initial, "initial"))
+    i = Fraction(finite(rate, "rate"))
+    c = Fraction(finite(cash_flow, "cash_flow"))
     n = periods_value(periods)
-    state = equilibrium(i, c, timing)
-    if state["kind"] == "none":
-        return b0 + n*c
-    if state["kind"] == "all_balances":
-        return b0
-    star = state["balance"]
-    value = star + math.exp(n*math.log1p(i))*(b0-star)
-    if not math.isfinite(value):
-        raise OverflowError("balance outside finite float range")
-    return value
+    if i <= -1 or timing not in ("end", "begin"):
+        raise ValueError("require rate > -1 and timing 'end' or 'begin'")
+    if n == 0 or i == 0:
+        return _rounded(b0 + n * c)
+    star = _fixed_point(i, c, timing)
+    if b0 == star:
+        return float(b0)
+    q = 1 + i
+    if n * max(q.numerator.bit_length(), q.denominator.bit_length()) > 100_000:
+        # Section 5.4 keeps the power bounded in memory for long horizons.
+        return closed_balance(initial, rate, cash_flow, n, timing)
+    return _rounded(star + q**n * (b0 - star))
 
-def iterative_balance(initial, rate, cash_flow, periods, timing="end"):
+
+def iterative_balance(initial: float, rate: float, cash_flow: float,
+                      periods: int, timing: str = "end") -> float:
     b = finite(initial, "initial")
     i = finite(rate, "rate")
     c = finite(cash_flow, "cash_flow")

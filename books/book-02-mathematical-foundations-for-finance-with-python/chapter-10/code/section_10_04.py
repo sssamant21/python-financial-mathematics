@@ -1,10 +1,20 @@
 """Section 10.4: substitution and integration by parts in finance."""
 import json
 import math
+from collections.abc import Callable
+from typing import TypedDict
 from fractions import Fraction
 from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
-def finite(value, name):
+class Assessment(TypedDict):
+    model: str
+    horizon_years: int
+    scenarios: list[dict[str, float]]
+    runtime_certified: bool
+    independent_review_completed: bool
+
+
+def finite(value: float, name: str) -> float:
     if type(value) not in (int, float):
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
@@ -15,13 +25,13 @@ def finite(value, name):
         raise ValueError(f"{name} must be finite")
     return result
 
-def nonnegative_horizon(T):
+def nonnegative_horizon(T: float) -> float:
     t = finite(T, "horizon")
     if t < 0:
         raise ValueError("horizon must be nonnegative")
     return t
 
-def exponential_growth_integral(scale, growth, horizon):
+def exponential_growth_integral(scale: float, growth: float, horizon: float) -> float:
     c, g, t = finite(scale,"scale"), finite(growth,"growth"), nonnegative_horizon(horizon)
     if c == 0 or t == 0:
         return 0.0
@@ -37,7 +47,7 @@ def exponential_growth_integral(scale, growth, horizon):
         if high > 10000:
             raise ValueError("nonfinite integral")
         with localcontext(Context(prec=800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
-            def decimal(value):
+            def decimal(value: Fraction) -> Decimal:
                 return Decimal(value.numerator)/Decimal(value.denominator)
             tail = Decimal(1) if gap > 10000 else Decimal(1)-(-decimal(gap)).exp()
             magnitude = abs(decimal(Fraction(c)/Fraction(g)))*decimal(high).exp()*tail
@@ -46,11 +56,11 @@ def exponential_growth_integral(scale, growth, horizon):
         raise ValueError("nonfinite integral")
     return result
 
-def discount_integral(rate, horizon):
+def discount_integral(rate: float, horizon: float) -> float:
     r, t = finite(rate,"rate"), nonnegative_horizon(horizon)
     return exponential_growth_integral(1.0,-r,t)
 
-def _moment_report(value):
+def _moment_report(value: Decimal) -> float:
     try:
         result = float(value)
     except OverflowError as exc:
@@ -59,10 +69,10 @@ def _moment_report(value):
         raise ValueError("nonfinite time-weighted result")
     return result
 
-def _fraction_decimal(value):
+def _fraction_decimal(value: Fraction) -> Decimal:
     return Decimal(value.numerator)/Decimal(value.denominator)
 
-def _moment_decimal(x):
+def _moment_decimal(x: Fraction) -> Decimal:
     if x < -10000:
         raise ValueError("nonfinite time-weighted result")
     if x > 10000:
@@ -79,12 +89,12 @@ def _moment_decimal(x):
         raise ValueError("moment series did not converge")
     return (1-(1+value)*(-value).exp())/(value*value)
 
-def phi(x):
+def phi(x: float) -> float:
     value = Fraction(finite(x,"x"))
     with localcontext(Context(prec=800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
         return _moment_report(_moment_decimal(value))
 
-def time_weighted_discount_integral(rate,horizon):
+def time_weighted_discount_integral(rate: float, horizon: float) -> float:
     r, t = Fraction(finite(rate,"rate")), Fraction(nonnegative_horizon(horizon))
     if not t:
         return 0.0
@@ -92,7 +102,7 @@ def time_weighted_discount_integral(rate,horizon):
         result = _fraction_decimal(t*t)*_moment_decimal(r*t)
         return _moment_report(result)
 
-def _pv_report(value):
+def _pv_report(value: Decimal | Fraction) -> float:
     try:
         result = float(value)
     except OverflowError as exc:
@@ -101,7 +111,7 @@ def _pv_report(value):
         raise ValueError("nonfinite present value")
     return result
 
-def linear_cashflow_pv(intercept,slope,rate,horizon):
+def linear_cashflow_pv(intercept: float, slope: float, rate: float, horizon: float) -> float:
     a,b = Fraction(finite(intercept,"intercept")),Fraction(finite(slope,"slope"))
     r,t = Fraction(finite(rate,"rate")),Fraction(nonnegative_horizon(horizon))
     if not t or not (a or b):
@@ -123,7 +133,7 @@ def linear_cashflow_pv(intercept,slope,rate,horizon):
                      -_fraction_decimal(exponential)*(-_fraction_decimal(exponent)).exp())
         return _pv_report(numerator/_fraction_decimal(denominator))
 
-def midpoint_reference(function,a,b,n=1000):
+def midpoint_reference(function: Callable[[float], float], a: float, b: float, n: int=1000) -> float:
     if not callable(function):
         raise TypeError("function must be callable")
     left,right=finite(a,"a"),finite(b,"b")
@@ -152,9 +162,9 @@ def midpoint_reference(function,a,b,n=1000):
         raise ValueError("nonfinite midpoint result")
     return result
 
-def assessment():
+def assessment() -> Assessment:
     a,b,t=1000,100,2
-    rows=[]
+    rows: list[dict[str, float]] = []
     for rate in (-0.01,0,0.01,0.04,0.08):
         exact=linear_cashflow_pv(a,b,rate,t)
         numerical=midpoint_reference(lambda x:(a+b*x)*math.exp(-rate*x),0,t)

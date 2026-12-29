@@ -1,12 +1,31 @@
 """Section 10.7: composite numerical quadrature (standard library)."""
+from fractions import Fraction
 import json
 import math
-from fractions import Fraction
+from collections.abc import Callable
+from typing import NotRequired, TypedDict
+
+
+class Row(TypedDict):
+    n: int
+    estimate: float
+    estimated_fine_error: NotRequired[float]
+
+
+class Assessment(TypedDict):
+    model: str
+    horizon_years: int
+    methods: dict[str, list[Row]]
+    runtime_certified: bool
+    independent_review_completed: bool
+
+
+
 
 MAX_PANELS=100000  # Declared educational work/memory budget, not an optimal bound.
 MAX_REFINEMENTS=32
 
-def finite(x,name):
+def finite(x: float, name: str) -> float:
     if type(x) not in (int,float):
         raise TypeError(f"{name} must be numeric, not bool")
     try:
@@ -17,7 +36,7 @@ def finite(x,name):
         raise ValueError(f"{name} must be finite")
     return v
 
-def _integration_inputs(f,a,b,n,method):
+def _integration_inputs(f: Callable[[float], float], a: float, b: float, n: int, method: str) -> tuple[float, float]:
     if not callable(f):
         raise TypeError("f must be callable")
     a,b=finite(a,"a"),finite(b,"b")
@@ -33,7 +52,7 @@ def _integration_inputs(f,a,b,n,method):
         raise ValueError("panel count exceeds supported budget")
     return a,b
 
-def _report(exact,name):
+def _report(exact: Fraction, name: str) -> float:
     try:
         result=float(exact)
     except OverflowError as exc:
@@ -42,7 +61,7 @@ def _report(exact,name):
         raise ValueError(f"{name} outside float range")
     return result
 
-def integrate(f,a,b,n,method):
+def integrate(f: Callable[[float], float], a: float, b: float, n: int, method: str) -> float:
     a,b=_integration_inputs(f,a,b,n,method)
     if a==b:
         return 0.0
@@ -52,17 +71,17 @@ def integrate(f,a,b,n,method):
     increasing=a<b
     if any((x>=y if increasing else x<=y) for x,y in zip(grid,grid[1:])):
         raise ValueError("quadrature grid collapses in float representation")
-    midpoints=None
+    midpoints: list[float] = []
     if method=="midpoint":
         midpoints=[float(lower+Fraction(2*i+1,2)*step) for i in range(n)]
         if any(not min(x,y)<z<max(x,y)
                for x,y,z in zip(grid,grid[1:],midpoints)):
             raise ValueError("midpoint rounds outside its cell interior")
-    def value(t):
+    def value(t: float) -> float:
         return finite(f(t),"integrand")
     # Complete weighted sum and scale use exact represented binary floats.
     # Intermediate overflow/underflow must not discard a reportable result.
-    def exact_value(t):
+    def exact_value(t: float) -> Fraction:
         return Fraction.from_float(value(t))
     if method=="midpoint":
         total=sum((exact_value(t) for t in midpoints),Fraction(0))
@@ -78,7 +97,7 @@ def integrate(f,a,b,n,method):
         exact_result=step*total/3
     return _report(exact_result,"integral")
 
-def refinement(f,a,b,method,counts):
+def refinement(f: Callable[[float], float], a: float, b: float, method: str, counts: list[int] | tuple[int, ...]) -> list[Row]:
     if not isinstance(counts,(list,tuple)):
         raise TypeError("counts must be a finite list or tuple")
     counts=tuple(counts)  # Callback mutation of the caller list cannot extend this run.
@@ -92,7 +111,7 @@ def refinement(f,a,b,method,counts):
     previous=None
     for n in counts:
         result=integrate(f,a,b,n,method)
-        row={"n":n,"estimate":result}
+        row: Row = {"n":n,"estimate":result}
         if previous is not None:
             old_n,old_value=previous
             if n==2*old_n:
@@ -102,10 +121,10 @@ def refinement(f,a,b,method,counts):
         previous=(n,result)
     return rows
 
-def finance_integrand(t):
+def finance_integrand(t: float) -> float:
     return (1000+100*t)*math.exp(-0.03*t-0.0025*t*t)
 
-def assessment():
+def assessment() -> Assessment:
     methods={}
     for method in ("midpoint","trapezoid","simpson"):
         methods[method]=refinement(finance_integrand,0,4,method,[8,16,32,64,128])

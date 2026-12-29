@@ -4,92 +4,102 @@ Educational floating-point implementation; no settlement-grade rounding.
 """
 import math
 
-def real(value, name):
-    if type(value) not in (int, float):
-        raise TypeError(f"{name} must be an int or float (not bool)")
-    try:
-        result = float(value)
-    except OverflowError as exc:
-        raise ValueError(f"{name} cannot be represented as a finite float") from exc
-    if not math.isfinite(result):
-        raise ValueError(f"{name} must be finite")
+from decimal import Context, Decimal, ROUND_CEILING, ROUND_FLOOR, localcontext
+
+import section_4_02 as growth
+import section_4_03 as logs
+from section_4_04 import positive_frequency, periods_count
+
+
+def real(value: object, name: str) -> float:
+    return growth.finite(value, name)
+
+
+def positive(value: object, name: str) -> float:
+    return logs.finite_positive(value, name)
+
+
+def log_ratio(initial: object, final: object) -> float:
+    return logs.log_return(initial, final)
+
+
+def periods_to_target(initial: object, target: object, periodic_rate: object) -> float:
+    step = growth.continuous_rate_from_effective(periodic_rate)
+    return growth.time_to_target(initial, target, step)
+
+
+def periodic_rate_from_values(initial: object, final: object, periods: object) -> float:
+    return growth.effective_rate(growth.continuous_rate(initial, final, periods))
+
+
+def nominal_rate_from_values(initial: object, final: object,
+                             periods: object, frequency: object) -> float:
+    m = positive_frequency(frequency)
+    n = periods_count(periods)
+    result = m * periodic_rate_from_values(initial, final, n)
+    if not math.isfinite(result) or result <= -m:
+        raise OverflowError("nominal rate outside the usable range")
     return result
 
-def positive(value, name):
-    result = real(value, name)
-    if result <= 0:
-        raise ValueError(f"{name} must be positive")
-    return result
 
-def log_ratio(initial, final):
-    initial = positive(initial, "initial")
-    final = positive(final, "final")
-    delta = (final - initial) / initial
-    if math.isfinite(delta) and delta > -1:
-        return math.log1p(delta)
-    return math.log(final) - math.log(initial)
+def continuous_time_to_target(initial: object, target: object, rate: object) -> float:
+    return growth.time_to_target(initial, target, rate)
 
-def periods_to_target(initial, target, periodic_rate):
-    rate = real(periodic_rate, "periodic_rate")
-    if rate <= -1 or rate == 0:
-        raise ValueError("require periodic rate > -1 and nonzero")
-    numerator = log_ratio(initial, target)
-    periods = numerator / math.log1p(rate)
-    if not math.isfinite(periods) or periods < 0:
-        raise ValueError("target is unreachable in nonnegative time")
-    return periods
 
-def periodic_rate_from_values(initial, final, periods):
-    n = positive(periods, "periods")
-    return math.expm1(log_ratio(initial, final) / n)
+def continuous_rate_from_values(initial: object, final: object, years: object) -> float:
+    return growth.continuous_rate(initial, final, years)
 
-def nominal_rate_from_values(initial, final, periods, frequency):
-    if type(frequency) is not int:
-        raise TypeError("frequency must be an integer")
-    if frequency < 1:
-        raise ValueError("frequency must be positive")
-    return frequency * periodic_rate_from_values(initial, final, periods)
 
-def continuous_time_to_target(initial, target, rate):
-    rate = real(rate, "rate")
-    if rate == 0:
-        raise ValueError("zero rate does not identify a unique time")
-    time = log_ratio(initial, target) / rate
-    if not math.isfinite(time) or time < 0:
-        raise ValueError("target is unreachable in nonnegative time")
-    return time
+def _reached(start: Decimal, goal: Decimal, rate: Decimal, n: int) -> bool:
+    """Bound the balance by rounding each positive multiplication outward."""
+    for rounding in (ROUND_FLOOR, ROUND_CEILING):
+        with localcontext(Context(prec=400, rounding=rounding)):
+            balance, factor, k = start, 1 + rate, n
+            while k:
+                if k % 2:
+                    balance *= factor
+                k //= 2
+                if k:
+                    factor *= factor
+            if rounding == ROUND_FLOOR and balance >= goal:
+                return True
+            if rounding == ROUND_CEILING and balance < goal:
+                return False
+    raise ArithmeticError("threshold unresolved at 400 decimal digits")
 
-def continuous_rate_from_values(initial, final, years):
-    time = positive(years, "years")
-    return log_ratio(initial, final) / time
 
-def first_period_at_least(initial, target, periodic_rate):
-    """First completed period for strictly positive growth and target >= initial.
-
-    Checks adjacent integer candidates using logs to avoid overflow in powers.
-    """
-    initial = positive(initial, "initial")
-    target = positive(target, "target")
-    rate = real(periodic_rate, "periodic_rate")
-    if rate <= 0:
-        raise ValueError("requires positive periodic growth")
-    if target < initial:
+def first_period_at_least(initial: object, target: object, periodic_rate: object) -> int:
+    """Use integer inputs and the displayed decimal spellings of floats."""
+    a = positive(initial, "initial")
+    b = positive(target, "target")
+    i = positive(periodic_rate, "periodic_rate")
+    start, goal, rate = (Decimal(str(x)) for x in (initial, target, periodic_rate))
+    if goal < start:
         raise ValueError("target must be at least initial")
-    if target == initial:
+    if goal == start:
         return 0
-    step = math.log1p(rate)
-    threshold = log_ratio(initial, target)
-    guess = math.ceil(threshold / step)
-    if guess < 0 or guess > 10**12:
-        raise ValueError("period count exceeds supported numerical range")
-    # Check neighboring candidates against the log threshold.
-    while guess > 0 and (guess - 1) * step >= threshold:
-        guess -= 1
-    while guess * step < threshold:
-        guess += 1
-        if guess > 10**12:
-            raise ValueError("period count exceeds supported numerical range")
-    return guess
+    limit = 10**12
+    estimate = log_ratio(a, b) / math.log1p(i)
+    high = max(1, math.ceil(min(estimate, limit)))
+    low = 0
+    if not _reached(start, goal, rate, high):
+        low = high
+        while high < limit:
+            high = min(2 * high, limit)
+            if _reached(start, goal, rate, high):
+                break
+            low = high
+        else:
+            raise ValueError("threshold beyond supported period count")
+    # Maintain balance(low) < goal <= balance(high).
+    while high - low > 1:
+        mid = (low + high) // 2
+        if _reached(start, goal, rate, mid):
+            high = mid
+        else:
+            low = mid
+    return high
+
 
 if __name__ == "__main__":
     print("Doubling time at 5%:", periods_to_target(1000, 2000, 0.05))

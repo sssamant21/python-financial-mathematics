@@ -1,0 +1,76 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "8.4",
+  "title": "The Chain Rule",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_8_04.py",
+      "stdout": "Nested power derivative at x=2: 131712.0\nVariable-rate PV at z=1: 879.8533791446438\nVariable-rate PV sensitivity at z=1: -7.03882703315715\nDiscrete FV at z=1: 2170.608223247127\nDiscrete FV sensitivity at z=1: 4.32643446208214\nLog-price growth at t=3: 0.056603773584905655",
+      "stderr": "",
+      "return_code": 0
+    },
+    {
+      "command": "python -B code/check_section_8_04.py",
+      "stdout": "PASS: 513 polynomial, 130 composite and 128 financial comparisons\nPASS: Section 8.4 reference checks",
+      "stderr": "",
+      "return_code": 0
+    }
+  ],
+  "checks": {
+    "polynomial_comparisons": 513,
+    "composite_derivatives": 130,
+    "financial_comparisons": 128,
+    "range_checks": [
+      {
+        "command": "python -B code/check_chain_callback_range.py",
+        "return_code": 0,
+        "passed": 55
+      },
+      {
+        "command": "python -B code/check_variable_rate_pv_range.py",
+        "return_code": 0,
+        "passed": 63
+      },
+      {
+        "command": "python -B code/check_discrete_compounding_range.py",
+        "return_code": 0,
+        "passed": 74
+      },
+      {
+        "command": "python -B code/check_large_period_count.py",
+        "return_code": 0,
+        "passed": 78
+      },
+      {
+        "command": "python -B code/check_nested_power_range.py",
+        "return_code": 0,
+        "passed": 45
+      },
+      {
+        "command": "python -B code/check_price_log_growth.py",
+        "return_code": 0,
+        "passed": 62
+      }
+    ],
+    "optimized_modes_rejected": [
+      "-O",
+      "-OO"
+    ]
+  },
+  "sha256": {
+    "8.04-the-chain-rule.md": "686f1ca633ccbe40ee0587a8dc0d1381e5a868b8b05692ff5140c65f60da3665",
+    "code/section_8_04.py": "8bf1b659bf29f94b3e56ee6f3c0ecb3840ec4d00e06ecc228a5e578f1e62e299",
+    "code/check_section_8_04.py": "e946478bd96e02877ef540c046782fcc4404ef652061c8f67ffffc95e709c261",
+    "code/check_chain_callback_range.py": "2d72b05154359f4f61ca90c994f3f4a05405d748ed4b3496f450ca6af8eff504",
+    "code/check_variable_rate_pv_range.py": "adb518b1f39ed94a7730561e26bde91ff728c99834a84aaa0f65528e1a11f1bd",
+    "code/check_discrete_compounding_range.py": "4d19a36956d4d2340583a114930eca050d1d2ece8b2361af1d5c5d8741e0532d",
+    "code/check_large_period_count.py": "e6737efc16fb42fd9207bb75c3502651d88622225d236264265e4eb6e50d7df3",
+    "code/check_nested_power_range.py": "1f47f617a9a91892d58d8a4a12f9d46b15f0b4386e391509ed9109fb416414f8",
+    "code/check_price_log_growth.py": "d0dc502cbba637534532b561977ddefb9d2cf30a9aa03320c9acd49c4064f7ef",
+    "code/section_8_01.py": "d5ee81b48175a06a99e8afcb990ced6ce5958924e69e26de7df7242ca3ad825e"
+  }
+}

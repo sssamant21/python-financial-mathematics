@@ -1,19 +1,44 @@
 """Reference checks for Section 5.3."""
 import math
+from fractions import Fraction
+from itertools import product
+from collections.abc import Callable
+from typing import Any
+
+if not __debug__:
+    raise RuntimeError("Run checks without -O or -OO")
+
 from section_5_03 import (
     finite, balance_ledger, constant_rate_path, reconcile)
 
-def close(a, b):
+def close(a: float, b: float) -> None:
     assert math.isclose(a, b, rel_tol=1e-12, abs_tol=1e-10), (a, b)
 
-def rejects(error, fn, *args, **kwargs):
+def rejects(error: type[Exception], fn: Callable[..., object],
+            *args: Any, **kwargs: Any) -> None:
     try:
         fn(*args, **kwargs)
     except error:
         return
     raise AssertionError("expected " + error.__name__)
 
-def run():
+def check_paths() -> None:
+    # Independently accumulate each flow to the horizon using later factors.
+    for rates in product((-2, 0, 3), repeat=3):
+        factors = [Fraction(100 + r, 100) for r in rates]
+        for flows in product((-200, 0, 100), repeat=3):
+            for timing in ("begin", "end"):
+                path, rows = balance_ledger(500, (r / 100 for r in rates), flows, timing)
+                for n in range(1, 4):
+                    expected = 500 * math.prod(factors[:n])
+                    for j in range(n):
+                        first = j if timing == "begin" else j + 1
+                        expected += flows[j] * math.prod(factors[first:n])
+                    close(path[n], float(expected))
+                close(*reconcile(500, path, rows))
+
+
+def run() -> None:
     balances, ledger = constant_rate_path(1000, 0.02, (100, 100, 100))
     for a, b in zip(balances, (1000, 1120, 1242.4, 1367.248)):
         close(a, b)
@@ -48,6 +73,13 @@ def run():
             (), allow_negative=False)
     rejects(TypeError, finite, True, "x")
     rejects(ValueError, finite, float("nan"), "x")
+    rejects(ValueError, constant_rate_path, 1, -1, ())
+    rejects(ValueError, constant_rate_path, 5e-324, -0.75, (-1e-323,), "begin", False)
+    rejects(ValueError, reconcile, 999, balances, ledger)
+    rejects(ValueError, reconcile, 1000, [1000, 0, *balances[2:]], ledger)
+    rejects(ValueError, reconcile, 1000, balances, ledger[::-1])
+    rejects(OverflowError, constant_rate_path, 1e308, 1, (0,))
+    check_paths()
     print("PASS: Section 5.3 reference checks")
 
 if __name__ == "__main__":

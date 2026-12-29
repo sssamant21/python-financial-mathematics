@@ -1,28 +1,28 @@
 # Chapter 9 — Time Value of Money with Python
 
-**Current validation:** [Scoped runtime evidence](../qa/chapter-09-runtime/README.md) and [selected claim, numerical and static rendering review](../qa/ch09-claim-review-2026-12-21/README.md) are recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
+**Current validation:** [Chapter 9 review](../qa/book1-audit/ch09_review.md) · [Scoped runtime evidence](../qa/chapter-09-runtime/README.md) and [selected claim, numerical and static rendering review](../qa/ch09-claim-review-2026-12-21/README.md) are recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
 
 | Section | Title | Status |
 |---|---|---|
-| 9.1 | [The Time Value of Money](9.01-the-time-value-of-money.md) | Canonical / Complete |
-| 9.2 | [Financial Timelines](9.02-financial-timelines.md) | Canonical / Complete |
-| 9.3 | [Simple Interest](9.03-simple-interest.md) | Canonical / Complete |
-| 9.4 | [Compound Interest](9.04-compound-interest.md) | Canonical / Complete |
-| 9.5 | [Present Value](9.05-present-value.md) | Canonical / Complete |
-| 9.6 | [Future Value](9.06-future-value.md) | Canonical / Complete |
-| 9.7 | [Discount Factors](9.07-discount-factors.md) | Canonical / Complete |
-| 9.8 | [Multiple Cash Flows](9.08-multiple-cash-flows.md) | Canonical / Complete |
-| 9.9 | [Net Present Value](9.09-net-present-value.md) | Canonical / Complete |
-| 9.10 | [Effective vs. Nominal Rates](9.10-effective-vs-nominal-rates.md) | Canonical / Complete |
-| 9.11 | [Compounding Frequency](9.11-compounding-frequency.md) | Canonical / Complete |
-| 9.12 | [Continuous Compounding](9.12-continuous-compounding.md) | Canonical / Complete |
-| 9.13 | [Solving for Rate](9.13-solving-for-rate.md) | Canonical / Complete |
-| 9.14 | [Solving for Time](9.14-solving-for-time.md) | Canonical / Complete |
-| 9.15 | [Python TVM Functions](9.15-python-tvm-functions.md) | Canonical / Complete |
-| 9.16 | [Chapter Project — Time Value of Money Engine](9.16-chapter-project-time-value-of-money-engine.md) | Canonical / Complete |
-| 9.17 | [Exercises and Applied Problems](9.17-exercises-and-applied-problems.md) | Canonical / Complete |
+| 9.1 | [The Time Value of Money](9.01-the-time-value-of-money.md) | Scoped review · Hold |
+| 9.2 | [Financial Timelines](9.02-financial-timelines.md) | Scoped review · Hold |
+| 9.3 | [Simple Interest](9.03-simple-interest.md) | Scoped review · Hold |
+| 9.4 | [Compound Interest](9.04-compound-interest.md) | Scoped review · Hold |
+| 9.5 | [Present Value](9.05-present-value.md) | Scoped review · Hold |
+| 9.6 | [Future Value](9.06-future-value.md) | Scoped review · Hold |
+| 9.7 | [Discount Factors](9.07-discount-factors.md) | Scoped review · Hold |
+| 9.8 | [Multiple Cash Flows](9.08-multiple-cash-flows.md) | Scoped review · Hold |
+| 9.9 | [Net Present Value](9.09-net-present-value.md) | Scoped review · Hold |
+| 9.10 | [Effective vs. Nominal Rates](9.10-effective-vs-nominal-rates.md) | Scoped review · Hold |
+| 9.11 | [Compounding Frequency](9.11-compounding-frequency.md) | Scoped review · Hold |
+| 9.12 | [Continuous Compounding](9.12-continuous-compounding.md) | Scoped review · Hold |
+| 9.13 | [Solving for Rate](9.13-solving-for-rate.md) | Scoped review · Hold |
+| 9.14 | [Solving for Time](9.14-solving-for-time.md) | Scoped review · Hold |
+| 9.15 | [Python TVM Functions](9.15-python-tvm-functions.md) | Scoped review · Hold |
+| 9.16 | [Chapter Project — Time Value of Money Engine](9.16-chapter-project-time-value-of-money-engine.md) | Scoped review · Hold |
+| 9.17 | [Exercises and Applied Problems](9.17-exercises-and-applied-problems.md) | Scoped review · Hold |
 
-**Canonical manuscript progress:** 9.1–9.17 complete (17/17 sections).  
+**Manuscript coverage:** 9.1–9.17 drafted (17/17 sections).  
 **Chapter status:** Manuscript complete; scoped reference runtime passed; independent mathematical and editorial review pending.  
 **Next:** 10.1 — Cash-Flow Mathematics.
 
@@ -58,6 +58,6 @@ Section 9.14 adds a standalone logarithmic time-solving lab with periodic, effec
 
 Section 9.15 adds a reusable standard-library TVM module with discrete and continuous valuation, rate conversions, inverse solvers, signed cash-flow NPV, and eight reference tests (scoped reference runtime passed; independent review pending).
 
-Section 9.16 publishes the Time Value of Money Engine capstone with CSV ingestion, JSON audit reporting, financial inverse solvers, and twelve acceptance tests (scoped reference runtime passed; independent review pending).
+Section 9.16 includes the Time Value of Money Engine capstone with CSV ingestion, JSON audit reporting, financial inverse solvers, and twelve acceptance tests (scoped reference runtime passed; independent review pending).
 
-Section 9.17 publishes twenty chapter-wide exercises, worked answers, and twenty Python reference checks (scoped reference runtime passed; independent review pending). Chapter 9 manuscript coverage is complete (17/17).
+Section 9.17 includes twenty chapter-wide exercises, worked answers, and twenty Python reference checks (scoped reference runtime passed; independent review pending). Chapter 9 manuscript coverage is complete (17/17).

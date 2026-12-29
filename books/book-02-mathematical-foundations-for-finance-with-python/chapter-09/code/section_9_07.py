@@ -2,8 +2,26 @@
 import math
 from fractions import Fraction
 from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+from typing import Callable, TypedDict
 
-def finite(value,name):
+
+class Slopes(TypedDict):
+    left: float
+    right: float
+    differentiable: bool
+
+
+class Scenario(TypedDict):
+    baseline_value: float
+    shocked_value: float
+    exact_change: float
+    left_slope: float
+    right_slope: float
+    differentiable: bool
+
+
+
+def finite(value: float, name: str) -> float:
     if type(value) not in (int,float):
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
@@ -14,19 +32,20 @@ def finite(value,name):
         raise ValueError(f"{name} must be finite")
     return result
 
-def call_payoff(spot,strike):
+def call_payoff(spot: float, strike: float) -> float:
     s,k=finite(spot,"spot"),finite(strike,"strike")
     if s<0 or k<=0:
         raise ValueError("spot must be nonnegative and strike positive")
     return max(s-k,0.0)
 
-def put_payoff(spot,strike):
+def put_payoff(spot: float, strike: float) -> float:
     s,k=finite(spot,"spot"),finite(strike,"strike")
     if s<0 or k<=0:
         raise ValueError("spot must be nonnegative and strike positive")
     return max(k-s,0.0)
 
-def call_slopes(spot,strike):
+def call_slopes(spot: float, strike: float) -> Slopes:
+    """At zero, left and differentiable refer to the algebraic extension only."""
     s,k=finite(spot,"spot"),finite(strike,"strike")
     call_payoff(s,k)
     if s<k:
@@ -35,7 +54,8 @@ def call_slopes(spot,strike):
         return {"left":1.0,"right":1.0,"differentiable":True}
     return {"left":0.0,"right":1.0,"differentiable":False}
 
-def put_slopes(spot,strike):
+def put_slopes(spot: float, strike: float) -> Slopes:
+    """At zero, left and differentiable refer to the algebraic extension only."""
     s,k=finite(spot,"spot"),finite(strike,"strike")
     put_payoff(s,k)
     if s<k:
@@ -44,7 +64,7 @@ def put_slopes(spot,strike):
         return {"left":0.0,"right":0.0,"differentiable":True}
     return {"left":-1.0,"right":0.0,"differentiable":False}
 
-def capped_floored_payment(rate,notional,floor,cap):
+def capped_floored_payment(rate: float, notional: float, floor: float, cap: float) -> float:
     r,n,a,c=(finite(v,name) for v,name in
              ((rate,"rate"),(notional,"notional"),(floor,"floor"),(cap,"cap")))
     if n<=0 or a>=c:
@@ -54,7 +74,7 @@ def capped_floored_payment(rate,notional,floor,cap):
         raise ValueError("cap/floor payment outside finite float range")
     return payment
 
-def cap_floor_slopes(rate,notional,floor,cap):
+def cap_floor_slopes(rate: float, notional: float, floor: float, cap: float) -> Slopes:
     r,n,a,c=(finite(v,name) for v,name in
              ((rate,"rate"),(notional,"notional"),(floor,"floor"),(cap,"cap")))
     capped_floored_payment(r,n,a,c)
@@ -68,7 +88,7 @@ def cap_floor_slopes(rate,notional,floor,cap):
         left,right=n,0.0
     return {"left":left,"right":right,"differentiable":left==right}
 
-def difference_report(function,point,step):
+def difference_report(function: Callable[[float], float], point: float, step: float) -> dict[str, float]:
     """Finite sampled quotients at rounded grid points, nominal h denominator."""
     if not callable(function):
         raise TypeError("function must be callable")
@@ -89,8 +109,8 @@ def difference_report(function,point,step):
         raise ValueError("difference report outside finite float range")
     return dict(zip(("left_difference","right_difference","centered_difference"),reported))
 
-def call_scenario(spot,strike,shock,rate=0,years=0):
-    """Complete fields, retaining rounded shifted spot and finite factor gate."""
+def call_scenario(spot: float, strike: float, shock: float, rate: float=0, years: float=0) -> Scenario:
+    """At zero the slope flags describe the extension, as in call_slopes."""
     s,k,h,r,t=(finite(v,name) for v,name in
                ((spot,"spot"),(strike,"strike"),(shock,"shock"),
                 (rate,"rate"),(years,"years")))
@@ -101,8 +121,8 @@ def call_scenario(spot,strike,shock,rate=0,years=0):
     call_payoff(shifted,k)
     S,K,P,R,T=map(Fraction,(s,k,shifted,r,t))
     with localcontext(Context(prec=1700,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
-        def dec(value):return Decimal(value.numerator)/Decimal(value.denominator)
-        def report(value):
+        def dec(value: Fraction) -> Decimal: return Decimal(value.numerator)/Decimal(value.denominator)
+        def report(value: Decimal) -> float:
             result=float(value)
             if not math.isfinite(result):
                 raise ValueError("scenario report outside finite float range")

@@ -5,7 +5,7 @@
 **Status:** Established curriculum for section-by-section development.  
 **Version date:** 2026-10-22.  
 **Scope:** 21 chapters; complete numbered section plan.  
-**Manuscript status:** Sections 1.1–21.10 published as Draft. Comprehensive runtime validation and independent review remain pending.
+**Manuscript status:** All 215 sections have completed detailed draft review. See the [validation record](validation/publication-review/README.md) for execution scope, limitations and open release decisions.
 
 ## Purpose and Prerequisites
 

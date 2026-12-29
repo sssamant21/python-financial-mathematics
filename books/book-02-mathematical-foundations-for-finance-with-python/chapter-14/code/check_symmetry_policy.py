@@ -5,7 +5,10 @@ from section_14_01 import eigenpairs_symmetric_2x2 as eigenpairs
 from section_14_02 import decompose
 from section_14_05 import cholesky_2x2
 
-def rejected(fn,matrix):
+from collections.abc import Callable
+from section_14_01 import Pair
+
+def rejected(fn: Callable[[tuple[Pair,Pair]], object], matrix: tuple[Pair,Pair]) -> None:
     try:
         fn(matrix)
     except ValueError as exc:
@@ -13,7 +16,7 @@ def rejected(fn,matrix):
     else:
         raise AssertionError("asymmetry accepted")
 
-def run():
+def run() -> None:
     accepted=denied=0
     for scale in (1.0,2.0**20,2.0**-20):
         threshold=1e-12*max(1.0,scale)

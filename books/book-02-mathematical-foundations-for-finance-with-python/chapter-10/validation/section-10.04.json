@@ -1,0 +1,1201 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "10.4",
+  "title": "Substitution and Integration by Parts",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_10_04.py",
+      "stdout": "{\n  \"model\": \"linear cash-flow rate with flat continuous discount\",\n  \"horizon_years\": 2,\n  \"scenarios\": [\n    {\n      \"rate\": -0.01,\n      \"discount_integral\": 2.020134002675581,\n      \"time_weighted_integral\": 2.0268677377930606,\n      \"present_value\": 2222.820776454887,\n      \"midpoint_reference\": 2222.820775744462,\n      \"absolute_difference\": 7.104249561962206e-07\n    },\n    {\n      \"rate\": 0,\n      \"discount_integral\": 2.0,\n      \"time_weighted_integral\": 2.0,\n      \"present_value\": 2200.0,\n      \"midpoint_reference\": 2200.0,\n      \"absolute_difference\": 0.0\n    },\n    {\n      \"rate\": 0.01,\n      \"discount_integral\": 1.9801326693244699,\n      \"time_weighted_integral\": 1.9735322710959173,\n      \"present_value\": 2177.4858964340615,\n      \"midpoint_reference\": 2177.4858970578143,\n      \"absolute_difference\": 6.237528396013658e-07\n    },\n    {\n      \"rate\": 0.04,\n      \"discount_integral\": 1.9220913403341053,\n      \"time_weighted_integral\": 1.8964661890208465,\n      \"present_value\": 2111.73795923619,\n      \"midpoint_reference\": 2111.7379612358486,\n      \"absolute_difference\": 1.999658707063645e-06\n    },\n    {\n      \"rate\": 0.08,\n      \"discount_integral\": 1.8482026379223582,\n      \"time_weighted_integral\": 1.7989382498741948,\n      \"present_value\": 2028.0964629097778,\n      \"midpoint_reference\": 2028.0964656750152,\n      \"absolute_difference\": 2.765237468338455e-06\n    }\n  ],\n  \"runtime_certified\": false,\n  \"independent_review_completed\": false\n}",
+      "stderr": "",
+      "return_code": 0
+    },
+    {
+      "command": "python -B code/check_section_10_04.py",
+      "stdout": "PASS: Section 10.4 independent reference checks",
+      "stderr": "",
+      "return_code": 0
+    }
+  ],
+  "checks": {
+    "series_comparisons": 66,
+    "decimal_precision": 100,
+    "midpoint_tolerance": 1e-05,
+    "midpoint_cases": 5,
+    "optimized_modes_rejected": [
+      "-O",
+      "-OO"
+    ],
+    "supplementary": "V-235 to V-238 replay with local paths. Test predicates unchanged.",
+    "rows": {
+      "substitution-kernel": [
+        {
+          "name": "ordinary growth",
+          "actual": 1020.2693548097056,
+          "expected": "1020.2693548097056",
+          "kind": "selected finite-range/identity contract",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "zero growth",
+          "actual": 1000.0,
+          "expected": "1000.0",
+          "kind": "selected finite-range/identity contract",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "decaying growth",
+          "actual": 980.2640211919197,
+          "expected": "980.2640211919197",
+          "kind": "selected finite-range/identity contract",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "negative scale",
+          "actual": -1020.2693548097056,
+          "expected": "-1020.2693548097056",
+          "kind": "selected finite-range/identity contract",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "zero scale extreme exponent",
+          "actual": 0.0,
+          "expected": "0.0",
+          "kind": "selected finite-range/identity contract",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "zero horizon",
+          "actual": 0.0,
+          "expected": "0.0",
+          "kind": "selected finite-range/identity contract",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "complete scale/time cancellation",
+          "actual": 8.646647167633874e+307,
+          "expected": "8.646647167633874e+307",
+          "kind": "selected finite-range/identity contract",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "negative complete cancellation",
+          "actual": -8.646647167633874e+307,
+          "expected": "-8.646647167633874e+307",
+          "kind": "selected finite-range/identity contract",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "rescaled growing integral",
+          "actual": 1.970071114017047e+134,
+          "expected": "1.970071114017047e+134",
+          "kind": "selected finite-range/identity contract",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "minimum scale finite large exponential",
+          "actual": 1.750546594039472,
+          "expected": "1.750546594039472",
+          "kind": "selected finite-range/identity contract",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "huge negative exponent finite result",
+          "actual": 1.0,
+          "expected": "1.0",
+          "kind": "selected finite-range/identity contract",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "tiny growth",
+          "actual": 1000.0,
+          "expected": "1000.0",
+          "kind": "selected finite-range/identity contract",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "underflow report allowed",
+          "actual": 0.0,
+          "expected": "0.0",
+          "kind": "selected finite-range/identity contract",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "discount ordinary",
+          "actual": 1.9220913403341053,
+          "expected": "1.9220913403341053",
+          "kind": "kernel contract",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "discount huge positive rate/horizon",
+          "actual": 1e-308,
+          "expected": "1e-308",
+          "kind": "selected finite-result range extension",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "true final positive overflow",
+          "actual": {
+            "exception": "ValueError",
+            "message": "nonfinite integral"
+          },
+          "expected": "ValueError",
+          "kind": "kernel contract",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "constant true overflow",
+          "actual": {
+            "exception": "ValueError",
+            "message": "nonfinite integral"
+          },
+          "expected": "ValueError",
+          "kind": "kernel contract",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "negative horizon",
+          "actual": {
+            "exception": "ValueError",
+            "message": "horizon must be nonnegative"
+          },
+          "expected": "ValueError",
+          "kind": "kernel contract",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "bool scale",
+          "actual": {
+            "exception": "TypeError",
+            "message": "scale must be numeric, excluding bool"
+          },
+          "expected": "TypeError",
+          "kind": "kernel contract",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "nonfinite rate",
+          "actual": {
+            "exception": "ValueError",
+            "message": "rate must be finite"
+          },
+          "expected": "ValueError",
+          "kind": "kernel contract",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "report model",
+          "actual": "linear cash-flow rate with flat continuous discount",
+          "expected": "linear cash-flow rate with flat continuous discount",
+          "kind": "ordinary report contract",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "report horizon_years",
+          "actual": 2,
+          "expected": "2",
+          "kind": "ordinary report contract",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "report runtime_certified",
+          "actual": false,
+          "expected": "False",
+          "kind": "ordinary report contract",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "report independent_review_completed",
+          "actual": false,
+          "expected": "False",
+          "kind": "ordinary report contract",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "scenario count",
+          "actual": 5,
+          "expected": "5",
+          "kind": "ordinary report schema",
+          "absolute_tolerance": 0,
+          "passed": true
+        },
+        {
+          "name": "0 report rate",
+          "actual": -0.01,
+          "expected": "-0.01",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "0 report discount_integral",
+          "actual": 2.020134002675581,
+          "expected": "2.0201340026755810164363186540090985792193419801369087786103359742545036544284808330434887546580694737096581495215573610664409569462414110322",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "0 report time_weighted_integral",
+          "actual": 2.0268677377930606,
+          "expected": "2.0268677377930604311530844351606205186600375205471114325616929661867011605377492640383239568874474970796090447645667272007531058792055493559",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "0 report present_value",
+          "actual": 2222.820776454887,
+          "expected": "2222.8207764548870595516270975251606310853457321916199218665052708731737704822557594473211503468142234176190539980140337865162675341619659678",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "0 report midpoint_reference",
+          "actual": 2222.820775744462,
+          "expected": "2222.8207757444620457349963273321743738481947383173407626664483559701658555977904919366347517833536330977397323704754382830872691878861852956",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "0 report absolute_difference",
+          "actual": 7.104249561962206e-07,
+          "expected": "7.104250138166307701929862572371509938742791592000569149030079148844652675106863985634605903198793216275385955034289983462757806722E-7",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "1 report rate",
+          "actual": 0,
+          "expected": "0",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "1 report discount_integral",
+          "actual": 2.0,
+          "expected": "2",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "1 report time_weighted_integral",
+          "actual": 2.0,
+          "expected": "2.0",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "1 report present_value",
+          "actual": 2200.0,
+          "expected": "2200.0",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "1 report midpoint_reference",
+          "actual": 2200.0,
+          "expected": "2200.0000000",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "1 report absolute_difference",
+          "actual": 0.0,
+          "expected": "0E-7",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "2 report rate",
+          "actual": 0.01,
+          "expected": "0.01",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "2 report discount_integral",
+          "actual": 1.9801326693244699,
+          "expected": "1.9801326693244697775077656461169639153058066386478390462661333530057851814903506481617880547248372794164132730805651219675455702968625015329",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "2 report time_weighted_integral",
+          "actual": 1.9735322710959173,
+          "expected": "1.9735322710959173471492858173340399964378329947265495967386955745799114417353879530227584731811307208211121264589058094517860782398480037464",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "2 report present_value",
+          "actual": 2177.4858964340615,
+          "expected": "2177.4858964340615122226942278503679149495899381204940059400029104637763256638894434640639020429503514985244857264557029127241781208473019075",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "2 report midpoint_reference",
+          "actual": 2177.4858970578143,
+          "expected": "2177.4858970578143037086388422080409094580124101064827794045725426787427820357865694669629860558998365637304315153279029899833220219488467661",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "2 report absolute_difference",
+          "actual": 6.237528396013658e-07,
+          "expected": "6.237527914859446143576729945084224719859887734645696322149664563718971260028990840129494850652059457888722000772591439011015448586E-7",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "3 report rate",
+          "actual": 0.04,
+          "expected": "0.04",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "3 report discount_integral",
+          "actual": 1.9220913403341053,
+          "expected": "1.9220913403341054256518784393347286889189999454127084928765883246621205863811536589779832467674047865987985973204472599579807934201388925927",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "3 report time_weighted_integral",
+          "actual": 1.8964661890208465,
+          "expected": "1.8964661890208465331457121333320856991775381013834232912764913664736934751914748222741986520418383265186623730843339205109799149208980074518",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "3 report present_value",
+          "actual": 2111.73795923619,
+          "expected": "2111.7379592361900789664496526679372588367537555510508220042374613094899339003011412054031119715886192506648346288806520090787849122286933379",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "3 report midpoint_reference",
+          "actual": 2111.7379612358486,
+          "expected": "2111.7379612358484094306161627231963901566809365856496115047720256497711009819513823035604541298076747513126963813045359850225363490962968950",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "3 report absolute_difference",
+          "actual": 1.999658707063645e-06,
+          "expected": "0.0000019996583304641665100552591313199271810345987895005345643402811670816502410981573421582190555006478617524238839759437514368676035571",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "4 report rate",
+          "actual": 0.08,
+          "expected": "0.08",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "4 report discount_integral",
+          "actual": 1.8482026379223582,
+          "expected": "1.8482026379223582662998287343091453068762542064009402130918157723047476510369174473504066639213189546226866009839925374039332691225548093022",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "4 report time_weighted_integral",
+          "actual": 1.7989382498741948,
+          "expected": "1.7989382498741949008464837855981003694445261419589056973369449989635962725879215638835763443712430966511926823985278358971202916326647888104",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "4 report present_value",
+          "actual": 2028.0964629097778,
+          "expected": "2028.0964629097777563844771128689553438207068205968307828255102722011072782957096037387642983584432642878058692238453209936452982858212881832",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "4 report midpoint_reference",
+          "actual": 2028.0964656750152,
+          "expected": "2028.0964656750152246623154465264895730251885292399450574308061003740547690107045564352104098277896423911462661399566662920256422599091681143",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        },
+        {
+          "name": "4 report absolute_difference",
+          "actual": 2.765237468338455e-06,
+          "expected": "0.0000027652374682778383336575342292044817086431142746052958281729474907149949526964461114693463781033403969161113452983803439740878799311",
+          "kind": "ordinary assessment field",
+          "absolute_tolerance": 5e-11,
+          "passed": true
+        }
+      ],
+      "time-weighted": [
+        {
+          "name": "phi 0.0",
+          "actual": 0.5,
+          "expected": "0.5",
+          "kind": "moment contract",
+          "passed": true
+        },
+        {
+          "name": "phi 1e-12",
+          "actual": 0.49999999999966666,
+          "expected": "0.49999999999966666",
+          "kind": "moment contract",
+          "passed": true
+        },
+        {
+          "name": "phi -1e-12",
+          "actual": 0.5000000000003333,
+          "expected": "0.5000000000003333",
+          "kind": "moment contract",
+          "passed": true
+        },
+        {
+          "name": "phi 0.0999999999",
+          "actual": 0.46788401607537755,
+          "expected": "0.46788401607537755",
+          "kind": "moment contract",
+          "passed": true
+        },
+        {
+          "name": "phi -0.0999999999",
+          "actual": 0.5346173731557776,
+          "expected": "0.5346173731557776",
+          "kind": "moment contract",
+          "passed": true
+        },
+        {
+          "name": "phi 0.1",
+          "actual": 0.46788401604444696,
+          "expected": "0.46788401604444696",
+          "kind": "moment contract",
+          "passed": true
+        },
+        {
+          "name": "phi -0.1",
+          "actual": 0.5346173731917138,
+          "expected": "0.5346173731917138",
+          "kind": "moment contract",
+          "passed": true
+        },
+        {
+          "name": "phi 0.1000000001",
+          "actual": 0.4678840160135163,
+          "expected": "0.4678840160135163",
+          "kind": "moment contract",
+          "passed": true
+        },
+        {
+          "name": "phi -0.1000000001",
+          "actual": 0.5346173732276499,
+          "expected": "0.5346173732276499",
+          "kind": "moment contract",
+          "passed": true
+        },
+        {
+          "name": "phi 1.0",
+          "actual": 0.26424111765711533,
+          "expected": "0.26424111765711533",
+          "kind": "moment contract",
+          "passed": true
+        },
+        {
+          "name": "phi 10.0",
+          "actual": 0.009995006007726126,
+          "expected": "0.009995006007726126",
+          "kind": "moment contract",
+          "passed": true
+        },
+        {
+          "name": "phi 100.0",
+          "actual": 0.0001,
+          "expected": "0.0001",
+          "kind": "moment contract",
+          "passed": true
+        },
+        {
+          "name": "phi 1e+200",
+          "actual": 0.0,
+          "expected": "0.0",
+          "kind": "moment contract",
+          "passed": true
+        },
+        {
+          "name": "phi -710.0",
+          "actual": 3.142039851633908e+305,
+          "expected": "3.142039851633908e+305",
+          "kind": "moment contract",
+          "passed": true
+        },
+        {
+          "name": "phi -716.0",
+          "actual": 1.2569819458368153e+308,
+          "expected": "1.2569819458368153e+308",
+          "kind": "moment contract",
+          "passed": true
+        },
+        {
+          "name": "time r0 T2",
+          "actual": 2.0,
+          "expected": "2.0",
+          "kind": "selected complete-expression/time moment contract",
+          "passed": true
+        },
+        {
+          "name": "time r0.04 T2",
+          "actual": 1.8964661890208465,
+          "expected": "1.8964661890208465",
+          "kind": "selected complete-expression/time moment contract",
+          "passed": true
+        },
+        {
+          "name": "time r-0.04 T2",
+          "actual": 2.109936086898831,
+          "expected": "2.109936086898831",
+          "kind": "selected complete-expression/time moment contract",
+          "passed": true
+        },
+        {
+          "name": "time r1 T1e+200",
+          "actual": 1.0,
+          "expected": "1.0",
+          "kind": "selected complete-expression/time moment contract",
+          "passed": true
+        },
+        {
+          "name": "time r1e+200 T1e+200",
+          "actual": 0.0,
+          "expected": "0.0",
+          "kind": "selected complete-expression/time moment contract",
+          "passed": true
+        },
+        {
+          "name": "time r1e+308 T1e+308",
+          "actual": 0.0,
+          "expected": "0.0",
+          "kind": "selected complete-expression/time moment contract",
+          "passed": true
+        },
+        {
+          "name": "time r1e-200 T1",
+          "actual": 0.5,
+          "expected": "0.5",
+          "kind": "selected complete-expression/time moment contract",
+          "passed": true
+        },
+        {
+          "name": "time r-1e+308 T1e-305",
+          "actual": 1.9681010429030442e-179,
+          "expected": "1.9681010429030442e-179",
+          "kind": "selected complete-expression/time moment contract",
+          "passed": true
+        },
+        {
+          "name": "time r1e+308 T5e-324",
+          "actual": 0.0,
+          "expected": "0.0",
+          "kind": "selected complete-expression/time moment contract",
+          "passed": true
+        },
+        {
+          "name": "time r0 T1e+154",
+          "actual": 5e+307,
+          "expected": "5e+307",
+          "kind": "selected complete-expression/time moment contract",
+          "passed": true
+        },
+        {
+          "name": "time r0 T1.5e+154",
+          "actual": 1.1250000000000002e+308,
+          "expected": "1.1250000000000002e+308",
+          "kind": "selected complete-expression/time moment contract",
+          "passed": true
+        },
+        {
+          "name": "time r0 T1e-200",
+          "actual": 0.0,
+          "expected": "0.0",
+          "kind": "selected complete-expression/time moment contract",
+          "passed": true
+        },
+        {
+          "name": "time r-1 T700",
+          "actual": 7.089482062597681e+306,
+          "expected": "7.089482062597681e+306",
+          "kind": "selected complete-expression/time moment contract",
+          "passed": true
+        },
+        {
+          "name": "time r1 T0",
+          "actual": 0.0,
+          "expected": "0.0",
+          "kind": "selected complete-expression/time moment contract",
+          "passed": true
+        },
+        {
+          "name": "time r1e+308 T0",
+          "actual": 0.0,
+          "expected": "0.0",
+          "kind": "selected complete-expression/time moment contract",
+          "passed": true
+        },
+        {
+          "name": "time r0 T5e-324",
+          "actual": 0.0,
+          "expected": "0.0",
+          "kind": "selected complete-expression/time moment contract",
+          "passed": true
+        },
+        {
+          "name": "phi true final overflow",
+          "actual": {
+            "exception": "ValueError",
+            "message": "nonfinite time-weighted result"
+          },
+          "expected": "ValueError",
+          "kind": "moment contract",
+          "passed": true
+        },
+        {
+          "name": "time true final overflow zero rate",
+          "actual": {
+            "exception": "ValueError",
+            "message": "nonfinite time-weighted result"
+          },
+          "expected": "ValueError",
+          "kind": "moment contract",
+          "passed": true
+        },
+        {
+          "name": "time true final overflow negative rate",
+          "actual": {
+            "exception": "ValueError",
+            "message": "nonfinite time-weighted result"
+          },
+          "expected": "ValueError",
+          "kind": "moment contract",
+          "passed": true
+        },
+        {
+          "name": "negative horizon",
+          "actual": {
+            "exception": "ValueError",
+            "message": "horizon must be nonnegative"
+          },
+          "expected": "ValueError",
+          "kind": "moment contract",
+          "passed": true
+        },
+        {
+          "name": "bool phi input",
+          "actual": {
+            "exception": "TypeError",
+            "message": "x must be numeric, excluding bool"
+          },
+          "expected": "TypeError",
+          "kind": "moment contract",
+          "passed": true
+        },
+        {
+          "name": "nonfinite rate with zero horizon",
+          "actual": {
+            "exception": "ValueError",
+            "message": "rate must be finite"
+          },
+          "expected": "ValueError",
+          "kind": "moment contract",
+          "passed": true
+        }
+      ],
+      "complete-pv": [
+        {
+          "name": "ordinary positive",
+          "actual": 2111.73795923619,
+          "expected": "2111.73795923619",
+          "kind": "selected complete-expression/range contract",
+          "passed": true
+        },
+        {
+          "name": "ordinary negative rate",
+          "actual": 2222.820776454887,
+          "expected": "2222.820776454887",
+          "kind": "selected complete-expression/range contract",
+          "passed": true
+        },
+        {
+          "name": "zero rate",
+          "actual": 2200.0,
+          "expected": "2200.0",
+          "kind": "selected complete-expression/range contract",
+          "passed": true
+        },
+        {
+          "name": "signed zero-rate cancellation",
+          "actual": 0.0,
+          "expected": "0.0",
+          "kind": "selected complete-expression/range contract",
+          "passed": true
+        },
+        {
+          "name": "zero slope ignores unreportable moment",
+          "actual": 0.9999999999999999,
+          "expected": "0.9999999999999999",
+          "kind": "selected complete-expression/range contract",
+          "passed": true
+        },
+        {
+          "name": "small slope large horizon",
+          "actual": 4.9999999999999995e+91,
+          "expected": "4.9999999999999995e+91",
+          "kind": "selected complete-expression/range contract",
+          "passed": true
+        },
+        {
+          "name": "scaled growing time moment",
+          "actual": 1.96810104290303e+137,
+          "expected": "1.96810104290303e+137",
+          "kind": "selected complete-expression/range contract",
+          "passed": true
+        },
+        {
+          "name": "scaled growing complete stream",
+          "actual": 1.970071114017047e+137,
+          "expected": "1.970071114017047e+137",
+          "kind": "selected complete-expression/range contract",
+          "passed": true
+        },
+        {
+          "name": "tiny rate",
+          "actual": 2200.0,
+          "expected": "2200.0",
+          "kind": "selected complete-expression/range contract",
+          "passed": true
+        },
+        {
+          "name": "minimum rate",
+          "actual": 2200.0,
+          "expected": "2200.0",
+          "kind": "selected complete-expression/range contract",
+          "passed": true
+        },
+        {
+          "name": "huge discount horizon",
+          "actual": 1e-308,
+          "expected": "1e-308",
+          "kind": "selected complete-expression/range contract",
+          "passed": true
+        },
+        {
+          "name": "zero stream extreme exponent",
+          "actual": 0.0,
+          "expected": "0.0",
+          "kind": "selected complete-expression/range contract",
+          "passed": true
+        },
+        {
+          "name": "zero horizon validates first",
+          "actual": 0.0,
+          "expected": "0.0",
+          "kind": "selected complete-expression/range contract",
+          "passed": true
+        },
+        {
+          "name": "negative PV",
+          "actual": -2111.73795923619,
+          "expected": "-2111.73795923619",
+          "kind": "selected complete-expression/range contract",
+          "passed": true
+        },
+        {
+          "name": "underflow report allowed",
+          "actual": 0.0,
+          "expected": "0.0",
+          "kind": "selected complete-expression/range contract",
+          "passed": true
+        },
+        {
+          "name": "exact leading exponential cancellation beyond cutoff",
+          "actual": 6000.0,
+          "expected": "6000",
+          "kind": "exact rational coefficient/antiderivative identity",
+          "passed": true
+        },
+        {
+          "name": "true PV overflow",
+          "actual": {
+            "exception": "ValueError",
+            "message": "nonfinite present value"
+          },
+          "expected": "ValueError",
+          "kind": "complete PV contract",
+          "passed": true
+        },
+        {
+          "name": "true growing PV overflow",
+          "actual": {
+            "exception": "ValueError",
+            "message": "nonfinite present value"
+          },
+          "expected": "ValueError",
+          "kind": "complete PV contract",
+          "passed": true
+        },
+        {
+          "name": "negative horizon",
+          "actual": {
+            "exception": "ValueError",
+            "message": "horizon must be nonnegative"
+          },
+          "expected": "ValueError",
+          "kind": "complete PV contract",
+          "passed": true
+        },
+        {
+          "name": "bool intercept",
+          "actual": {
+            "exception": "TypeError",
+            "message": "intercept must be numeric, excluding bool"
+          },
+          "expected": "TypeError",
+          "kind": "complete PV contract",
+          "passed": true
+        },
+        {
+          "name": "nonfinite coefficient even zero horizon",
+          "actual": {
+            "exception": "ValueError",
+            "message": "slope must be finite"
+          },
+          "expected": "ValueError",
+          "kind": "complete PV contract",
+          "passed": true
+        }
+      ],
+      "midpoint-report": [
+        {
+          "name": "linear signed amount",
+          "actual": 240.0,
+          "expected": "240",
+          "kind": "existing numerical contract",
+          "passed": true
+        },
+        {
+          "name": "reverse orientation",
+          "actual": -240.0,
+          "expected": "-240",
+          "kind": "existing numerical contract",
+          "passed": true
+        },
+        {
+          "name": "quadratic N1",
+          "actual": 0.25,
+          "expected": "1/4",
+          "kind": "existing numerical contract",
+          "passed": true
+        },
+        {
+          "name": "quadratic N2",
+          "actual": 0.3125,
+          "expected": "5/16",
+          "kind": "existing numerical contract",
+          "passed": true
+        },
+        {
+          "name": "quadratic N4",
+          "actual": 0.328125,
+          "expected": "21/64",
+          "kind": "existing numerical contract",
+          "passed": true
+        },
+        {
+          "name": "quadratic N16",
+          "actual": 0.3330078125,
+          "expected": "341/1024",
+          "kind": "existing numerical contract",
+          "passed": true
+        },
+        {
+          "name": "quadratic N64",
+          "actual": 0.33331298828125,
+          "expected": "5461/16384",
+          "kind": "existing numerical contract",
+          "passed": true
+        },
+        {
+          "name": "zero width amount",
+          "actual": 0.0,
+          "expected": "0",
+          "kind": "existing numerical contract",
+          "passed": true
+        },
+        {
+          "name": "zero width skips callback",
+          "actual": [],
+          "expected": "[]",
+          "kind": "existing numerical contract",
+          "passed": true
+        },
+        {
+          "name": "invalid n bool",
+          "actual": {
+            "exception": "ValueError",
+            "message": "n must be a positive integer"
+          },
+          "expected": "ValueError",
+          "kind": "existing numerical contract",
+          "passed": true
+        },
+        {
+          "name": "noncallable",
+          "actual": {
+            "exception": "TypeError",
+            "message": "function must be callable"
+          },
+          "expected": "TypeError",
+          "kind": "existing numerical contract",
+          "passed": true
+        },
+        {
+          "name": "nonfinite callback",
+          "actual": {
+            "exception": "ValueError",
+            "message": "integrand must be finite"
+          },
+          "expected": "ValueError",
+          "kind": "existing numerical contract",
+          "passed": true
+        },
+        {
+          "name": "bool callback",
+          "actual": {
+            "exception": "TypeError",
+            "message": "integrand must be numeric, excluding bool"
+          },
+          "expected": "TypeError",
+          "kind": "existing numerical contract",
+          "passed": true
+        },
+        {
+          "name": "caller exception preserved",
+          "actual": {
+            "exception": "LookupError",
+            "message": "sentinel caller failure"
+          },
+          "expected": "LookupError",
+          "kind": "existing numerical contract",
+          "passed": true
+        },
+        {
+          "name": "product overflow cancellation",
+          "actual": 0.0,
+          "expected": "0",
+          "kind": "selected finite-result support extension",
+          "passed": true
+        },
+        {
+          "name": "unreportable final sum",
+          "actual": {
+            "exception": "ValueError",
+            "message": "nonfinite midpoint result"
+          },
+          "expected": "ValueError",
+          "kind": "existing numerical contract",
+          "passed": true
+        },
+        {
+          "name": "wide interval finite result",
+          "actual": 1.9999999999999998,
+          "expected": "1.9999999999999998",
+          "kind": "selected finite-result support extension",
+          "passed": true
+        },
+        {
+          "name": "unrepresentable tiny grid rejected",
+          "actual": {
+            "exception": "ValueError",
+            "message": "midpoint not representable inside its subinterval"
+          },
+          "expected": "ValueError",
+          "kind": "selected explicit grid policy",
+          "passed": true
+        },
+        {
+          "name": "adjacent endpoints rejected",
+          "actual": {
+            "exception": "ValueError",
+            "message": "midpoint not representable inside its subinterval"
+          },
+          "expected": "ValueError",
+          "kind": "selected explicit grid policy",
+          "passed": true
+        },
+        {
+          "name": "invalid grid callback atomicity",
+          "actual": [],
+          "expected": "[]",
+          "kind": "selected explicit grid policy",
+          "passed": true
+        },
+        {
+          "name": "interior overflow midpoint avoided",
+          "actual": 6.999999999999999e+307,
+          "expected": "6.999999999999999e+307",
+          "kind": "selected finite-result support extension",
+          "passed": true
+        },
+        {
+          "name": "midpoint positions",
+          "actual": [
+            1.175e+308,
+            1.5249999999999999e+308
+          ],
+          "expected": "[1.175e+308, 1.5249999999999999e+308]",
+          "kind": "existing numerical contract",
+          "passed": true
+        },
+        {
+          "name": "reportable accumulation of subnormal products",
+          "actual": 5e-324,
+          "expected": "5e-324",
+          "kind": "selected complete-product range extension",
+          "passed": true
+        },
+        {
+          "name": "fixed report global schema",
+          "actual": true,
+          "expected": "True",
+          "kind": "fixed report schema",
+          "passed": true
+        },
+        {
+          "name": "fixed report row schema 0",
+          "actual": true,
+          "expected": "True",
+          "kind": "fixed report schema",
+          "passed": true
+        },
+        {
+          "name": "fixed report row schema 1",
+          "actual": true,
+          "expected": "True",
+          "kind": "fixed report schema",
+          "passed": true
+        },
+        {
+          "name": "fixed report row schema 2",
+          "actual": true,
+          "expected": "True",
+          "kind": "fixed report schema",
+          "passed": true
+        },
+        {
+          "name": "fixed report row schema 3",
+          "actual": true,
+          "expected": "True",
+          "kind": "fixed report schema",
+          "passed": true
+        },
+        {
+          "name": "fixed report row schema 4",
+          "actual": true,
+          "expected": "True",
+          "kind": "fixed report schema",
+          "passed": true
+        },
+        {
+          "name": "negative rate PV exceeds undiscounted",
+          "actual": true,
+          "expected": "True",
+          "kind": "fixed report model invariant",
+          "passed": true
+        },
+        {
+          "name": "zero rate PV identity",
+          "actual": 2200.0,
+          "expected": "2200",
+          "kind": "fixed report model invariant",
+          "passed": true
+        },
+        {
+          "name": "positive rate PV below undiscounted",
+          "actual": true,
+          "expected": "True",
+          "kind": "fixed report model invariant",
+          "passed": true
+        },
+        {
+          "name": "native fixed report equals complete CLI",
+          "actual": true,
+          "expected": "True",
+          "kind": "fixed report execution agreement",
+          "passed": true
+        }
+      ]
+    }
+  },
+  "sha256": {
+    "10.04-substitution-and-integration-by-parts.md": "9853016ce5a67c623e45a18b792fe03b85e7ddf6ebeedeefbddfb3b7ef37bc1a",
+    "code/section_10_04.py": "6b92ff095d5b0faf47858bd4f7f69fbd1be3f156ca7f7b58d04daa92543e8f66",
+    "code/check_section_10_04.py": "2261a50e3601f6624a403c1477540b53963fc800b6a3079502a00d751b05fff6"
+  }
+}

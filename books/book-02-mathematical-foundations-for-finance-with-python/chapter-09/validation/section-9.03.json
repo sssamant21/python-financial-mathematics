@@ -1,0 +1,67 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "9.3",
+  "title": "First-Order Taylor Approximation",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_9_03.py",
+      "stdout": "{\n  \"quadratic\": {\n    \"baseline_value\": 9.0,\n    \"exact_change\": 1.240000000000002,\n    \"linear_change\": 1.2000000000000002,\n    \"linear_value\": 10.2,\n    \"signed_error\": 0.04000000000000192,\n    \"absolute_error\": 0.04000000000000192,\n    \"relative_change_error\": 0.03225806451613053\n  },\n  \"discount_10bp\": {\n    \"baseline_value\": 8187.307530779819,\n    \"exact_change\": -40.83436666567314,\n    \"linear_change\": -40.936537653899094,\n    \"linear_value\": 8146.370993125919,\n    \"signed_error\": 0.10217098822595652,\n    \"absolute_error\": 0.10217098822595652,\n    \"relative_change_error\": 0.0025020833324652784\n  },\n  \"discount_ladder\": [\n    {\n      \"shock\": 0.01,\n      \"baseline_value\": 8187.307530779819,\n      \"exact_change\": -399.2997000657699,\n      \"linear_change\": -409.3653765389909,\n      \"linear_value\": 7777.942154240827,\n      \"signed_error\": 10.065676473221025,\n      \"absolute_error\": 10.065676473221025,\n      \"relative_change_error\": 0.025208324653294447\n    },\n    {\n      \"shock\": 0.005,\n      \"baseline_value\": 8187.307530779819,\n      \"exact_change\": -202.14534318604817,\n      \"linear_change\": -204.68268826949546,\n      \"linear_value\": 7982.624842510323,\n      \"signed_error\": 2.5373450834473066,\n      \"absolute_error\": 2.5373450834473066,\n      \"relative_change_error\": 0.012552082790806685\n    },\n    {\n      \"shock\": 0.001,\n      \"baseline_value\": 8187.307530779819,\n      \"exact_change\": -40.83436666567314,\n      \"linear_change\": -40.936537653899094,\n      \"linear_value\": 8146.370993125919,\n      \"signed_error\": 0.10217098822595652,\n      \"absolute_error\": 0.10217098822595652,\n      \"relative_change_error\": 0.0025020833324652784\n    },\n    {\n      \"shock\": 0.0001,\n      \"baseline_value\": 8187.307530779819,\n      \"exact_change\": -4.09263052249615,\n      \"linear_change\": -4.093653765389909,\n      \"linear_value\": 8183.213877014428,\n      \"signed_error\": 0.0010232428937595676,\n      \"absolute_error\": 0.0010232428937595676,\n      \"relative_change_error\": 0.00025002083333324653\n    }\n  ],\n  \"revenue\": {\n    \"baseline_value\": 3000.0,\n    \"exact_change\": 97.5,\n    \"linear_change\": 100.0,\n    \"linear_value\": 3100.0,\n    \"signed_error\": -2.5,\n    \"absolute_error\": 2.5,\n    \"relative_change_error\": 0.02564102564102564\n  }\n}",
+      "stderr": "",
+      "return_code": 0
+    },
+    {
+      "command": "python -B code/check_section_9_03.py",
+      "stdout": "PASS: Section 9.3 reference checks",
+      "stderr": "",
+      "return_code": 0
+    }
+  ],
+  "checks": {
+    "rational_revenue_comparisons": 802,
+    "decimal_scenarios": 54,
+    "halving_ratios": [
+      3.967,
+      3.9834,
+      3.9917
+    ],
+    "supplementary": [
+      {
+        "command": "python -B code/check_section_03_ladder_revenue.py",
+        "passed": 118,
+        "return_code": 0
+      },
+      {
+        "command": "python -B code/check_section_03_affine_reports.py",
+        "passed": 125,
+        "return_code": 0
+      },
+      {
+        "command": "python -B code/check_section_03_discount_value.py",
+        "passed": 34,
+        "return_code": 0
+      },
+      {
+        "command": "python -B code/check_section_03_shock_reports.py",
+        "passed": 158,
+        "return_code": 0
+      }
+    ],
+    "optimized_modes_rejected": [
+      "-O",
+      "-OO"
+    ]
+  },
+  "sha256": {
+    "9.03-first-order-taylor-approximation.md": "99bd3ebd6687873b4f06e80eb4ba75a0a976724be95c5f500c908a24973de8b7",
+    "code/section_9_03.py": "9ef3485c43a4447bb668319f164f1340c105547823ee9b2be723cc95c7de2780",
+    "code/check_section_9_03.py": "7f79696d49ccae1a0018c941d94679e6149e102bdb6b92e93974ed513ed36405",
+    "code/check_section_03_ladder_revenue.py": "e114108bb2d11e77ceac55a9de9171be497bb30e13976190698e8c127a5dbcc6",
+    "code/check_section_03_affine_reports.py": "bc6c037fd6465a802255844a778193fcfb4121232380084028247cb1dcf32a60",
+    "code/check_section_03_discount_value.py": "3399bc2cb481e88f00a1bedb1d87c5d9ec69d102be5e5453f171cac41e4e3a9d",
+    "code/check_section_03_shock_reports.py": "5fd361ab6704c1244155f4fe8688f9e3811e9a03eb7a71d5e651ae636f02029b"
+  }
+}

@@ -1,31 +1,45 @@
 """Book 02 Section 16.6: Newton and scalar quasi-Newton methods."""
 import json
-import math
+from collections.abc import Callable
+from typing import TypedDict
+from section_16_01 import finite as finite
+from section_16_05 import normalized_loss, normalized_gradient
 from fractions import Fraction
 
-def finite(value,name):
-    if type(value) not in (int,float):
-        raise TypeError(f"{name} must be numeric, excluding bool")
-    try:
-        result=float(value)
-    except OverflowError as exc:
-        raise ValueError(f"{name} outside floating-point range") from exc
-    if not math.isfinite(result):
-        raise ValueError(f"{name} must be finite")
-    return result
+Scalar = Callable[[float], float]
 
-def loss(rate):
-    r=finite(rate,"rate")
-    return finite((r-0.05)**2,"loss")
+class Record(TypedDict):
+    iteration: int
+    x: float
+    gradient: float
 
-def gradient(rate):
-    return finite(2*(finite(rate,"rate")-0.05),"gradient")
+class Result(TypedDict):
+    x: float
+    iterations: int
+    status: str
+    history: list[Record]
+    runtime_certified: bool
 
-def hessian(rate):
+class Assessment(TypedDict):
+    financial_optimum: float
+    newton_result: Result
+    secant_curvature: float
+    quasi_newton_update: float
+    loss_at_optimum: float
+    runtime_certified: bool
+    independent_review_completed: bool
+
+def loss(rate: float) -> float:
+    return normalized_loss(rate)
+
+def gradient(rate: float) -> float:
+    return normalized_gradient(rate)
+
+def hessian(rate: float) -> float:
     finite(rate,"rate")
     return 2.0
 
-def _curvature_update(x,g,curvature,damping):
+def _curvature_update(x: float, g: float, curvature: float, damping: float) -> float:
     """Round the combined update once, avoiding intermediate range loss."""
     exact=Fraction(x)-Fraction(damping)*Fraction(g)/Fraction(curvature)
     try:
@@ -34,7 +48,7 @@ def _curvature_update(x,g,curvature,damping):
         raise ValueError("curvature update outside floating-point range") from exc
     return finite(result,"curvature update")
 
-def newton_step(x,grad,hess,damping=1.0):
+def newton_step(x: float, grad: Scalar, hess: Scalar, damping: float = 1.0) -> float:
     x=finite(x,"x")
     g=finite(grad(x),"gradient")
     h=finite(hess(x),"hessian")
@@ -45,12 +59,13 @@ def newton_step(x,grad,hess,damping=1.0):
         raise ValueError("positive curvature required for descent Newton step")
     return _curvature_update(x,g,h,alpha)
 
-def newton_solve(x0,grad,hess,tolerance=1e-12,max_iterations=30):
+def newton_solve(x0: float, grad: Scalar, hess: Scalar, tolerance: float = 1e-12,
+                 max_iterations: int = 30) -> Result:
     x=finite(x0,"initial point")
     tol=finite(tolerance,"tolerance")
     if tol<0 or type(max_iterations) is not int or not 1<=max_iterations<=10000:
         raise ValueError("invalid stopping controls")
-    history=[]
+    history: list[Record] = []
     status="max_iterations"
     for k in range(max_iterations+1):
         g=finite(grad(x),"gradient")
@@ -71,7 +86,8 @@ def newton_solve(x0,grad,hess,tolerance=1e-12,max_iterations=30):
     return {"x":x,"iterations":len(history)-1,"status":status,
             "history":history,"runtime_certified":False}
 
-def scalar_secant_curvature(x_old,x_new,grad,threshold=1e-14):
+def scalar_secant_curvature(x_old: float, x_new: float, grad: Scalar,
+                            threshold: float = 1e-14) -> float:
     x_old=finite(x_old,"old point")
     x_new=finite(x_new,"new point")
     threshold=finite(threshold,"threshold")
@@ -93,7 +109,7 @@ def scalar_secant_curvature(x_old,x_new,grad,threshold=1e-14):
         raise ValueError("positive secant curvature is outside floating-point range")
     return curvature
 
-def quasi_newton_step(x,grad,curvature):
+def quasi_newton_step(x: float, grad: Scalar, curvature: float) -> float:
     x=finite(x,"x")
     g=finite(grad(x),"gradient")
     b=finite(curvature,"curvature")
@@ -101,7 +117,7 @@ def quasi_newton_step(x,grad,curvature):
         raise ValueError("positive curvature required")
     return _curvature_update(x,g,b,1.0)
 
-def assessment():
+def assessment() -> Assessment:
     solved=newton_solve(0.0,gradient,hessian)
     curvature=scalar_secant_curvature(0.0,0.1,gradient)
     return {"financial_optimum":0.05,"newton_result":solved,

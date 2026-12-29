@@ -1,6 +1,8 @@
 # Worked submission for 21.10, exercises 55–57
 
-Source for this synthetic example: `5e41ee10fc2b5ec89fd760a91784cf40e3cf1cf6`. From chapter-21/code, run `python section_21_09.py` and `python check_section_21_10.py`. Run `python review.py` in this evidence directory to compare the saved report with fresh output.
+Archived source for this synthetic example: `5e41ee10fc2b5ec89fd760a91784cf40e3cf1cf6`. From chapter-21/code, run `python section_21_09.py` and `python check_section_21_10.py`. Run `python review.py` in this evidence directory. The saved report and logs below belong to the archived revision. The current report has revised account conventions, validation policies, error descriptions and benchmark metadata.
+
+The checker verifies the five benchmarks in both the archive and the [current chapter capture](../publication-review/runtime-ch21.json). It compares the complete current capture with a freshly generated report and checks the convention finding separately. See the [current execution record](../../chapter-21/validation/section-21.10.json).
 
 **55 — Report.** The [actual scenario report](report.json) includes the module inputs, units, conventions and diagnostics. Its five results are a discounted value of 50 currency units, sensitivities −200 and 400, replication positions (1, 2), allocation weights (0.75, 0.25), and an ending balance of 1,600 currency units. These are separate teaching problems. The replication screen is not a condition number; the account has no depletion event. Independent review and approval are pending.
 

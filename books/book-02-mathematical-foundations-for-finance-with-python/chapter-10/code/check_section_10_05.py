@@ -1,20 +1,26 @@
 """Independent reference checks for Section 10.5."""
 import math
+from collections.abc import Callable
+from decimal import Decimal, localcontext
+
+if not __debug__:
+    raise RuntimeError("Run checks without -O or -OO")
+
 from section_10_05 import (
     finite,exponential_integral,time_weighted_factor,constant_pv,growing_pv,linear_pv,midpoint_integral,
     variable_curve_pv,growing_pv_rate_derivative,assessment)
 
-def close(a,b,rel_tol=2e-8,abs_tol=1e-8):
+def close(a: float,b: float,rel_tol: float=2e-8,abs_tol: float=1e-8) -> None:
     assert math.isclose(a,b,rel_tol=rel_tol,abs_tol=abs_tol),(a,b)
 
-def rejects(exc,fn,*args):
+def rejects(exc: type[Exception],fn: Callable[...,object],*args: object) -> None:
     try:
         fn(*args)
     except exc:
         return
     raise AssertionError("expected "+exc.__name__)
 
-def run():
+def run() -> None:
     close(constant_pv(1000,0,2),2000)
     close(constant_pv(1200,0.05,3),1200*(-math.expm1(-0.15))/0.05)
     close(growing_pv(1000,0.02,0.02,4),4000)
@@ -55,13 +61,16 @@ def run():
     close(time_weighted_factor(0,1.5e154),1.125e308,rel_tol=1e-14,abs_tol=0)
     close(time_weighted_factor(-1,700),7.089482062597681e306,rel_tol=1e-14,abs_tol=0)
     rejects(ValueError,time_weighted_factor,-1,720)
-    calls=[]
-    assert midpoint_integral(lambda t:calls.append(t),0,4)==0
+    calls: list[float] = []
+    def record(t: float) -> float:
+        calls.append(t)
+        return 1.
+    assert midpoint_integral(record,0,4)==0
     assert calls==[]
     assert midpoint_integral(lambda t:1e308 if t<2 else -1e308,4,2)==0
     rejects(ValueError,midpoint_integral,lambda t:1e308,4,4)
     calls=[]
-    rejects(ValueError,midpoint_integral,lambda t:calls.append(t) or 1,math.ulp(0.),2)
+    rejects(ValueError,midpoint_integral,record,math.ulp(0.),2)
     assert calls==[]
     assert midpoint_integral(lambda t:math.ulp(0.),1,2)==math.ulp(0.)
     assert growing_pv_rate_derivative(0,1,0,1000)==0
@@ -77,7 +86,26 @@ def run():
     assert variable_curve_pv(lambda t:1 if t<2 else -1,-2000,1000,4,2)==0
     rejects(ValueError,variable_curve_pv,lambda t:1,-20000,0,2,1)
     report=assessment()
-    assert len(report["scenarios"])==5
+    assert [row["discount_rate"] for row in report["scenarios"]] == [-.01,0,.02,.05,.08]
+    for row in report["scenarios"]:
+        assert abs(row["exact_pv"]-row["midpoint_pv"]) == row["absolute_difference"] <= 3e-6
+    assert abs(report["variable_curve_pv"]-variable) <= 4e-6
+    assert report["independent_review_completed"] is False
+    # Integrate the exponential series on [0,T] for PV and its derivative.
+    with localcontext() as ctx:
+        ctx.prec = 100
+        for disc in (-.01,0.,.02,.05,.08,math.nextafter(.02,0.),math.nextafter(.02,1.)):
+            for years in (0.,.5,2.,4.):
+                y = Decimal(years)
+                term = y
+                pv = moment = Decimal(0)
+                for i in range(80):
+                    pv += term/(i+1)
+                    moment += y*term/(i+2)
+                    term *= (Decimal(.02)-Decimal(disc))*y/(i+1)
+                for amount in (-500,1000):
+                    assert growing_pv(amount,.02,disc,years) == float(amount*pv)
+                    assert growing_pv_rate_derivative(amount,.02,disc,years) == float(-amount*moment)
     assert report["runtime_certified"] is False
     rejects(ValueError,constant_pv,1000,0.04,-1)
     rejects(ValueError,midpoint_integral,lambda t:t,1,0)

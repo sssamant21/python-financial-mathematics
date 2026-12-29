@@ -1,12 +1,45 @@
 """Book 02 Section 14.10: deterministic chapter assessment reference report."""
 import json
 import math
-from section_14_01 import eigenpairs_symmetric_2x2
+from typing import TypedDict
+from section_14_01 import Pair, eigenpairs_symmetric_2x2
 from section_14_05 import cholesky_2x2
 from section_14_06 import diagonal_exposure_svd
-from section_14_07 import low_rank_diagonal_exposure
+from section_14_07 import Matrix, low_rank_diagonal_exposure
 
-def assessment():
+
+class Assessment(TypedDict):
+    eigenvalues: Pair
+    eigenvectors: tuple[Pair, Pair]
+    eigen_reconstruction_error: float
+    quadratic_value: float
+    quadratic_gradient: tuple[float, ...]
+    quadratic_hessian: tuple[tuple[float, ...], ...]
+    matrix_a_determinant: float
+    covariance_determinant: float
+    portfolio_variance: float
+    portfolio_volatility: float
+    cholesky_factor: tuple[Pair, Pair]
+    cholesky_reconstruction_error: float
+    exposure_matrix: Matrix
+    exposure_singular_values: Pair
+    exposure_rank: int
+    exposure_condition_number: float | None
+    least_squares_positions: Pair
+    least_squares_residual: tuple[float, ...]
+    least_squares_half_squared_residual: float
+    rank_one_exposure_matrix: Matrix
+    rank_one_frobenius_error: float
+    rank_one_retained_squared_energy_fraction: float | None
+    exposure_lost_by_compression_at_solution: tuple[float, ...]
+    compression_exposure_error_norm: float
+    compression_exposure_error_bound: float
+    calculation_source: str
+    runtime_certified: bool
+    independent_review_completed: bool
+
+
+def assessment() -> Assessment:
     a=((2.0,1.0),(1.0,2.0))
     x=(1.0,2.0)
     ax=(a[0][0]*x[0]+a[0][1]*x[1],
@@ -14,8 +47,7 @@ def assessment():
     quadratic=math.fsum(x[i]*ax[i] for i in range(2))
     c=((0.04,0.01),(0.01,0.09))
     w=(0.6,0.4)
-    cw=(math.fsum(c[i][j]*w[j] for j in range(2)) for i in range(2))
-    cw=tuple(cw)
+    cw=tuple(math.fsum(c[i][j]*w[j] for j in range(2)) for i in range(2))
     variance=math.fsum(w[i]*cw[i] for i in range(2))
     pairs=eigenpairs_symmetric_2x2(a)
     values=pairs["eigenvalues"]
@@ -34,16 +66,24 @@ def assessment():
     achieved=tuple(math.fsum(exposure[i][j]*positions[j] for j in range(2)) for i in range(3))
     residual=tuple(target[i]-achieved[i] for i in range(3))
     compressed=low_rank_diagonal_exposure(4,2,1)
-    compression_error=math.hypot(*(compressed["original"][i][j]-compressed["approximation"][i][j]
+    approximation = compressed["approximation"]
+    lost = tuple(achieved[i]-math.fsum(row[j]*positions[j] for j in range(2))
+                 for i,row in enumerate(approximation))
+    compression_error=math.hypot(*(exposure[i][j]-approximation[i][j]
                                   for i in range(3) for j in range(2)))
     return {
         "eigenvalues":values,
+        "eigenvectors":q,
+        "rank_one_exposure_matrix":approximation,
+        "exposure_lost_by_compression_at_solution":lost,
+        "compression_exposure_error_norm":math.hypot(*lost),
+        "compression_exposure_error_bound":compressed["spectral_error"]*math.hypot(*positions),
         "eigen_reconstruction_error":eigen_error,
         "quadratic_value":quadratic,
         "quadratic_gradient":tuple(2.0*v for v in ax),
         "quadratic_hessian":tuple(tuple(2*v for v in row) for row in a),
         "matrix_a_determinant":pairs["determinant"],
-        "covariance_determinant":0.04*0.09-0.01**2,
+        "covariance_determinant":c[0][0]*c[1][1]-c[0][1]*c[1][0],
         "portfolio_variance":variance,
         "portfolio_volatility":math.sqrt(variance),
         "cholesky_factor":cholesky,

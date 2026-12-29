@@ -1,26 +1,33 @@
 """Independent reference checks for Section 11.9."""
 import json
+from collections.abc import Callable, Sequence
+from itertools import permutations, product
+from section_11_09 import Report
 import math
 from fractions import Fraction
 from section_11_09 import Vector,Policy,finite,calculate,assessment
 
-def close(a,b):
+if not __debug__:
+    raise RuntimeError("Run checks without -O or -OO")
+
+
+def close(a: float, b: float) -> None:
     assert math.isclose(a,b,rel_tol=1e-12,abs_tol=1e-9),(a,b)
 
-def rejects(exc,fn,*args):
+def rejects(exc: type[Exception], fn: Callable[..., object], *args: object) -> None:
     try:
         fn(*args)
     except exc:
         return
     raise AssertionError("expected "+exc.__name__)
 
-def check_policy_audit():
+def check_policy_audit() -> None:
     prices=Vector(("A",),(1,),"USD/share")
     scenarios={"zero":Vector(("A",),(0,),"simple_return")}
-    def report(holding,policy):
+    def report(holding: float, policy: Policy) -> Report:
         return calculate(prices,Vector(("A",),(holding,),"shares"),1,scenarios,policy)
     for field,breach in (("gross_cap","gross_cap"),("absolute_name_cap","absolute_name_cap:A")):
-        limits={"gross_cap":1,"absolute_name_cap":1,"max_unexplained_nav_gap_usd":1}
+        limits: dict[str, float] = {"gross_cap":1,"absolute_name_cap":1,"max_unexplained_nav_gap_usd":1}
         limits[field]=0.5
         policy=Policy(**limits)
         threshold=0.5+1e-10
@@ -58,8 +65,8 @@ def check_policy_audit():
     rejects(ValueError,calculate,prices,Vector(("A",),(1,),"shares"),1,
             {"bad":Vector(("A",),(0,),"USD")})
 
-def check_exact_arithmetic():
-    def run(p,q,nav,r,policy=Policy()):
+def check_exact_arithmetic() -> None:
+    def run(p: Sequence[float], q: Sequence[float], nav: float, r: Sequence[float], policy: Policy = Policy()) -> Report:
         labels=tuple("ABC"[:len(p)])
         return calculate(Vector(labels,p,"USD/share"),Vector(labels,q,"shares"),nav,
                          {"S":Vector(labels,r,"simple_return")},policy)
@@ -72,10 +79,60 @@ def check_exact_arithmetic():
     assert "absolute_name_cap:A" in run([1+1e-10],[1],1,[0],Policy(2,1,2))["policy"]["breaches"]
     assert "unexplained_nav_gap" in run([1.000000001e-8],[-1],1,[0],Policy(2,2,1))["policy"]["breaches"]
 
-def run():
+def check_feed_orders() -> None:
+    price = {"A":100, "B":50, "C":25}
+    shares = {"A":500, "B":-200, "C":800}
+    moves = {"up":{"A":2, "B":-1, "C":4}, "down":{"A":-3, "B":2, "C":-1}}
+    values = {k:price[k]*shares[k] for k in price}
+    for a, b, c in product(permutations(price), repeat=3):
+        p = Vector(a, [price[k] for k in a], "USD/share")
+        q = Vector(b, [shares[k] for k in b], "shares")
+        scenarios = {name:Vector(c, [row[k]/100 for k in c], "simple_return")
+                     for name, row in moves.items()}
+        result = calculate(p, q, 100000, scenarios)
+        assert result["assets"] == list(a) and result["position_values_USD"] == values
+        assert result["weights"] == {k:v/100000 for k,v in values.items()}
+        assert result["policy"]["feasible"]
+        for name, row in moves.items():
+            cents = sum(values[k]*row[k] for k in price)
+            close(result["scenarios"][name]["pnl_USD"], cents/100)
+            close(result["scenarios"][name]["nav_return_contribution"], cents/10000000)
+
+
+def check_cash_and_axes() -> None:
+    p = Vector(("A",), (100,), "USD/share")
+    q = Vector(("A",), (600,), "shares")
+    moves = {"S": Vector(("A",), (0.02,), "simple_return")}
+    base = calculate(p, q, 100000, moves)
+    assert base["supplied_cash_USD"] is None and base["nav_USD"] == 100000
+    for cash in (0, 25000, 40000, 45000, -1000):
+        result = calculate(p, q, 100000, moves, Policy(1, 1, 5000), cash_usd=cash)
+        assert result["supplied_cash_USD"] == cash
+        assert result["unexplained_nav_difference_USD"] == 40000-cash
+        assert result["policy"]["feasible"] == (abs(40000-cash) <= 5000)
+        assert result["exposures"] == base["exposures"]
+        assert result["scenarios"] == base["scenarios"]
+    for invalid, error in ((True, TypeError), (math.inf, ValueError), (math.nan, ValueError)):
+        try:
+            calculate(p, q, 100000, moves, cash_usd=invalid)
+        except error:
+            continue
+        raise AssertionError(invalid)
+    rejects(ValueError, calculate, Vector(p.labels, p.values, p.unit, "time"), q, 100000, moves)
+    rejects(ValueError, calculate, p, q, 100000, {"S":Vector(p.labels, (0,), "simple_return", "factor")})
+    for raw in ("AB", b"AB", {"A","B"}, {"A":1,"B":2}):
+        rejects(TypeError, Vector, raw, (1,2), "shares")
+        rejects(TypeError, p.align, raw)
+    rejects(TypeError, Vector, ("A","B"), b"12", "shares")
+
+
+def run() -> None:
+    check_feed_orders()
+    check_cash_and_axes()
     check_exact_arithmetic()
     check_policy_audit()
     result=assessment()
+    expected: float
     for asset,expected in {"ALPHA":50000,"BETA":-10000,"GAMMA":20000}.items():
         close(result["position_values_USD"][asset],expected)
     for asset,expected in {"ALPHA":0.5,"BETA":-0.1,"GAMMA":0.2}.items():
@@ -102,6 +159,7 @@ def run():
     rejects(ValueError,calculate,prices,holdings,100000,{"A":Vector(("ALPHA","BETA","DELTA"),(0,0,0),"simple_return")})
     rejects(ValueError,Vector,("A","A"),(1,2),"shares")
     rejects(TypeError,finite,True,"value")
+    assert result["independent_review_completed"] is False
     assert result["runtime_certified"] is False
     print("PASS: Section 11.9 independent reference checks")
 

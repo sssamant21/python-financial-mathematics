@@ -1,10 +1,11 @@
 """Section 8.3: product and quotient derivatives with financial examples."""
 import math
+from collections.abc import Callable
 from section_8_01 import centered_difference as _centered_difference
 from fractions import Fraction
 from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
-def finite(value, name):
+def finite(value: float, name: str) -> float:
     if type(value) not in (int, float):
         raise TypeError(f"{name} must be numeric (excluding bool)")
     try:
@@ -15,7 +16,7 @@ def finite(value, name):
         raise ValueError(f"{name} must be finite")
     return result
 
-def _derivative_result(value):
+def _derivative_result(value: Fraction | Decimal) -> float:
     try:
         result = float(value)
     except OverflowError as exc:
@@ -23,7 +24,7 @@ def _derivative_result(value):
     return finite(result, "derivative")
 
 
-def product_derivative(u, du, v, dv, x):
+def product_derivative(u: Callable[[float], float], du: Callable[[float], float], v: Callable[[float], float], dv: Callable[[float], float], x: float) -> float:
     x = finite(x, "x")
     # Preserve the public callback order and evaluate every required value once.
     left_slope = Fraction(finite(du(x), "du"))
@@ -33,31 +34,30 @@ def product_derivative(u, du, v, dv, x):
     return _derivative_result(left_slope*right + left*right_slope)
 
 
-def quotient_derivative(u, du, v, dv, x):
+def quotient_derivative(u: Callable[[float], float], du: Callable[[float], float], v: Callable[[float], float], dv: Callable[[float], float], x: float) -> float:
     x = finite(x, "x")
-    denominator = finite(v(x), "v")
+    denominator = Fraction(finite(v(x), "v"))
     if denominator == 0:
         raise ValueError("denominator must be nonzero")
-    denominator = Fraction(denominator)
     left_slope = Fraction(finite(du(x), "du"))
     left = Fraction(finite(u(x), "u"))
     right_slope = Fraction(finite(dv(x), "dv"))
     return _derivative_result(
         (left_slope*denominator-left*right_slope)/(denominator*denominator))
 
-def revenue(q):
+def revenue(q: float) -> float:
     q = finite(q, "quantity")
     if q < 0 or q > 400:
         raise ValueError("quantity must be in [0,400]")
-    return q*(120-0.3*q)
+    return float(3*Fraction(q)*(400-Fraction(q))/10)
 
-def marginal_revenue(q):
+def marginal_revenue(q: float) -> float:
     q = finite(q, "quantity")
     if q < 0 or q > 400:
         raise ValueError("quantity must be in [0,400]")
-    return 120-0.6*q
+    return float(3*(200-Fraction(q))/5)
 
-def _financial_result(value):
+def _financial_result(value: Fraction | Decimal) -> float:
     try:
         result = float(value)
     except OverflowError as exc:
@@ -65,40 +65,40 @@ def _financial_result(value):
     return finite(result, "financial result")
 
 
-def average_cost(q):
+def average_cost(q: float) -> float:
     q = finite(q, "quantity")
     if q <= 0:
         raise ValueError("quantity must be positive")
-    q = Fraction(q)
-    return _financial_result(500/q + 10 + Fraction(0.1)*q)
+    quantity = Fraction(q)
+    return _financial_result(500/quantity + 10 + Fraction(0.1)*quantity)
 
 
-def average_cost_derivative(q):
+def average_cost_derivative(q: float) -> float:
     q = finite(q, "quantity")
     if q <= 0:
         raise ValueError("quantity must be positive")
-    q = Fraction(q)
-    return _financial_result(Fraction(0.1)-500/(q*q))
+    quantity = Fraction(q)
+    return _financial_result(Fraction(0.1)-500/(quantity*quantity))
 
 
-def _coverage_terms(t):
-    t = Fraction(finite(t, "time"))
-    denominator = 50+3*t
+def _coverage_terms(t: float) -> tuple[Fraction, Fraction]:
+    time = Fraction(finite(t, "time"))
+    denominator = 50+3*time
     if denominator == 0:
         raise ValueError("liabilities denominator is zero")
-    return t, denominator
+    return time, denominator
 
 
-def coverage_ratio(t):
-    t, denominator = _coverage_terms(t)
-    return _financial_result((100+8*t)/denominator)
+def coverage_ratio(t: float) -> float:
+    time, denominator = _coverage_terms(t)
+    return _financial_result((100+8*time)/denominator)
 
 
-def coverage_ratio_derivative(t):
+def coverage_ratio_derivative(t: float) -> float:
     _, denominator = _coverage_terms(t)
     return _financial_result(100/(denominator*denominator))
 
-def _scaled_payment(coefficient, exponent):
+def _scaled_payment(coefficient: Fraction, exponent: Fraction) -> float:
     if coefficient == 0:
         return 0.
     if exponent == 0:
@@ -115,7 +115,7 @@ def _scaled_payment(coefficient, exponent):
         return _financial_result(result)
 
 
-def discounted_value(t, rate, payment, payment_derivative):
+def discounted_value(t: float, rate: float, payment: Callable[[float], float], payment_derivative: Callable[[float], float]) -> float:
     t, r = finite(t, "time"), finite(rate, "rate")
     if t < 0:
         raise ValueError("time must be nonnegative")
@@ -125,7 +125,7 @@ def discounted_value(t, rate, payment, payment_derivative):
     return _scaled_payment(Fraction(amount), -Fraction(r)*Fraction(t))
 
 
-def discounted_value_derivative(t, rate, payment, payment_derivative):
+def discounted_value_derivative(t: float, rate: float, payment: Callable[[float], float], payment_derivative: Callable[[float], float]) -> float:
     t, r = finite(t, "time"), finite(rate, "rate")
     if t < 0:
         raise ValueError("time must be nonnegative")
@@ -134,7 +134,7 @@ def discounted_value_derivative(t, rate, payment, payment_derivative):
     coefficient = slope-Fraction(r)*amount
     return _scaled_payment(coefficient, -Fraction(r)*Fraction(t))
 
-def centered_difference(function, x, step=1e-4):
+def centered_difference(function: Callable[[float], float], x: float, step: float = 1e-4) -> float:
     return _centered_difference(function, x, step)
 
 if __name__ == "__main__":
@@ -144,3 +144,5 @@ if __name__ == "__main__":
     print("Average cost derivative at q=100:", average_cost_derivative(100))
     print("Coverage ratio derivative at t=0:", coverage_ratio_derivative(0))
     print("Discounted payment derivative:", discounted_value_derivative(3, 0.05, lambda t:100+2*t, lambda t:2))
+    print("One-unit revenue change:", revenue(101)-revenue(100))
+    print("Average cost at q=100:", average_cost(100))

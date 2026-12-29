@@ -3,61 +3,82 @@ import json
 import math
 import section_17_05 as lp_lab
 
-SIGMA=((0.04,0.01),(0.01,0.09))
-TRANSITION=8/11
+from fractions import Fraction
+from typing import TypedDict
+from section_17_08 import Report, verify
+from section_17_09 import financial_report, finite as finite, optimize
 
-def finite(value,name):
-    if type(value) not in (int,float):
-        raise TypeError(f"{name} must be numeric, excluding bool")
-    try:
-        v=float(value)
-    except OverflowError as exc:
-        raise ValueError(f"{name} outside floating-point range") from exc
-    if not math.isfinite(v):
-        raise ValueError(f"{name} must be finite")
-    return v
+TRANSITION = 8/11
+EXACT_TRANSITION = Fraction(8, 11)
+Pair = tuple[float, float]
 
-def portfolio(cap):
-    u=finite(cap,"cap")
-    if not 0<=u<=1:
+Portfolio = TypedDict("Portfolio", {
+    "cap": float, "model_cap": str, "cap_active": bool,
+    "weights": Pair, "variance": float, "lambda": float,
+    "multipliers": tuple[float, float, float], "inequalities": tuple[float, ...],
+    "stationarity": Pair, "complementarity": tuple[float, ...],
+    "feasible": bool, "certificate": Report
+})
+
+TwoSided = TypedDict("TwoSided", {
+    "interval": Pair, "weights": Pair, "lambda": float,
+    "multipliers": tuple[float, ...], "variance": float
+})
+
+
+class Linear(TypedDict):
+    vertices: tuple[Pair, ...]
+    scores: tuple[float, ...]
+    optimal_point: Pair
+    primal_value: float
+    dual_multipliers: Pair
+    dual_value: float
+    certificate: lp_lab.Certificate
+    scope: str
+
+
+class Assessment(TypedDict):
+    portfolio_regimes: list[Portfolio]
+    two_sided: TwoSided
+    linear_program: Linear
+    financial_report: dict[str, float]
+    financial_assumptions: dict[str, object]
+    rejected_candidates: dict[str, Report]
+    runtime_certified: bool
+    independent_review_completed: bool
+
+
+def portfolio(cap: float) -> Portfolio:
+    return _regime(Fraction(finite(cap, "cap")))
+
+
+def _regime(u: Fraction) -> Portfolio:
+    if not 0 <= u <= 1:
         raise ValueError("cap must lie in [0,1]")
-    x=min(u,TRANSITION)
-    y=1-x
-    grad=(0.08*x+0.02*y,0.02*x+0.18*y)
-    lam=-grad[1]
-    mu=max(0,grad[1]-grad[0]) if x>=u else 0.0
-    g=(-x,-y,x-u)
-    stat=(grad[0]+lam+mu,grad[1]+lam)
-    objective=0.04*x*x+0.02*x*y+0.09*y*y
-    return {"cap":u,"weights":(x,y),"variance":objective,
-            "lambda":lam,"multipliers":(0.0,0.0,mu),
-            "inequalities":g,"stationarity":stat,
-            "complementarity":(0.0,0.0,mu*g[2]),
-            "feasible":abs(x+y-1)<1e-9 and all(v<=1e-9 for v in g)}
+    x = min(u, EXACT_TRANSITION)
+    weights = float(x), float(1-x)
+    lam = float((8*x-9)/50)
+    multipliers = (0., 0., float((8-11*x)/50))
+    # Activity belongs to the model. Residuals describe the displayed floats.
+    report = verify(weights, lam, multipliers, float(u))
+    return {"cap":float(u), "model_cap":str(u), "cap_active":x==u,
+            "weights":weights, "variance":report["objective"],
+            "lambda":lam, "multipliers":multipliers,
+            "inequalities":report["inequality_residuals"],
+            "stationarity":report["stationarity"],
+            "complementarity":report["complementarity"],
+            "feasible":report["primal_violation"]<=report["tolerances"]["primal"],
+            "certificate":report}
 
-def two_sided(cap1,cap2):
-    a,b=finite(cap1,"cap1"),finite(cap2,"cap2")
-    if not 0<=a<=1 or not 0<=b<=1:
-        raise ValueError("infeasible caps")
-    lo=max(0,1-b)
-    hi=min(1,a)
-    if lo>hi:
-        raise ValueError("empty feasible interval")
-    x=min(hi,max(lo,TRANSITION))
-    y=1-x
-    grad=(0.08*x+0.02*y,0.02*x+0.18*y)
-    lam=-grad[1]
-    mu1=mu2=mu3=mu4=0.0
-    if x<TRANSITION:
-        mu3=grad[1]-grad[0]
-    elif x>TRANSITION:
-        lam=-grad[0]
-        mu4=grad[0]-grad[1]
-    return {"interval":(lo,hi),"weights":(x,y),
-            "lambda":lam,"multipliers":(mu1,mu2,mu3,mu4),
-            "variance":0.04*x*x+0.02*x*y+0.09*y*y}
 
-def linear_program_reference():
+def two_sided(cap1: float, cap2: float) -> TwoSided:
+    result = optimize(cap1, cap2)
+    return {"interval":result["feasible_interval"], "weights":result["weights"],
+            "lambda":result["lambda"], "multipliers":result["multipliers"],
+            "variance":result["variance"]}
+
+
+def linear_program_reference() -> Linear:
     solution=lp_lab.solve_vertices()
     # Retain the manuscript's origin/positive-axis/angular display order,
     # while obtaining every point from the actual fixed-model computation.
@@ -74,24 +95,30 @@ def linear_program_reference():
             "dual_multipliers":dual,
             "dual_value":certificate["dual"]["dual_objective"],
             "certificate":certificate,
-            "scope":"fixed Section17.5 two-variable LP; not a general solver"}
+            "scope":"fixed Section 17.5 two-variable LP; not a general solver"}
 
-def financial_reference():
-    x,y=0.6,0.4
-    current=(0.5,0.5)
-    capital=1000000
-    gross=capital*(abs(x-current[0])+abs(y-current[1]))
-    return {"expected_return":0.08*x+0.05*y,
-            "gross_turnover":gross/capital,
-            "gross_traded_notional":gross,
-            "modeled_cost":gross*10/10000}
+def financial_reference() -> dict[str, float]:
+    report = financial_report(portfolio(0.6)["weights"])
+    return {"expected_return":report["expected_return"],
+            "gross_turnover":report["gross_turnover"],
+            "gross_traded_notional":report["gross_traded_notional"],
+            "modeled_cost":report["modeled_transaction_cost"]}
 
-def assessment():
-    return {"portfolio_regimes":[portfolio(u) for u in (0.4,0.6,TRANSITION,0.9)],
+
+def assessment() -> Assessment:
+    regimes = [portfolio(0.4), portfolio(0.6), _regime(EXACT_TRANSITION), portfolio(0.9)]
+    return {"portfolio_regimes":regimes,
             "two_sided":two_sided(0.9,0.2),
             "linear_program":linear_program_reference(),
             "financial_report":financial_reference(),
+            "financial_assumptions":{"capital_usd":1000000, "current_weights":(0.5,0.5),
+                "annual_simple_returns":(0.08,0.05), "gross_cost_bps":10,
+                "fee_funding":"external", "excluded":["taxes","slippage","market impact"]},
+            "rejected_candidates":{
+                "infeasible":verify((0.7,0.3),-0.084,(0,0,0.028)),
+                "nonstationary":verify((0.5,0.5),0,(0,0,0))},
             "runtime_certified":False,"independent_review_completed":False}
+
 
 if __name__=="__main__":
     print(json.dumps(assessment(),indent=2,allow_nan=False))

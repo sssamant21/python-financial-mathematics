@@ -4,13 +4,51 @@ import json
 import math
 from fractions import Fraction
 
+from typing import TypedDict
+
+Point = tuple[float, float]
+Exact = tuple[Fraction, Fraction]
+
+class Primal(TypedDict):
+    allocation: Point
+    slacks: tuple[float, ...]
+    feasible: bool
+    benefit: float
+
+class Dual(TypedDict):
+    multipliers: Point
+    slacks: tuple[float, ...]
+    feasible: bool
+    dual_objective: float
+
+class Solution(TypedDict):
+    vertices: tuple[Point, ...]
+    allocation: Point
+    benefit: float
+    primal: Primal
+
+class Certificate(TypedDict):
+    primal: Primal
+    dual: Dual
+    duality_gap: float
+    complementarity: tuple[float, ...]
+    certified_by_residuals: bool
+    exact_optimum: bool
+    tolerance: float
+
+class Assessment(TypedDict):
+    solution: Solution
+    certificate: Certificate
+    runtime_certified: bool
+    independent_review_completed: bool
+
 # x,y are thousands of dollars; benefit is in synthetic benefit units.
 A=((1.0,1.0),(2.0,1.0),(-1.0,0.0),(0.0,-1.0))
 B=(8.0,10.0,0.0,0.0)
 C=(5.0,4.0)
 
-def finite(value,name):
-    if type(value) not in (int,float):
+def finite(value: object, name: str) -> float:
+    if not isinstance(value, (int,float)) or type(value) not in (int,float):
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
         v=float(value)
@@ -20,11 +58,11 @@ def finite(value,name):
         raise ValueError(f"{name} must be finite")
     return v
 
-def benefit(x,y):
-    x,y=map(Fraction,(finite(x,"x"),finite(y,"y")))
-    return finite_result(5*x+4*y,"benefit")
+def benefit(x: float, y: float) -> float:
+    X,Y=map(Fraction,(finite(x,"x"),finite(y,"y")))
+    return finite_result(5*X+4*Y,"benefit")
 
-def finite_result(value,name):
+def finite_result(value: Fraction, name: str) -> float:
     try:
         out=float(value)
     except OverflowError as exc:
@@ -35,7 +73,7 @@ def finite_result(value,name):
         raise ValueError(f"{name} underflow")
     return out
 
-def primal_report(x,y,budget=8.0,resource=10.0,tol=1e-9):
+def primal_report(x: float, y: float, budget: float = 8.0, resource: float = 10.0, tol: float = 1e-9) -> Primal:
     x,y=finite(x,"x"),finite(y,"y")
     b1,b2=finite(budget,"budget"),finite(resource,"resource")
     tol=finite(tol,"tolerance")
@@ -48,7 +86,7 @@ def primal_report(x,y,budget=8.0,resource=10.0,tol=1e-9):
             "feasible":all(s>=-Fraction(tol) for s in exact_slacks),
             "benefit":benefit(x,y)}
 
-def _exact_vertices(budget,resource):
+def _exact_vertices(budget: float, resource: float) -> list[Exact]:
     b1,b2=map(Fraction,(finite(budget,"budget"),finite(resource,"resource")))
     rows=((1,1,b1),(2,1,b2),(-1,0,Fraction(0)),(0,-1,Fraction(0)))
     points=set()
@@ -62,23 +100,25 @@ def _exact_vertices(budget,resource):
             points.add((x,y))
     return sorted(points)
 
-def _vertex(point,budget,resource):
-    result=tuple(finite_result(v,"vertex") for v in point)
+def _vertex(point: Exact, budget: float, resource: float) -> Point:
+    result=(finite_result(point[0],"vertex"), finite_result(point[1],"vertex"))
     x,y=map(Fraction,result)
     if x+y>Fraction(budget) or 2*x+y>Fraction(resource):
         raise ValueError("rounded vertex infeasible")
     return result
 
-def _display_vertices(points,budget,resource):
+def _display_vertices(points: list[Exact], budget: float, resource: float) -> tuple[Point,...]:
     vertices=tuple(_vertex(p,budget,resource) for p in points)
     if len(set(vertices))!=len(vertices):
         raise ValueError("distinct vertices round to the same point")
     return vertices
 
-def intersections(budget=8.0,resource=10.0):
+def intersections(budget: float = 8.0, resource: float = 10.0) -> tuple[Point,...]:
+    budget,resource=finite(budget,"budget"),finite(resource,"resource")
     return _display_vertices(_exact_vertices(budget,resource),budget,resource)
 
-def solve_vertices(budget=8.0,resource=10.0):
+def solve_vertices(budget: float = 8.0, resource: float = 10.0) -> Solution:
+    budget,resource=finite(budget,"budget"),finite(resource,"resource")
     points=_exact_vertices(budget,resource)
     if not points:
         raise ValueError("no feasible vertex found; not a general LP diagnosis")
@@ -89,7 +129,7 @@ def solve_vertices(budget=8.0,resource=10.0):
             "benefit":benefit(*allocation),
             "primal":primal_report(*allocation,budget,resource)}
 
-def dual_report(u1,u2,budget=8.0,resource=10.0,tol=1e-9):
+def dual_report(u1: float, u2: float, budget: float = 8.0, resource: float = 10.0, tol: float = 1e-9) -> Dual:
     a,b=finite(u1,"u1"),finite(u2,"u2")
     b1,b2=finite(budget,"budget"),finite(resource,"resource")
     tol=finite(tol,"tolerance")
@@ -102,7 +142,7 @@ def dual_report(u1,u2,budget=8.0,resource=10.0,tol=1e-9):
             "feasible":all(v>=-Fraction(tol) for v in exact_slacks),
             "dual_objective":finite_result(B1*A1+B2*A2,"dual objective")}
 
-def certificate(x=2.0,y=6.0,u1=3.0,u2=1.0,budget=8.0,resource=10.0,tol=1e-9):
+def certificate(x: float = 2.0, y: float = 6.0, u1: float = 3.0, u2: float = 1.0, budget: float = 8.0, resource: float = 10.0, tol: float = 1e-9) -> Certificate:
     p=primal_report(x,y,budget,resource,tol)
     d=dual_report(u1,u2,budget,resource,tol)
     X,Y,U,V,B,R,T=map(Fraction,(p["allocation"][0],p["allocation"][1],
@@ -117,13 +157,20 @@ def certificate(x=2.0,y=6.0,u1=3.0,u2=1.0,budget=8.0,resource=10.0,tol=1e-9):
     if any(q and v==0 for q,v in zip(exact_products,complementary)):
         raise ValueError("complementarity underflow")
     return {"primal":p,"dual":d,"duality_gap":gap,
-            "complementarity":complementary,
+            "complementarity":complementary, "tolerance":float(T),
+            "exact_optimum": exact_gap == 0 and min(X,Y,B-X-Y,R-2*X-Y,
+                                                     U,V,U+2*V-5,U+V-4) >= 0,
             "certified_by_residuals":p["feasible"] and d["feasible"]
             and abs(exact_gap)<=T and all(abs(v)<=T for v in exact_products)}
 
-def assessment():
+def assessment() -> Assessment:
     solution=solve_vertices()
-    return {"solution":solution,"certificate":certificate(),
+    proof = certificate(*solution["allocation"])
+    if (not proof["exact_optimum"] or proof["primal"] != solution["primal"]
+            or proof["primal"]["benefit"] != solution["benefit"]
+            or solution["allocation"] not in solution["vertices"]):
+        raise ValueError("solution failed primal-dual verification")
+    return {"solution":solution,"certificate":proof,
             "runtime_certified":False,"independent_review_completed":False}
 
 if __name__=="__main__":

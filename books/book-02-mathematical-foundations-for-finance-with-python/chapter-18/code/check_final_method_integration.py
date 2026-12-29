@@ -30,7 +30,7 @@ def validate_comparison(comparison):
         residual=D(1000)/(1+D.from_float(n['root']))**2-900
         assert abs(D.from_float(n['residual'])-residual)<=8*D.from_float(math.ulp(900.0))
     assert n['tolerances']=={'atol':1e-12,'rtol':0.0}
-    expected_calls=b['iterations']+(2 if b['status']=='exact_root' else 3)
+    expected_calls=b['iterations']+3  # two endpoints and the final midpoint
     assert comparison['bisection_function_evaluations']==expected_calls
     assert comparison['bisection_residual_evaluations']==1
 

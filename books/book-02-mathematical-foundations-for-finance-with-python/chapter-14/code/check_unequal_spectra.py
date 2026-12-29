@@ -3,7 +3,7 @@ from decimal import Decimal, localcontext
 import math
 from section_14_01 import eigenpairs_symmetric_2x2
 
-def run():
+def run() -> None:
     # Every diagonal result is representable, including the smallest subnormal.
     count = 0
     for large in (1.0, 2.0**100, 2.0**-100):

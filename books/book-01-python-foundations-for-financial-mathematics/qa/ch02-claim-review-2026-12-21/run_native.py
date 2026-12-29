@@ -62,7 +62,10 @@ for name,overrides,expected_error in cases:
  if proc.returncode==0:
   record=json.loads(proc.stdout);(folder/'program.log').write_text(record['program_stdout'])
   if expected_error:
-   if expected_error not in record['errors'] or record['results'] is not None:check_errors.append('shared validation rejection mismatch')
+   counts=('total_scenarios','evaluated_scenarios','rejected_scenarios','target_reached_scenarios','target_not_reached_scenarios')
+   if (record['errors'] != [expected_error] or record['results'] != [] or record['rejections'] != []
+       or any(record[key] != 0 for key in counts) or expected_error not in record['program_stdout']):
+    check_errors.append('shared validation rejection mismatch')
   else:
    if record['errors']:check_errors.append('unexpected shared validation error')
    rates=['0.03','0.05','0.07','0.09'];p=Decimal('25000');c=Decimal('5000');target=Decimal('100000');h=20;rejected=0

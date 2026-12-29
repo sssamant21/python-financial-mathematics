@@ -1,7 +1,7 @@
 """Section 5.10: cumulative Chapter 05 assessment calculations."""
 import math
 
-def assessment_values():
+def assessment_values() -> dict[str, float]:
     geometric = 500 * 1.04 ** 3
     recurrence_first = 1000 * 1.02 + 100
     recurrence_second = recurrence_first * 1.02 + 100

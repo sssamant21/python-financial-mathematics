@@ -1,0 +1,58 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "9.7",
+  "title": "Kinks and One-Sided Sensitivities",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_9_07.py",
+      "stdout": "{\n  \"call_at_strike\": {\n    \"left\": 0.0,\n    \"right\": 1.0,\n    \"differentiable\": false\n  },\n  \"put_at_strike\": {\n    \"left\": -1.0,\n    \"right\": 0.0,\n    \"differentiable\": false\n  },\n  \"finite_differences\": {\n    \"left_difference\": 0.0,\n    \"right_difference\": 1.0,\n    \"centered_difference\": 0.5\n  },\n  \"call_up\": {\n    \"baseline_value\": 0.0,\n    \"shocked_value\": 1.8462326927732715,\n    \"exact_change\": 1.8462326927732715,\n    \"left_slope\": 0.0,\n    \"right_slope\": 0.9231163463866358,\n    \"differentiable\": false\n  },\n  \"call_down\": {\n    \"baseline_value\": 0.0,\n    \"shocked_value\": 0.0,\n    \"exact_change\": 0.0,\n    \"left_slope\": 0.0,\n    \"right_slope\": 0.9231163463866358,\n    \"differentiable\": false\n  },\n  \"cap_at_threshold\": {\n    \"left\": 1000.0,\n    \"right\": 0.0,\n    \"differentiable\": false\n  }\n}",
+      "stderr": "",
+      "return_code": 0
+    },
+    {
+      "command": "python -B code/check_section_9_07.py",
+      "stdout": "PASS: Section 9.7 reference checks",
+      "stderr": "",
+      "return_code": 0
+    }
+  ],
+  "checks": {
+    "rational_payoffs": 264,
+    "paired_spot_strike_cases": 132,
+    "call_put_difference_reports": 792,
+    "cap_floor_difference_reports": 5,
+    "supplementary": [
+      {
+        "command": "python -B code/check_section_07_payoff_cap_floor.py",
+        "passed": 182,
+        "return_code": 0
+      },
+      {
+        "command": "python -B code/check_section_07_difference_reports.py",
+        "passed": 111,
+        "return_code": 0
+      },
+      {
+        "command": "python -B code/check_section_07_scenario_reports.py",
+        "passed": 130,
+        "return_code": 0
+      }
+    ],
+    "optimized_modes_rejected": [
+      "-O",
+      "-OO"
+    ]
+  },
+  "sha256": {
+    "9.07-kinks-and-one-sided-sensitivities.md": "0f9c6f9a38cec32b58c57336d109dc8a7e3a4de4773e514ab31f96c78a9ec484",
+    "code/section_9_07.py": "849c2c708181eba917f5d38f49073ef3d48dbb3612c6950eb8a51fee183fa8bc",
+    "code/check_section_9_07.py": "d5916d7f8663c3b1ff157eb5e6c1bb42ebc67013b509741adc2325ceb4f5de6b",
+    "code/check_section_07_payoff_cap_floor.py": "fd597f04cb0854f37024e3db0458ff6b75a9777e73abdc8e307d445aff7e5012",
+    "code/check_section_07_difference_reports.py": "9605a6a545c9963e9badfc81420fed0e4136743446908fd1f8c504e2911aefda",
+    "code/check_section_07_scenario_reports.py": "ac9c54e4963202250fa825130c38f79c005396ce2a5f63054f39d95c3a4bc064"
+  }
+}

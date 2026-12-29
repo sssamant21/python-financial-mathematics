@@ -1,60 +1,42 @@
 """Book 02 Section 15.3: total differentials and the chain rule."""
 import json
+from decimal import Context, Decimal, localcontext
+from typing import TypedDict
 import math
 from fractions import Fraction
-from section_15_01 import _scaled_exp
+from section_15_02 import finite as finite, future_value as future_value
 
-def finite(value,name):
-    if type(value) not in (int,float):
-        raise TypeError(f"{name} must be numeric, excluding bool")
-    try:
-        result=float(value)
-    except OverflowError as exc:
-        raise ValueError(f"{name} outside floating-point range") from exc
-    if not math.isfinite(result):
-        raise ValueError(f"{name} must be finite")
-    return result
 
-def future_value(principal,annual_rate,years):
-    p=finite(principal,"principal")
-    r=finite(annual_rate,"annual rate")
-    t=finite(years,"years")
-    if p<0 or t<0:
-        raise ValueError("principal and years must be nonnegative")
-    try:
-        return finite(_scaled_exp(p,r*t),"future value")
-    except OverflowError as exc:
-        raise ValueError("future value overflow") from exc
+def _scale(coefficient: Fraction, exponent: float) -> float:
+    # Even three maximum binary64 factors cannot offset this decay.
+    if not coefficient or exponent < -3000:
+        return 0.0
+    if exponent > 3000:
+        raise ValueError("scaled result outside floating-point range")
+    with localcontext(Context(prec=90)):
+        amount = Decimal(coefficient.numerator) / Decimal(coefficient.denominator)
+        return finite(float(amount * Decimal(exponent).exp()), "scaled result")
 
-def total_differential(principal,annual_rate,years,d_principal,d_rate,d_years):
+
+def total_differential(
+    principal: float, annual_rate: float, years: float,
+    d_principal: float, d_rate: float, d_years: float,
+) -> float:
     p=finite(principal,"principal")
     r=finite(annual_rate,"annual rate")
     t=finite(years,"years")
     dp=finite(d_principal,"principal increment")
     dr=finite(d_rate,"rate increment")
     dt=finite(d_years,"time increment")
-    base=future_value(p,r,t)
-    # Combine the directional terms before converting back to binary64.
-    direction=Fraction(t)*Fraction(dr)+Fraction(r)*Fraction(dt)
-    if (p and base < 2.0**-1022) or (p and dp and direction and (dp < 0) != (direction < 0)):
-        # Factor out growth before rounding; three binary64 factors cannot
-        # rescue exp(-3000) even at the smallest subnormal output.
-        from decimal import Decimal, localcontext
-        coefficient=Fraction(dp)+Fraction(p)*direction
-        if not coefficient or r*t < -3000:
-            return 0.0
-        with localcontext() as ctx:
-            ctx.prec=90
-            scale=Decimal(coefficient.numerator)/Decimal(coefficient.denominator)
-            return finite(float(scale*Decimal(r*t).exp()),"total differential")
-    try:
-        result=float(Fraction(_scaled_exp(dp,r*t))+Fraction(base)*direction)
-    except OverflowError as exc:
-        raise ValueError("total differential overflow") from exc
-    return finite(result,
-                  "total differential")
+    future_value(p,r,t)  # Validate the base point.
+    direction = Fraction(t)*Fraction(dr) + Fraction(r)*Fraction(dt)
+    return _scale(Fraction(dp) + Fraction(p)*direction, r*t)
 
-def scenario_change(principal,annual_rate,years,d_principal,d_rate,d_years):
+
+def scenario_change(
+    principal: float, annual_rate: float, years: float,
+    d_principal: float, d_rate: float, d_years: float,
+) -> float:
     p=finite(principal,"principal")
     r=finite(annual_rate,"annual rate")
     t=finite(years,"years")
@@ -66,29 +48,18 @@ def scenario_change(principal,annual_rate,years,d_principal,d_rate,d_years):
     # Keep increments separate when adding them would erase the shock.
     delta=Fraction(t)*Fraction(dr)+Fraction(r)*Fraction(dt)+Fraction(dr)*Fraction(dt)
     if abs(delta)<Fraction(1,100):
-        if dp and delta and (dp < 0) != (delta < 0):
-            # Combine the linear terms exactly, then retain curvature even
-            # when the shock is too small to change the rounded principal.
-            shifted=Fraction(p)+Fraction(dp)
-            term=delta
-            change=Fraction(dp)+shifted*term
-            for k in range(2,19):
-                term=term*delta/k
-                change+=shifted*term
-            if not change or r*t < -3000:
-                return 0.0
-            from decimal import Decimal, localcontext
-            with localcontext() as ctx:
-                ctx.prec=90
-                amount=Decimal(change.numerator)/Decimal(change.denominator)
-                return finite(float(amount*Decimal(r*t).exp()),"scenario change")
-        change=math.fsum((dp,(p+dp)*math.expm1(float(delta))))
-        return finite(_scaled_exp(change,r*t),"exact scenario change")
+        # Delay binary64 rounding until after growth. Combine the linear
+        # terms exactly and retain curvature when the linear terms cancel.
+        shifted = Fraction(p) + Fraction(dp)
+        term = delta
+        change = Fraction(dp) + shifted*term
+        for k in range(2, 19):
+            term = term*delta/k
+            change += shifted*term
+        return _scale(change, r*t)
     if dp and (dp < 0) != (delta < 0) and abs(delta) <= 1500:
         # Opposing changes can also cancel outside the small-shock series.
-        from decimal import Decimal, localcontext
-        with localcontext() as ctx:
-            ctx.prec=90
+        with localcontext(Context(prec=90)):
             shift=Decimal(delta.numerator)/Decimal(delta.denominator)
             diff=(Decimal(p)+Decimal(dp))*shift.exp()-Decimal(p)
             if r*t < -3000:
@@ -98,19 +69,36 @@ def scenario_change(principal,annual_rate,years,d_principal,d_rate,d_years):
     return finite(shocked-base,
                   "exact scenario change")
 
-def polynomial_value(x,y):
+def polynomial_value(x: float, y: float) -> float:
     x=finite(x,"x")
     y=finite(y,"y")
     return finite(x*x*y+3*y*y,"polynomial value")
 
-def polynomial_differential(x,y,dx,dy):
+def polynomial_differential(x: float, y: float, dx: float, dy: float) -> float:
     x=finite(x,"x")
     y=finite(y,"y")
     dx=finite(dx,"dx")
     dy=finite(dy,"dy")
     return finite(2*x*y*dx+(x*x+6*y)*dy,"polynomial differential")
 
-def assessment():
+class Assessment(TypedDict):
+    base_value: float
+    shocked_value: float
+    total_differential: float
+    exact_scenario_change: float
+    path_derivative_at_zero: float
+    linearization_error_exact_minus_approximate: float
+    discounted_differential: float
+    discounted_exact_change: float
+    discounted_path_derivative_at_zero: float
+    polynomial_differential: float
+    polynomial_exact_change: float
+    runtime_certified: bool
+    independent_review_completed: bool
+
+
+def assessment() -> Assessment:
+    discount = (1000, -0.05, 2, 100, -0.01, 0.5)
     args=(1000,0.05,2,100,0.01,0.5)
     approximate=total_differential(*args)
     exact=scenario_change(*args)
@@ -119,7 +107,10 @@ def assessment():
         "shocked_value":future_value(1100,0.06,2.5),
         "total_differential":approximate,
         "exact_scenario_change":exact,
-        "path_derivative_at_zero":approximate,
+        "path_derivative_at_zero":145*math.exp(0.1),
+        "discounted_differential":total_differential(*discount),
+        "discounted_exact_change":scenario_change(*discount),
+        "discounted_path_derivative_at_zero":55*math.exp(-0.1),
         "linearization_error_exact_minus_approximate":exact-approximate,
         "polynomial_differential":polynomial_differential(2,1,0.1,-0.05),
         "polynomial_exact_change":

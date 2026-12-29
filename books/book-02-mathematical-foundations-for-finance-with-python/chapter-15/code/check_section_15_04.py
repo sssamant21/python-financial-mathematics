@@ -1,24 +1,57 @@
 """Independent reference checks for Book 02 Section 15.4."""
 import math
+from collections.abc import Callable, Sequence
+from decimal import Decimal, localcontext
+from itertools import product
+from typing import ParamSpec
 from section_15_04 import (assessment,portfolio_variance,portfolio_gradient,
                            directional_derivative,unit_direction,valuation_gradient)
 
-def close(a,b):
+P = ParamSpec("P")
+
+def close(a: float, b: float) -> None:
     assert math.isclose(a,b,rel_tol=1e-9,abs_tol=1e-10),(a,b)
 
-def vector(a,b):
+def vector(a: Sequence[float], b: Sequence[float]) -> None:
     assert len(a)==len(b)
     for x,y in zip(a,b):
         close(x,y)
 
-def rejects(exc,fn,*args):
+def rejects(exc: type[Exception], fn: Callable[P, object], *args: P.args, **kwargs: P.kwargs) -> None:
     try:
-        fn(*args)
+        fn(*args, **kwargs)
     except exc:
         return
     raise AssertionError("expected "+exc.__name__)
 
-def run():
+def run() -> None:
+    if not __debug__:
+        raise RuntimeError("Run checks without optimization")
+    near = ((1.0, 1.0), (1.0, 1.0 + 2**-52))
+    assert portfolio_variance(near, (1.5, -1.5)) == 2.25*2**-52
+    assert directional_derivative(near, (1.5, -1.5), (0, 1)) == -3*2**-52
+    for scale in (5e-324, 1e-300, 1.0, 1e300, 1.5e308):
+        vector(unit_direction((scale, -scale)), (math.sqrt(0.5), -math.sqrt(0.5)))
+    vector(unit_direction((3, 4)), (0.6, 0.8))
+    close(directional_derivative(((1, 1), (1, 3)), (1, 2), (3, 4)), 14.8)
+    with localcontext() as ctx:
+        ctx.prec = 80
+        for aa, ab, bb, weight, direction in product(
+            (0.04, 0.1, 1.0), (-0.01, 0.0, 0.01), (0.09, 0.5, 1.0),
+            (0.0, 0.25, 0.6, 1.0), ((1, -1), (-1, 1), (3, 4), (0, 1))
+        ):
+            matrix = ((aa, ab), (ab, bb))
+            weights = (weight, 1-weight)
+            x, y = map(Decimal, weights)
+            dx, dy = map(Decimal, direction)
+            length = (dx*dx+dy*dy).sqrt()
+            def q(t: Decimal) -> Decimal:
+                i, j = x+t*dx/length, y+t*dy/length
+                return Decimal(aa)*i*i + 2*Decimal(ab)*i*j + Decimal(bb)*j*j
+            step = Decimal("1e-10")
+            close(portfolio_variance(matrix, weights), float(q(Decimal(0))))
+            slope = (q(step)-q(-step))/(2*step)
+            close(directional_derivative(matrix, weights, direction), float(slope))
     a=assessment()
     c=((0.04,0.01),(0.01,0.09))
     w=(0.6,0.4)

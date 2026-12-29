@@ -1,9 +1,26 @@
 """Section 9.5: Taylor remainder and guaranteed rate-shock bounds."""
 import math
+from collections.abc import Iterable
+from typing import TypedDict
 from fractions import Fraction
 from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
-def finite(value, name):
+class RemainderReport(TypedDict):
+    baseline_value: float
+    first_derivative: float
+    second_derivative: float
+    exact_change: float
+    linear_change: float
+    quadratic_change: float
+    linear_error: float
+    quadratic_error: float
+    linear_bound: float
+    quadratic_bound: float
+    linear_bound_utilization: float | None
+    quadratic_bound_utilization: float | None
+
+
+def finite(value: float, name: str) -> float:
     if type(value) not in (int, float):
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
@@ -14,7 +31,7 @@ def finite(value, name):
         raise ValueError(f"{name} must be finite")
     return x
 
-def validated_flows(flows):
+def validated_flows(flows: Iterable[tuple[float, float]]) -> list[tuple[float, float]]:
     items = list(flows)
     if not items:
         raise ValueError("at least one cash flow required")
@@ -26,7 +43,7 @@ def validated_flows(flows):
         result.append((c,t))
     return result
 
-def _report_float(value):
+def _report_float(value: Fraction | Decimal) -> float:
     try:
         out = float(value)
     except OverflowError as exc:
@@ -35,7 +52,7 @@ def _report_float(value):
         raise ValueError("report outside finite float range")
     return out
 
-def portfolio_report(flows, rate, shock):
+def portfolio_report(flows: Iterable[tuple[float, float]], rate: float, shock: float) -> RemainderReport:
     """Complete latent report;positive rounded baseline and finite final fields.
 
     Internal derivative maxima need not themselves fit float. Utilization
@@ -45,8 +62,8 @@ def portfolio_report(flows, rate, shock):
     r,h = finite(rate,"rate"),finite(shock,"shock")
     R,H = map(Fraction,(r,h))
     with localcontext(Context(prec=1700,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
-        def dec(x):return Decimal(x.numerator)/Decimal(x.denominator)
-        def amount(C,exponent):
+        def dec(x: Fraction) -> Decimal:return Decimal(x.numerator)/Decimal(x.denominator)
+        def amount(C: Fraction, exponent: Fraction) -> Decimal:
             if exponent > 10000:
                 raise ValueError("report outside finite float range")
             return Decimal(0) if exponent < -10000 else dec(C)*dec(exponent).exp()
@@ -62,22 +79,29 @@ def portfolio_report(flows, rate, shock):
         HH = dec(H);first = d1*HH;second = first+d2*HH*HH/2
         bound1 = m2*HH*HH/2;bound2 = m3*abs(HH)**3/6
         linear_error,quadratic_error = exact-first,exact-second
-        values = (v,d1,d2,exact,first,second,linear_error,quadratic_error,bound1,bound2)
-        out = [_report_float(x) for x in values]
-        if out[0] <= 0:
+        value = _report_float(v)
+        if value <= 0:
             raise ValueError("nonpositive reported valuation")
-        keys = ("baseline_value","first_derivative","second_derivative","exact_change",
-                "linear_change","quadratic_change","linear_error","quadratic_error",
-                "linear_bound","quadratic_bound")
-        result = dict(zip(keys,out))
-        result["linear_bound_utilization"] = None if out[8]==0 else _report_float(abs(linear_error)/bound1)
-        result["quadratic_bound_utilization"] = None if out[9]==0 else _report_float(abs(quadratic_error)/bound2)
-        return result
+        b1, b2 = _report_float(bound1), _report_float(bound2)
+        return {
+            "baseline_value": value,
+            "first_derivative": _report_float(d1),
+            "second_derivative": _report_float(d2),
+            "exact_change": _report_float(exact),
+            "linear_change": _report_float(first),
+            "quadratic_change": _report_float(second),
+            "linear_error": _report_float(linear_error),
+            "quadratic_error": _report_float(quadratic_error),
+            "linear_bound": b1,
+            "quadratic_bound": b2,
+            "linear_bound_utilization": None if b1 == 0 else _report_float(abs(linear_error)/bound1),
+            "quadratic_bound_utilization": None if b2 == 0 else _report_float(abs(quadratic_error)/bound2),
+        }
 
-def single_report(cash, years, rate, shock):
+def single_report(cash: float, years: float, rate: float, shock: float) -> RemainderReport:
     return portfolio_report([(cash,years)],rate,shock)
 
-def polynomial_example(shock):
+def polynomial_example(shock: float) -> dict[str, float]:
     """Round each complete represented-input expression once.
 
     All five fields must be finite;true range overflow raises ValueError.

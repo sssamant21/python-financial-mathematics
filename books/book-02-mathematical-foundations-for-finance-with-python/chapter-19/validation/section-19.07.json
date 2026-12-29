@@ -1,0 +1,636 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "19.7",
+  "title": "Depletion, Events, and Boundary Rules",
+  "base_revision": "be3533ce68d6c5e55d6165f35becc929a7533661",
+  "runtime_status": "PASS",
+  "editorial_status": "Draft",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_19_07.py",
+      "return_code": 0,
+      "report": {
+        "linear_estimate": 12.767092848144834,
+        "threshold_times": {
+          "39": null,
+          "40": null,
+          "41": 92.83930166760771
+        },
+        "policy_examples": {
+          "stop": {
+            "status": "depleted",
+            "event_time": 2.0,
+            "final_time": 2.0,
+            "final_balance": 0.0
+          },
+          "signed": {
+            "status": "completed",
+            "event_time": null,
+            "final_time": 3.0,
+            "final_balance": -50.0
+          },
+          "deposit_at_zero": {
+            "status": "completed",
+            "event_time": null,
+            "final_time": 3.0,
+            "final_balance": 50.0
+          }
+        },
+        "depletion_positive_rate": 12.770640594149768,
+        "depletion_zero_rate": 10.0,
+        "depletion_negative_rate": 16.823611831060646,
+        "no_depletion": null,
+        "jump_balance": {
+          "status": "completed",
+          "event_time": null,
+          "final_time": 5.0,
+          "final_balance": 1516.3922652333981
+        },
+        "terminal_depletion": {
+          "status": "depleted",
+          "event_time": 12.770640594149768,
+          "final_time": 12.770640594149768,
+          "final_balance": 0.0
+        },
+        "runtime_certified": false,
+        "independent_review_completed": false
+      }
+    },
+    {
+      "command": "python -B code/check_section_19_07.py",
+      "return_code": 0,
+      "stdout": "PASS: Section 19.7 independent analytic reference checks\n",
+      "stderr": ""
+    }
+  ],
+  "optimized_modes_rejected": [
+    "-O",
+    "-OO"
+  ],
+  "strict_mypy": "2.5.0 passed scoped module and checker",
+  "worked_answers": 20,
+  "lab_steps": 12,
+  "applied_problems": 5,
+  "depletion_cases": 75,
+  "deposit_cases": 93,
+  "audits": {
+    "code/check_standalone_depletion_boundary.py": [
+      {
+        "case": "below_equilibrium_rounded_product",
+        "expected": 72.08730677823432,
+        "actual": 72.08730677823432,
+        "passed": true
+      },
+      {
+        "case": "equal_equilibrium",
+        "expected": null,
+        "actual": null,
+        "passed": true
+      },
+      {
+        "case": "above_equilibrium",
+        "expected": null,
+        "actual": null,
+        "passed": true
+      },
+      {
+        "case": "just_below_equilibrium",
+        "expected": 73.4736011393542,
+        "actual": 73.4736011393542,
+        "passed": true
+      },
+      {
+        "case": "zero_rate_overflow",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "zero_rate_underflow",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "zero_rate_subnormal",
+        "expected": 1e-323,
+        "actual": 1e-323,
+        "passed": true
+      },
+      {
+        "case": "large_negative_product",
+        "expected": 1.2037680156540672e-305,
+        "actual": 1.2037680156540672e-305,
+        "passed": true
+      },
+      {
+        "case": "near_zero_positive_rate",
+        "expected": 0.5,
+        "actual": 0.5,
+        "passed": true
+      },
+      {
+        "case": "near_zero_negative_rate",
+        "expected": 0.5,
+        "actual": 0.5,
+        "passed": true
+      },
+      {
+        "case": "subnormal_ratio_and_time",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "zero_initial_no_withdrawal",
+        "expected": 0.0,
+        "actual": 0.0,
+        "passed": true
+      },
+      {
+        "case": "zero_withdrawal",
+        "expected": null,
+        "actual": null,
+        "passed": true
+      },
+      {
+        "case": "ordinary_negative_rate",
+        "expected": 2.903243949514948,
+        "actual": 2.903243949514948,
+        "passed": true
+      },
+      {
+        "case": "invalid_initial",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "invalid_withdrawal",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "nonfinite",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "boolean",
+        "expected": "TypeError",
+        "actual": "TypeError",
+        "passed": true
+      },
+      {
+        "case": "assessment_depletion_positive_rate",
+        "expected": 12.770640594149768,
+        "actual": 12.770640594149768,
+        "passed": true
+      },
+      {
+        "case": "assessment_depletion_zero_rate",
+        "expected": 10.0,
+        "actual": 10.0,
+        "passed": true
+      },
+      {
+        "case": "assessment_depletion_negative_rate",
+        "expected": 16.823611831060646,
+        "actual": 16.823611831060646,
+        "passed": true
+      },
+      {
+        "case": "assessment_no_depletion",
+        "expected": null,
+        "actual": null,
+        "passed": true
+      },
+      {
+        "case": "assessment_terminal_time",
+        "expected": 12.770640594149768,
+        "actual": 12.770640594149768,
+        "passed": true
+      },
+      {
+        "case": "assessment_flags",
+        "expected": [
+          false,
+          false
+        ],
+        "actual": [
+          false,
+          false
+        ],
+        "passed": true
+      }
+    ],
+    "code/check_jump_policy_crossing.py": [
+      {
+        "case": "symmetric_extreme",
+        "expected": 0.0,
+        "actual": 0.0,
+        "passed": true
+      },
+      {
+        "case": "asymmetric_extreme",
+        "expected": -8.988465674311579e+307,
+        "actual": -8.988465674311579e+307,
+        "passed": true
+      },
+      {
+        "case": "zero_right_endpoint",
+        "expected": 1.7976931348623157e+308,
+        "actual": 1.7976931348623157e+308,
+        "passed": true
+      },
+      {
+        "case": "ordinary_crossing",
+        "expected": 4.0,
+        "actual": 4.0,
+        "passed": true
+      },
+      {
+        "case": "invalid_sign",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "invalid_times",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "later_deposit_cannot_rescue",
+        "expected": {
+          "status": "depleted",
+          "final_time": 0.8925742052568391,
+          "final_balance": 0.0,
+          "event_time": 0.8925742052568391
+        },
+        "actual": {
+          "status": "depleted",
+          "event_time": 0.8925742052568391,
+          "final_time": 0.8925742052568391,
+          "final_balance": 0.0
+        },
+        "passed": true
+      },
+      {
+        "case": "earlier_deposit_rescues",
+        "expected": {
+          "status": "completed",
+          "final_time": 0.892574205256839,
+          "final_balance": 1.0,
+          "event_time": null
+        },
+        "actual": {
+          "status": "completed",
+          "event_time": null,
+          "final_time": 0.892574205256839,
+          "final_balance": 1.0
+        },
+        "passed": true
+      },
+      {
+        "case": "nonterminal_applies_later_deposit",
+        "expected": {
+          "status": "completed",
+          "final_time": 0.8925742052568391,
+          "final_balance": 1.0,
+          "event_time": null
+        },
+        "actual": {
+          "status": "completed",
+          "event_time": null,
+          "final_time": 0.8925742052568391,
+          "final_balance": 1.0
+        },
+        "passed": true
+      },
+      {
+        "case": "exact_tie_allows_rescue",
+        "expected": {
+          "status": "completed",
+          "final_time": 1.0,
+          "final_balance": 1.0,
+          "event_time": null
+        },
+        "actual": {
+          "status": "completed",
+          "event_time": null,
+          "final_time": 1.0,
+          "final_balance": 1.0
+        },
+        "passed": true
+      },
+      {
+        "case": "exact_tie_without_rescue",
+        "expected": {
+          "status": "depleted",
+          "final_time": 1.0,
+          "final_balance": 0.0,
+          "event_time": 1.0
+        },
+        "actual": {
+          "status": "depleted",
+          "event_time": 1.0,
+          "final_time": 1.0,
+          "final_balance": 0.0
+        },
+        "passed": true
+      },
+      {
+        "case": "initial_jump_rescues",
+        "expected": {
+          "status": "completed",
+          "final_time": 0.0,
+          "final_balance": 2.0,
+          "event_time": null
+        },
+        "actual": {
+          "status": "completed",
+          "event_time": null,
+          "final_time": 0.0,
+          "final_balance": 2.0
+        },
+        "passed": true
+      },
+      {
+        "case": "signed_continuation",
+        "expected": {
+          "status": "completed",
+          "final_time": 2.0,
+          "final_balance": -1.0,
+          "event_time": null
+        },
+        "actual": {
+          "status": "completed",
+          "event_time": null,
+          "final_time": 2.0,
+          "final_balance": -1.0
+        },
+        "passed": true
+      },
+      {
+        "case": "exact_elapsed_width",
+        "expected": {
+          "status": "completed",
+          "final_time": 1.0,
+          "final_balance": 5.551115123125783e-17,
+          "event_time": null
+        },
+        "actual": {
+          "status": "completed",
+          "event_time": null,
+          "final_time": 1.0,
+          "final_balance": 5.551115123125783e-17
+        },
+        "passed": true
+      },
+      {
+        "case": "equilibrium_balance",
+        "expected": 6.0,
+        "actual": 6.0,
+        "passed": true
+      },
+      {
+        "case": "terminal_underflow_is_range_error",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "case": "nonterminal_underflow_rounds_to_zero",
+        "expected": {
+          "status": "completed",
+          "final_time": 0.75,
+          "final_balance": 0.0,
+          "event_time": null
+        },
+        "actual": {
+          "status": "completed",
+          "event_time": null,
+          "final_time": 0.75,
+          "final_balance": 0.0
+        },
+        "passed": true
+      }
+    ],
+    "code/check_nonterminal_jump_policy.py": [
+      {
+        "initial": 10,
+        "withdrawal": 2,
+        "horizon": 10,
+        "jumps": [],
+        "terminal": false,
+        "actual": {
+          "status": "completed",
+          "event_time": null,
+          "final_time": 10.0,
+          "final_balance": -10.0
+        },
+        "expected": {
+          "status": "completed",
+          "event_time": null,
+          "final_time": 10,
+          "final_balance": -10.0
+        },
+        "passed": true
+      },
+      {
+        "initial": 10,
+        "withdrawal": 2,
+        "horizon": 10,
+        "jumps": [
+          [
+            6,
+            20
+          ]
+        ],
+        "terminal": false,
+        "actual": {
+          "status": "completed",
+          "event_time": null,
+          "final_time": 10.0,
+          "final_balance": 10.0
+        },
+        "expected": {
+          "status": "completed",
+          "event_time": null,
+          "final_time": 10,
+          "final_balance": 10.0
+        },
+        "passed": true
+      },
+      {
+        "initial": 10,
+        "withdrawal": 2,
+        "horizon": 10,
+        "jumps": [
+          [
+            6,
+            20
+          ]
+        ],
+        "terminal": true,
+        "actual": {
+          "status": "depleted",
+          "event_time": 5.0,
+          "final_time": 5.0,
+          "final_balance": 0.0
+        },
+        "expected": {
+          "status": "depleted",
+          "event_time": 5,
+          "final_time": 5,
+          "final_balance": 0.0
+        },
+        "passed": true
+      },
+      {
+        "initial": 10,
+        "withdrawal": 1,
+        "horizon": 4,
+        "jumps": [
+          [
+            2,
+            -10
+          ]
+        ],
+        "terminal": false,
+        "actual": {
+          "status": "completed",
+          "event_time": null,
+          "final_time": 4.0,
+          "final_balance": -4.0
+        },
+        "expected": {
+          "status": "completed",
+          "event_time": null,
+          "final_time": 4,
+          "final_balance": -4.0
+        },
+        "passed": true
+      },
+      {
+        "initial": 10,
+        "withdrawal": 1,
+        "horizon": 4,
+        "jumps": [
+          [
+            2,
+            -10
+          ]
+        ],
+        "terminal": true,
+        "actual": {
+          "status": "depleted",
+          "event_time": 2.0,
+          "final_time": 2.0,
+          "final_balance": 0.0
+        },
+        "expected": {
+          "status": "depleted",
+          "event_time": 2,
+          "final_time": 2,
+          "final_balance": 0.0
+        },
+        "passed": true
+      },
+      {
+        "initial": 0,
+        "withdrawal": 1,
+        "horizon": 1,
+        "jumps": [],
+        "terminal": false,
+        "actual": {
+          "status": "completed",
+          "event_time": null,
+          "final_time": 1.0,
+          "final_balance": -1.0
+        },
+        "expected": {
+          "status": "completed",
+          "event_time": null,
+          "final_time": 1,
+          "final_balance": -1.0
+        },
+        "passed": true
+      },
+      {
+        "initial": 10,
+        "withdrawal": 0,
+        "horizon": 3,
+        "jumps": [
+          [
+            1,
+            -20
+          ],
+          [
+            2,
+            15
+          ]
+        ],
+        "terminal": false,
+        "actual": {
+          "status": "completed",
+          "event_time": null,
+          "final_time": 3.0,
+          "final_balance": 5.0
+        },
+        "expected": {
+          "status": "completed",
+          "event_time": null,
+          "final_time": 3,
+          "final_balance": 5.0
+        },
+        "passed": true
+      },
+      {
+        "initial": 10,
+        "withdrawal": 0,
+        "horizon": 3,
+        "jumps": [
+          [
+            1,
+            -20
+          ],
+          [
+            2,
+            15
+          ]
+        ],
+        "terminal": true,
+        "actual": {
+          "status": "depleted",
+          "event_time": 1.0,
+          "final_time": 1.0,
+          "final_balance": 0.0
+        },
+        "expected": {
+          "status": "depleted",
+          "event_time": 1,
+          "final_time": 1,
+          "final_balance": 0.0
+        },
+        "passed": true
+      }
+    ]
+  },
+  "sha256": {
+    "19.07-depletion-events-and-boundary-rules.md": "d375b3a85698023bded8f2d311550c6308cc3c3b4d39788cce5bc76fff1b2a08",
+    "code/check_section_19_07.py": "f30c1eac768c01089abf3b51d025fd4ec53f3b8cd8be1a84d348e381bf383c43",
+    "code/section_19_07.py": "4eaaa0c4c9c96ce03a57424d63e2fc2d83a18375a9f18c3e8eed08d1f245d417",
+    "code/section_19_02.py": "ebfd5fccf2a07c623a03ca33e8194d918851c35be2c4501e4b737efa6a99fc15",
+    "code/section_19_08.py": "5fe0fce18b3e2183542061b1214f6afa90e5723d5204f0d0d12c65671a44f432",
+    "code/check_standalone_depletion_boundary.py": "43a5bfef3cc864c619b9137b8b4d936e2655b277973059ac5f379b111a1d7286",
+    "code/check_jump_policy_crossing.py": "d51cca88fe46ea25a3efb9ff7b1b27fb56f4aae61b058bf177be52a29d6b130d",
+    "code/check_nonterminal_jump_policy.py": "c7bd27cd33b4444010c94a4e628649cf7c7892aa03dbc39cbce1921b865e275f"
+  }
+}

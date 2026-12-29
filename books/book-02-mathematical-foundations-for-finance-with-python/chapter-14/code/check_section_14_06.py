@@ -1,24 +1,55 @@
 """Independent checks for Book 02 Section 14.6."""
 import math
+from collections.abc import Callable
+from fractions import Fraction
+from typing import ParamSpec
 from section_14_06 import diagonal_exposure_svd,assessment
 
-def close(a,b):
+P = ParamSpec("P")
+
+
+def close(a: float, b: float) -> None:
     assert math.isclose(a,b,rel_tol=1e-10,abs_tol=1e-10),(a,b)
 
-def rejects(exc,fn,*args):
+def rejects(exc: type[Exception], fn: Callable[P, object], *args: P.args, **kwargs: P.kwargs) -> None:
     try:
-        fn(*args)
+        fn(*args, **kwargs)
     except exc:
         return
     raise AssertionError("expected "+exc.__name__)
 
-def run():
+
+def run() -> None:
+    if not __debug__:
+        raise RuntimeError("Run checks without optimization")
+    solve = diagonal_exposure_svd
+    swapped = solve(2, 3, iter((4, 9, 0)))
+    assert swapped["singular_values"] == (3, 2)
+    assert swapped["singular_values_factor_order"] == (2, 3)
+    assert swapped["reconstructed_matrix"] == ((2, 0), (0, 3), (0, 0))
+    assert swapped["positions"] == (2, 3)
+    third = solve(3, 2, (1, 0, 0))
+    assert third["signed_residual"] == (2.0**-54, 0, 0)
+    assert third["half_squared_residual"] == 2.0**-109
+    tiny = solve(1, 1, (0, 0, 1e-200))
+    assert tiny["objective_underflow"] and tiny["half_squared_residual"] == 0
+    assert not swapped["objective_underflow"]
+    big = solve(1, 1, (0, 0, 1.5e154))
+    assert big["half_squared_residual"] == float(Fraction(1.5e154)**2/2)
+    rejects(ValueError, solve, 1, 1, (0, 0, 2e154))
+    rejects(ValueError, solve, 2, 1, (math.ulp(0.0), 0, 0))
+    rejects(TypeError, solve, True, 2, (1, 2, 3))
+    for t in (math.nextafter(2, 0), 2.0, math.nextafter(2, 3)):
+        cut = solve(3, 2, (6, 4, 5), t)
+        assert cut["positions"] == (2, 2 if t < 2 else 0)
+        assert cut["half_squared_residual"] == (12.5 if t < 2 else 20.5)
+        assert cut["condition_number_full_column_rank"] == 1.5
     result=assessment()
     p=result["reference"]
     assert p["rank_at_tolerance"]==2
     close(p["singular_values"][0],3)
     close(p["singular_values"][1],2)
-    close(p["condition_number_full_column_rank"],1.5)
+    assert p["condition_number_full_column_rank"] == 1.5
     for got,expected in zip(p["positions"],(2,2)):
         close(got,expected)
     for got,expected in zip(p["achieved_exposure"],(6,4,0)):

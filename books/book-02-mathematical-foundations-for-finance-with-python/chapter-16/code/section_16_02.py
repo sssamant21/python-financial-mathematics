@@ -3,44 +3,42 @@ import json
 import math
 from fractions import Fraction
 
-def finite(value,name):
-    if type(value) not in (int,float):
-        raise TypeError(f"{name} must be numeric, excluding bool")
-    try:
-        v=float(value)
-    except OverflowError as exc:
-        raise ValueError(f"{name} outside floating-point range") from exc
-    if not math.isfinite(v):
-        raise ValueError(f"{name} must be finite")
-    return v
+from collections.abc import Callable
+from typing import TypedDict
+import section_16_01 as pricing
+from section_16_01 import finite as finite
 
-def scalar_quadratic(x):
+financial_loss = pricing.loss
+financial_gradient = pricing.gradient
+financial_optimum = pricing.analytic_minimizer
+
+def scalar_quadratic(x: float) -> float:
     x=finite(x,"x")
-    return finite((x-3)**2+5,"scalar objective")
+    return finite((x-3)*(x-3)+5,"scalar objective")
 
-def scalar_gradient(x):
+def scalar_gradient(x: float) -> float:
     return finite(2*(finite(x,"x")-3),"scalar gradient")
 
-def cubic(x):
+def cubic(x: float) -> float:
     x=finite(x,"x")
     return finite(x*x*x,"cubic")
 
-def saddle(x,y):
+def saddle(x: float, y: float) -> float:
     x,y=finite(x,"x"),finite(y,"y")
     try:
         return float(Fraction(x)**2-Fraction(y)**2)
     except OverflowError as exc:
         raise ValueError("saddle outside floating-point range") from exc
 
-def separable(x,y):
+def separable(x: float, y: float) -> float:
     x,y=finite(x,"x"),finite(y,"y")
-    return finite(2*(x-1)**2+3*(y+2)**2,"separable objective")
+    return finite(2*((x-1)*(x-1))+3*((y+2)*(y+2)),"separable objective")
 
-def separable_gradient(x,y):
+def separable_gradient(x: float, y: float) -> tuple[float, float]:
     x,y=finite(x,"x"),finite(y,"y")
     return (finite(4*(x-1),"gradient x"),finite(6*(y+2),"gradient y"))
 
-def coupled_loss(x,y):
+def coupled_loss(x: float, y: float) -> float:
     x,y=finite(x,"x"),finite(y,"y")
     # The two squared residuals reduce to twice the squared distance to (2,1).
     dx,dy=Fraction(x)-2,Fraction(y)-1
@@ -49,15 +47,11 @@ def coupled_loss(x,y):
     except OverflowError as exc:
         raise ValueError("coupled loss outside floating-point range") from exc
 
-def coupled_gradient(x,y):
+def coupled_gradient(x: float, y: float) -> tuple[float, float]:
     x,y=finite(x,"x"),finite(y,"y")
     return (finite(4*x-8,"gradient x"),finite(4*y-4,"gradient y"))
 
-# Both sections teach the same affine price model and rounding contract.
-from section_16_01 import (loss as financial_loss, gradient as financial_gradient,
-                           analytic_minimizer as financial_optimum)
-
-def centered_difference(fn,x,step=1e-5):
+def centered_difference(fn: Callable[[float], float], x: float, step: float = 1e-5) -> float:
     x=finite(x,"x")
     h=finite(step,"step")
     if h<=0:
@@ -71,7 +65,26 @@ def centered_difference(fn,x,step=1e-5):
     fp,fm=finite(fn(xp),"callback at x+step"),finite(fn(xm),"callback at x-step")
     return finite((fp-fm)/denominator,"finite-difference estimate")
 
-def assessment():
+class Assessment(TypedDict):
+    scalar_stationary_point: float
+    scalar_minimum_value: float
+    scalar_gradient_at_optimum: float
+    cubic_stationary_point: float
+    cubic_values_near_zero: tuple[float, float]
+    saddle_axis_values: tuple[float, float]
+    separable_stationary_point: tuple[float, float]
+    separable_gradient_at_optimum: tuple[float, float]
+    coupled_stationary_point: tuple[float, float]
+    coupled_loss_at_optimum: float
+    coupled_gradient_at_optimum: tuple[float, float]
+    financial_optimal_rate: float
+    financial_loss_at_optimum: float
+    financial_gradient_at_optimum: float
+    financial_gradient_finite_difference: float
+    runtime_certified: bool
+    independent_review_completed: bool
+
+def assessment() -> Assessment:
     optimum=financial_optimum()
     return {
         "scalar_stationary_point":3.0,

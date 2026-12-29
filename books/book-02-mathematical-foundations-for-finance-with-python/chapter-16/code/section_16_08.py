@@ -1,23 +1,41 @@
 """Book 02 Section 16.8: residual-based calibration validation."""
 import json
+from collections.abc import Sequence
+from typing import TypedDict
+from section_16_01 import finite as finite
+
+Rows = Sequence[Sequence[float]]
+Weights = Sequence[float]
+
+class Metrics(TypedDict):
+    mae: float
+    rmse: float
+    bias: float
+    max_abs: float
+
+class Assessment(TypedDict):
+    fitted_rate: float
+    residual_precision: str
+    training_residuals: tuple[float, ...]
+    training_metrics: Metrics
+    holdout_residuals: tuple[float, ...]
+    holdout_metrics: Metrics
+    gradient: float
+    analytical_gradient: float
+    curvature: float
+    weighted_loss: float
+    weighted_example: dict[str, float]
+    rank_deficient_example: dict[str, object]
+    runtime_certified: bool
+    independent_review_completed: bool
+
 import math
 from fractions import Fraction
 
 TRAINING=((1.0,1050.0),(2.0,1100.0),(3.0,1150.0))
 HOLDOUT=((4.0,1201.0),)
 
-def finite(x,name):
-    if type(x) not in (int,float):
-        raise TypeError(f"{name} must be numeric and not boolean")
-    try:
-        v=float(x)
-    except OverflowError as exc:
-        raise ValueError(f"{name} outside float range") from exc
-    if not math.isfinite(v):
-        raise ValueError(f"{name} must be finite")
-    return v
-
-def observations(rows):
+def observations(rows: Rows) -> tuple[tuple[float, float], ...]:
     if not isinstance(rows,(list,tuple)) or not rows:
         raise ValueError("observations must be a nonempty sequence")
     clean=[]
@@ -30,17 +48,17 @@ def observations(rows):
         clean.append((t,y))
     return tuple(clean)
 
-def price(rate,time):
+def price(rate: float, time: float) -> float:
     r,t=finite(rate,"rate"),finite(time,"time")
     if t<=0:
         raise ValueError("time must be positive")
     return finite(1000*(1+t*r),"model price")
 
-def residuals(rate,rows):
+def residuals(rate: float, rows: Rows) -> tuple[float, ...]:
     return tuple(finite(price(rate,t)-y,"residual")
                  for t,y in observations(rows))
 
-def metrics(errors):
+def metrics(errors: Sequence[float]) -> Metrics:
     if not isinstance(errors,(tuple,list)) or not errors:
         raise ValueError("errors must be a nonempty sequence")
     e=tuple(finite(v,"residual") for v in errors)
@@ -56,7 +74,7 @@ def metrics(errors):
             "bias":finite(float(sum(exact)/n),"bias"),
             "max_abs":scale}
 
-def _rounded_calibration(value,name):
+def _rounded_calibration(value: Fraction, name: str) -> float:
     """Round a complete exact expression, rejecting nonzero-to-zero loss."""
     try:
         result=float(value)
@@ -66,33 +84,51 @@ def _rounded_calibration(value,name):
         raise ValueError(f"{name} underflows floating-point range")
     return finite(result,name)
 
-def weighted_loss(rate,rows,weights):
-    data=observations(rows)
-    if not isinstance(weights,(list,tuple)) or len(weights)!=len(data):
+def _weights(weights: Weights, count: int) -> tuple[Fraction, ...]:
+    if not isinstance(weights,(list,tuple)) or len(weights) != count:
         raise ValueError("weights must match observations")
-    w=tuple(finite(v,"weight") for v in weights)
-    if any(v<0 for v in w) or not any(v>0 for v in w):
+    w = tuple(Fraction(finite(v,"weight")) for v in weights)
+    if any(v < 0 for v in w) or not any(w):
         raise ValueError("weights must be nonnegative with positive total")
-    e=residuals(rate,data)
-    exact=sum(Fraction(a)*Fraction(b)**2 for a,b in zip(w,e))/2
+    return w
+
+def weighted_loss(rate: float, rows: Rows, weights: Weights) -> float:
+    data = observations(rows)
+    w = _weights(weights, len(data))
+    e = residuals(rate, data)
+    exact = sum((a*Fraction(b)**2 for a,b in zip(w,e)), Fraction())/2
     return _rounded_calibration(exact,"weighted loss")
 
-def fit_rate(rows):
-    data=observations(rows)
-    denominator=sum((1000*Fraction(t))**2 for t,_ in data)
-    numerator=sum(1000*Fraction(t)*(Fraction(y)-1000) for t,y in data)
+def _coefficients(rows: Rows, weights: Weights | None) -> tuple[Fraction, Fraction]:
+    data = observations(rows)
+    w = _weights(weights if weights is not None else (1,)*len(data), len(data))
+    numerator, denominator = Fraction(), Fraction()
+    for (t,y), weight in zip(data,w):
+        slope = 1000*Fraction(t)
+        numerator += weight*slope*(Fraction(y)-1000)
+        denominator += weight*slope**2
+    return numerator, denominator
+
+def fit_rate(rows: Rows, weights: Weights | None = None) -> float:
+    numerator, denominator = _coefficients(rows, weights)
     return _rounded_calibration(numerator/denominator,"fitted rate")
 
-def gradient(rate,rows):
-    exact=sum(1000*Fraction(t)*Fraction(e) for (t,_),e in
-              zip(observations(rows),residuals(rate,rows)))
+def gradient(rate: float, rows: Rows) -> float:
+    """Unweighted diagnostic using the displayed prices."""
+    data = observations(rows)
+    exact = sum((1000*Fraction(t)*Fraction(e) for (t,_),e in
+                 zip(data,residuals(rate,data))), Fraction())
     return _rounded_calibration(exact,"gradient")
 
-def curvature(rows):
-    exact=sum((1000*Fraction(t))**2 for t,_ in observations(rows))
-    return _rounded_calibration(exact,"curvature")
+def analytical_gradient(rate: float, rows: Rows, weights: Weights | None = None) -> float:
+    numerator, denominator = _coefficients(rows, weights)
+    exact = denominator*Fraction(finite(rate,"rate")) - numerator
+    return _rounded_calibration(exact,"analytical gradient")
 
-def rank_deficient_example():
+def curvature(rows: Rows, weights: Weights | None = None) -> float:
+    return _rounded_calibration(_coefficients(rows, weights)[1],"curvature")
+
+def rank_deficient_example() -> dict[str, object]:
     """Fixed m(a,b)=a+b lab; rank from exact small-matrix minors, not SVD."""
     data=(2.0,3.0,4.0)
     jacobian=tuple((1.0,1.0) for _ in data)
@@ -101,7 +137,7 @@ def rank_deficient_example():
     rank=2 if any(minors) else int(any(v for row in jacobian for v in row))
     normal=tuple(tuple(sum(row[i]*row[j] for row in jacobian)
                        for j in range(2)) for i in range(2))
-    def evaluate(a,b,offset=0.0):
+    def evaluate(a: float, b: float, offset: float = 0.0) -> dict[str, object]:
         prediction=a+b
         errors=tuple(prediction-y for y in data)
         grad=tuple(sum(row[j]*e for row,e in zip(jacobian,errors)) for j in range(2))
@@ -117,7 +153,10 @@ def rank_deficient_example():
             "nonoptimal_family":[evaluate(d,-d,d) for d in offsets],
             "off_null_probe":evaluate(2.0,2.0),"individual_parameters_identified":False}
 
-def assessment():
+def assessment() -> Assessment:
+    noisy = ((1.,1040.),(1.,1080.))
+    weights = (1.,3.)
+    fitted = fit_rate(noisy,weights)
     rate=fit_rate(TRAINING)
     train_errors=residuals(rate,TRAINING)
     holdout_errors=residuals(rate,HOLDOUT)
@@ -128,6 +167,10 @@ def assessment():
             "holdout_residuals":holdout_errors,
             "holdout_metrics":metrics(holdout_errors),
             "gradient":gradient(rate,TRAINING),
+            "analytical_gradient":analytical_gradient(rate,TRAINING),
+            "weighted_example":{"ordinary_rate":fit_rate(noisy),"weighted_rate":fitted,
+                                "loss":weighted_loss(fitted,noisy,weights),
+                                "curvature":curvature(noisy,weights)},
             "curvature":curvature(TRAINING),
             "weighted_loss":weighted_loss(rate,TRAINING,(1,2,1)),
             "rank_deficient_example":rank_deficient_example(),

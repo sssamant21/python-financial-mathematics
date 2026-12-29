@@ -1,7 +1,10 @@
 """Section 6.2: finite geometric sums and recurring cash flows."""
 import math
+from decimal import Context, Decimal, Overflow, localcontext
+from fractions import Fraction
 
-def finite(value, name):
+
+def finite(value: float, name: str) -> float:
     if type(value) not in (int, float):
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
@@ -10,82 +13,94 @@ def finite(value, name):
         raise ValueError(f"{name} outside finite float range") from exc
     if not math.isfinite(x):
         raise ValueError(f"{name} must be finite")
-    return x
+    return value
 
-def periods(value):
+def periods(value: int) -> int:
     if type(value) is not int:
         raise TypeError("periods must be an integer")
     if value < 0:
         raise ValueError("periods must be nonnegative")
     return value
 
-def geometric_sum(ratio, n):
-    """Sum of n terms 1 + ratio + ... + ratio**(n-1)."""
-    q = finite(ratio, "ratio")
-    n = periods(n)
-    if n == 0:
-        return 0.0
-    if q == 1:
-        return float(n)
-    if q > 0:
-        # Preserve small q-1 as passed; log(q) remains stable for positive q.
-        delta = q - 1.0
-        # q itself is the input: q-1 can round to -1 for tiny positive q.
-        value = math.expm1(n * math.log(q)) / delta
-    else:
-        value = (1 - q**n) / (1 - q)
-    if not math.isfinite(value):
-        raise OverflowError("nonfinite geometric sum")
-    return value
 
-def rate_geometric_sum(rate, n):
-    """Stable form when periodic rate i is supplied directly."""
-    i = finite(rate, "rate")
-    n = periods(n)
-    if i <= -1:
-        raise ValueError("rate must exceed -1")
-    if n == 0:
-        return 0.0
-    if i == 0:
-        return float(n)
-    value = math.expm1(n * math.log1p(i)) / i
-    if not math.isfinite(value):
-        raise OverflowError("nonfinite geometric sum")
-    return value
-
-def balance_closed(initial, rate, cash_flow, n, timing="end"):
-    b = finite(initial, "initial")
-    i = finite(rate, "rate")
-    c = finite(cash_flow, "cash_flow")
-    n = periods(n)
-    if i <= -1:
-        raise ValueError("rate must exceed -1")
-    if timing not in ("end", "begin"):
-        raise ValueError("timing must be end or begin")
-    q = 1 + i
-    factor = math.exp(n * math.log1p(i)) if n else 1.0
-    contribution = c * rate_geometric_sum(i, n)
-    if timing == "begin":
-        contribution *= q
-    result = b * factor + contribution
-    if not math.isfinite(result):
-        raise OverflowError("nonfinite balance")
+def _rounded(value: Fraction | Decimal) -> float:
+    result = float(value)
+    if not math.isfinite(result) or (result == 0 and value != 0):
+        raise OverflowError("result outside usable float range")
     return result
 
-def balance_iterative(initial, rate, cash_flow, n, timing="end"):
-    b = finite(initial, "initial")
-    i = finite(rate, "rate")
-    c = finite(cash_flow, "cash_flow")
-    n = periods(n)
+
+def _closed(b: Fraction, q: Fraction, c: Fraction, n: int) -> float:
+    """Evaluate q**n * b + c * G_n without rounding either term first."""
+    if n == 0 or q == 1:
+        return _rounded(b + n*c)
+    if q == 0:
+        return _rounded(c)
+    if q == -1:
+        return _rounded(c - b if n % 2 else b)
+    delta = q - 1
+    change = delta*b + c
+    if change == 0:
+        return _rounded(b)
+    bits = max(q.numerator.bit_length(), q.denominator.bit_length())
+    if n * bits <= 100_000:
+        return _rounded((change * q**n - c) / delta)
+
+    def dec(x: Fraction) -> Decimal:
+        return Decimal(x.numerator) / Decimal(x.denominator)
+
+    # Limit the size of intermediate powers for large horizons.
+    with localcontext(Context(prec=1200)):
+        try:
+            power = dec(abs(q)) ** n
+            if q < 0 and n % 2:
+                power = -power
+            if not power and not c:
+                raise OverflowError("balance underflow")
+            return _rounded((dec(change) * power - dec(c)) / dec(delta))
+        except Overflow as exc:
+            raise OverflowError("power exceeds working range") from exc
+
+
+def geometric_sum(ratio: float, n: int) -> float:
+    """Return G_n for any finite real ratio, including zero."""
+    return _closed(Fraction(0), Fraction(finite(ratio, "ratio")), Fraction(1), periods(n))
+
+
+def _factor(rate: float) -> Fraction:
+    i = Fraction(finite(rate, "rate"))
     if i <= -1:
         raise ValueError("rate must exceed -1")
+    return 1 + i
+
+
+def rate_geometric_sum(rate: float, n: int) -> float:
+    """Form the factor before any rounding of 1 + rate."""
+    return _closed(Fraction(0), _factor(rate), Fraction(1), periods(n))
+
+
+def balance_closed(initial: float, rate: float, cash_flow: float, n: int,
+                   timing: str = "end") -> float:
+    b = Fraction(finite(initial, "initial"))
+    q = _factor(rate)
+    c = Fraction(finite(cash_flow, "cash_flow"))
     if timing not in ("end", "begin"):
         raise ValueError("timing must be end or begin")
-    for _ in range(n):
-        b = b * (1 + i) + c if timing == "end" else (b + c) * (1 + i)
-        if not math.isfinite(b):
-            raise OverflowError("nonfinite balance")
-    return b
+    return _closed(b, q, c if timing == "end" else q*c, periods(n))
+
+
+def balance_iterative(initial: float, rate: float, cash_flow: float, n: int,
+                      timing: str = "end") -> float:
+    """Direct recurrence for checking short schedules."""
+    b = Fraction(finite(initial, "initial"))
+    q = _factor(rate)
+    c = Fraction(finite(cash_flow, "cash_flow"))
+    if timing not in ("end", "begin"):
+        raise ValueError("timing must be end or begin")
+    for _ in range(periods(n)):
+        b = b*q + c if timing == "end" else (b+c)*q
+    return _rounded(b)
+
 
 if __name__ == "__main__":
     print("G3 at 1.02:", rate_geometric_sum(0.02, 3))

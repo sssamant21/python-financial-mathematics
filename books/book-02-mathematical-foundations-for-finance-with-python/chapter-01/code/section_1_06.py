@@ -1,7 +1,10 @@
 from fractions import Fraction
+from typing import Literal
+
+Solution = tuple[Literal["unique"], Fraction] | tuple[Literal["all", "none"], None]
 
 
-def rational(value):
+def rational(value: object) -> Fraction:
     """Exact rational input policy; numeric strings are parsed explicitly."""
     if type(value) is int or isinstance(value, Fraction):
         return Fraction(value)
@@ -13,7 +16,7 @@ def rational(value):
     raise TypeError("use int, Fraction, or rational text; bool/float are excluded")
 
 
-def solve_linear_equation(*, a, b, c, d):
+def solve_linear_equation(*, a: object, b: object, c: object, d: object) -> Solution:
     """Classify a*x+b=c*x+d over the reals, with rational coefficients.
 
     Return ('unique', rational_solution), ('all', None), or ('none', None).
@@ -26,22 +29,35 @@ def solve_linear_equation(*, a, b, c, d):
     return "unique", target / coefficient
 
 
-def equation_residual(*, a, b, c, d, x):
+def solve_growth_rate(*, principal: object, target: object) -> Solution:
+    """Solve P(1+r)=V over r > -1. Here 'all' means all admissible rates."""
+    amount = rational(principal)
+    if amount < 0:
+        raise ValueError("principal must be nonnegative")
+    result = solve_linear_equation(a=amount, b=amount, c=0, d=target)
+    if result[0] == "unique" and result[1] <= -1:
+        return "none", None
+    return result
+
+
+def equation_residual(
+    *, a: object, b: object, c: object, d: object, x: object
+) -> Fraction:
     a, b, c, d, x = (rational(value) for value in (a, b, c, d, x))
-    return (a*x + b) - (c*x + d)
+    return (a * x + b) - (c * x + d)
 
 
-def original_quotient(x):
+def original_quotient(x: object) -> Fraction:
     """Evaluate (x*x-1)/(x-1) without removing the original exclusion."""
     x = rational(x)
     if x == 1:
         raise ValueError("original quotient excludes x=1")
-    return (x*x - 1) / (x - 1)
+    return (x * x - 1) / (x - 1)
 
 
-def main():
+def main() -> None:
     principal, rate = Fraction(1000), Fraction("0.05")
-    value = principal * (1 + rate)**2
+    value = principal * (1 + rate) ** 2
     print(f"Evaluated two-period expression: {float(value):.2f}")
     kind, solution = solve_linear_equation(a=100, b=100, c=0, d=110)
     assert kind == "unique" and solution == Fraction(1, 10)
@@ -57,8 +73,10 @@ def main():
     print(f"Residual at rate 0.0999: {near_residual}")
     assert near_residual == Fraction(-1, 100)
     for r in (Fraction(-1, 10), Fraction(0), Fraction(1, 20)):
-        assert (1 + r)**2 == 1 + 2*r + r*r
+        assert (1 + r) ** 2 == 1 + 2 * r + r * r
     assert original_quotient(2) == 3
+    assert solve_growth_rate(principal=100, target=0) == ("none", None)
+    assert solve_growth_rate(principal=0, target=0) == ("all", None)
 
 
 if __name__ == "__main__":

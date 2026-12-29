@@ -1,21 +1,73 @@
 """Reference checks for Section 6.7."""
 import math
+from collections.abc import Callable
+from fractions import Fraction
+from typing import Any
+from section_6_06 import growing_tail, growing_perpetuity
 from section_6_07 import (
     finite, periods, infinite_value, partial_value, exact_tail,
     relative_error, minimum_terms_relative, perpetuity_tail,
-    minimum_perpetuity_terms)
+    minimum_perpetuity_terms, minimum_terms_absolute, minimum_growing_terms)
 
-def close(a, b):
+if not __debug__:
+    raise RuntimeError("Run checks without -O or -OO")
+
+
+def close(a: float, b: float) -> None:
     assert math.isclose(a, b, rel_tol=1e-11, abs_tol=1e-10), (a, b)
 
-def rejects(error, fn, *args):
+def rejects(error: type[Exception], fn: Callable[..., object], *args: Any) -> None:
     try:
         fn(*args)
     except error:
         return
     raise AssertionError("expected " + error.__name__)
 
-def run():
+def verify_grid() -> None:
+    for ratio in (-0.875, -0.5, 0., 0.125, 0.5, 0.8, 0.95):
+        q = Fraction(ratio)
+        for first in (-3, 0, 1, 100):
+            prefix, term = Fraction(0), Fraction(first)
+            for k in range(21):
+                assert partial_value(first, ratio, k) == float(prefix)
+                assert exact_tail(first, ratio, k) == float(first/(1-q) - prefix)
+                prefix += term
+                term *= q
+            for budget in (0.001, 0.25, 1., 100.):
+                gap = abs(first/(1-q))
+                n = 0
+                while gap > budget:
+                    gap *= abs(q)
+                    n += 1
+                assert minimum_terms_absolute(first, ratio, budget) == n
+        for eps in (0.5, 0.125, 0.01, 1e-6):
+            n = minimum_terms_relative(ratio, eps)
+            assert abs(q)**n <= eps < abs(q)**(n-1)
+    for k in range(1, 65):
+        target = 0.5**k
+        for eps, expected in ((target, k), (math.nextafter(target, 0.), k+1),
+                              (math.nextafter(target, 1.), k)):
+            assert minimum_terms_relative(-0.5, eps) == expected
+            assert minimum_perpetuity_terms(1, eps) == expected
+    for g, r in ((0., 0.05), (0.02, 0.05), (-0.5, -0.25)):
+        for eps in (0.1, 0.01, 0.001):
+            n = minimum_growing_terms(g, r, eps)
+            target_pv = eps * growing_perpetuity(100, g, r)
+            assert growing_tail(100, g, r, n) <= target_pv < growing_tail(100, g, r, n-1)
+
+
+def run() -> None:
+    verify_grid()
+    assert minimum_growing_terms(0.02, 0.05, 0.01) == 159
+    assert minimum_terms_relative(math.nextafter(1., 0.), 0.5) == 6243314768165359
+    assert minimum_perpetuity_terms(1e-20, 0.5) == 69314718055994534744
+    assert minimum_terms_absolute(0, 2, 1) == 0
+    assert partial_value(1, 2, 4) == 15
+    assert exact_tail(1e300, 0.5, 1100) == math.ldexp(1e300, -1099)
+    assert perpetuity_tail(1e300, 1, 1100) == math.ldexp(1e300, -1100)
+    rejects(ValueError, minimum_growing_terms, 0.05, 0.05, 0.01)
+    rejects(ValueError, minimum_terms_absolute, 1, 0.5, 0)
+    rejects(OverflowError, relative_error, 0.5, 1100)
     close(infinite_value(1, 0.8), 5)
     close(partial_value(1, 0.8, 4), 2.952)
     close(exact_tail(1, 0.8, 4), 2.048)
@@ -33,9 +85,7 @@ def run():
     for q in (0.1, 0.5, 0.8, 0.99):
         for tolerance in (0.1, 0.01, 1e-6):
             n = minimum_terms_relative(q, tolerance)
-            assert q**n <= tolerance * (1 + 1e-12)
-            if n > 0:
-                assert q**(n-1) > tolerance * (1 - 1e-12)
+            assert Fraction(q)**n <= tolerance < Fraction(q)**(n-1)
     rejects(ValueError, infinite_value, 1, 1)
     rejects(ValueError, infinite_value, 1, -1)
     rejects(ValueError, minimum_terms_relative, 0.8, 0)

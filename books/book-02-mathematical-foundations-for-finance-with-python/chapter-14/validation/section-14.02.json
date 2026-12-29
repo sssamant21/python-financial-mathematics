@@ -1,0 +1,124 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "14.2",
+  "title": "Symmetric Matrices and Spectral Decomposition",
+  "runtime_status": "PASS",
+  "editorial_status": "Draft",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_14_02.py",
+      "return_code": 0,
+      "report": {
+        "decomposition": {
+          "eigenvalues": [
+            3.0,
+            1.0
+          ],
+          "eigenvectors": [
+            [
+              0.7071067811865475,
+              0.7071067811865475
+            ],
+            [
+              -0.7071067811865475,
+              0.7071067811865475
+            ]
+          ],
+          "reconstructed_matrix": [
+            [
+              1.9999999999999996,
+              0.9999999999999999
+            ],
+            [
+              0.9999999999999999,
+              1.9999999999999996
+            ]
+          ],
+          "reconstruction_error_frobenius": 6.473657049138938e-16,
+          "orthogonality_error_frobenius": 3.1401849173675503e-16,
+          "eigenpair_residual_norms": [
+            0.0,
+            0.0
+          ],
+          "trace": 4.0,
+          "determinant": 3.0,
+          "determinant_underflow": false,
+          "symmetrization_error_frobenius": 0.0,
+          "runtime_certified": false
+        },
+        "example": {
+          "product": [
+            4.0,
+            2.0
+          ],
+          "quadratic_form": 8.0
+        },
+        "independent_review_completed": false
+      }
+    },
+    {
+      "command": "python -B code/check_section_14_02.py",
+      "return_code": 0,
+      "stdout": "PASS: Section 14.2 independent reference checks\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B ../validation/quadratic-cancellation/application.py",
+      "return_code": 0,
+      "stdout": "Both signed outer-product cases matched exact Ax and scalar\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B ../validation/quadratic-cancellation/apply_contract.py",
+      "return_code": 0,
+      "stdout": "Asymmetric action, spectral rejection, two overflow paths and finite boundary passed\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B ../validation/quadratic-cancellation/apply_underflow.py",
+      "return_code": 0,
+      "stdout": "Both underflow directions passed for both signs, including signed-zero ties\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B ../validation/quadratic-cancellation/reconstruction.py",
+      "return_code": 0,
+      "stdout": "matrix ((1, 2), (2, 5)) reported norm 9.42055475210265e-16 lower-triangle shortcut 9.42055475210265e-16\nmatrix ((7, 3), (3, 2)) reported norm 2.0350724194510405e-15 lower-triangle shortcut 2.175583928816829e-15\nmatrix ((1, 1), (1, 5)) reported norm 1.1102230246251565e-16 lower-triangle shortcut 0.0\n",
+      "stderr": ""
+    },
+    {
+      "command": "python -B ../validation/quadratic-cancellation/reconstruction_scaling.py",
+      "return_code": 0,
+      "stdout": "-20 8.984141113379144e-22 8.881784197001252e-16 True\n-20 8.984141113379144e-22 1.2347520921972156e-21 True\n-20 8.984141113379144e-22 1.9293001440581493e-23 False\n0 9.42055475210265e-16 8.881784197001252e-16 False\n0 9.42055475210265e-16 1.2947314098277875e-15 True\n0 9.42055475210265e-16 2.023017827855918e-17 False\n20 9.878167619740788e-10 8.881784197001252e-16 False\n20 9.878167619740788e-10 1.3576242827915821e-09 True\n20 9.878167619740788e-10 2.121287941861847e-11 False\nscale 0 actual residual 0.0 budget in units of 2^-52 5\nscale 0.5 actual residual 0.0 budget in units of 2^-52 5\nscale 1 actual residual 0.0 budget in units of 2^-52 5\nscale 2 actual residual 0.0 budget in units of 2^-52 10\nmixed budget: scale 0.125 residual 1.1775693440128312e-16 accepted True\nmixed budget: scale 0.5 residual 4.710277376051325e-16 accepted False\nmixed budget: scale 2.0 residual 1.88411095042053e-15 accepted False\n",
+      "stderr": ""
+    }
+  ],
+  "optimized_modes_rejected": [
+    "-O",
+    "-OO"
+  ],
+  "numpy": "2.3.5",
+  "comparisons": {
+    "matrices": 1331,
+    "vectors_per_matrix": 25,
+    "applications": 33275,
+    "max_scaled_reconstruction": 6.753223014464259e-16,
+    "max_absolute_product": 7.105427357601002e-15,
+    "max_absolute_form": 2.842170943040401e-14
+  },
+  "strict_mypy": "2.5.0 passed sections 14.1 and 14.2 with checkers",
+  "sha256": {
+    "14.02-symmetric-matrices-and-spectral-decomposition.md": "a793e4b0a60271747a4cf4485bdc9467f8a0e766844f4883c40a1b043da0880e",
+    "code/section_14_02.py": "da5b7f07eaf89f9a848a8c0404589d5cce7e7d980e7f54848ef330478ea51682",
+    "code/check_section_14_02.py": "6ba5ff0d21392d5334ce3903df503d9b143b56d32c95f6fe7ca3ee23da7c65bc",
+    "code/section_14_01.py": "b80ce852f89823bda6815811806e2f1885b9ee54d9e0187c9b6dd28cd7b1eff4",
+    "code/section_14_03.py": "f8b2e48386d60fb7210909f5e59be5dee8d30806d9454d5a39d8f942223d66ca",
+    "../validation/quadratic-cancellation/application.py": "dc88f6ad0fb227221d535c595a1bd6275b2a246388ff39e5c73274206b84b7c1",
+    "../validation/quadratic-cancellation/apply_contract.py": "21660c791d91decddcdeedaeef485a7b627d82b0bfb24460d329168854bd2f94",
+    "../validation/quadratic-cancellation/apply_underflow.py": "5ff0ba7510c73bad01c70d3cb9187d5e71baebe42a7a9db7f2d867b685efb340",
+    "../validation/quadratic-cancellation/reconstruction.py": "48c1b4859efeada964ac1c71a6aefa9c3fc5d5900e079943a44374dff3da4dda",
+    "../validation/quadratic-cancellation/reconstruction_scaling.py": "5c6a09772c1b5a132ec96be8eb37e841e7036976bda94c0e2459264fb6147b87"
+  }
+}

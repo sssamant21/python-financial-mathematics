@@ -1,9 +1,10 @@
 """Section 9.2: elasticity calculations and financial interpretation."""
 import math
+from collections.abc import Callable
 from fractions import Fraction
 from section_9_01 import demand_sensitivity as _reviewed_demand_sensitivity
 
-def finite(value, name):
+def finite(value: float, name: str) -> float:
     if type(value) not in (int, float):
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
@@ -14,7 +15,7 @@ def finite(value, name):
         raise ValueError(f"{name} must be finite")
     return result
 
-def _rational_report(exact, zero=0.0):
+def _rational_report(exact: Fraction, zero: float = 0.0) -> float:
     if exact == 0:
         return zero
     try:
@@ -25,7 +26,7 @@ def _rational_report(exact, zero=0.0):
         raise ValueError("elasticity outside finite float range")
     return result
 
-def point_elasticity(x, value, derivative):
+def point_elasticity(x: float, value: float, derivative: float) -> float:
     x, y, d = finite(x, "x"), finite(value, "value"), finite(derivative, "derivative")
     if x == 0 or y == 0:
         raise ValueError("point elasticity requires nonzero input and output")
@@ -33,7 +34,7 @@ def point_elasticity(x, value, derivative):
     zero = x*d/y if d == 0 else 0.0
     return _rational_report(exact, zero)
 
-def arc_elasticity(x1, x2, y1, y2):
+def arc_elasticity(x1: float, x2: float, y1: float, y2: float) -> float:
     x1, x2, y1, y2 = (finite(v,n) for v,n in
                        ((x1,"x1"),(x2,"x2"),(y1,"y1"),(y2,"y2")))
     a,b,c,d = map(Fraction,(x1,x2,y1,y2))
@@ -43,7 +44,7 @@ def arc_elasticity(x1, x2, y1, y2):
     sign = 1 if (a+b)*(b-a)*(c+d)>0 else -1
     return _rational_report(exact, math.copysign(0.0,sign))
 
-def constant_elasticity_demand(price, scale=400, exponent=-1.5):
+def constant_elasticity_demand(price: float, scale: float = 400, exponent: float = -1.5) -> dict[str, float]:
     p, a, e = finite(price,"price"), finite(scale,"scale"), finite(exponent,"exponent")
     if p <= 0 or a <= 0:
         raise ValueError("price and scale must be positive")
@@ -51,7 +52,7 @@ def constant_elasticity_demand(price, scale=400, exponent=-1.5):
     return {"quantity":result["quantity"], "derivative":result["absolute"],
             "elasticity":result["elasticity"]}
 
-def linear_demand(price, intercept=100, slope=2):
+def linear_demand(price: float, intercept: float = 100, slope: float = 2) -> dict[str, float]:
     p, a, b = finite(price,"price"), finite(intercept,"intercept"), finite(slope,"slope")
     if p <= 0 or a <= 0 or b <= 0:
         raise ValueError("require positive price, intercept, slope, and quantity")
@@ -65,14 +66,14 @@ def linear_demand(price, intercept=100, slope=2):
             "revenue":_rational_report(P*q),
             "revenue_derivative":_rational_report(A-2*B*P)}
 
-def income_elasticity(income, scale=5, exponent=0.7):
+def income_elasticity(income: float, scale: float = 5, exponent: float = 0.7) -> float:
     i, a, e = finite(income,"income"), finite(scale,"scale"), finite(exponent,"exponent")
     if i <= 0 or a <= 0:
         raise ValueError("income and scale must be positive")
     # Exact positive power model has I*Q'(I)/Q(I)=e;Q is not an output here.
     return e
 
-def discounted_rate_elasticity(rate, years):
+def discounted_rate_elasticity(rate: float, years: float) -> float:
     r, t = finite(rate,"rate"), finite(years,"years")
     if r == 0 or t < 0:
         raise ValueError("rate must be nonzero and years nonnegative")
@@ -80,7 +81,7 @@ def discounted_rate_elasticity(rate, years):
         return -r*t
     return _rational_report(-Fraction(r)*Fraction(t))
 
-def centered_elasticity(function, x, step=1e-4):
+def centered_elasticity(function: Callable[[float], float], x: float, step: float = 1e-4) -> float:
     if not callable(function):
         raise TypeError("function must be callable")
     x, h = finite(x,"x"), finite(step,"step")

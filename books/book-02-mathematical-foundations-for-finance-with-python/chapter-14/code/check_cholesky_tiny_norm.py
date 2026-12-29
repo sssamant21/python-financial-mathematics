@@ -3,7 +3,7 @@ from decimal import Decimal, localcontext
 import math
 from section_14_05 import cholesky_2x2, solve_2x2
 
-def run():
+def run() -> None:
     nonzero=0
     for scale in (1.0,1e-100,1e-180,1e-200,1e-250):
         matrix=((4*scale,2*scale),(2*scale,3*scale))

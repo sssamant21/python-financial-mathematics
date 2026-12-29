@@ -1,7 +1,12 @@
 """Section 5.3: first-order balance recurrences and reconciliation."""
 import math
+from collections.abc import Iterable, Sequence
 
-def finite(value, name):
+Row = dict[str, float]
+Result = tuple[list[float], list[Row]]
+
+
+def finite(value: float, name: str) -> float:
     if type(value) not in (int, float):
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
@@ -12,8 +17,9 @@ def finite(value, name):
         raise ValueError(f"{name} must be finite")
     return result
 
-def balance_ledger(initial, rates, cash_flows, timing="end",
-                   allow_negative=True):
+def balance_ledger(initial: float, rates: Iterable[float], cash_flows: Iterable[float],
+                   timing: str = "end",
+                   allow_negative: bool = True) -> Result:
     """Return (balances, ledger) for one rate and cash flow per period."""
     opening = finite(initial, "initial")
     if timing not in ("end", "begin"):
@@ -29,12 +35,16 @@ def balance_ledger(initial, rates, cash_flows, timing="end",
     if any(rate <= -1 for rate in rate_values):
         raise ValueError("each period growth factor must be positive")
     balances = [opening]
-    ledger = []
+    ledger: list[Row] = []
     for period, (rate, cash_flow) in enumerate(zip(rate_values, flows), 1):
         previous = balances[-1]
         interest_base = previous if timing == "end" else previous + cash_flow
+        if not allow_negative and interest_base < 0:
+            raise ValueError(f"period {period} would overdraw at the start")
         interest = interest_base * rate
-        closing = previous*(1+rate)+cash_flow if timing=="end" else interest_base*(1+rate)
+        closing = interest_base * (1 + rate)
+        if timing == "end":
+            closing += cash_flow
         if not math.isfinite(closing) or not math.isfinite(interest):
             raise OverflowError("nonfinite balance or interest")
         if not allow_negative and closing < 0:
@@ -52,23 +62,33 @@ def balance_ledger(initial, rates, cash_flows, timing="end",
         balances.append(closing)
     return balances, ledger
 
-def constant_rate_path(initial, periodic_rate, cash_flows,
-                       timing="end", allow_negative=True):
+def constant_rate_path(initial: float, periodic_rate: float, cash_flows: Iterable[float],
+                       timing: str = "end", allow_negative: bool = True) -> Result:
     flows = tuple(cash_flows)
     rate = finite(periodic_rate, "periodic_rate")
+    if rate <= -1:
+        raise ValueError("the growth factor must be positive")
     return balance_ledger(initial, [rate] * len(flows), flows,
                           timing=timing, allow_negative=allow_negative)
 
-def reconcile(initial, balances, ledger):
+def reconcile(initial: float, balances: Sequence[float],
+              ledger: Sequence[Row]) -> tuple[float, float]:
+    """Check path continuity and return observed and component changes."""
     start = finite(initial, "initial")
-    if not balances or not ledger and len(balances) != 1:
+    if len(balances) != len(ledger) + 1 or balances[0] != start:
         raise ValueError("inconsistent balance path")
-    if len(balances) != len(ledger) + 1:
-        raise ValueError("ledger length does not match balances")
-    interest = math.fsum(row["interest"] for row in ledger)
-    cash_flows = math.fsum(row["cash_flow"] for row in ledger)
-    adjustments = math.fsum(row.get("rounding_adjustment",0.0) for row in ledger)
-    return (balances[-1] - start, math.fsum((interest,cash_flows,adjustments)))
+    for n, row in enumerate(ledger, 1):
+        if (row["period"] != n or row["opening_balance"] != balances[n - 1]
+                or row["closing_balance"] != finite(balances[n], "balance")):
+            raise ValueError(f"ledger and path disagree at period {n}")
+    change = balances[-1] - start
+    if not math.isfinite(change):
+        raise OverflowError("nonfinite balance change")
+    components = math.fsum(
+        finite(row[key], key) for row in ledger
+        for key in ("interest", "cash_flow", "rounding_adjustment")
+    )
+    return change, components
 
 if __name__ == "__main__":
     path, rows = constant_rate_path(1000, 0.02, (100, 100, 100))

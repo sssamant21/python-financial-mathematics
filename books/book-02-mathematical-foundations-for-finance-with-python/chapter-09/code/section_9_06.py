@@ -1,9 +1,27 @@
 """Section 9.6: discounted-value sensitivity under continuous compounding."""
 import math
+from collections.abc import Iterable
+from typing import TypedDict
 from fractions import Fraction
 from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
-def finite(value, name):
+class PortfolioSensitivity(TypedDict):
+    value: float
+    first: float
+    second: float
+    duration: float
+    convexity: float
+    cash_flow_derivatives: list[float]
+    value_weights: list[float]
+
+
+class SpotSensitivity(TypedDict):
+    value: float
+    spot_derivatives: list[float]
+    parallel_first: float
+
+
+def finite(value: float, name: str) -> float:
     if type(value) not in (int, float):
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
@@ -14,7 +32,7 @@ def finite(value, name):
         raise ValueError(f"{name} must be finite")
     return result
 
-def validate_flows(flows):
+def validate_flows(flows: Iterable[tuple[float, float]]) -> list[tuple[float, float]]:
     items = list(flows)
     if not items:
         raise ValueError("at least one cash flow is required")
@@ -26,7 +44,7 @@ def validate_flows(flows):
         clean.append((c,t))
     return clean
 
-def _sensitivity_float(value):
+def _sensitivity_float(value: Decimal) -> float:
     try:
         result = float(value)
     except OverflowError as exc:
@@ -35,7 +53,7 @@ def _sensitivity_float(value):
         raise ValueError("sensitivity report outside finite float range")
     return result
 
-def portfolio_sensitivity(flows, rate):
+def portfolio_sensitivity(flows: Iterable[tuple[float, float]], rate: float) -> PortfolioSensitivity:
     """Complete baseline report;all scalar/list fields finite,total positive.
 
     Normalize latent derivatives/amounts,not separately rounded floats.
@@ -45,7 +63,7 @@ def portfolio_sensitivity(flows, rate):
     items = validate_flows(flows)
     R = Fraction(r)
     with localcontext(Context(prec=1500,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
-        def dec(x):return Decimal(x.numerator)/Decimal(x.denominator)
+        def dec(x: Fraction) -> Decimal:return Decimal(x.numerator)/Decimal(x.denominator)
         terms = [];cash_derivatives = [];value = first = second = Decimal(0)
         for c,t in items:
             C,T = map(Fraction,(c,t));exponent = -R*T
@@ -65,7 +83,7 @@ def portfolio_sensitivity(flows, rate):
                 "cash_flow_derivatives":[_sensitivity_float(x) for x in cash_derivatives],
                 "value_weights":[_sensitivity_float(x/value) for x in terms]}
 
-def parallel_shock(flows, rate, shock):
+def parallel_shock(flows: Iterable[tuple[float, float]], rate: float, shock: float) -> dict[str, float]:
     """Complete latent change/error report;full baseline eligibility retained.
 
     The baseline prerequisite includes per-cash derivatives even though this
@@ -76,8 +94,8 @@ def parallel_shock(flows, rate, shock):
     portfolio_sensitivity(items,r)
     R,H = map(Fraction,(r,h))
     with localcontext(Context(prec=1700,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
-        def dec(x):return Decimal(x.numerator)/Decimal(x.denominator)
-        def amount(C,exponent):
+        def dec(x: Fraction) -> Decimal:return Decimal(x.numerator)/Decimal(x.denominator)
+        def amount(C: Fraction, exponent: Fraction) -> Decimal:
             if exponent > 10000:
                 raise ValueError("parallel report outside finite float range")
             return Decimal(0) if exponent < -10000 else dec(C)*dec(exponent).exp()
@@ -93,7 +111,7 @@ def parallel_shock(flows, rate, shock):
                 "linear_error":_sensitivity_float(exact-linear),
                 "quadratic_error":_sensitivity_float(exact-quadratic)}
 
-def spot_curve_sensitivity(flows, spot_rates):
+def spot_curve_sensitivity(flows: Iterable[tuple[float, float]], spot_rates: Iterable[float]) -> SpotSensitivity:
     """Finite positive value, per-spot derivatives and finite aggregate first.
 
     Form complete cash-weighted terms before float conversion; a bare
@@ -104,7 +122,7 @@ def spot_curve_sensitivity(flows, spot_rates):
     if len(items)!=len(rates):
         raise ValueError("one spot rate is required per cash flow")
     with localcontext(Context(prec=1500,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
-        def dec(x):return Decimal(x.numerator)/Decimal(x.denominator)
+        def dec(x: Fraction) -> Decimal:return Decimal(x.numerator)/Decimal(x.denominator)
         value = Decimal(0); derivatives = []
         for (c,t),z in zip(items,rates):
             C,T,Z = map(Fraction,(c,t,z));exponent = -Z*T
@@ -119,7 +137,7 @@ def spot_curve_sensitivity(flows, spot_rates):
                 "spot_derivatives":[_sensitivity_float(x) for x in derivatives],
                 "parallel_first":_sensitivity_float(sum(derivatives,Decimal(0)))}
 
-def spot_shock(flows, spot_rates, shocks):
+def spot_shock(flows: Iterable[tuple[float, float]], spot_rates: Iterable[float], shocks: Iterable[float]) -> dict[str, float]:
     """Complete latent change/error report, retaining spot-curve eligibility."""
     items = validate_flows(flows)
     rates = [finite(z,"spot_rate") for z in spot_rates]
@@ -128,8 +146,8 @@ def spot_shock(flows, spot_rates, shocks):
         raise ValueError("rates and shocks must match cash-flow count")
     spot_curve_sensitivity(items,rates)
     with localcontext(Context(prec=1700,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
-        def dec(x):return Decimal(x.numerator)/Decimal(x.denominator)
-        def amount(C,exponent):
+        def dec(x: Fraction) -> Decimal:return Decimal(x.numerator)/Decimal(x.denominator)
+        def amount(C: Fraction, exponent: Fraction) -> Decimal:
             if exponent > 10000:
                 raise ValueError("spot shock outside finite float range")
             return Decimal(0) if exponent < -10000 else dec(C)*dec(exponent).exp()

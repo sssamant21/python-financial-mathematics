@@ -1,8 +1,8 @@
 """Selected factor-order reconstruction checks for the restricted 3x2 SVD."""
-import math
+from decimal import Decimal, localcontext
 from section_14_06 import diagonal_exposure_svd
 
-def run():
+def run() -> None:
     count = 0
     for first,second in ((3,2),(2,3),(2,2),(3,0),(0,3),(0,0)):
         for tolerance in (0.0,2.0):
@@ -19,15 +19,20 @@ def run():
             reconstructed = tuple(tuple(sum(magnitude*u[i]*v[j]
                                     for magnitude,u,v in zip((first,second),left,right))
                                     for j in range(2)) for i in range(3))
-            assert reconstructed == result["matrix"]
+            assert reconstructed == result["matrix"] == result["reconstructed_matrix"]
+            assert result["singular_values_factor_order"] == (first, second)
             expected_positions = (6/first if first>tolerance else 0.0,
                                   4/second if second>tolerance else 0.0)
             assert result["positions"] == expected_positions
             expected_achieved = (first*expected_positions[0],second*expected_positions[1],0.0)
             assert result["achieved_exposure"] == expected_achieved
-            residual = tuple(b-a for b,a in zip((6,4,5),expected_achieved))
-            assert result["signed_residual"] == residual
-            assert result["half_squared_residual"] == sum(x*x for x in residual)/2
+            # Evaluate the returned positions before rounding the product.
+            with localcontext() as context:
+                context.prec = 120
+                residual = (Decimal(6)-first*Decimal(expected_positions[0]),
+                            Decimal(4)-second*Decimal(expected_positions[1]), Decimal(5))
+                assert result["signed_residual"] == tuple(map(float, residual))
+                assert result["half_squared_residual"] == float(sum(x*x for x in residual)/2)
             assert result["rank_at_tolerance"] == sum(x>tolerance for x in (first,second))
             expected_condition = max(first,second)/min(first,second) if min(first,second)>0 else None
             assert result["condition_number_full_column_rank"] == expected_condition

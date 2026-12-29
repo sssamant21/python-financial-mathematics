@@ -4,7 +4,54 @@ import math
 from fractions import Fraction
 from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
 
-def finite(value, name):
+from collections.abc import Iterable
+from typing import TypedDict
+
+Flows = Iterable[tuple[float, float]]
+
+
+class Baseline(TypedDict):
+    value: float
+    first: float
+    second: float
+    duration: float
+    convexity: float
+    terms: list[float]
+
+
+class Scenario(TypedDict):
+    shock_bp: float
+    shock_decimal: float
+    exact_change: float
+    linear_change: float
+    quadratic_change: float
+    exact_value: float
+    linear_error: float
+    quadratic_error: float
+    absolute_linear_error: float
+    absolute_quadratic_error: float
+    linear_bound: float
+    quadratic_bound: float
+    linear_bound_pass: bool
+    quadratic_bound_pass: bool
+
+
+class ProjectReport(TypedDict):
+    model: str
+    rate_convention: str
+    baseline_rate: float
+    cash_flows: list[dict[str, float]]
+    baseline_value: float
+    first_derivative: float
+    second_derivative: float
+    duration: float
+    convexity: float
+    scenarios: list[Scenario]
+    validation: dict[str, bool]
+    limitations: list[str]
+
+
+def finite(value: float, name: str) -> float:
     if type(value) not in (int, float):
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
@@ -15,7 +62,7 @@ def finite(value, name):
         raise ValueError(f"{name} must be finite")
     return result
 
-def validate_flows(flows):
+def validate_flows(flows: Flows) -> list[tuple[float, float]]:
     items = list(flows)
     if not items:
         raise ValueError("at least one cash flow is required")
@@ -27,14 +74,14 @@ def validate_flows(flows):
         clean.append((c, t))
     return clean
 
-def baseline(flows, rate):
+def baseline(flows: Flows, rate: float) -> Baseline:
     items = validate_flows(flows)
     r = finite(rate, "rate")
     R = Fraction(r)
     with localcontext(Context(prec=1500,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
-        def dec(value):
+        def dec(value: Fraction) -> Decimal:
             return Decimal(value.numerator) / Decimal(value.denominator)
-        def reported(value):
+        def reported(value: Decimal) -> float:
             result = float(value)
             if not math.isfinite(result):
                 raise ValueError("baseline report outside finite float range")
@@ -60,24 +107,24 @@ def baseline(flows, rate):
                 "convexity": reported(second / value),
                 "terms": [reported(x) for x in amounts]}
 
-def scenario(flows, rate, shock_bp):
+def scenario(flows: Flows, rate: float, shock_bp: float) -> Scenario:
     items = validate_flows(flows)
     r = finite(rate, "rate")
     bp = finite(shock_bp, "shock_bp")
     h = bp / 10000.0
-    shifted_rate = finite(r + h, "shifted rate")
+    finite(r + h, "shifted rate")
     base = baseline(items, r)
     # Keep the finite reported shifted-rate gate above, but form the
     # mathematical endpoint and bounds from exact represented R + H.
     R, H = map(Fraction, (r, h))
     with localcontext(Context(prec=1700,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
-        def dec(value):
+        def dec(value: Fraction) -> Decimal:
             return Decimal(value.numerator) / Decimal(value.denominator)
-        def amount(C, exponent):
+        def amount(C: Fraction, exponent: Fraction) -> Decimal:
             if exponent > 10000:
                 raise ValueError("scenario report outside finite float range")
             return Decimal(0) if exponent < -10000 else dec(C) * dec(exponent).exp()
-        def reported(value):
+        def reported(value: Decimal) -> float:
             result = float(value)
             if not math.isfinite(result):
                 raise ValueError("scenario report outside finite float range")
@@ -100,7 +147,9 @@ def scenario(flows, rate, shock_bp):
         linear = first * HH
         quadratic = linear + second * HH * HH / 2
         error1, error2 = exact - linear, exact - quadratic
-        data = {"shock_bp": bp, "shock_decimal": h,
+        allowance = 1e-12 * max(1.0, abs(base["value"]))
+        # Compare reported floats, without certifying rounding error.
+        return {"shock_bp": bp, "shock_decimal": h,
                 "exact_change": reported(exact),
                 "linear_change": reported(linear),
                 "quadratic_change": reported(quadratic),
@@ -110,20 +159,18 @@ def scenario(flows, rate, shock_bp):
                 "absolute_linear_error": reported(abs(error1)),
                 "absolute_quadratic_error": reported(abs(error2)),
                 "linear_bound": reported(bound1),
-                "quadratic_bound": reported(bound2)}
-    # Retain the existing reported-error/bound allowance policy; this is
-    # not certification of a latent mathematical bound or floating error.
-    allowance = 1e-12 * max(1.0, abs(base["value"]))
-    data["linear_bound_pass"] = data["absolute_linear_error"] <= data["linear_bound"] + allowance
-    data["quadratic_bound_pass"] = data["absolute_quadratic_error"] <= data["quadratic_bound"] + allowance
-    return data
+                "quadratic_bound": reported(bound2),
+                "linear_bound_pass": reported(abs(error1)) <= reported(bound1) + allowance,
+                "quadratic_bound_pass": reported(abs(error2)) <= reported(bound2) + allowance}
 
-def project_report(flows, rate, shock_grid_bp):
+def project_report(flows: Flows, rate: float, shock_grid_bp: Iterable[float]) -> ProjectReport:
     items = validate_flows(flows)
     r = finite(rate, "rate")
     grid = [finite(bp, "shock_bp") for bp in shock_grid_bp]
     if not grid or 0.0 not in grid or not any(bp < 0 for bp in grid) or not any(bp > 0 for bp in grid):
         raise ValueError("grid must include zero, negative, and positive shocks")
+    if any(bp != 0 and bp / 10000.0 == 0 for bp in grid):
+        raise ValueError("nonzero grid shock rounds to zero in decimal rate units")
     base = baseline(items, r)
     rows = [scenario(items, r, bp) for bp in grid]
     passed = all(row["linear_bound_pass"] and row["quadratic_bound_pass"]

@@ -1,34 +1,39 @@
 """Independent analytic reference checks for Book 02 Section 15.9."""
 import math
+from collections.abc import Callable, Sequence
+from itertools import product
+from typing import ParamSpec
 from decimal import Decimal, localcontext
 from section_15_09 import (assessment,valuation,jacobian,hessians,
-                           scenario,centered_jacobian_column)
+                           scenario,centered_jacobian_column,quadratic_form,Triple)
 
-def close(a,b):
-    assert math.isclose(a,b,rel_tol=1e-7,abs_tol=1e-7),(a,b)
+P = ParamSpec("P")
 
-def vector(a,b):
+def close(a: float, b: float) -> None:
+    assert math.isclose(a,b,rel_tol=1e-9,abs_tol=1e-11),(a,b)
+
+def vector(a: Sequence[float], b: Sequence[float]) -> None:
     assert len(a)==len(b)
     for x,y in zip(a,b):
         close(x,y)
 
-def rejects(exc,fn,*args):
+def rejects(exc: type[Exception], fn: Callable[P, object], *args: P.args, **kwargs: P.kwargs) -> None:
     try:
-        fn(*args)
+        fn(*args, **kwargs)
     except exc:
         return
     raise AssertionError("expected "+exc.__name__)
 
-def path_series_reference(base, shock):
+def path_series_reference(base: Triple, shock: Triple) -> tuple[tuple[Decimal, Decimal, Decimal], ...]:
     """Expand (p+u*dp)*exp(sign*(r+u*dr)*(t+u*dt)) through u**2.
 
     Decimal arithmetic and path coefficients avoid the engine's Jacobian,
     Hessians, dot product and quadratic-form helper.
     """
     with localcontext() as context:
-        context.prec=60
-        p,r,t=(Decimal(str(x)) for x in base)
-        dp,dr,dt=(Decimal(str(x)) for x in shock)
+        context.prec=90
+        p,r,t=(Decimal(x) for x in base)
+        dp,dr,dt=(Decimal(x) for x in shock)
         q=t*dr+r*dt
         z=dr*dt
         result=[]
@@ -41,9 +46,9 @@ def path_series_reference(base, shock):
             result.append((exact,first,first+correction))
         return tuple(result)
 
-def check_path_series():
+def check_path_series() -> None:
     # Full signed shocks, isolated mixed pairs, single axes, and zero shock.
-    cases=(
+    cases: tuple[tuple[Triple, Triple], ...] = (
         ((1000,0.05,2),(100,0.01,0.5)),
         ((800,-0.03,3),(-25,-0.02,0.2)),
         ((1000,0.05,2),(100,0.01,0)),
@@ -54,23 +59,45 @@ def check_path_series():
         ((1000,0.05,2),(0,0,0.5)),
         ((1000,0.05,2),(0,0,0)),
     )
-    for base,shock in cases:
+    grid = [((1000.0,r,t),(dp,dr,dt)) for r,t,dp,dr,dt in product(
+        (-0.1,0.0,0.05,0.2), (0.5,2.0,10.0), (-100.0,0.0,100.0),
+        (-0.01,0.0,0.01), (-0.5,0.0,0.5))]
+    for base,shock in [*cases, *grid]:
         report=scenario(base,shock)
         expected=path_series_reference(base,shock)
-        for index,key in enumerate(("exact_changes","first_order_changes","second_order_changes")):
-            vector(report[key],tuple(float(row[index]) for row in expected))
-        for order,index in (("first",1),("second",2)):
+        for index, observed in enumerate((report["exact_changes"], report["first_order_changes"],
+                                          report["second_order_changes"])):
+            vector(observed,tuple(float(row[index]) for row in expected))
+        close(report["portfolio_exact_change"], float(sum(row[0] for row in expected)))
+        for index, signed, absolute, change, error, magnitude in (
+            (1, report["first_order_errors"], report["absolute_first_order_errors"],
+             report["portfolio_first_order_change"], report["portfolio_first_order_error"],
+             report["absolute_portfolio_first_order_error"]),
+            (2, report["second_order_errors"], report["absolute_second_order_errors"],
+             report["portfolio_second_order_change"], report["portfolio_second_order_error"],
+             report["absolute_portfolio_second_order_error"])):
             errors=tuple(float(row[index]-row[0]) for row in expected)
-            vector(report[order+"_order_errors"],errors)
-            vector(report["absolute_"+order+"_order_errors"],tuple(abs(x) for x in errors))
-            portfolio_change=float(sum(row[index] for row in expected))
+            vector(signed,errors)
+            vector(absolute,tuple(abs(x) for x in errors))
             portfolio_error=float(sum(row[index]-row[0] for row in expected))
-            close(report["portfolio_"+order+"_order_change"],portfolio_change)
-            close(report["portfolio_"+order+"_order_error"],portfolio_error)
-            close(report["absolute_portfolio_"+order+"_order_error"],abs(portfolio_error))
+            close(change,float(sum(row[index] for row in expected)))
+            close(error,portfolio_error)
+            close(magnitude,abs(portfolio_error))
 
-def run():
+
+def run() -> None:
+    if not __debug__:
+        raise RuntimeError("Run checks without optimization")
     check_path_series()
+    rejects(TypeError, quadratic_form, ((True,),), (1,))
+    rejects(ValueError, quadratic_form, ((1, 2),), (1,))
+    rejects(ValueError, scenario, (1, 2), (1, 2, 3))
+    tiny = scenario((1000,0.05,2),(1e-16,0,0))
+    assert math.isclose(tiny["exact_changes"][0],1e-16*math.exp(0.1),rel_tol=1e-14)
+    assert math.isclose(tiny["exact_changes"][1],5e-17*math.exp(-0.1),rel_tol=1e-14)
+    assert tiny["second_order_errors"] == (0,0)
+    assert jacobian(5e-324,0,1)[1][0] == 0.5
+    assert hessians(1e-300,0,1e200)[0][1][1] == 1e100
     a=assessment()
     e=math.exp(0.1)
     d=math.exp(-0.1)

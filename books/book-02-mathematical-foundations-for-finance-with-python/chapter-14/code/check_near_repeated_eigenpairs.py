@@ -2,7 +2,7 @@
 import math
 from section_14_01 import eigenpairs_symmetric_2x2
 
-def run():
+def run() -> None:
     for scale in (1.0, 1e100, 1e-100):
         for epsilon in (0.0, 2.0**-40, 2.0**-44, 2.0**-50):
             off = scale*epsilon
@@ -20,15 +20,14 @@ def run():
                 direct = math.hypot(scale*x+off*y-value*x,off*x+scale*y-value*y)
                 assert math.isclose(reported,direct,rel_tol=1e-15,abs_tol=0)
                 assert direct/scale <= 1e-14
-            # Above the documented gap cutoff, use sign-invariant projectors.
-            if epsilon >= 2.0**-44:
+            # Every nonzero coupling fixes the two projectors.
+            if epsilon != 0:
                 x,y = vectors[0]
                 assert math.isclose(x*x,0.5,abs_tol=1e-15)
                 assert math.isclose(y*y,0.5,abs_tol=1e-15)
                 assert math.isclose(x*y,0.5,abs_tol=1e-15)
             else:
-                # The implementation deliberately uses coordinate directions
-                # for repeated or numerically unresolved gaps.
+                # Only the scalar matrix has a free basis.
                 assert vectors == ((1.0,0.0),(0.0,1.0))
             reconstructed = tuple(tuple(sum(value*v[i]*v[j] for value,v in zip((hi,lo),vectors))
                                         for j in range(2)) for i in range(2))

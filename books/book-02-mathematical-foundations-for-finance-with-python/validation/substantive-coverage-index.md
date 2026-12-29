@@ -2,7 +2,9 @@
 
 **Initial release scope (2026-12-21):** [User-authorized deferrals and required remaining verification](RELEASE-SCOPE.md). Platform-specific execution and external independent review remain open/deferred; all other feasible validation and final pinned regression remain required.
 
-**Latest verified runtime evidence:** [e633c75](runtime-e633c75/README.md): 874 Python files compiled, 875 required blobs verified before/after, 440/441 discovered scripts passed in reconstructed source; the remaining script passed at the same pin in a [clean sparse checkout](runtime-e633c75/pinned-dependency.json). All 441 have passing evidence across two executions; later §17.6–17.7 changes have scoped reruns only. Historical single-run [930684b](full-runtime-930684b/README.md): 736 compiled, 431 scripts passed. All 38 selected COV categories remain partial.
+**Current assessment, 28 December 2026** — [Pinned regression and release decision](publication-review/final/README.md). All 658 commands met their expected outcomes on Linux at b0e3827. The records below describe earlier revisions. See the [90 category assessments](publication-review/final/coverage.csv) and [editorial and attribution findings](publication-review/final/editorial.md). The educational edition was approved and [published on GitHub Pages](publication-review/pages/release.md). See the release record for verification scope and deferred checks.
+
+**Historical runtime evidence** — [e633c75](runtime-e633c75/README.md): 874 Python files compiled, 875 required blobs verified before/after, 440/441 discovered scripts passed in reconstructed source; the remaining script passed at the same pin in a [clean sparse checkout](runtime-e633c75/pinned-dependency.json). All 441 have passing evidence across two executions; later §17.6–17.7 changes have scoped reruns only. Historical single-run [930684b](full-runtime-930684b/README.md): 736 compiled, 431 scripts passed. All 38 selected COV categories remain partial.
 
 **Date:** 2026-10-28
 **Scope:** 215/215 numbered sections across21 chapters mapped.

@@ -2,77 +2,126 @@
 import json
 import math
 
-def finite(v,name):
-    if type(v) not in (int,float):
-        raise TypeError(f"{name} must be numeric, excluding bool")
+from collections.abc import Sequence
+from fractions import Fraction
+from typing import TypedDict
+
+Labels = tuple[str, str]
+Pair = tuple[float, float]
+
+
+class Result(TypedDict):
+    in_span: bool
+    unique: bool
+    positions: dict[str, float] | None
+    long_only_feasible: bool | None
+    near_singular: bool
+    tolerance: float
+    runtime_certified: bool
+
+
+class Assessment(TypedDict):
+    independent: Result
+    requires_short: Result
+    redundant_attainable: Result
+    redundant_unattainable: Result
+    independent_review_completed: bool
+
+
+def finite(x: float, name: str) -> float:
+    if type(x) not in (int,float):
+        raise TypeError(f"{name} must be numeric (bool excluded)")
     try:
-        x=float(v)
+        value=float(x)
     except OverflowError as exc:
-        raise ValueError(f"{name} out of range") from exc
-    if not math.isfinite(x):
+        raise ValueError(f"{name} outside float range") from exc
+    if not math.isfinite(value):
         raise ValueError(f"{name} must be finite")
-    return x
+    return value
 
-def labels(values,name):
-    x=tuple(values)
-    if len(x)!=2 or any(type(v) is not str or not v.strip() for v in x) or len(set(x))!=2:
-        raise ValueError(f"{name}: two unique nonempty labels required")
-    return x
+def _require_sequence(items: object) -> None:
+    if not isinstance(items, Sequence) or isinstance(items, (str, bytes, bytearray, memoryview)):
+        raise TypeError("supply an ordered sequence such as a list or tuple")
 
-def aligned(source,values,target):
-    source=labels(source,"source factors")
-    target=labels(target,"target factors")
-    values=tuple(values)
-    if len(values)!=2 or set(source)!=set(target):
+
+def labels(values: Sequence[str], name: str) -> Labels:
+    _require_sequence(values)
+    labels = tuple(values)
+    if len(labels) != 2 or any(type(x) is not str or not x.strip() for x in labels):
+        raise ValueError(f"{name}: exactly two nonempty labels required")
+    if labels[0] == labels[1]:
+        raise ValueError(f"{name}: duplicate labels")
+    return labels[0], labels[1]
+
+
+def _pair(values: Sequence[float]) -> Pair:
+    _require_sequence(values)
+    items = tuple(values)
+    if len(items) != 2:
+        raise ValueError("expected two entries")
+    return finite(items[0], "entry"), finite(items[1], "entry")
+
+
+def aligned(source: Sequence[str], values: Sequence[float], target: Sequence[str]) -> Pair:
+    keys = labels(source, "source factors")
+    order = labels(target, "target factors")
+    if set(keys) != set(order):
         raise ValueError("factor labels mismatch")
-    mapping=dict(zip(source,(finite(v,"target") for v in values)))
-    return tuple(mapping[k] for k in target)
+    mapping = dict(zip(keys, _pair(values), strict=True))
+    return mapping[order[0]], mapping[order[1]]
 
-def classify(factors,instruments,rows,target_labels,target_values,long_only=False,tolerance=1e-10):
-    factors=labels(factors,"factors")
-    instruments=labels(instruments,"instruments")
-    rows=tuple(tuple(row) for row in rows)
-    if len(rows)!=2 or any(len(row)!=2 for row in rows):
+
+def _quantity(value: Fraction) -> float:
+    try:
+        result = float(value)
+    except OverflowError as exc:
+        raise ValueError("quantity outside float range") from exc
+    if not math.isfinite(result) or (value and result == 0):
+        raise ValueError("quantity not reportable as a float")
+    return result
+
+
+def classify(factors: Sequence[str], instruments: Sequence[str], rows: Sequence[Sequence[float]],
+             target_labels: Sequence[str], target_values: Sequence[float],
+             long_only: bool = False, tolerance: float = 1e-10) -> Result:
+    axes = labels(factors, "factors")
+    names = labels(instruments, "instruments")
+    _require_sequence(rows)
+    data = tuple(_pair(row) for row in rows)
+    if len(data) != 2:
         raise ValueError("matrix must be 2x2")
-    a=tuple(tuple(finite(v,"sensitivity") for v in row) for row in rows)
-    b=aligned(target_labels,target_values,factors)
-    tol=finite(tolerance,"tolerance")
-    if not 0<tol<1:
+    if type(long_only) is not bool:
+        raise TypeError("long_only must be boolean")
+    tol = finite(tolerance, "tolerance")
+    if not 0 < tol < 1:
         raise ValueError("invalid tolerance")
-    (u,v),(w,z)=a
-    scale=max(abs(q) for row in a for q in row)
-    if scale==0:
-        attainable=max(abs(q) for q in b)==0
-        return {"in_span":attainable,"unique":False,"positions":None,
-                "long_only_feasible":attainable if long_only else None,"runtime_certified":False}
-    determinant=(u/scale)*(z/scale)-(v/scale)*(w/scale)
-    if abs(determinant)>tol:
-        det=u*z-v*w
-        x=(finite((b[0]*z-v*b[1])/det,"quantity"),
-           finite((u*b[1]-w*b[0])/det,"quantity"))
-        return {"in_span":True,"unique":True,
-                "positions":dict(zip(instruments,x)),
-                "long_only_feasible":all(q>=-tol for q in x) if long_only else None,
-                "runtime_certified":False}
-    # Rank-one case: compare b against a nonzero column using a 2x2 minor.
-    col=(u,w) if max(abs(u),abs(w))>=max(abs(v),abs(z)) else (v,z)
-    minor=(col[0]/scale)*(b[1]/max(scale,max(abs(q) for q in b),1.0))-(col[1]/scale)*(b[0]/max(scale,max(abs(q) for q in b),1.0))
-    attainable=abs(minor)<=tol
-    # For long-only feasibility in the rank-one case, test whether b lies
-    # in the nonnegative cone generated by the two collinear columns.
-    cone=None
-    if long_only:
-        if not attainable:
-            cone=False
-        else:
-            pivot=0 if abs(col[0])>=abs(col[1]) else 1
-            coefficients=(a[pivot][0],a[pivot][1])
-            target=b[pivot]
-            cone=any(abs(c)>tol*scale and target/c>=-tol for c in coefficients) or abs(target)<=tol*max(scale,1.0)
-    return {"in_span":attainable,"unique":False,"positions":None,
-            "long_only_feasible":cone,"runtime_certified":False}
 
-def assessment():
+    # Exact algebra for the represented inputs. The cutoff only flags sensitivity.
+    u, v = map(Fraction, data[0])
+    w, z = map(Fraction, data[1])
+    p, q = map(Fraction, aligned(target_labels, target_values, axes))
+    det = u*z - v*w
+    scale = max(abs(u), abs(v), abs(w), abs(z))
+    positions = None
+    if det:
+        x, y = (p*z - v*q)/det, (u*q - p*w)/det
+        positions = {names[0]: _quantity(x), names[1]: _quantity(y)}
+        member = True
+        feasible = x >= 0 and y >= 0
+    elif not scale:
+        member = feasible = p == q == 0
+    else:
+        # Rank one: both augmented minors must vanish. For a nonzero
+        # target at least one generator must point along the target ray.
+        member = u*q == w*p and v*q == z*p
+        feasible = member and ((p == q == 0) or u*p + w*q > 0 or v*p + z*q > 0)
+    return {"in_span": member, "unique": det != 0, "positions": positions,
+            "long_only_feasible": feasible if long_only else None,
+            "near_singular": 0 < abs(det) <= Fraction(tol)*scale*scale,
+            "tolerance": tol, "runtime_certified": False}
+
+
+def assessment() -> Assessment:
     independent=((2,1),(1,-1))
     redundant=((1,2),(2,4))
     return {"independent":classify(("RATE","CREDIT"),("BOND_A","BOND_B"),independent,

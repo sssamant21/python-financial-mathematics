@@ -21,7 +21,7 @@ for first,second,pos,res in [(4,0,(2,0),(0,-6,5)),(0,2,(0,-3),(8,0,5)),(0,0,(0,0
     try:
         solve_qr(("X","Y","Z"),("A","B"),matrix,("Z","Y","X"),(5,-6,8))
     except ValueError as exc:
-        assert "rank-deficient" in str(exc),exc
+        assert str(exc) == "dependent columns in represented input",exc
     else:
         raise AssertionError("QR accepted a zero column")
     b=diagonal_exposure_svd(first,second,(8,-6,5))

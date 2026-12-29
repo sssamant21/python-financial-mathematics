@@ -1,0 +1,1014 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "18.1",
+  "title": "Error Taxonomy",
+  "runtime_status": "PASS",
+  "editorial_status": "Draft",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_18_01.py",
+      "return_code": 0,
+      "report": {
+        "present_value_reference": 907.0294784580499,
+        "period_specification_error": {
+          "estimate": 863.837598531476,
+          "errors": {
+            "absolute": 43.19187992657385,
+            "relative": 0.047619047619047665
+          }
+        },
+        "rate_unit_error": {
+          "estimate": 27.77777777777778,
+          "errors": {
+            "absolute": 879.251700680272,
+            "relative": 0.969375
+          }
+        },
+        "simple_interest_model_error": {
+          "estimate": 909.090909090909,
+          "errors": {
+            "absolute": 2.0614306328591283,
+            "relative": 0.002272727272727189
+          }
+        },
+        "discount_truncation_error": {
+          "estimate": 900.0,
+          "errors": {
+            "absolute": 7.02947845804988,
+            "relative": 0.007749999999999993
+          }
+        },
+        "approximation": {
+          "exact": 1.1051709180756477,
+          "first_order": 1.1,
+          "error": {
+            "absolute": 0.005170918075647624,
+            "relative": 0.004678840160444468
+          }
+        },
+        "cancellation": {
+          "x": 1e-12,
+          "direct": 1.000088900582341e-12,
+          "stable": 1.0000000000005e-12
+        },
+        "binary_float_example": 0.30000000000000004,
+        "rounded_cents": "907.03",
+        "runtime_certified": false,
+        "independent_review_completed": false
+      }
+    },
+    {
+      "command": "python -B code/check_section_18_01.py",
+      "return_code": 0,
+      "stdout": "PASS: Section 18.1 independent analytic reference checks\n",
+      "stderr": ""
+    }
+  ],
+  "optimized_modes_rejected": [
+    "-O",
+    "-OO"
+  ],
+  "strict_mypy": "2.5.0 passed module and checker",
+  "worked_answers": 20,
+  "lab_steps": 12,
+  "pv_cases": 280,
+  "cancellation_cases": 120,
+  "scenarios": 4,
+  "supplemental": {
+    "code/check_exponential_report_range.py": [
+      {
+        "helper": "exponential_approximation",
+        "x": "-800.0",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "helper": "cancellation_demo",
+        "x": "-800.0",
+        "expected": "finite cancellation report",
+        "actual": {
+          "x": -800.0,
+          "direct": -1.0,
+          "stable": -1.0
+        },
+        "passed": true
+      },
+      {
+        "helper": "exponential_approximation",
+        "x": "-746.0",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "helper": "cancellation_demo",
+        "x": "-746.0",
+        "expected": "finite cancellation report",
+        "actual": {
+          "x": -746.0,
+          "direct": -1.0,
+          "stable": -1.0
+        },
+        "passed": true
+      },
+      {
+        "helper": "exponential_approximation",
+        "x": "-745.0",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "helper": "cancellation_demo",
+        "x": "-745.0",
+        "expected": "finite cancellation report",
+        "actual": {
+          "x": -745.0,
+          "direct": -1.0,
+          "stable": -1.0
+        },
+        "passed": true
+      },
+      {
+        "helper": "exponential_approximation",
+        "x": "-710.0",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "helper": "cancellation_demo",
+        "x": "-710.0",
+        "expected": "finite cancellation report",
+        "actual": {
+          "x": -710.0,
+          "direct": -1.0,
+          "stable": -1.0
+        },
+        "passed": true
+      },
+      {
+        "helper": "exponential_approximation",
+        "x": "-704.0",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "helper": "cancellation_demo",
+        "x": "-704.0",
+        "expected": "finite cancellation report",
+        "actual": {
+          "x": -704.0,
+          "direct": -1.0,
+          "stable": -1.0
+        },
+        "passed": true
+      },
+      {
+        "helper": "exponential_approximation",
+        "x": "-54.0",
+        "expected": "finite approximation",
+        "actual": {
+          "exact": 3.532628572200807e-24,
+          "first_order": -53.0,
+          "error": {
+            "absolute": 53.0,
+            "relative": 1.5002992507355878e+25
+          }
+        },
+        "passed": true
+      },
+      {
+        "helper": "cancellation_demo",
+        "x": "-54.0",
+        "expected": "finite cancellation report",
+        "actual": {
+          "x": -54.0,
+          "direct": -1.0,
+          "stable": -1.0
+        },
+        "passed": true
+      },
+      {
+        "helper": "exponential_approximation",
+        "x": "-37.0",
+        "expected": "finite approximation",
+        "actual": {
+          "exact": 8.533047625744066e-17,
+          "first_order": -36.0,
+          "error": {
+            "absolute": 36.0,
+            "relative": 4.21889125420894e+17
+          }
+        },
+        "passed": true
+      },
+      {
+        "helper": "cancellation_demo",
+        "x": "-37.0",
+        "expected": "finite cancellation report",
+        "actual": {
+          "x": -37.0,
+          "direct": -0.9999999999999999,
+          "stable": -0.9999999999999999
+        },
+        "passed": true
+      },
+      {
+        "helper": "exponential_approximation",
+        "x": "-1.0",
+        "expected": "finite approximation",
+        "actual": {
+          "exact": 0.36787944117144233,
+          "first_order": 0.0,
+          "error": {
+            "absolute": 0.36787944117144233,
+            "relative": 1.0
+          }
+        },
+        "passed": true
+      },
+      {
+        "helper": "cancellation_demo",
+        "x": "-1.0",
+        "expected": "finite cancellation report",
+        "actual": {
+          "x": -1.0,
+          "direct": -0.6321205588285577,
+          "stable": -0.6321205588285577
+        },
+        "passed": true
+      },
+      {
+        "helper": "exponential_approximation",
+        "x": "-5.551115123125783e-17",
+        "expected": "finite approximation",
+        "actual": {
+          "exact": 1.0,
+          "first_order": 1.0,
+          "error": {
+            "absolute": 0.0,
+            "relative": 0.0
+          }
+        },
+        "passed": true
+      },
+      {
+        "helper": "cancellation_demo",
+        "x": "-5.551115123125783e-17",
+        "expected": "finite cancellation report",
+        "actual": {
+          "x": -5.551115123125783e-17,
+          "direct": 0.0,
+          "stable": -5.551115123125783e-17
+        },
+        "passed": true
+      },
+      {
+        "helper": "exponential_approximation",
+        "x": "-5e-324",
+        "expected": "finite approximation",
+        "actual": {
+          "exact": 1.0,
+          "first_order": 1.0,
+          "error": {
+            "absolute": 0.0,
+            "relative": 0.0
+          }
+        },
+        "passed": true
+      },
+      {
+        "helper": "cancellation_demo",
+        "x": "-5e-324",
+        "expected": "finite cancellation report",
+        "actual": {
+          "x": -5e-324,
+          "direct": 0.0,
+          "stable": -5e-324
+        },
+        "passed": true
+      },
+      {
+        "helper": "exponential_approximation",
+        "x": "0.0",
+        "expected": "finite approximation",
+        "actual": {
+          "exact": 1.0,
+          "first_order": 1.0,
+          "error": {
+            "absolute": 0.0,
+            "relative": 0.0
+          }
+        },
+        "passed": true
+      },
+      {
+        "helper": "cancellation_demo",
+        "x": "0.0",
+        "expected": "finite cancellation report",
+        "actual": {
+          "x": 0.0,
+          "direct": 0.0,
+          "stable": 0.0
+        },
+        "passed": true
+      },
+      {
+        "helper": "exponential_approximation",
+        "x": "5e-324",
+        "expected": "finite approximation",
+        "actual": {
+          "exact": 1.0,
+          "first_order": 1.0,
+          "error": {
+            "absolute": 0.0,
+            "relative": 0.0
+          }
+        },
+        "passed": true
+      },
+      {
+        "helper": "cancellation_demo",
+        "x": "5e-324",
+        "expected": "finite cancellation report",
+        "actual": {
+          "x": 5e-324,
+          "direct": 0.0,
+          "stable": 5e-324
+        },
+        "passed": true
+      },
+      {
+        "helper": "exponential_approximation",
+        "x": "5.551115123125783e-17",
+        "expected": "finite approximation",
+        "actual": {
+          "exact": 1.0,
+          "first_order": 1.0,
+          "error": {
+            "absolute": 0.0,
+            "relative": 0.0
+          }
+        },
+        "passed": true
+      },
+      {
+        "helper": "cancellation_demo",
+        "x": "5.551115123125783e-17",
+        "expected": "finite cancellation report",
+        "actual": {
+          "x": 5.551115123125783e-17,
+          "direct": 0.0,
+          "stable": 5.551115123125783e-17
+        },
+        "passed": true
+      },
+      {
+        "helper": "exponential_approximation",
+        "x": "1.0",
+        "expected": "finite approximation",
+        "actual": {
+          "exact": 2.718281828459045,
+          "first_order": 2.0,
+          "error": {
+            "absolute": 0.7182818284590451,
+            "relative": 0.26424111765711533
+          }
+        },
+        "passed": true
+      },
+      {
+        "helper": "cancellation_demo",
+        "x": "1.0",
+        "expected": "finite cancellation report",
+        "actual": {
+          "x": 1.0,
+          "direct": 1.718281828459045,
+          "stable": 1.718281828459045
+        },
+        "passed": true
+      },
+      {
+        "helper": "exponential_approximation",
+        "x": "709.0",
+        "expected": "finite approximation",
+        "actual": {
+          "exact": 8.218407461554972e+307,
+          "first_order": 710.0,
+          "error": {
+            "absolute": 8.218407461554972e+307,
+            "relative": 1.0
+          }
+        },
+        "passed": true
+      },
+      {
+        "helper": "cancellation_demo",
+        "x": "709.0",
+        "expected": "finite cancellation report",
+        "actual": {
+          "x": 709.0,
+          "direct": 8.218407461554972e+307,
+          "stable": 8.218407461554972e+307
+        },
+        "passed": true
+      },
+      {
+        "helper": "exponential_approximation",
+        "x": "709.78",
+        "expected": "finite approximation",
+        "actual": {
+          "exact": 1.7928227943945155e+308,
+          "first_order": 710.78,
+          "error": {
+            "absolute": 1.7928227943945155e+308,
+            "relative": 1.0
+          }
+        },
+        "passed": true
+      },
+      {
+        "helper": "cancellation_demo",
+        "x": "709.78",
+        "expected": "finite cancellation report",
+        "actual": {
+          "x": 709.78,
+          "direct": 1.7928227943945155e+308,
+          "stable": 1.7928227943945155e+308
+        },
+        "passed": true
+      },
+      {
+        "helper": "exponential_approximation",
+        "x": "710.0",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "helper": "cancellation_demo",
+        "x": "710.0",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "helper": "exponential_approximation",
+        "x": "800.0",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "helper": "cancellation_demo",
+        "x": "800.0",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "helper": "exponential_approximation",
+        "x": "True",
+        "expected": "TypeError",
+        "actual": "TypeError",
+        "passed": true
+      },
+      {
+        "helper": "exponential_approximation",
+        "x": "nan",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "helper": "exponential_approximation",
+        "x": "inf",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "helper": "exponential_approximation",
+        "x": "1e+308",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "helper": "cancellation_demo",
+        "x": "True",
+        "expected": "TypeError",
+        "actual": "TypeError",
+        "passed": true
+      },
+      {
+        "helper": "cancellation_demo",
+        "x": "nan",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "helper": "cancellation_demo",
+        "x": "inf",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      },
+      {
+        "helper": "cancellation_demo",
+        "x": "1e+308",
+        "expected": "ValueError",
+        "actual": "ValueError",
+        "passed": true
+      }
+    ],
+    "code/check_money_cents_range.py": [
+      {
+        "mode": "default",
+        "value": "2.675",
+        "expected": "2.68",
+        "actual": "2.68",
+        "passed": true
+      },
+      {
+        "mode": "default",
+        "value": "2.685",
+        "expected": "2.68",
+        "actual": "2.68",
+        "passed": true
+      },
+      {
+        "mode": "default",
+        "value": "-2.675",
+        "expected": "-2.68",
+        "actual": "-2.68",
+        "passed": true
+      },
+      {
+        "mode": "default",
+        "value": "-2.685",
+        "expected": "-2.68",
+        "actual": "-2.68",
+        "passed": true
+      },
+      {
+        "mode": "default",
+        "value": "0.0",
+        "expected": "0.00",
+        "actual": "0.00",
+        "passed": true
+      },
+      {
+        "mode": "default",
+        "value": "-0.0",
+        "expected": "-0.00",
+        "actual": "-0.00",
+        "passed": true
+      },
+      {
+        "mode": "default",
+        "value": "0.005",
+        "expected": "0.00",
+        "actual": "0.00",
+        "passed": true
+      },
+      {
+        "mode": "default",
+        "value": "-0.005",
+        "expected": "-0.00",
+        "actual": "-0.00",
+        "passed": true
+      },
+      {
+        "mode": "default",
+        "value": "0.015",
+        "expected": "0.02",
+        "actual": "0.02",
+        "passed": true
+      },
+      {
+        "mode": "default",
+        "value": "-0.015",
+        "expected": "-0.02",
+        "actual": "-0.02",
+        "passed": true
+      },
+      {
+        "mode": "default",
+        "value": "1.7976931348623157e+308",
+        "expected": "179769313486231570000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.00",
+        "actual": "179769313486231570000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.00",
+        "passed": true
+      },
+      {
+        "mode": "default",
+        "value": "-1.7976931348623157e+308",
+        "expected": "-179769313486231570000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.00",
+        "actual": "-179769313486231570000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.00",
+        "passed": true
+      },
+      {
+        "mode": "default",
+        "value": "5e-324",
+        "expected": "0.00",
+        "actual": "0.00",
+        "passed": true
+      },
+      {
+        "mode": "default",
+        "value": "-5e-324",
+        "expected": "-0.00",
+        "actual": "-0.00",
+        "passed": true
+      },
+      {
+        "mode": "default",
+        "value": "1e+30",
+        "expected": "1000000000000000000000000000000.00",
+        "actual": "1000000000000000000000000000000.00",
+        "passed": true
+      },
+      {
+        "mode": "default",
+        "case": "caller context unchanged",
+        "passed": true
+      },
+      {
+        "mode": "restricted",
+        "value": "2.675",
+        "expected": "2.68",
+        "actual": "2.68",
+        "passed": true
+      },
+      {
+        "mode": "restricted",
+        "value": "2.685",
+        "expected": "2.68",
+        "actual": "2.68",
+        "passed": true
+      },
+      {
+        "mode": "restricted",
+        "value": "-2.675",
+        "expected": "-2.68",
+        "actual": "-2.68",
+        "passed": true
+      },
+      {
+        "mode": "restricted",
+        "value": "-2.685",
+        "expected": "-2.68",
+        "actual": "-2.68",
+        "passed": true
+      },
+      {
+        "mode": "restricted",
+        "value": "0.0",
+        "expected": "0.00",
+        "actual": "0.00",
+        "passed": true
+      },
+      {
+        "mode": "restricted",
+        "value": "-0.0",
+        "expected": "-0.00",
+        "actual": "-0.00",
+        "passed": true
+      },
+      {
+        "mode": "restricted",
+        "value": "0.005",
+        "expected": "0.00",
+        "actual": "0.00",
+        "passed": true
+      },
+      {
+        "mode": "restricted",
+        "value": "-0.005",
+        "expected": "-0.00",
+        "actual": "-0.00",
+        "passed": true
+      },
+      {
+        "mode": "restricted",
+        "value": "0.015",
+        "expected": "0.02",
+        "actual": "0.02",
+        "passed": true
+      },
+      {
+        "mode": "restricted",
+        "value": "-0.015",
+        "expected": "-0.02",
+        "actual": "-0.02",
+        "passed": true
+      },
+      {
+        "mode": "restricted",
+        "value": "1.7976931348623157e+308",
+        "expected": "179769313486231570000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.00",
+        "actual": "179769313486231570000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.00",
+        "passed": true
+      },
+      {
+        "mode": "restricted",
+        "value": "-1.7976931348623157e+308",
+        "expected": "-179769313486231570000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.00",
+        "actual": "-179769313486231570000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.00",
+        "passed": true
+      },
+      {
+        "mode": "restricted",
+        "value": "5e-324",
+        "expected": "0.00",
+        "actual": "0.00",
+        "passed": true
+      },
+      {
+        "mode": "restricted",
+        "value": "-5e-324",
+        "expected": "-0.00",
+        "actual": "-0.00",
+        "passed": true
+      },
+      {
+        "mode": "restricted",
+        "value": "1e+30",
+        "expected": "1000000000000000000000000000000.00",
+        "actual": "1000000000000000000000000000000.00",
+        "passed": true
+      },
+      {
+        "mode": "restricted",
+        "case": "caller context unchanged",
+        "passed": true
+      }
+    ],
+    "code/check_pv_error_range.py": [
+      {
+        "case": "(1.7976931348623157e+308, 1, 1024)",
+        "expected": "0.9999999999999999",
+        "actual": "0.9999999999999999",
+        "passed": true
+      },
+      {
+        "case": "(5e-324, -0.5, 1075)",
+        "expected": "2.0",
+        "actual": "2.0",
+        "passed": true
+      },
+      {
+        "case": "(1, 1, 1075)",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "case": "(1.7976931348623157e+308, -0.5, 1)",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "case": "(5e-324, 1, 1)",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "case": "(0, -0.5, 5000)",
+        "expected": "0.0",
+        "actual": "0.0",
+        "passed": true
+      },
+      {
+        "case": "(1, 0.5, 0)",
+        "expected": "1.0",
+        "actual": "1.0",
+        "passed": true
+      },
+      {
+        "case": "(1000, 0.05, 2)",
+        "expected": "907.0294784580499",
+        "actual": "907.0294784580499",
+        "passed": true
+      },
+      {
+        "case": "(1, 5.551115123125783e-17, 4)",
+        "expected": "0.9999999999999998",
+        "actual": "0.9999999999999998",
+        "passed": true
+      },
+      {
+        "case": "(1.7976931348623157e+308, 1, 2098)",
+        "expected": "5e-324",
+        "actual": "5e-324",
+        "passed": true
+      },
+      {
+        "case": "(1.7976931348623157e+308, 1, 2099)",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "case": "half-period sqrt(4)",
+        "expected": "5.0",
+        "actual": "5.0",
+        "passed": true
+      },
+      {
+        "case": "discount saturation",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "case": "discount growth",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "case": "zero still validates rate",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "case": "boolean payment",
+        "expected": "'TypeError'",
+        "actual": "'TypeError'",
+        "passed": true
+      },
+      {
+        "case": "('errors', 1.7976931348623157e+308, -1.7976931348623157e+308)",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "case": "('errors', 5e-324, 1.7976931348623157e+308)",
+        "expected": "'ValueError'",
+        "actual": "'ValueError'",
+        "passed": true
+      },
+      {
+        "case": "('errors', 1.7976931348623157e+308, 5e-324)",
+        "expected": "{'absolute': 1.7976931348623157e+308, 'relative': 1.0}",
+        "actual": "{'absolute': 1.7976931348623157e+308, 'relative': 1.0}",
+        "passed": true
+      },
+      {
+        "case": "('errors', 3, 4)",
+        "expected": "{'absolute': 1.0, 'relative': 0.3333333333333333}",
+        "actual": "{'absolute': 1.0, 'relative': 0.3333333333333333}",
+        "passed": true
+      },
+      {
+        "case": "('errors', 0, 1.7976931348623157e+308)",
+        "expected": "{'absolute': 1.7976931348623157e+308, 'relative': None}",
+        "actual": "{'absolute': 1.7976931348623157e+308, 'relative': None}",
+        "passed": true
+      },
+      {
+        "case": "('errors', 5e-324, 0)",
+        "expected": "{'absolute': 5e-324, 'relative': 1.0}",
+        "actual": "{'absolute': 5e-324, 'relative': 1.0}",
+        "passed": true
+      },
+      {
+        "case": "('errors', 1.7976931348623157e+308, 1.7976931348623155e+308)",
+        "expected": "{'absolute': 1.99584030953472e+292, 'relative': 1.1102230246251568e-16}",
+        "actual": "{'absolute': 1.99584030953472e+292, 'relative': 1.1102230246251568e-16}",
+        "passed": true
+      },
+      {
+        "case": "('errors', 0, 0)",
+        "expected": "{'absolute': 0.0, 'relative': None}",
+        "actual": "{'absolute': 0.0, 'relative': None}",
+        "passed": true
+      },
+      {
+        "case": "('errors', 5e-324, 1e-323)",
+        "expected": "{'absolute': 5e-324, 'relative': 1.0}",
+        "actual": "{'absolute': 5e-324, 'relative': 1.0}",
+        "passed": true
+      },
+      {
+        "case": "('errors', -3, 4)",
+        "expected": "{'absolute': 7.0, 'relative': 2.3333333333333335}",
+        "actual": "{'absolute': 7.0, 'relative': 2.3333333333333335}",
+        "passed": true
+      }
+    ],
+    "code/check_taylor_remainder.py": {
+      "cases": [
+        {
+          "x": 0.0,
+          "leading": "0",
+          "lower": "0",
+          "upper": "0",
+          "reference": "0",
+          "reported": 0.0
+        },
+        {
+          "x": 0.1,
+          "leading": "0.005000000000000000555111512312578285619255389143296980697823540679418548304813185723105561919510364532470703125",
+          "lower": "0.005000000000000000555111512312578285619255389143296980697823540679418548304813185723105561919510364532470703125",
+          "upper": "0.00517241379310344886001627633368820865911359089829007817241545799838416439916924669908501533079452648314837312740970511041",
+          "reference": "0.00517091807564762539552370033299695562350507592011805834148346131070925705335550156832536920054745720121546690075354158",
+          "reported": 0.005170918075647624
+        },
+        {
+          "x": -0.1,
+          "leading": "0.005000000000000000555111512312578285619255389143296980697823540679418548304813185723105561919510364532470703125",
+          "lower": "0.00483333333333333386068927003028270390125397526457109526438427896138980130860955086832163169879260695870418788516675028908",
+          "upper": "0.005000000000000000555111512312578285619255389143296980697823540679418548304813185723105561919510364532470703125",
+          "reference": "0.004837418035959573692507507342718297427222994211478688520805326038490546563166151109822074523772075790056877280463230365",
+          "reported": 0.004837418035959495
+        },
+        {
+          "x": 0.5,
+          "leading": "0.125",
+          "lower": "0.125",
+          "upper": "0.150000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "reference": "0.14872127070012814684865078781416357165377610071014801157507931164066102119421560863277652005636664300286663775630779700",
+          "reported": 0.1487212707001282
+        },
+        {
+          "x": -0.5,
+          "leading": "0.125",
+          "lower": "0.104166666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666667",
+          "upper": "0.125",
+          "reference": "0.106530659712633423603799534991180453441918135487186955682892158735056519413748423998647611507989456026423789794039525177",
+          "reported": 0.10653065971263342
+        },
+        {
+          "x": 0.01,
+          "leading": "0.00005000000000000000208166817117216853496102125202669143281725185408043233355364354242311719644931145012378692626953125",
+          "lower": "0.00005000000000000000208166817117216853496102125202669143281725185408043233355364354242311719644931145012378692626953125",
+          "upper": "0.0000501672240802675606205510584872578928202091588891877665021854846950147001675110443288152678217660439209591042147651056111",
+          "reference": "0.00005016708416805754425756819626751840181296155110202319539165050037961702152821323393832472698424349332296688425647000",
+          "reported": 5.0167084167940246e-05
+        },
+        {
+          "x": -0.01,
+          "leading": "0.00005000000000000000208166817117216853496102125202669143281725185408043233355364354242311719644931145012378692626953125",
+          "lower": "0.0000498333333333333354045931636496410255112159197281092907486700194461012925973886775595108009846034238967924977365794314931",
+          "upper": "0.00005000000000000000208166817117216853496102125202669143281725185408043233355364354242311719644931145012378692626953125",
+          "reference": "0.000049833749168053575977271618259394841091613705309158075902700782683115890869827809004101019184870330519251752476470026",
+          "reported": 4.983374916811556e-05
+        },
+        {
+          "x": 9.5367431640625e-07,
+          "leading": "4.5474735088646411895751953125E-13",
+          "lower": "4.5474735088646411895751953125E-13",
+          "upper": "4.54747495446799738184527773707000003496806938427905536621582228845669061555564103305849490435756186089892733857706024712E-13",
+          "reference": "4.5474749544678824955687428365188553281789775169686343569285229334215539516690752571791280462887427635269562E-13",
+          "reported": 4.547473508864641e-13
+        },
+        {
+          "x": -9.5367431640625e-07,
+          "leading": "4.5474735088646411895751953125E-13",
+          "lower": "4.54747206326174454223594996922959884007771809895833333333333333333333333333333333333333333333333333333333333333333333333E-13",
+          "upper": "4.5474735088646411895751953125E-13",
+          "reference": "4.54747206326208920075877533244121486034986477021355397015058022469591875836055648109462962057383931807516574E-13",
+          "reported": 4.547473508864641e-13
+        },
+        {
+          "x": 9.094947017729282e-13,
+          "leading": "4.13590306276513837435704346034981426782906055450439453125E-25",
+          "lower": "4.13590306276513837435704346034981426782906055450439453125E-25",
+          "upper": "4.13590306276639223499792094715151746669627498021227325655376027900170015839315410635462987378146094060071890178751367751E-25",
+          "reference": "4.1359030627663922349979208521198833300214916655334749790606915388568262804796498310283814805113E-25",
+          "reported": 0.0
+        },
+        {
+          "x": -9.094947017729282e-13,
+          "leading": "4.13590306276513837435704346034981426782906055450439453125E-25",
+          "lower": "4.13590306276388451371616635367464761552269015911472128798944310664372399817996968825658162434895833333333333333333333333E-25",
+          "upper": "4.13590306276513837435704346034981426782906055450439453125E-25",
+          "reference": "4.13590306276388451371616663876955002530503395345644279742051001587192395637418464038867121643129E-25",
+          "reported": 0.0
+        }
+      ],
+      "rounding_hidden_remainders": 2
+    }
+  },
+  "sha256": {
+    "18.01-error-taxonomy.md": "a090de1e4a367f0b3ae574030f2fc4b1757085ac6b6d9d382d4f4098d524bf47",
+    "code/check_section_18_01.py": "4692599dd239a17ba6f20475b73494e21b0cc907824301da44616e3de2c3abff",
+    "code/section_18_01.py": "fec00004f6e3b9879183c3d9c789cbfab0aed1bff558990087cf33efbcc8df64",
+    "code/check_exponential_report_range.py": "b6b547f132af3d3af51a72673bcf97401f0625e879f82c8e2c8c2c79d3515368",
+    "code/check_money_cents_range.py": "847969c3be301863847dc1f526308181ae435fc9c535d9d4d1c4ba4da799dddc",
+    "code/check_pv_error_range.py": "c969446829f7e13c94f1e2fec0b095cc4b721915903ffa4f6abc8c3fc5d3b038",
+    "code/check_taylor_remainder.py": "46ad0d83462b1e6d0148569df8fa00dedb80a92715ad4137827fd8cce4b9afc1"
+  }
+}

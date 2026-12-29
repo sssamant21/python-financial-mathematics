@@ -1,22 +1,35 @@
 """Boundary input examples: educational draft."""
+
 import math
 import sys
-from decimal import Context, Decimal, localcontext, ROUND_HALF_EVEN, InvalidOperation, DivisionByZero, Overflow
+from decimal import (
+    Context,
+    Decimal,
+    localcontext,
+    ROUND_HALF_EVEN,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+)
 from fractions import Fraction
 from numbers import Real
 
-def finite_real(x, name):
+
+def finite_real(x: object, name: str) -> float:
     if isinstance(x, bool) or not isinstance(x, Real):
         raise TypeError(f"{name} must be real and not bool")
     try:
-        x = float(x)
+        result = float(x)
     except OverflowError as exc:
         raise ValueError(f"{name} exceeds float range") from exc
-    if not math.isfinite(x):
+    if not math.isfinite(result):
         raise ValueError(f"{name} must be finite")
-    return x
+    if result == 0 and x != 0:
+        raise ValueError(f"{name} underflows during float conversion")
+    return result
 
-def _rounded_value(value, name):
+
+def _rounded_value(value: Fraction | Decimal, name: str) -> float:
     try:
         result = float(value)
     except OverflowError as exc:
@@ -26,7 +39,7 @@ def _rounded_value(value, name):
     return result
 
 
-def _discount_exponent(rate, periods):
+def _discount_exponent(rate: float, periods: int) -> Decimal:
     # Even the smallest nonzero binary64 rate reaches the limiting branch
     # at these counts. Avoid converting an arbitrarily large int to Decimal.
     if periods.bit_length() > 1100:
@@ -34,7 +47,7 @@ def _discount_exponent(rate, periods):
     return -Decimal(periods) * (1 + Decimal(rate)).ln()
 
 
-def _annuity_limit(payment, rate):
+def _annuity_limit(payment: float, rate: float) -> float:
     # The finite sum approaches its positive magnitude limit from below.
     # At exponent < -4000, the tail is smaller than the minimum nonzero
     # distance from a ratio of two binary64 values to a rounding midpoint:
@@ -45,13 +58,13 @@ def _annuity_limit(payment, rate):
     if magnitude == overflow_midpoint:
         return math.copysign(maximum, payment)
     value = _rounded_value(magnitude, "annuity")
-    lower = math.nextafter(value, 0.)
+    lower = math.nextafter(value, 0.0)
     if value and 2 * magnitude == Fraction(lower) + Fraction(value):
         value = lower
     return math.copysign(value, payment)
 
 
-def present_value(amount, rate, years):
+def present_value(amount: object, rate: object, years: object) -> float:
     amount, rate = finite_real(amount, "amount"), finite_real(rate, "rate")
     if isinstance(years, bool) or not isinstance(years, int):
         raise TypeError("years must be an integer, excluding bool")
@@ -65,7 +78,7 @@ def present_value(amount, rate, years):
         # A dyadic power needs no logarithm, including at subnormal ties.
         shift = (gross.denominator.bit_length() - numerator.bit_length()) * years
         if shift < -2200:
-            return math.copysign(0., amount)
+            return math.copysign(0.0, amount)
         if shift > 2200:
             raise OverflowError("present value exceeds numerical range")
         try:
@@ -74,15 +87,27 @@ def present_value(amount, rate, years):
             raise OverflowError("present value exceeds numerical range") from exc
     if years <= 128:
         return _rounded_value(Fraction(amount) / gross**years, "present value")
-    with localcontext(Context(prec=1800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+    with localcontext(
+        Context(
+            prec=1800,
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
         exponent = _discount_exponent(rate, years)
         if exponent > 4000:
             raise OverflowError("present value exceeds numerical range")
         if exponent < -4000:
-            return math.copysign(0., amount)
+            return math.copysign(0.0, amount)
         return _rounded_value(Decimal(amount) * exponent.exp(), "present value")
 
-def annuity_pv(payment, rate, periods):
+
+def annuity_pv(payment: object, rate: object, periods: object) -> float:
     payment, rate = finite_real(payment, "payment"), finite_real(rate, "rate")
     if isinstance(periods, bool) or not isinstance(periods, int):
         raise TypeError("periods must be an integer, excluding bool")
@@ -96,8 +121,21 @@ def annuity_pv(payment, rate, periods):
         return _rounded_value(Fraction(payment) * periods, "annuity")
     if periods <= 128:
         r = Fraction(rate)
-        return _rounded_value(Fraction(payment) * (1 - (1 + r)**(-periods)) / r, "annuity")
-    with localcontext(Context(prec=1800,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,capitals=1,clamp=0,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+        return _rounded_value(
+            Fraction(payment) * (1 - (1 + r) ** (-periods)) / r, "annuity"
+        )
+    with localcontext(
+        Context(
+            prec=1800,
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            capitals=1,
+            clamp=0,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
         exponent = _discount_exponent(rate, periods)
         if exponent > 4000:
             raise OverflowError("annuity exceeds numerical range")
@@ -106,8 +144,11 @@ def annuity_pv(payment, rate, periods):
         amount = Decimal(payment) * (1 - exponent.exp()) / Decimal(rate)
         return _rounded_value(amount, "annuity")
 
+
 if __name__ == "__main__":
     print("Zero rate:", annuity_pv(100, 0, 3))
-    print("Negative rate:", present_value(100, -.1, 2))
-    try: present_value(100, -1, 2)
-    except ValueError as exc: print("Rejected:", exc)
+    print("Negative rate:", present_value(100, -0.1, 2))
+    try:
+        present_value(100, -1, 2)
+    except ValueError as exc:
+        print("Rejected:", exc)

@@ -1,20 +1,69 @@
 """Reference checks for Section 5.4."""
 import math
+from collections.abc import Callable
+from fractions import Fraction
+from itertools import product
+from typing import Any
+
+from section_5_03 import constant_rate_path
 from section_5_04 import (
     finite, periods_value, annuity_factor, closed_balance,
     iterative_balance, variable_closed_balance)
 
-def close(a, b, rel=1e-11, absolute=1e-10):
+if not __debug__:
+    raise RuntimeError("Run checks without -O or -OO")
+
+
+def close(a: float, b: float, rel: float = 1e-11, absolute: float = 1e-10) -> None:
     assert math.isclose(a, b, rel_tol=rel, abs_tol=absolute), (a, b)
 
-def rejects(error, fn, *args):
+def rejects(error: type[Exception], fn: Callable[..., object], *args: Any) -> None:
     try:
         fn(*args)
     except error:
         return
     raise AssertionError("expected " + error.__name__)
 
-def run():
+def check_rational_paths() -> None:
+    for rate, payment, timing in product((-0.25, 0., 0.125, 0.5), (-75, 0, 100), ("end", "begin")):
+        path, _ = constant_rate_path(500, rate, [payment] * 12, timing)
+        expected = Fraction(500)
+        for n in range(13):
+            actual = closed_balance(500, rate, payment, n, timing)
+            assert actual == float(expected)
+            close(actual, path[n])
+            expected += (expected + (payment if timing == "begin" else 0)) * Fraction(rate) + payment
+
+    for rates in product((-0.25, 0., 0.125), repeat=3):
+        for flows in product((-75, 0, 100), repeat=3):
+            expected = Fraction(500)
+            for rate, cash in zip(rates, flows):
+                expected += expected * Fraction(rate) + cash
+            assert variable_closed_balance(500, rates, flows) == float(expected)
+
+
+def check_range() -> None:
+    assert closed_balance(1, 1, -1, 1100) == 1
+    assert closed_balance(2, 1, -1, 1100, "begin") == 2
+    for b, i, shift in [(1e-300, 1., 1100), (1e300, -0.5, -1100)]:
+        target = math.ldexp(b, shift)
+        assert closed_balance(b, i, 0, 1100) == target
+        assert variable_closed_balance(b, [i]*1100, [0]*1100) == target
+    for rate in (1e-16, -1e-16):
+        assert closed_balance(1e16, rate, -1e16, 1) == rate * 1e16
+        assert variable_closed_balance(1e16, [rate], [-1e16]) == rate * 1e16
+        # Use a binomial expansion through the second correction.
+        n = 1_000_000
+        target = n + math.comb(n, 2)*rate + math.comb(n, 3)*rate**2
+        assert abs(annuity_factor(rate, n) - target) <= math.ulp(target)
+    rejects(OverflowError, closed_balance, 1, 1, 0, 1100)
+    rejects(OverflowError, closed_balance, 1, -0.5, 0, 1100)
+    rejects(OverflowError, annuity_factor, 1, 1100)
+
+
+def run() -> None:
+    check_rational_paths()
+    check_range()
     close(closed_balance(1000, 0.02, 100, 3), 1367.248)
     close(closed_balance(1000, 0.02, 100, 3, "begin"), 1373.3688)
     close(annuity_factor(0.02, 3), 3.0604)

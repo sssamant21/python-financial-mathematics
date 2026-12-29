@@ -18,3 +18,11 @@ assert sum(a*b for a,b in zip(u,loss))==0
 gap=[t-2*sum(row) for t,row in zip(r['exposure_target'],r['rank_one_exposure_matrix'])]
 assert gap==[a+b for a,b in zip(u,loss)]==[0,4,5]
 assert sum(x*x for x in gap)/2==20.5
+
+assert r["compressed_target_residual"] == gap
+assert r["full_exposure"] == [8,4,0]
+assert r["compressed_exposure_at_solution"] == [8,0,0]
+assert r["compressed_half_squared_residual"] == 20.5
+assert math.isclose(r["compressed_target_residual_norm"],math.sqrt(41),rel_tol=1e-14)
+assert r["rank_tolerance"] == 0 and r["exposure_rank"] == 2
+print("Compressed target residual, objective, exposures, rank and cutoff passed")

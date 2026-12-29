@@ -1,9 +1,18 @@
-from decimal import Decimal, Context, ROUND_HALF_EVEN, ROUND_HALF_UP, InvalidOperation, DivisionByZero, Overflow, localcontext
+from decimal import (
+    Decimal,
+    Context,
+    ROUND_HALF_EVEN,
+    ROUND_HALF_UP,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+    localcontext,
+)
 from fractions import Fraction
 from math import isclose, isfinite
 
 
-def payment_count(value):
+def payment_count(value: object) -> int:
     """Whole count only; bool and 3.0 are outside this interface."""
     if type(value) is not int:
         raise TypeError("count must be a built-in int, excluding bool")
@@ -12,17 +21,17 @@ def payment_count(value):
     return value
 
 
-def split_minor_units(total, recipients):
+def split_minor_units(total: object, recipients: object) -> list[int]:
     """Nonnegative total; positive recipient count; earliest positions get remainder."""
     total = payment_count(total)
     recipients = payment_count(recipients)
     if recipients == 0:
         raise ValueError("at least one recipient required")
     base, remainder = divmod(total, recipients)
-    return [base + (index < remainder) for index in range(recipients)]
+    return [base + 1 if index < remainder else base for index in range(recipients)]
 
 
-def main():
+def main() -> None:
     exact_third = Fraction(1, 3)
     assert 3 * exact_third == 1
     quoted_rate = Fraction("0.035")
@@ -33,7 +42,16 @@ def main():
     assert isclose(0.1 + 0.2, 0.3, rel_tol=1e-12)
     assert isfinite(0.05) and not isfinite(float("nan"))
     assert isinstance(True, int)  # explains the explicit count policy
-    with localcontext(Context(prec=28,rounding=ROUND_HALF_EVEN,Emin=-999999,Emax=999999,flags=[],traps=[InvalidOperation,DivisionByZero,Overflow])):
+    with localcontext(
+        Context(
+            prec=28,
+            rounding=ROUND_HALF_EVEN,
+            Emin=-999999,
+            Emax=999999,
+            flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+    ):
         decimal_total = Decimal("0.1") + Decimal("0.2")
         assert decimal_total == Decimal("0.3")
         assert Decimal(0.1) != Decimal("0.1")

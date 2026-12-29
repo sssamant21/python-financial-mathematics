@@ -1,20 +1,24 @@
 """Independent reference checks for Section 9.7."""
 import math
+from fractions import Fraction
+from typing import Callable
+if not __debug__:
+    raise RuntimeError("Run checks without -O or -OO")
 from section_9_07 import (
     finite,call_payoff,put_payoff,call_slopes,put_slopes,
     capped_floored_payment,cap_floor_slopes,difference_report,call_scenario)
 
-def close(a,b):
+def close(a: float, b: float) -> None:
     assert math.isclose(a,b,rel_tol=1e-10,abs_tol=1e-10),(a,b)
 
-def rejects(exc,fn,*args):
+def rejects(exc: type[Exception], fn: Callable[..., object], *args: object) -> None:
     try:
         fn(*args)
     except exc:
         return
     raise AssertionError("expected "+exc.__name__)
 
-def run():
+def run() -> None:
     for s,call,put in ((98,0,2),(100,0,0),(102,2,0)):
         close(call_payoff(s,100),call)
         close(put_payoff(s,100),put)
@@ -48,6 +52,44 @@ def run():
     rejects(ValueError,call_scenario,100,100,-101)
     rejects(TypeError,finite,True,"value")
     rejects(ValueError,finite,float("nan"),"value")
+    # Exact dyadic grid. Compare both slopes against independent branch formulas.
+    for k in (1, 10, 100, 1000):
+        for j in range(-16, 17):
+            x = Fraction(k) + Fraction(j, 32)
+            spot = float(x)
+            call_ref = (x-k+abs(x-k))/2
+            put_ref = (k-x+abs(k-x))/2
+            assert call_payoff(spot,k) == call_ref
+            assert put_payoff(spot,k) == put_ref
+            cs, ps = call_slopes(spot,k), put_slopes(spot,k)
+            assert cs["differentiable"] == ps["differentiable"] == (x != k)
+            for side in ("left", "right"):
+                a = cs["left"] if side == "left" else cs["right"]
+                b = ps["left"] if side == "left" else ps["right"]
+                assert a-b == 1
+            for h in (1/64, 1/128, 1/256):
+                for payoff, slopes in ((call_payoff,cs),(put_payoff,ps)):
+                    q = difference_report(lambda y: payoff(y,k),spot,h)
+                    assert q["left_difference"] == slopes["left"]
+                    assert q["right_difference"] == slopes["right"]
+                    assert q["centered_difference"] == (slopes["left"]+slopes["right"])/2
+    for rate in (-.25, 0., .25, .5, .75):
+        slopes = cap_floor_slopes(rate,1000,0,.5)
+        q = difference_report(lambda y: capped_floored_payment(y,1000,0,.5),rate,1/64)
+        assert q["left_difference"] == slopes["left"]
+        assert q["right_difference"] == slopes["right"]
+    for step, target in ((2., .25), (.5, 0.)):
+        q = difference_report(lambda y: call_payoff(y,100),99,step)
+        assert q["centered_difference"] == target
+    close(call_scenario(99,100,2)["exact_change"],1)
+    close(call_scenario(101,100,-2)["exact_change"],-1)
+    assert call_slopes(0,100)["right"] == 0
+    assert put_slopes(0,100)["right"] == -1
+    rejects(ValueError,difference_report,lambda y: call_payoff(y,100),0,1)
+    rejects(ValueError,difference_report,lambda y:y,100,1e-20)
+    # Rounded neighbors make the nominal-step quotient differ from 1/2.
+    q = difference_report(lambda y: call_payoff(y,100),100,.75*math.ulp(100.))
+    close(q["centered_difference"],2/3)
     print("PASS: Section 9.7 reference checks")
 
 if __name__=="__main__":

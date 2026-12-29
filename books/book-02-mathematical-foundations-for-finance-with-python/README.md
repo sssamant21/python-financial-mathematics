@@ -1,5 +1,9 @@
 # Book 2 — Mathematical Foundations for Finance with Python
 
+**By Surendra Samant** · Free educational edition
+
+[About the author](#about-the-author) · [Editorial credits](#editorial-credits) · [Copyright and disclaimer](#copyright-and-disclaimer) · [Corrections](#copyright-concerns-and-corrections)
+
 ## Purpose
 
 Build the algebra, calculus, linear algebra, optimization, and numerical reasoning needed to derive, implement, and validate deterministic financial models. Book 01 supplies programming foundations; Book 02 develops the mathematics behind them.
@@ -8,48 +12,71 @@ Build the algebra, calculus, linear algebra, optimization, and numerical reasoni
 
 The complete curriculum is maintained in [Master Table of Contents v1.0](MASTER-TOC.md), following Book 01's chapter/numbered-section structure, chapter projects, exercises, companion solutions, and editorial workflow.
 
-**Curriculum:** 21 chapters · 215 planned numbered sections.  
-**Manuscript sections published:** 215/215 (Sections 1.1–1.15, 2.1–2.10, 3.1–3.10, 4.1–4.10, 5.1–5.10, 6.1–6.10, 7.1–7.10, 8.1–8.10, 9.1–9.10, 10.1–10.10, and 11.1–11.10, and 12.1–12.10, and 13.1–13.10, and 14.1–14.10, and 15.1–15.10, and 16.1–16.10, and 17.1–17.10, and 18.1–18.10, and 19.1–19.10, and 20.1–20.10, and 21.1–21.10 — Draft; see validation tracker for runtime evidence and pending review).  
+**Curriculum:** 21 chapters · 215 numbered sections.
+
+**Draft manuscripts:** 215/215 numbered sections across Chapters 1–21.
 **Canonical chapters:** 0/21.  
-**Current status:** Chapters 01–20 manuscripts complete as Draft;  [candidate Linux checks passed at 930684b](validation/full-runtime-930684b/README.md); final-revision validation and independent editorial review pending. Chapter 21 manuscript is complete as Draft. Latest: [21.10 — Exercises and Applied Problems](chapter-21/21.10-exercises-and-applied-problems.md).
+**Current status** — Detailed draft review covers all 215 sections. See the [review record](validation/publication-review/README.md) for test scope and outstanding release gates. The final section is [21.10 — Exercises and Applied Problems](chapter-21/21.10-exercises-and-applied-problems.md).
 
 ## Validation Progress
 
-Follow the [validation progress tracker](validation/PROGRESS.md) for runtime evidence, findings, review status and remaining work. The initial runtime pass succeeded on a defined snapshot; independent review and final-revision validation remain pending.
+Follow the [publication review](validation/publication-review/README.md) for section-level findings, tests and open checks.
 
-## Writing Workflow
+Follow the [validation progress tracker](validation/PROGRESS.md) for runtime evidence, findings, review status and remaining work. Historical records describe their own source revisions. Independent review remains deferred. Publication of the educational edition was approved on 28 December 2026.
 
-Complete, validate, and push one numbered section before proceeding to the next. Finish all sections, the project, exercises, and companion solutions for Chapter 01 before beginning Chapter 02. Update progress indexes with actual publication and review status; planned content must not be counted as completed.
+## About the author
 
-**Chapter 01 manuscript:** 15/15 sections, project, and companion solutions published as Draft; all 15 section reference-check scripts pass on the recorded Linux runtime. Canonical review remains pending.
+Surendra Samant holds a master’s degree in mathematics from Tribhuvan University in Nepal, a master’s degree in financial mathematics from North Carolina State University in the United States and a master’s degree in data science from Ascencia Business School, part of Collège de Paris in France.
 
-**Next:** Audit links, indexes, coverage and numerical findings; complete independent review and final-revision validation.
+## Editorial credits
+
+Surendra Samant wrote this book and takes responsibility for its content, interpretations and any remaining errors. He used OpenAI’s ChatGPT and Codex to help organize the lessons, refine explanations, review mathematical derivations, test Python examples and check the HTML edition. Independent external review remains pending.
+
+Each numbered section includes its references. The [editorial and attribution record](validation/publication-review/final/editorial.md) describes the source checks and their limits.
+
+## Copyright and disclaimer
+
+**© 2026 Surendra Samant. All rights reserved to the extent permitted by applicable law.**
+
+This book is available free of charge for educational and informational purposes. Third-party materials and trademarks belong to their respective owners. No additional license for third-party material is granted here.
+
+The models, exercises and Python programs illustrate mathematical methods under stated assumptions. They do not constitute financial, investment, tax, legal or other professional advice. Illustrative returns do not predict future performance. Before using a result in practice, independently check the data, units, assumptions, calculations and code. For example, confirm whether a rate is annual or per period before applying a compounding formula.
+
+## Copyright concerns and corrections
+
+GitHub reports are public. The links below open drafts that you can review before submitting. Omit contact details, private documents, credentials and confidential financial data.
+
+- [Report a copyright or attribution concern](https://github.com/sssamant21/python-financial-mathematics/issues/new?title=%5BBook%202%5D%20Copyright%20concern%20%E2%80%94%20&body=Public%20Book%202%20report.%20Omit%20private%20or%20confidential%20information.%0A%0ASection%20number%20and%20page%20URL%0A%0APassage%2C%20example%20or%20asset%0A%0AOriginal%20title%2C%20creator%20and%20public%20source%20URL%0A%0AReason%20for%20concern%20and%20requested%20change). Identify the passage or asset, the original creator and a public source link. Describe the change you request. If evidence is confidential, request a private follow-up without attaching it.
+- [Suggest a correction](https://github.com/sssamant21/python-financial-mathematics/issues/new?title=%5BBook%202%5D%20Correction%20%E2%80%94%20&body=Public%20Book%202%20report.%20Omit%20private%20or%20confidential%20information.%0A%0ASection%20number%20and%20page%20URL%0A%0AWhat%20appears%20on%20the%20page%0A%0AExpected%20result%20and%20suggested%20correction%0A%0ASupporting%20calculation%20or%20reference%0A%0APython%20version%20and%20minimal%20synthetic%20example%2C%20if%20relevant). Include the section, page link and expected result. For code, include your Python version and a minimal example using synthetic data.
+- [Browse existing Book 2 reports](https://github.com/sssamant21/python-financial-mathematics/issues?q=is%3Aissue%20%22%5BBook%202%5D%22%20in%3Atitle).
+
+**Published on 28 December 2026** — [Read Book 2](https://sssamant21.github.io/python-financial-mathematics/book-2/) · [Read Book 1](https://sssamant21.github.io/python-financial-mathematics/) · [Live verification and limitations](validation/publication-review/pages/release.md). Draft labels in the chapters describe the manuscript review history.
 
 ## Chapter Plan
 
 | Chapter | Title | Status |
 |---|---|---|
-| 01 | [Mathematical Language, Notation, and Reasoning](chapter-01/README.md) | 15/15 sections published as Draft |
-| 02 | [Algebra and Equations for Financial Models](chapter-02/README.md) | 10/10 sections published as Draft |
-| 03 | [Functions and Financial Relationships](chapter-03/README.md) | 10/10 sections published as Draft |
-| 04 | [Exponential and Logarithmic Functions](chapter-04/README.md) | 10/10 sections published as Draft |
-| 05 | [Sequences, Recurrences, and Financial Growth](chapter-05/README.md) | 10/10 sections published as Draft |
-| 06 | [Summation, Series, and Cash-Flow Derivations](chapter-06/README.md) | 10/10 sections published as Draft |
-| 07 | [Limits and Continuity](chapter-07/README.md) | 10/10 sections published as Draft |
-| 08 | [Derivatives and Differentiation](chapter-08/README.md) | 10/10 sections published as Draft |
-| 09 | [Financial Sensitivity and Taylor Approximation](chapter-09/README.md) | 10/10 sections published as Draft |
-| 10 | [Integration and Continuous Cash Flows](chapter-10/README.md) | 10/10 sections published as Draft |
-| 11 | [Vectors and Financial Quantities](chapter-11/README.md) | 10/10 sections published as Draft |
-| 12 | [Matrices and Linear Systems](chapter-12/README.md) | 10/10 sections published as Draft |
-| 13 | [Vector Spaces, Projections, and Least Squares](chapter-13/README.md) | 10/10 sections published as Draft |
-| 14 | [Eigenvalues, Quadratic Forms, and Matrix Decompositions](chapter-14/README.md) | 10/10 sections published as Draft — editorial review pending |
-| 15 | [Multivariable Calculus](chapter-15/README.md) | 10/10 sections published as Draft |
-| 16 | [Unconstrained Optimization and Convexity](chapter-16/README.md) | 10/10 sections published as Draft — manuscript complete |
-| 17 | [Constrained Optimization](chapter-17/README.md) | 10/10 sections published as Draft — manuscript complete |
-| 18 | [Numerical Methods and Computational Reliability](chapter-18/README.md) | 10/10 sections published as Draft |
-| 19 | [Differential Equations and Continuous-Time Models](chapter-19/README.md) | 10/10 sections published as Draft |
-| 20 | [Testing and Validating Mathematical Models](chapter-20/README.md) | 10/10 sections published as Draft |
-| 21 | [Integrated Capstone: Financial Mathematics Foundations Toolkit](chapter-21/README.md) | 10/10 sections published as Draft |
+| 01 | [Mathematical Language, Notation, and Reasoning](chapter-01/README.md) | 15/15 draft sections |
+| 02 | [Algebra and Equations for Financial Models](chapter-02/README.md) | 10/10 draft sections |
+| 03 | [Functions and Financial Relationships](chapter-03/README.md) | 10/10 draft sections |
+| 04 | [Exponential and Logarithmic Functions](chapter-04/README.md) | 10/10 draft sections |
+| 05 | [Sequences, Recurrences, and Financial Growth](chapter-05/README.md) | 10/10 draft sections |
+| 06 | [Summation, Series, and Cash-Flow Derivations](chapter-06/README.md) | 10/10 draft sections |
+| 07 | [Limits and Continuity](chapter-07/README.md) | 10/10 draft sections |
+| 08 | [Derivatives and Differentiation](chapter-08/README.md) | 10/10 draft sections |
+| 09 | [Financial Sensitivity and Taylor Approximation](chapter-09/README.md) | 10/10 draft sections |
+| 10 | [Integration and Continuous Cash Flows](chapter-10/README.md) | 10/10 draft sections |
+| 11 | [Vectors and Financial Quantities](chapter-11/README.md) | 10/10 draft sections |
+| 12 | [Matrices and Linear Systems](chapter-12/README.md) | 10/10 draft sections |
+| 13 | [Vector Spaces, Projections, and Least Squares](chapter-13/README.md) | 10/10 draft sections |
+| 14 | [Eigenvalues, Quadratic Forms, and Matrix Decompositions](chapter-14/README.md) | 10/10 draft sections — editorial review pending |
+| 15 | [Multivariable Calculus](chapter-15/README.md) | 10/10 draft sections |
+| 16 | [Unconstrained Optimization and Convexity](chapter-16/README.md) | 10/10 draft sections |
+| 17 | [Constrained Optimization](chapter-17/README.md) | 10/10 draft sections |
+| 18 | [Numerical Methods and Computational Reliability](chapter-18/README.md) | 10/10 draft sections |
+| 19 | [Differential Equations and Continuous-Time Models](chapter-19/README.md) | 10/10 draft sections |
+| 20 | [Testing and Validating Mathematical Models](chapter-20/README.md) | 10/10 draft sections |
+| 21 | [Integrated Capstone: Financial Mathematics Foundations Toolkit](chapter-21/README.md) | 10/10 draft sections |
 
 ## Editorial Requirement
 

@@ -1,19 +1,19 @@
 # Chapter 19 — Differential Equations and Continuous-Time Models
 
-**Status:** 10/10 sections published as Draft. Comprehensive runtime validation and independent mathematical/editorial review pending.
+**Status:** All ten sections remain drafts. Detailed review covers all ten sections. All ten [labs and section checks](../validation/publication-review/runtime-ch19.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch19.txt) passed all ten teaching modules and ten section checkers. Windows testing, independent review and approval remain pending.
 
 | Section | Title | Status |
 |---|---|---|
-| 19.1 | [Differential Models and Initial Conditions](19.01-differential-models-and-initial-conditions.md) | Draft — runtime validation pending |
-| 19.2 | [Separable Equations](19.02-separable-equations.md) | Draft — runtime validation pending |
-| 19.3 | [Linear First-Order Equations](19.03-linear-first-order-equations.md) | Draft — runtime validation pending |
-| 19.4 | [Equilibria and Local Stability](19.04-equilibria-and-local-stability.md) | Draft — runtime validation pending |
-| 19.5 | [Euler Time Stepping](19.05-euler-time-stepping.md) | Draft — runtime validation pending |
-| 19.6 | [Runge-Kutta and Adaptive Solvers](19.06-runge-kutta-and-adaptive-solvers.md) | Draft — runtime validation pending |
-| 19.7 | [Depletion, Events, and Boundary Rules](19.07-depletion-events-and-boundary-rules.md) | Draft — runtime validation pending |
-| 19.8 | [Validation and Discrete-Time Comparison](19.08-validation-and-discrete-time-comparison.md) | Draft — runtime validation pending |
-| 19.9 | [Chapter Project — Continuous Account Growth and Depletion Simulator](19.09-chapter-project-continuous-account-growth-and-depletion-simulator.md) | Draft — runtime validation pending |
-| 19.10 | [Exercises and Applied Problems](19.10-exercises-and-applied-problems.md) | Draft — runtime validation pending |
+| 19.1 | [Differential Models and Initial Conditions](19.01-differential-models-and-initial-conditions.md) | Draft — examples validated |
+| 19.2 | [Separable Equations](19.02-separable-equations.md) | Draft — examples validated |
+| 19.3 | [Linear First-Order Equations](19.03-linear-first-order-equations.md) | Draft — examples validated |
+| 19.4 | [Equilibria and Local Stability](19.04-equilibria-and-local-stability.md) | Draft — examples validated |
+| 19.5 | [Euler Time Stepping](19.05-euler-time-stepping.md) | Draft — examples validated |
+| 19.6 | [Runge-Kutta and Adaptive Solvers](19.06-runge-kutta-and-adaptive-solvers.md) | Draft — examples validated |
+| 19.7 | [Depletion, Events, and Boundary Rules](19.07-depletion-events-and-boundary-rules.md) | Draft — examples validated |
+| 19.8 | [Validation and Discrete-Time Comparison](19.08-validation-and-discrete-time-comparison.md) | Draft — examples validated |
+| 19.9 | [Chapter Project — Continuous Account Growth and Depletion Simulator](19.09-chapter-project-continuous-account-growth-and-depletion-simulator.md) | Draft — examples validated |
+| 19.10 | [Exercises and Applied Problems](19.10-exercises-and-applied-problems.md) | Draft — examples validated |
 
 ## Section 19.10 companion material
 
@@ -65,4 +65,4 @@
 - [Differential models Python lab](code/section_19_01.py)
 - [Independent reference checks](code/check_section_19_01.py)
 
-**Next:** See the [Book 02 validation tracker](../validation/PROGRESS.md) for current review and remaining work.
+**Next chapter** — [20.1, Model Validation and Software Verification](../chapter-20/20.01-model-validation-and-software-verification.md) · [Section tracker](../validation/publication-review/sections.md)

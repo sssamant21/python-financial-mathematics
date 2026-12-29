@@ -1,57 +1,80 @@
 """Section 4.3: logarithm rules and positive-price log returns."""
 import math
+from collections.abc import Iterable, Mapping, Set
 
-def finite_positive(value, name):
-    if type(value) not in (int, float):
-        raise TypeError(f"{name} must be a real int or float (not bool)")
+
+def _finite(value: object, name: str) -> float:
+    if type(value) is not int and type(value) is not float:
+        raise TypeError(f"{name} must be an int or float, excluding bool")
     try:
         x = float(value)
     except OverflowError as exc:
         raise ValueError(f"{name} is outside finite float range") from exc
-    if not math.isfinite(x) or x <= 0:
-        raise ValueError(f"{name} must be finite and positive")
+    if not math.isfinite(x):
+        raise ValueError(f"{name} must be finite")
     return x
 
-def log_product(a, b):
-    a, b = finite_positive(a, "a"), finite_positive(b, "b")
-    return math.log(a) + math.log(b)
 
-def log_quotient(a, b):
-    a, b = finite_positive(a, "a"), finite_positive(b, "b")
-    return math.log(a) - math.log(b)
+def finite_positive(value: object, name: str) -> float:
+    x = _finite(value, name)
+    if x <= 0:
+        raise ValueError(f"{name} must be positive")
+    return x
 
-def log_power(base, exponent):
-    base = finite_positive(base, "base")
-    if type(exponent) not in (int, float):
-        raise TypeError("exponent must be real int or float")
-    exponent = float(exponent)
-    if not math.isfinite(exponent):
-        raise ValueError("exponent must be finite")
-    return exponent * math.log(base)
 
-def log_return(initial, final):
-    """Stable log(final / initial), for strictly positive finite prices."""
-    initial = finite_positive(initial, "initial")
-    final = finite_positive(final, "final")
-    change = (final - initial) / initial
-    if math.isfinite(change) and change > -1:
-        return math.log1p(change)
-    return math.log(final) - math.log(initial)
+def log_product(a: object, b: object) -> float:
+    x, y = finite_positive(a, "a"), finite_positive(b, "b")
+    # Near one, rounding x*y before taking its log can erase the entire change.
+    if 0.5 <= x*y <= 2:
+        nx, dx = x.as_integer_ratio()
+        ny, dy = y.as_integer_ratio()
+        denominator = dx*dy
+        return math.log1p((nx*ny - denominator) / denominator)
+    return math.log(x) + math.log(y)
 
-def cumulative_log_return(prices):
-    """Sum log returns for a sequence of at least two positive prices."""
-    values = tuple(finite_positive(x, f"prices[{i}]") for i, x in enumerate(prices))
-    if len(values) < 2:
+
+def log_quotient(a: object, b: object) -> float:
+    x, y = finite_positive(a, "a"), finite_positive(b, "b")
+    if min(x, y) >= max(x, y)/2:
+        return math.log1p((x-y)/y)
+    return math.log(x) - math.log(y)
+
+
+def log_power(base: object, exponent: object) -> float:
+    x = finite_positive(base, "base")
+    k = _finite(exponent, "exponent")
+    result = k * math.log(x)
+    if not math.isfinite(result) or (result == 0 and k != 0 and x != 1):
+        raise OverflowError("nonzero log power outside the usable float range")
+    return result
+
+
+def log_return(initial: object, final: object) -> float:
+    """Price-only log return for positive, comparable observations."""
+    return log_quotient(final, initial)
+
+
+def cumulative_log_return(prices: Iterable[object]) -> float:
+    """Validate every observation and use telescoping to avoid summation drift."""
+    if isinstance(prices, (str, bytes, bytearray, memoryview, Mapping, Set)):
+        raise TypeError("supply a finite ordered series of prices")
+    first = last = 0.0
+    count = 0
+    for count, value in enumerate(prices, start=1):
+        last = finite_positive(value, f"prices[{count-1}]")
+        if count == 1:
+            first = last
+    if count < 2:
         raise ValueError("at least two prices are required")
-    return sum(log_return(a, b) for a, b in zip(values, values[1:]))
+    return log_return(first, last)
 
-def simple_return_from_log(log_change):
-    if type(log_change) not in (int, float):
-        raise TypeError("log_change must be real int or float")
-    log_change = float(log_change)
-    if not math.isfinite(log_change):
-        raise ValueError("log_change must be finite")
-    return math.expm1(log_change)
+
+def simple_return_from_log(log_change: object) -> float:
+    result = math.expm1(_finite(log_change, "log_change"))
+    if result <= -1 or not math.isfinite(result):
+        raise OverflowError("simple return cannot be represented above -1 as a finite float")
+    return result
+
 
 if __name__ == "__main__":
     prices = [100, 110, 105]

@@ -1,0 +1,161 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python_version": "3.12.16",
+  "section": "12.8",
+  "title": "Residuals and Financial Interpretation",
+  "editorial_status": "Draft",
+  "runtime_status": "PASS",
+  "windows_runtime_tested": false,
+  "commands": [
+    {
+      "command": "python -B code/section_12_08.py",
+      "return_code": 0,
+      "report": {
+        "exact": {
+          "factors": [
+            "RATE",
+            "CREDIT"
+          ],
+          "instruments": [
+            "BOND_A",
+            "BOND_B"
+          ],
+          "sensitivities": [
+            [
+              2.0,
+              1.0
+            ],
+            [
+              1.0,
+              -1.0
+            ]
+          ],
+          "units": {
+            "positions": "quantity",
+            "sensitivities": "standardized_sensitivity",
+            "exposures": "standardized_exposure",
+            "tolerances": "standardized_exposure"
+          },
+          "absolute_residual": {
+            "RATE": 0.0,
+            "CREDIT": 0.0
+          },
+          "positions": {
+            "BOND_A": 2.0,
+            "BOND_B": 1.0
+          },
+          "target": {
+            "RATE": 5.0,
+            "CREDIT": 1.0
+          },
+          "achieved": {
+            "RATE": 5.0,
+            "CREDIT": 1.0
+          },
+          "residual_target_minus_actual": {
+            "RATE": 0.0,
+            "CREDIT": 0.0
+          },
+          "tolerances": {
+            "RATE": 0.15,
+            "CREDIT": 0.1
+          },
+          "factor_pass": {
+            "RATE": true,
+            "CREDIT": true
+          },
+          "accepted": true,
+          "residual_inf": 0.0,
+          "relative_target_residual_inf": 0.0,
+          "normwise_backward_error_inf": 0.0,
+          "runtime_certified": false
+        },
+        "imperfect": {
+          "factors": [
+            "RATE",
+            "CREDIT"
+          ],
+          "instruments": [
+            "BOND_A",
+            "BOND_B"
+          ],
+          "sensitivities": [
+            [
+              2.0,
+              1.0
+            ],
+            [
+              1.0,
+              -1.0
+            ]
+          ],
+          "units": {
+            "positions": "quantity",
+            "sensitivities": "standardized_sensitivity",
+            "exposures": "standardized_exposure",
+            "tolerances": "standardized_exposure"
+          },
+          "absolute_residual": {
+            "RATE": 0.10000000000000009,
+            "CREDIT": 0.20000000000000018
+          },
+          "positions": {
+            "BOND_A": 1.9,
+            "BOND_B": 1.1
+          },
+          "target": {
+            "RATE": 5.0,
+            "CREDIT": 1.0
+          },
+          "achieved": {
+            "RATE": 4.9,
+            "CREDIT": 0.7999999999999998
+          },
+          "residual_target_minus_actual": {
+            "RATE": 0.10000000000000009,
+            "CREDIT": 0.20000000000000018
+          },
+          "tolerances": {
+            "RATE": 0.15,
+            "CREDIT": 0.1
+          },
+          "factor_pass": {
+            "RATE": true,
+            "CREDIT": false
+          },
+          "accepted": false,
+          "residual_inf": 0.20000000000000018,
+          "relative_target_residual_inf": 0.040000000000000036,
+          "normwise_backward_error_inf": 0.018691588785046745,
+          "runtime_certified": false
+        },
+        "independent_review_completed": false
+      }
+    },
+    {
+      "command": "python -B code/check_section_12_08.py",
+      "stdout": "PASS: Section 12.8 independent reference checks",
+      "stderr": "",
+      "return_code": 0
+    }
+  ],
+  "checks": {
+    "worked_solutions_reviewed": 20,
+    "label_order_combinations": 32,
+    "optimized_modes_rejected": [
+      "-O",
+      "-OO"
+    ],
+    "strict_mypy": "Passed for Sections 12.1 through 12.8 and their checkers",
+    "supplementary_commands": [
+      "python -B validation/ch12-residual-arithmetic-2026-11-29/review.txt",
+      "python -B validation/ch12-residual-crosswalk-2026-11-29/review.txt"
+    ],
+    "supplementary_results": "source SHA256 d951fcc51731699324157db34f4a2787a480472b3035370dce4dd655da47565d\nPASS ordinary\nPASS rounded-away residual\nPASS overflow products cancel\nPASS overflow normalizer\nPASS zero target\nPASS nonzero achieved underflow\nSUMMARY 6 0\nsource SHA256 d951fcc51731699324157db34f4a2787a480472b3035370dce4dd655da47565d\ndecimal exercise arithmetic 3\u201313,16\u201318 pass\nexact {'factors': ('RATE', 'CREDIT'), 'instruments': ('BOND_A', 'BOND_B'), 'sensitivities': ((2.0, 1.0), (1.0, -1.0)), 'units': {'positions': 'quantity', 'sensitivities': 'standardized_sensitivity', 'exposures': 'standardized_exposure', 'tolerances': 'standardized_exposure'}, 'absolute_residual': {'RATE': 0.0, 'CREDIT': 0.0}, 'positions': {'BOND_A': 2.0, 'BOND_B': 1.0}, 'target': {'RATE': 5.0, 'CREDIT': 1.0}, 'achieved': {'RATE': 5.0, 'CREDIT': 1.0}, 'residual_target_minus_actual': {'RATE': 0.0, 'CREDIT': 0.0}, 'tolerances': {'RATE': 0.15, 'CREDIT': 0.1}, 'factor_pass': {'RATE': True, 'CREDIT': True}, 'accepted': True, 'residual_inf': 0.0, 'relative_target_residual_inf': 0.0, 'normwise_backward_error_inf': 0.0, 'runtime_certified': False}\nimperfect {'factors': ('RATE', 'CREDIT'), 'instruments': ('BOND_A', 'BOND_B'), 'sensitivities': ((2.0, 1.0), (1.0, -1.0)), 'units': {'positions': 'quantity', 'sensitivities': 'standardized_sensitivity', 'exposures': 'standardized_exposure', 'tolerances': 'standardized_exposure'}, 'absolute_residual': {'RATE': 0.10000000000000009, 'CREDIT': 0.20000000000000018}, 'positions': {'BOND_A': 1.9, 'BOND_B': 1.1}, 'target': {'RATE': 5.0, 'CREDIT': 1.0}, 'achieved': {'RATE': 4.9, 'CREDIT': 0.7999999999999998}, 'residual_target_minus_actual': {'RATE': 0.10000000000000009, 'CREDIT': 0.20000000000000018}, 'tolerances': {'RATE': 0.15, 'CREDIT': 0.1}, 'factor_pass': {'RATE': True, 'CREDIT': False}, 'accepted': False, 'residual_inf': 0.20000000000000018, 'relative_target_residual_inf': 0.040000000000000036, 'normwise_backward_error_inf': 0.018691588785046745, 'runtime_certified': False}\nlabel permutation and zero-target contract pass\n"
+  },
+  "sha256": {
+    "12.08-residuals-and-financial-interpretation.md": "0d4487a67f23e4390372900d3b916bec0a556023018bc124d96d86436e0fa3f6",
+    "code/section_12_08.py": "d951fcc51731699324157db34f4a2787a480472b3035370dce4dd655da47565d",
+    "code/check_section_12_08.py": "71c7d7ef8eca2fa9c4c1fb231574a0e7982477bce0ea4d0c2aa8a90cd7f91eaa"
+  }
+}

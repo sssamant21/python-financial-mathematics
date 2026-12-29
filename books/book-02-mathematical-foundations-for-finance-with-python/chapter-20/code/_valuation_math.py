@@ -3,8 +3,8 @@ import math
 from fractions import Fraction
 from decimal import Context, Decimal, localcontext
 
-def finite(value,name):
-    if type(value) not in (int,float):
+def finite(value: object, name: str) -> float:
+    if not (type(value) is int or type(value) is float):
         raise TypeError(f"{name} must be numeric, excluding bool")
     try:
         result=float(value)
@@ -14,7 +14,7 @@ def finite(value,name):
         raise ValueError(f"{name} must be finite")
     return result
 
-def scaled_exponential(initial,integral,*,allow_underflow=False):
+def scaled_exponential(initial: float, integral: Fraction, *, allow_underflow: bool = False) -> float:
     if initial==0 or integral==0:
         return initial
     # Beyond this bound no nonzero binary64 initial amount can recover
@@ -30,7 +30,7 @@ def scaled_exponential(initial,integral,*,allow_underflow=False):
         raise ValueError("growth result outside floating-point range")
     return result
 
-def _rounded_rate(value):
+def _rounded_rate(value: Fraction | Decimal) -> float:
     try:
         result=float(value)
     except OverflowError as exc:
@@ -39,7 +39,7 @@ def _rounded_rate(value):
         raise ValueError("converted rate outside floating-point range")
     return result
 
-def nominal_to_continuous(nominal,frequency):
+def nominal_to_continuous(nominal: object, frequency: int) -> float:
     j=finite(nominal,"nominal")
     if type(frequency) is not int or frequency<1:
         raise ValueError("frequency must be a positive integer")

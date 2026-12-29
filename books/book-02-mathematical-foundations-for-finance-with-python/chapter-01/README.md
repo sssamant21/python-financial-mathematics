@@ -20,7 +20,7 @@
 | 1.14 | [Chapter Project — Financial Formula Validation Toolkit](1.14-chapter-project-financial-formula-validation-toolkit.md) | Draft — examples validated |
 | 1.15 | [Exercises and Applied Problems](1.15-exercises-and-applied-problems.md) | Draft — examples validated |
 
-**Published manuscript sections:** 15/15.  
+**Draft manuscript sections** — 15/15.
 **Canonical sections:** 0/15; canonical editorial review pending.  
 **Continue:** [Chapter 02 — Algebra and Equations for Financial Models](../chapter-02/README.md).
 
@@ -122,7 +122,7 @@ The example uses only the Python standard library. Run commands are included in 
 
 ## Chapter 01 Manuscript Completion
 
-All 15 sections, the Section 1.14 project and its walkthrough, and all 20 chapter-wide problem solutions are published as Draft. All 15 section reference-check scripts passed on the recorded Linux runtime. Written reasoning and canonical editorial review remain separate; Windows execution has not been recorded.
+All 15 sections, the Section 1.14 project and its walkthrough, and all 20 chapter-wide problem solutions are available in draft. All 15 section reference-check scripts passed on the recorded Linux runtime. Written reasoning and canonical editorial review remain separate; Windows execution has not been recorded.
 
 Continue with the [Chapter 02 index](../chapter-02/README.md), beginning with Section 2.1 — Algebraic Expressions and Equivalent Forms.
 

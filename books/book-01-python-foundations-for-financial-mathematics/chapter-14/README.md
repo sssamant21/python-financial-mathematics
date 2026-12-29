@@ -2,30 +2,30 @@
 
 **Selected source attribution:** [Sections and supporting references](../qa/ch14-ch21-attribution-2026-12-21/README.md#chapter-14) — scoped editorial review; see the validation tracker for execution evidence and deferred limits.
 
-**Current validation:** [Scoped runtime evidence](../qa/chapter-14-runtime/README.md) is recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
+**Current validation:** [Chapter 14 review](../qa/book1-audit/ch14_review.md) · [Scoped runtime evidence](../qa/chapter-14-runtime/README.md) is recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
 
-**Manuscript progress:** 17/17 sections published (100%).
+**Manuscript progress:** 17/17 sections drafted.
 **Chapter status:** In progress; scoped reference runtime passed; independent mathematical and editorial QA pending.
 
 | Section | Title | Status |
 |---|---|---|
-| 14.1 | [Why Probability Matters in Finance](14.01-why-probability-matters-in-finance.md) | Manuscript published; independent QA pending |
-| 14.2 | [Sample Spaces and Events](14.02-sample-spaces-and-events.md) | Manuscript published; independent QA pending |
-| 14.3 | [Probability Rules](14.03-probability-rules.md) | Manuscript published; independent QA pending |
-| 14.4 | [Conditional Probability](14.04-conditional-probability.md) | Manuscript published; independent QA pending |
-| 14.5 | [Independence](14.05-independence.md) | Manuscript published; independent QA pending |
-| 14.6 | [Random Variables](14.06-random-variables.md) | Manuscript published; independent QA pending |
-| 14.7 | [Discrete Random Variables](14.07-discrete-random-variables.md) | Manuscript published; independent QA pending |
-| 14.8 | [Continuous Random Variables](14.08-continuous-random-variables.md) | Manuscript published; independent QA pending |
-| 14.9 | [Expected Value](14.09-expected-value.md) | Manuscript published; independent QA pending |
-| 14.10 | [Variance and Standard Deviation](14.10-variance-and-standard-deviation.md) | Manuscript published; independent QA pending |
-| 14.11 | [Covariance and Correlation](14.11-covariance-and-correlation.md) | Manuscript published; independent QA pending |
-| 14.12 | [Common Probability Distributions](14.12-common-probability-distributions.md) | Manuscript published; independent QA pending |
-| 14.13 | [Normal Distribution](14.13-normal-distribution.md) | Manuscript published; independent QA pending |
-| 14.14 | [Sampling with Python](14.14-sampling-with-python.md) | Manuscript published; independent QA pending |
-| 14.15 | [Random Number Generation and Reproducibility](14.15-random-number-generation-and-reproducibility.md) | Manuscript published; independent QA pending |
-| 14.16 | [Chapter Project — Financial Probability Simulator](14.16-chapter-project-financial-probability-simulator.md) | Manuscript published; independent QA pending |
-| 14.17 | [Exercises and Applied Problems](14.17-exercises-and-applied-problems.md) | Manuscript published; independent QA pending |
+| 14.1 | [Why Probability Matters in Finance](14.01-why-probability-matters-in-finance.md) | Scoped review · Hold |
+| 14.2 | [Sample Spaces and Events](14.02-sample-spaces-and-events.md) | Scoped review · Hold |
+| 14.3 | [Probability Rules](14.03-probability-rules.md) | Scoped review · Hold |
+| 14.4 | [Conditional Probability](14.04-conditional-probability.md) | Scoped review · Hold |
+| 14.5 | [Independence](14.05-independence.md) | Scoped review · Hold |
+| 14.6 | [Random Variables](14.06-random-variables.md) | Scoped review · Hold |
+| 14.7 | [Discrete Random Variables](14.07-discrete-random-variables.md) | Scoped review · Hold |
+| 14.8 | [Continuous Random Variables](14.08-continuous-random-variables.md) | Scoped review · Hold |
+| 14.9 | [Expected Value](14.09-expected-value.md) | Scoped review · Hold |
+| 14.10 | [Variance and Standard Deviation](14.10-variance-and-standard-deviation.md) | Scoped review · Hold |
+| 14.11 | [Covariance and Correlation](14.11-covariance-and-correlation.md) | Scoped review · Hold |
+| 14.12 | [Common Probability Distributions](14.12-common-probability-distributions.md) | Scoped review · Hold |
+| 14.13 | [Normal Distribution](14.13-normal-distribution.md) | Scoped review · Hold |
+| 14.14 | [Sampling with Python](14.14-sampling-with-python.md) | Scoped review · Hold |
+| 14.15 | [Random Number Generation and Reproducibility](14.15-random-number-generation-and-reproducibility.md) | Scoped review · Hold |
+| 14.16 | [Chapter Project — Financial Probability Simulator](14.16-chapter-project-financial-probability-simulator.md) | Scoped review · Hold |
+| 14.17 | [Exercises and Applied Problems](14.17-exercises-and-applied-problems.md) | Scoped review · Hold |
 
 **Next:** [Independent QA validation tracker](QA-VALIDATION-TRACKER.md) — structural inventory complete; scoped reference runtime evidence recorded; editorial QA pending.
 

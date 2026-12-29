@@ -1,4 +1,5 @@
 """Run the Section 20.7 example in an isolated Git fixture and compare records."""
+from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
@@ -84,8 +85,34 @@ def run(source):
             check(case+" exact output and review state",
                   [out.decode(), err.decode(), "pending", "pending"],
                   lambda: fields("stdout", "stderr", "review_status", "approval_status"))
+            check(case+" timing", [True, True],
+                  lambda: [datetime.fromisoformat(fields("started_utc")[0]).tzinfo == timezone.utc,
+                           fields("duration_ns")[0] > 0])
+            check(case+" comparison", [100.,0.,"passed"] if data == DATA else [None,None,"not evaluated"],
+                  lambda: fields("expected_result","tolerance","comparison_status"))
             if report_path.exists():
                 report_path.unlink()
+        # Only the temporary checkout is changed. Simulate a worker that
+        # changes its own source and returns a wrong value with exit zero.
+        original = source.read_text(encoding="utf-8")
+        changed = original.replace("def _worker() -> int:", """def _worker() -> int:
+    with Path(__file__).open("a", encoding="utf-8") as stream:
+        stream.write("# fixture change")
+    print('{"present_value":99.0}')
+    return 0""")
+        if changed == original:
+            raise RuntimeError("worker fixture injection failed")
+        target.write_text(changed, encoding="utf-8")
+        faulty = command(sys.executable, "-I", "-B", SOURCE, "--run", "run.json", input=DATA)
+        record = json.loads(report_path.read_bytes())
+        check("process success with incorrect answer", [0,"succeeded","failed","pending","pending"],
+              lambda: [faulty.returncode,record["execution_status"],record["comparison_status"],
+                       record["review_status"],record["approval_status"]])
+        check("tracked source changed during execution", [True,True],
+              lambda: [record["source_observation_changed"],
+                       record["source_before"]["script_sha256"] != record["source_after"]["script_sha256"]])
+        report_path.unlink()
+        shutil.copyfile(source,target)
         oversized = command(sys.executable, "-I", "-B", SOURCE, "--run", "large.json",
                             input=b" " * 4097)
         check("oversized input rejected before publication", [1, False, True],

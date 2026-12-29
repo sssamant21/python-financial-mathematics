@@ -56,7 +56,9 @@ def financial_steps():
         dr=D.from_float(r)
         true_first=-D(2000)/(1+dr)**3;true_second=D(6000)/(1+dr)**4
         for h in (2e-4,1e-4,5e-5):
-            dh=D.from_float(h);points=(r+h,r,r-h)
+            points=(r+h,r,r-h)
+            dh=D.from_float(points[0])-dr
+            assert dh==dr-D.from_float(points[2])
             ideal=[D(1000)/(1+D.from_float(q))**2 for q in points]
             prices=[lab.zero_price(q) for q in points]
             price_errors=[abs(D.from_float(v)-ref) for v,ref in zip(prices,ideal)]
@@ -73,7 +75,7 @@ def financial_steps():
             budgets=tuple(p+8*unit/den for p,den in zip(propagated,(dh,2*dh,dh**2)))
             for value,reference,budget in zip(actual,expected,budgets):
                 assert abs(D.from_float(value)-reference)<=budget
-            rows.append({'rate':r,'step':h,'represented_queries':points,'prices':prices,
+            rows.append({'rate':r,'step':h,'represented_step':str(dh),'represented_queries':points,'prices':prices,
                          'decimal_stencils':list(map(str,expected)),'actual_stencils':actual,
                          'selected_rounding_budgets':list(map(str,budgets)),
                          'signed_analytic_errors':list(map(str,(D.from_float(actual[0])-true_first,
