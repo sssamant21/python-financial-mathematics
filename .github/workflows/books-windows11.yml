@@ -1,0 +1,58 @@
+name: Books 1 and 2 on Windows 11
+on:
+  push:
+    branches: ['review/windows11-books-20261229']
+    paths: ['.github/workflows/books-windows11.yml']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: windows-11-arm
+    timeout-minutes: 120
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+      QA: books/book-02-mathematical-foundations-for-finance-with-python/validation/publication-review/python313-2026-12-29
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check Windows client and fetch the exact two published source revisions
+        run: |
+          $os = Get-CimInstance Win32_OperatingSystem
+          $os | Format-List Caption,Version,BuildNumber,ProductType,OSArchitecture
+          if ($os.ProductType -ne 1 -or [int]$os.BuildNumber -lt 22000) { throw 'Windows 11 required' }
+          git fetch --no-tags --depth=1 origin d3262c1370ac16e51bdba8d8d0026e7968822a85 f86597175f2d29dfab9ca53bfe38cf08b5095f01
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Install tested dependency versions
+        run: |
+          python -VV
+          python -m pip install --only-binary=:all: -r "$env:QA/requirements.txt"
+      - name: Run both books and compare shared calculations
+        run: python "$env:QA/windows.py" D:/fmrun
+      - name: Report outcomes
+        if: always()
+        run: |
+          if (Test-Path D:/fmrun/status.json) { Get-Content D:/fmrun/status.json }
+          if (Test-Path D:/fmrun/jobs/results.json) { Get-Content D:/fmrun/jobs/results.json }
+          if (Test-Path D:/fmrun/replay/results.jsonl) {
+            $r = Get-Content D:/fmrun/replay/results.jsonl | ForEach-Object { $_ | ConvertFrom-Json }
+            $r | Group-Object passed | Select-Object Name,Count
+            $r | Where-Object { -not $_.passed } | Select-Object path,exit
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows11-books
+          path: |
+            D:/fmrun/status.json
+            D:/fmrun/*.log
+            D:/fmrun/jobs/results.json
+            D:/fmrun/jobs/*/*.txt
+            D:/fmrun/replay/results.jsonl
+            D:/fmrun/replay/info.json
+            D:/fmrun/one/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/regression_by_chapter.csv
+          retention-days: 14
