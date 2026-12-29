@@ -1,5 +1,33 @@
 # Citation support review for Books 1 and 2
 
+## Tenth pass on 29 December 2026
+
+[Published edition](https://github.com/sssamant21/python-financial-mathematics/commit/6e782103070a596a7535b93864a7e9e23535e79e) · [Book 1 source](https://github.com/sssamant21/python-financial-mathematics/commit/092653c7818d75ce2556479ebc9a5173648c2573) · [Register](register.csv) · [Comparisons](pass10.csv) · [Publisher responses](pass10_sources.csv)
+
+All 63 occurrences from [the previous queue](open9.csv) now have scoped comparisons. Book 1 accounts for 51 occurrences across 34 pages and Book 2 for 12 across 11 pages. The original 44 distinct URLs became 45 after corrections, counting PDF page fragments. All 2,219 external citation occurrences on 543 pages match the register by page, URL and multiplicity, excluding links back to the author's repositories.
+
+No rows remain under Further review or API name match only. The different evidence categories remain distinct. There are 55 background and eight bibliographic entries. A focused runtime check or a lab contract does not independently establish all the claims on its page. This closes the comparison queue, without certifying every sentence, the examples on every platform or independent editorial acceptance.
+
+### What changed
+
+- Book 2 §9.1 now compares a change from 100 to 120 under the initial-value and midpoint conventions, including what happens when the direction reverses. The OpenStax citation explicitly identifies the midpoint method. In §14.2, the reference now opens the MIT lecture transcript at the discussion of orthonormal eigenvectors.
+- Book 1 §12.7 now cites FINRA directly for the direction of a price change when yields rise. The examples separate quoted par yields, single-payment discount factors and forward rates. In §§16.2, 16.13 and 16.14, the Zivot references now open at page 3 for portfolio weights and short positions. Page 4 remains the target for mean and variance equations.
+- Additional worked examples cover effective discount, equilibrium sensitivity, geometric series, terminal value timing, cash income, the covariance cross term and simulation uncertainty. The academic references in Book 1 §1.4 illustrate each institution's approach. They do not define universal job categories.
+
+### Evidence and limits
+
+[Independent checks](pass10_checks.py) · [Results](pass10_results.txt) · [Section runs](pass10_sections.csv) · [Live release](deployment10.csv)
+
+Run [pass10_reconcile.py](pass10_reconcile.py) to compare the saved evidence with the Pass 9 queue and the register at this commit. Supplying the published edition checkout path as the first argument also verifies the local release files against the saved hashes.
+
+Run python pass10_checks.py to reproduce 59 conditions in 31 groups. The script uses synthetic inputs and exact rational arithmetic where appropriate. The groups relate to 53 citation rows. The other ten use source comparisons alone. Numerical checks illustrate a derivation and cannot prove its general form. The register row counts the header as row 1. Each comparison records the final passage, a locator, the precise scope and any related calculation.
+
+The source offsets are zero-based search aids in whitespace-normalized text. OpenStax uses the main content, other HTML uses the full document text, and PDF offsets use pdftotext output for the document except the MIT transcript, where they use page 3. All 45 final citation URLs returned HTTP 200. Four refetched HTML documents differed bytewise. The relevant search passages remained present. Publication tests also compared existing code blocks, tables and level-two heading identifiers before and after editing all 45 pages.
+
+On Linux, 271 unittest cases passed in 23 affected Book 1 sections, including the Chapter 3 project with its companion module. All 215 Book 2 section scripts exited successfully. The edits affected prose and links. The full Book 1 suite, Windows runs and independent review remain separate work. The live comparison checks HTTP status and release hashes for 602 HTML pages, four assets and two directory paths. It does not test visual layout.
+
+Nine changed Book 2 pages initially returned HTTP 200 with different hashes. All nine matched on a subsequent fetch. The deployment file retains the final comparison for each URL.
+
 ## Ninth pass on 29 December 2026
 
 [Published edition](https://github.com/sssamant21/python-financial-mathematics/commit/cee69e0838f20fcc59d44645bf9be5a49d3d6049) · [Book 1 source](https://github.com/sssamant21/python-financial-mathematics/commit/6624e6f2eca6439a56c40685d152f4d01b4cd636) · [Register](register.csv) · [Comparisons](pass9.csv) · [Remaining review](open9.csv)
