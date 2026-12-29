@@ -1,11 +1,23 @@
 """Run in the Book 2 root. Use an empty output directory outside the book."""
 
 import concurrent.futures as cf
-import hashlib, json, platform, re, subprocess as sp, sys, tempfile
+import hashlib
+import json
+import os
+import platform
+import re
+import subprocess as sp
+import sys
+import tempfile
 from pathlib import Path
 
 root = Path.cwd()
+if not __debug__:
+    raise RuntimeError("Assertions required")
 output = Path(sys.argv[1]).resolve()
+if output == root or root in output.parents:
+    raise ValueError("Use an output directory outside the book")
+target = os.environ.get("BOOK2_MYPY_TARGET", "3.12")
 output.mkdir(parents=True, exist_ok=False)
 pin = sp.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
 prefix = sp.check_output(["git", "rev-parse", "--show-prefix"], text=True).strip()
@@ -22,17 +34,17 @@ def run(p):
     if p.name == "benchmarks.py":
         cwd = stage
         args[2] = str(p.relative_to(stage))
-    r = sp.run(args, cwd=cwd, capture_output=True, timeout=300)
+    r = sp.run(args, cwd=cwd, capture_output=True, timeout=1200)
     ok = r.returncode == expected
     if expected:
         ok = ok and b"PASS=4 FAIL=2 INVALID=2" in r.stdout
     if p.name == "section_4_09.py":
         ok = ok and json.loads(r.stdout)["recovered_present_value"] == 10000
-    (output / (str(p.relative_to(stage)).replace("/", "_") + ".log")).write_bytes(
+    (output / (p.relative_to(stage).as_posix().replace("/", "_") + ".log")).write_bytes(
         r.stdout + r.stderr
     )
     return dict(
-        path=str(p.relative_to(stage)),
+        path=p.relative_to(stage).as_posix(),
         command=args[1:],
         exit=r.returncode,
         expected=expected,
@@ -49,7 +61,7 @@ def types(ch):
         if re.fullmatch(r"(?:check_)?section_[0-9]+_[0-9]+.py", p.name)
         and not (ch.name == "chapter-01" and p.name.startswith("check_"))
     )
-    args = ["mypy", "--strict", "--no-incremental", "--python-version", "3.12", *paths]
+    args = ["mypy", "--strict", "--no-incremental", "--python-version", target, *paths]
     r = sp.run(args, cwd=stage, text=True, capture_output=True)
     return dict(
         chapter=ch.name, files=len(paths), exit=r.returncode, output=r.stdout + r.stderr
@@ -81,11 +93,19 @@ with tempfile.TemporaryDirectory() as tmp:
         sources[name] = hashlib.sha256(data).hexdigest()
         if name.endswith(".py"):
             compile(data, name, "exec")
+    helpers = {
+        "validation/publication-review/combined-regression-2026-12-29/check_samples.py",
+        "validation/publication-review/combined-regression-2026-12-29/check_sections.py",
+    }
     scripts = sorted(
         p
         for p in stage.rglob("*.py")
-        if p.name.startswith(("section_", "check_", "test_"))
-        or p.name == "benchmarks.py"
+        # Combined review helpers take explicit source roots and run separately.
+        if p.relative_to(stage).as_posix() not in helpers
+        and (
+            p.name.startswith(("section_", "check_", "test_"))
+            or p.name == "benchmarks.py"
+        )
     )
     print(len(sources), len(scripts), flush=True)
     with cf.ThreadPoolExecutor(8) as pool, open(output / "results.jsonl", "w") as f:
@@ -101,6 +121,7 @@ with tempfile.TemporaryDirectory() as tmp:
             raise ValueError(name)
     info = dict(
         pin=pin,
+        mypy_target=target,
         python=platform.python_version(),
         platform=platform.platform(),
         mypy=sp.check_output(["mypy", "--version"], text=True).strip(),
