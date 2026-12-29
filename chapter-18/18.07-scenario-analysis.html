@@ -77,6 +77,7 @@
 <p>A calculated scenario can be mathematically consistent but infeasible for the portfolio. Validate positions, instrument constraints and any rebalancing assumption before using the result.</p>
 <h2 id="11-monte-carlo-scenarios">11. Monte Carlo scenarios</h2>
 <p>A Monte Carlo run samples outcomes from a stated joint model and estimates a distribution of P&amp;L. Record the generator, seed, sample count, horizon, model parameters and dependence. Sampling uncertainty should be reported for the quantity of interest under its assumptions.</p>
+<p>For an optional NumPy implementation with two workers, create one root with np.random.SeedSequence(42), call root.spawn(2) once and pass each child to np.random.default_rng. Record which child belongs to each worker. Recreating the root and taking its first child in both workers would duplicate the stream. This example concerns sampled scenarios only.</p>
 <p>A high number of paths does not correct wrong inputs, model bias or unmodeled liquidity. A rare loss may not appear in a small sample; zero observed occurrences is not proof that its probability is zero.</p>
 <h2 id="12-validation-and-evidence">12. Validation and evidence</h2>
 <p>Check units, P&amp;L signs, scenario probabilities, input ranges, baseline reconciliation and independently derived examples. Recalculate sensitive cases with a separate method where possible. Keep model version, source and timestamp, positions, shocks, outputs, code version and limitations.</p>
@@ -348,7 +349,7 @@ python -m compileall -q scenario_analysis.py</code></pre>
 <ul>
 <li><a href="https://docs.python.org/3/library/math.html">Python math</a></li>
 <li><a href="https://docs.python.org/3/library/unittest.html">Python unittest</a></li>
-<li><a href="https://numpy.org/doc/stable/reference/random/index.html">NumPy random sampling</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/random/parallel.html">NumPy — Parallel random number generation with SeedSequence</a></li>
 <li><a href="https://ocw.mit.edu/courses/15-450-analytics-of-finance-fall-2010/4fa033082ff5ee58722a67fe81f0dce7_MIT15_450F10_lec03.pdf#page=4">Leonid Kogan, MIT 15.450 Analytics of Finance, Lecture 3, Monte Carlo estimation</a></li>
 </ul>
 <nav class="reading" aria-label="Section navigation"><a href="18.06-price-path-simulation.html">Previous · 18.6 — Price-Path Simulation</a><a href="18.08-monte-carlo-estimation.html">Next · 18.8 — Monte Carlo Estimation</a></nav></main><footer>© 2026 Surendra Samant · Free educational edition. Review labels describe the manuscript’s editorial history. Use Tab and the arrow keys to navigate wide examples.<div class="reader-links"><a href="../index.html#copyright">Copyright and Disclaimer</a><a href="../copyright-and-corrections.html">Copyright Concerns and Corrections</a></div></footer></body></html>

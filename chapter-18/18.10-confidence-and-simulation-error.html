@@ -43,6 +43,7 @@
 <h2 id="11-independent-units-and-variance-reduction">11. Independent units and variance reduction</h2>
 <p>With antithetic samples, compute uncertainty from independent pair averages when pairs are the independent units. For common random numbers, compare models using paired differences and their standard error. Reusing the same stream accidentally across workers can duplicate paths and understate uncertainty.</p>
 <p>Different arbitrary seeds do not prove independence. Use documented stream-spawning mechanisms and retain generator and worker assignments.</p>
+<p>For example, NumPy’s SeedSequence.spawn can allocate child streams to workers. Record the root seed, child indices and mapping to replications. Two workers that each restart the same child and make identical draws produce duplicate paths. Counting both copies as independent would understate uncertainty.</p>
 <h2 id="12-error-budget-and-reporting">12. Error budget and reporting</h2>
 <p>Report the point estimate, sample count, method, standard error, interval and confidence level, units, seed, generator, probability measure, model assumptions and known limitations. State whether an interval addresses sampling uncertainty only. Separate input uncertainty, discretization, model and numerical error from sampling variability; a single interval usually does not quantify all of them.</p>
 <p>Validate against analytical cases, inspect boundary behavior, use independent replications where appropriate, and retain actual results and software versions. Do not interpret a small SE as model validation.</p>
@@ -404,7 +405,7 @@ python -m compileall -q simulation_error.py</code></pre>
 <ul>
 <li><a href="https://docs.python.org/3/library/statistics.html">Python statistics</a></li>
 <li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.binomtest.html">SciPy binomial test and proportion confidence intervals</a></li>
-<li><a href="https://numpy.org/doc/stable/reference/random/index.html">NumPy random sampling</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/random/parallel.html">NumPy — Parallel random number generation with SeedSequence</a></li>
 <li><a href="https://www.itl.nist.gov/div898/handbook/prc/section1/prc14.htm">NIST Engineering Statistics Handbook §7.1.4, interval interpretation</a></li>
 <li><a href="https://itl.nist.gov/div898/handbook/prc/section2/prc241.htm">NIST Engineering Statistics Handbook §7.2.4.1, Wilson proportion intervals</a></li>
 <li><a href="https://ocw.mit.edu/courses/15-450-analytics-of-finance-fall-2010/4fa033082ff5ee58722a67fe81f0dce7_MIT15_450F10_lec03.pdf#page=4">Leonid Kogan, MIT 15.450 Analytics of Finance, Lecture 3, Monte Carlo estimation</a></li>
