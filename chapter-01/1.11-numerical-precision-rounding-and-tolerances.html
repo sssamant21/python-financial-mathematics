@@ -2,25 +2,25 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="author" content="Surendra Samant"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>1.11 — Numerical Precision, Rounding, and Tolerances</title><link rel="stylesheet" href="../book.css"><script defer src="../scroll.js"></script></head><body><a class="skip" href="#book-content">Skip to content</a><nav aria-label="Book navigation"><a href="../index.html">Book contents</a> <a href="README.html">Chapter index</a></nav><p class="edition">Book 1 · Surendra Samant · Free educational edition</p><main tabindex="-1" id="book-content"><h1 id="111--numerical-precision-rounding-and-tolerances">1.11 — Numerical Precision, Rounding, and Tolerances</h1>
 <details class="history"><summary>Manuscript history</summary><p><strong>Workflow Stage:</strong> Revised Final / Canonical Edition<br>
 <strong>Status:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/READINESS.md">Book 1 review in progress</a>. Earlier completion and approval labels refer to the prior edition.</p></details>
-<p>Numerical calculations are fundamental to financial programming. Interest calculations, portfolio returns, loan balances, fees, exchange rates, prices, accounting reports, and reconciliation processes all depend on numbers being represented and manipulated correctly.</p>
-<p>A calculation can be mathematically correct yet still produce an unexpected result in software because computers do not represent every decimal value exactly. Reliable financial programs therefore need an explicit numerical policy covering representation, calculation precision, rounding policy, rounding stage, comparison tolerance, validation, and testing.</p>
-<p>The appropriate policy depends on the calculation. Python's <code>float</code>, <code>int</code>, and <code>Decimal</code> types solve different problems, and none should be treated as universally correct for every financial workload.</p>
+<p>Suppose an invoice has three identical charges. Should you round each charge to cents and then add them, or add the charges first and round the total? The answers can differ by a cent even when every calculation is exact.</p>
+<p>To reproduce a financial result, specify how to store the inputs, how much precision to keep during the calculation, and when and how to round. If two results differ, you also need a rule for deciding whether the difference is acceptable.</p>
+<p>Python offers several ways to represent numbers. Choose among <code>float</code>, <code>int</code>, and <code>Decimal</code> according to the requirements of the calculation.</p>
 <hr>
 <h2 id="1111-why-numerical-precision-matters">1.11.1 Why Numerical Precision Matters</h2>
-<p>Consider:</p>
+<p>Start with three items priced at 19.99 each.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>price = 19.99
 quantity = 3
 total = price * quantity
 print(total)</code></pre>
-<p>The mathematical result is <code>59.97</code>, and Python normally displays the same value. However, the underlying <code>float</code> does not necessarily contain the exact decimal number <code>59.97</code>.</p>
-<p>The reason becomes clearer with the classic example:</p>
+<p>The exact product is <code>59.97</code>. Python usually displays that result even though the nearest binary64 <code>float</code> differs slightly from <code>59.97</code>.</p>
+<p>Try adding two decimals whose sum is three tenths.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>print(0.1 + 0.2)</code></pre>
 <p>Output:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 3" class="text"><code>0.30000000000000004</code></pre>
 <p>Why does the sum print with an extra digit? On most systems, a Python <code>float</code> uses IEEE 754 binary64 with 53 bits of precision. A finite binary fraction has a power of two as its denominator after reduction. The fraction 1/10 still has a factor of five in the denominator, so storing <code>0.1</code> requires rounding. The addition operates on the stored approximations and can round the result again.</p>
 <p>For many analytical calculations, these differences are insignificant. For calculations governed by decimal financial rules, however, the numerical representation itself can be part of the business requirement.</p>
 <h2 id="1112-binary-floating-point-arithmetic">1.11.2 Binary Floating-Point Arithmetic</h2>
-<p>Values such as <code>0.05</code>, <code>0.1</code>, and <code>0.01</code> generally cannot be represented exactly as finite binary fractions. Repeated calculations can expose these approximations:</p>
+<p>The decimal values <code>0.05</code>, <code>0.1</code>, and <code>0.01</code> have no exact finite binary representation. Try adding one tenth ten times.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>value = 0.0
 for _ in range(10):
     value += 0.1
@@ -28,13 +28,13 @@ print(value)</code></pre>
 <p>A typical result is:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 5" class="text"><code>0.9999999999999999</code></pre>
 <p>Mathematically, <code>10 × 0.1 = 1</code>. The difference comes from repeated binary floating-point operations and their associated rounding.</p>
-<p>This does <strong>not</strong> mean that <code>float</code> is unsuitable for financial work. It means that developers must understand when approximate binary arithmetic is appropriate and when decimal semantics are required.</p>
+<p>A <code>float</code> can be useful for estimating a portfolio return. For a fee that must follow a specific decimal rounding rule, consider how an approximation could affect a value near the rounding boundary.</p>
 <h2 id="1113-exact-equality-and-approximate-equality">1.11.3 Exact Equality and Approximate Equality</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>result = 0.1 + 0.2
 print(result == 0.3)</code></pre>
 <p>Output:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 7" class="text"><code>False</code></pre>
-<p>Direct equality is not inherently wrong for floating-point values. It is appropriate when exact numerical equality is the requirement. This is not a bitwise comparison: positive and negative zero compare equal, while NaN does not compare equal to itself. Use an approximate comparison when independently calculated values are expected to be numerically close.</p>
+<p>The computed sum and the stored approximation to three tenths differ slightly, so the equality test fails. Use exact equality when the values must agree exactly. Python compares numerical values here. Positive and negative zero compare equal, and NaN (short for “not a number”) compares unequal even to itself.</p>
 <p>Python provides <code>math.isclose()</code> for approximate numerical equality:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>import math
 actual = 0.1 + 0.2
@@ -43,16 +43,19 @@ print(math.isclose(actual, expected))</code></pre>
 <p>Output:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 9" class="text"><code>True</code></pre>
 <h2 id="1114-relative-and-absolute-tolerances">1.11.4 Relative and Absolute Tolerances</h2>
-<p><code>math.isclose()</code> supports relative and absolute tolerance:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>math.isclose(a, b, rel_tol=1e-9, abs_tol=0.0)</code></pre>
+<p><code>math.isclose()</code> accepts a relative tolerance and an absolute tolerance. Compare the same two balances using the default tolerances and then a more generous relative tolerance.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>import math
+a, b = 1_000_000, 1_000_000.50
+print(math.isclose(a, b))
+print(math.isclose(a, b, rel_tol=1e-6, abs_tol=0.01))</code></pre>
 <p>For finite real operands, Python tests the following condition:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 11" class="text"><code>abs(a - b) &lt;= max(rel_tol × max(abs(a), abs(b)), abs_tol)</code></pre>
 <p>NaN is never close to any value, and an infinity is close only to itself. For comparisons against zero, a positive absolute tolerance is useful when the model permits it.</p>
-<p>A relative tolerance scales according to the magnitude of the numbers. The absolute tolerance sets a fixed allowance in the units of the inputs. Python uses the larger of that allowance and the relative allowance. For example, comparing 1,000,000 with 1,000,000.50 using a relative tolerance of 0.000001 and an absolute tolerance of 0.01 succeeds. The relative allowance is about 1.00. A reconciliation policy with a hard one-cent limit would reject the same difference.</p>
+<p>The first comparison returns False. At a balance of about 1,000,000, the default relative tolerance allows a difference of about 0.001. The second comparison returns True because the relative allowance rises to about 1.00. Python uses the larger of the relative and absolute allowances, so the absolute tolerance of 0.01 does not cap the difference at one cent. A hard one-cent limit would reject the 0.50 difference.</p>
 <p>Tolerance values must reflect the purpose of the calculation. They should never be chosen simply to make a failing test pass.</p>
 <h2 id="1115-numerical-tolerance-vs-reconciliation-tolerance">1.11.5 Numerical Tolerance vs. Reconciliation Tolerance</h2>
-<p><strong>Numerical tolerance</strong> addresses acceptable approximation arising from numerical computation.</p>
-<p><strong>Reconciliation tolerance</strong> defines an operationally acceptable difference between financial records, balances, systems, or reports.</p>
+<p><strong>Numerical tolerance</strong> sets a limit on the error you accept from an approximate calculation.</p>
+<p><strong>Reconciliation tolerance</strong> sets a limit on how much two records may differ. In this example, a difference of exactly one cent passes the check.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 12" class="python"><code>from decimal import Decimal
 
 system_a = Decimal("1250000.00")
@@ -78,7 +81,7 @@ else:
 <tbody>
 <tr class="odd">
 <td>Precision</td>
-<td>Amount of numerical information represented</td>
+<td>For decimal arithmetic, the number of significant digits retained in a result</td>
 </tr>
 <tr class="even">
 <td>Scale</td>
@@ -86,7 +89,7 @@ else:
 </tr>
 <tr class="odd">
 <td>Rounding</td>
-<td>Changing a numerical value according to a defined rule</td>
+<td>Selecting a value at the required precision or scale according to a rule</td>
 </tr>
 <tr class="even">
 <td>Formatting</td>
@@ -98,14 +101,14 @@ else:
 print(f"${amount:.2f}")</code></pre>
 <p>Output:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 14" class="text"><code>$123.46</code></pre>
-<p>The underlying variable has not been changed. Formatting is a presentation operation and should not be confused with the application's numerical rounding policy.</p>
+<p>The formatted string displays the amount to two decimal places. The variable still holds the original floating-point value, so later calculations use that value.</p>
 <h2 id="1117-pythons-round">1.11.7 Python's <code>round()</code></h2>
 <pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>amount = 123.4567
 rounded_amount = round(amount, 2)
 print(rounded_amount)</code></pre>
 <p>Output:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 16" class="text"><code>123.46</code></pre>
-<p>For exact halfway cases involving the built-in integer and float types, Python uses nearest-value rounding with ties going toward the even choice:</p>
+<p>When a number lies exactly halfway between two integers, Python’s built-in rounding function chooses the even integer. Try these two ties.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 17" class="python"><code>print(round(2.5))
 print(round(3.5))</code></pre>
 <p>Output:</p>
@@ -116,15 +119,15 @@ print(round(3.5))</code></pre>
 <pre tabindex="0" role="group" aria-label="Code or output 19" class="python"><code>print(round(2.675, 2))</code></pre>
 <p>Output:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 20" class="text"><code>2.67</code></pre>
-<p>The binary floating-point value represented by the literal <code>2.675</code> is not exactly the mathematical decimal value <code>2.675</code>. Ties-to-even defines what happens when the numerical value is exactly halfway between two choices; a decimal literal ending in <code>5</code> is not necessarily an exact halfway value after conversion to binary floating point.</p>
+<p>The binary value stored for <code>2.675</code> lies just below the exact decimal midpoint <code>2.675</code>. It is closer to 2.67 than to 2.68, so the rule for breaking ties never comes into play. A decimal ending in <code>5</code> can be misleading here.</p>
 <h2 id="1118-rounding-is-part-of-the-business-rule">1.11.8 Rounding Is Part of the Business Rule</h2>
 <p>Financial systems may define explicit rounding requirements for prices, fees, taxes, interest, exchange rates, invoices, security quantities, accounting balances, and regulatory reports.</p>
 <blockquote>
 <p><strong>Production Rule:</strong> Rounding policy is part of the calculation specification, not merely output formatting.</p>
 </blockquote>
-<p>The implementation should follow the sequence: business requirement → numerical representation → explicit rounding policy → implementation → automated tests.</p>
+<p>Start with the rule that governs the calculation. Choose a representation, specify the rounding mode and stage, and test the implementation against worked examples.</p>
 <h2 id="1119-decimal-arithmetic">1.11.9 Decimal Arithmetic</h2>
-<p>Python provides the <code>decimal</code> module when decimal arithmetic and explicit decimal rounding behavior are required.</p>
+<p>Python’s <code>decimal</code> module lets you represent decimal inputs exactly and control how arithmetic results are rounded.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 21" class="python"><code>from decimal import Decimal
 
 price = Decimal("19.99")
@@ -133,7 +136,7 @@ total = price * quantity
 print(total)</code></pre>
 <p>Output:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 22" class="text"><code>59.97</code></pre>
-<p>This representation is useful when the calculation must follow decimal semantics. It does not mean that every financial calculation should automatically use <code>Decimal</code>; analytical calculations, statistical models, simulations, and many numerical algorithms may appropriately use <code>float</code>.</p>
+<p>The product is exact here. Arithmetic with <code>Decimal</code> can still require rounding, for example when you divide one by three or when a product has more significant digits than the current precision allows. For many simulations, <code>float</code> offers sufficient precision.</p>
 <h2 id="11110-constructing-decimal-values-correctly">1.11.10 Constructing <code>Decimal</code> Values Correctly</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 23" class="python"><code>from decimal import Decimal
 
@@ -142,8 +145,8 @@ from_float = Decimal(0.1)
 
 print(exact_decimal)
 print(from_float)</code></pre>
-<p>The first represents the intended decimal value <code>0.1</code>. The second represents the exact decimal value corresponding to the already-created binary floating-point number and therefore exposes its binary approximation.</p>
-<p><code>Decimal(float_value)</code> is not inherently erroneous. It faithfully converts the float it receives. The issue is the source.</p>
+<p>The first constructor reads the string and stores exactly <code>0.1</code>. The second receives the binary approximation to one tenth and displays its exact decimal expansion, which begins with 0.10000000000000000555.</p>
+<p><code>Decimal(float_value)</code> preserves the value it receives. It cannot recover the decimal digits originally typed.</p>
 <blockquote>
 <p><strong>Rule:</strong> When an input is intended to represent an exact decimal literal, construct <code>Decimal</code> from an exact source such as a string rather than first converting that value through <code>float</code>.</p>
 </blockquote>
@@ -160,9 +163,9 @@ decimal_result = Decimal("0.1") + Decimal("0.2")
 print(decimal_result)</code></pre>
 <p>Output:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 27" class="text"><code>0.3</code></pre>
-<p>The question is not whether finance should always use <code>Decimal</code>. The better question is: <strong>What numerical semantics does this calculation require?</strong></p>
+<p>Use <code>Decimal</code> when the calculation must preserve decimal inputs and follow decimal rounding rules. <strong>Which representation would you choose for an invoice total, and why?</strong></p>
 <h2 id="11112-quantizing-decimal-values">1.11.12 Quantizing Decimal Values</h2>
-<p><code>Decimal.quantize()</code> can enforce a particular decimal exponent and rounding behavior.</p>
+<p><code>Decimal.quantize()</code> returns a value with the same exponent as its second argument. Here the exponent is −2, so the result has two decimal places. The active decimal context supplies the rounding mode unless you specify one.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 28" class="python"><code>from decimal import Decimal
 
 amount = Decimal("123.4567")
@@ -171,7 +174,8 @@ print(rounded)</code></pre>
 <p>Output:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 29" class="text"><code>123.46</code></pre>
 <p>For monetary code, policy constants can make the intended scale visible:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 30" class="python"><code>USD_CENT = Decimal("0.01")</code></pre>
+<pre tabindex="0" role="group" aria-label="Code or output 30" class="python"><code>from decimal import Decimal
+USD_CENT = Decimal("0.01")</code></pre>
 <p>Do not assume that <code>Decimal("0.01")</code> is universally correct for every currency, security, price, exchange rate, or financial instrument.</p>
 <h2 id="11113-explicit-decimal-rounding-modes">1.11.13 Explicit Decimal Rounding Modes</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 31" class="python"><code>from decimal import Decimal, ROUND_HALF_UP
@@ -214,7 +218,7 @@ total_minor_units = price_minor_units * quantity
 print(total_minor_units)</code></pre>
 <p>Output:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 38" class="text"><code>5997</code></pre>
-<p>Integer arithmetic avoids fractional binary representation issues. However, not every currency or financial instrument uses the same scale, and some calculations require precision beyond the currency's settlement minor unit. Use integer minor units only when they correctly model the domain.</p>
+<p>The total is 5,997 cents, or 59.97 dollars. Integer addition and multiplication are exact here. If a percentage fee produces a fraction of a cent, you still need a rule for when and how to round it.</p>
 <h2 id="11116-percentages-and-rates">1.11.16 Percentages and Rates</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 39" class="python"><code>initial = 10_000
 final = 10_500
@@ -222,11 +226,14 @@ return_rate = (final - initial) / initial
 print(return_rate)</code></pre>
 <p>Output:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 40" class="text"><code>0.05</code></pre>
-<p>Formatting controls presentation:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 41" class="python"><code>print(f"{return_rate:.2%}")</code></pre>
+<p>Display the same return as a percentage with two decimal places.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 41" class="python"><code>initial = 10_000
+final = 10_500
+return_rate = (final - initial) / initial
+print(f"{return_rate:.2%}")</code></pre>
 <p>Output:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 42" class="text"><code>5.00%</code></pre>
-<p>The calculated value and displayed value are different concerns.</p>
+<p>The percentage format multiplies the rate by 100 for display and adds the percent sign. The stored rate stays at 0.05.</p>
 <h2 id="11117-basis-points">1.11.17 Basis Points</h2>
 <p>A <strong>basis point</strong> is one hundredth of a percentage point:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 43" class="text"><code>1 basis point = 0.01 percentage point
@@ -236,7 +243,7 @@ print(return_rate)</code></pre>
 new_rate = 0.0450
 basis_point_change = (new_rate - old_rate) * 10_000
 print(basis_point_change)</code></pre>
-<p>Floating-point representation may produce a value extremely close to <code>25</code> rather than an exact integer representation. Production code should apply the numerical policy appropriate to the calculation before converting such a result into an exact business quantity.</p>
+<p>The result may be just below <code>25</code>. Truncating it to an integer would then give 24 basis points. If the inputs are exact decimal rates, subtract them using decimal arithmetic before converting the difference to basis points.</p>
 <h2 id="11118-accumulated-floating-point-effects">1.11.18 Accumulated Floating-Point Effects</h2>
 <p>Small representation differences can become visible when many operations are performed:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 45" class="python"><code>total = 0.0
@@ -255,29 +262,29 @@ for _ in range(1_000_000):
 print(total)</code></pre>
 <p>Output:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 47" class="text"><code>10000.00</code></pre>
-<p>This distinction can matter in systems processing large volumes of transactions, trades, payments, fees, invoices, accruals, and pricing calculations.</p>
+<p>One million increments of one cent total 10,000 dollars. Compare the first loop’s output with that exact total to see how small rounding errors can accumulate.</p>
 <h2 id="11119-more-accurate-floating-point-summation">1.11.19 More Accurate Floating-Point Summation</h2>
-<p>Switching to <code>Decimal</code> is not the only response to floating-point summation issues. When binary floating point is appropriate but more accurate summation is desired, Python provides <code>math.fsum()</code>.</p>
+<p>You can improve summation accuracy without switching to <code>Decimal</code>. When binary floating point suits the calculation, try <code>math.fsum()</code> to add the same ten values used in Section 1.11.2.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 48" class="python"><code>import math
 
 values = [0.1] * 10
 total = math.fsum(values)
 print(total)</code></pre>
-<p><code>math.fsum()</code> is designed to reduce loss of precision when adding floating-point values. It improves floating-point summation; it does not change the underlying numerical model from binary floating point to decimal arithmetic.</p>
+<p>Here <code>math.fsum()</code> gives 1.0. It tracks partial sums to reduce rounding error during addition. The inputs are still binary approximations.</p>
 <h2 id="11120-rounding-at-the-correct-stage">1.11.20 Rounding at the Correct Stage</h2>
-<p>Consider three values:</p>
+<p>Return to the invoice from the opening question. Each of its three charges includes a fraction of a cent.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 49" class="text"><code>10.125
 10.125
 10.125</code></pre>
-<p>If each is rounded to <code>10.13</code> using decimal ROUND_HALF_UP to cents before aggregation, the result is <code>30.39</code>. If the exact values are aggregated first, the total is <code>30.375</code>, which under the same example policy can round to <code>30.38</code>.</p>
-<p>Neither approach is universally correct.</p>
+<p>With decimal half-up rounding to cents, each charge rounds to <code>10.13</code>, so the invoice totals <code>30.39</code>. Adding the unrounded charges first gives <code>30.375</code>, which rounds to <code>30.38</code> under the same rule.</p>
+<p>The one-cent difference comes entirely from when you round.</p>
 <blockquote>
 <p><strong>Production Rule:</strong> The correct rounding stage must come from the business, accounting, contractual, or regulatory rule governing the calculation.</p>
 </blockquote>
 <p>The required stage may be per transaction, per invoice line, per account, per security, per day, per reporting period, or after aggregation.</p>
 <h2 id="11121-dangerous-numerical-patterns">1.11.21 Dangerous Numerical Patterns</h2>
-<p>Avoid direct equality when approximate equality is intended. Avoid creating intended exact decimal inputs through <code>float</code>. Avoid arbitrary repeated rounding merely to "fix precision." Do not treat formatting as calculation policy. Do not assume all money has two decimal places. Do not use tolerance to hide missing or duplicate transactions, incorrect exchange rates, incorrect rounding stages, calculation defects, data corruption, or incorrect source data.</p>
-<p>A tolerance is a control—not a substitute for root-cause analysis.</p>
+<p>Use approximate comparisons only when the calculation permits them. If a decimal input must be exact, avoid passing it through <code>float</code>. When two totals disagree, check for missing or duplicate transactions, incorrect rates, and differences in rounding rules before changing a tolerance.</p>
+<p>Even two identical totals can hide a missing payment offset by a duplicate payment of the same amount.</p>
 <h2 id="11122-production-calculation-pattern">1.11.22 Production Calculation Pattern</h2>
 <p>A production-oriented numerical function should make its policy visible and testable:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 50" class="python"><code>from decimal import Decimal, ROUND_HALF_UP
@@ -295,7 +302,7 @@ transaction_amount = Decimal("1250.75")
 fee_rate = Decimal("0.0125")
 fee = calculate_fee(transaction_amount, fee_rate)
 print(fee)</code></pre>
-<p>The important design characteristic is not the particular constants used in this example. It is that representation, rounding scale, and rounding mode are explicit rather than hidden inside unrelated calculation logic. The multiplication still uses the active decimal context; a production contract must also establish sufficient working precision and input bounds.</p>
+<p>The fee is 1.25% of 1,250.75, or 15.634375. Rounding once to cents gives 15.63. The constants specify the scale and rounding mode. Because multiplication uses the active decimal context, choose enough working precision for the largest inputs you accept.</p>
 <h2 id="11123-testing-numerical-calculations">1.11.23 Testing Numerical Calculations</h2>
 <p>Financial calculations require deliberate boundary testing.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 51" class="python"><code>from decimal import Decimal
@@ -307,7 +314,7 @@ assert Decimal("0.10") + Decimal("0.20") == Decimal("0.30")</code></pre>
 CENT = Decimal("0.01")
 assert Decimal("1.125").quantize(CENT, rounding=ROUND_HALF_UP) == Decimal("1.13")</code></pre>
 <p>Important test categories include zero values, negative values, very large and very small values, exact midpoint cases, values immediately below and above rounding boundaries, large transaction counts, percentage and rate conversions, currency conversion, reconciliation thresholds, and rounding-stage behavior.</p>
-<p>Numerical policy should become an executable business invariant.</p>
+<p>Turn each rule into a test with a known result. For a one-cent reconciliation limit, check differences of zero, one cent, and two cents.</p>
 <h2 id="11124-practical-example--loan-interest">1.11.24 Practical Example — Loan Interest</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 53" class="python"><code>from decimal import Decimal, ROUND_HALF_UP
 
@@ -324,7 +331,7 @@ monthly_interest = monthly_interest.quantize(
 print(monthly_interest)</code></pre>
 <p>Output:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 54" class="text"><code>43.75</code></pre>
-<p>This is an illustration of Python numerical mechanics, <strong>not a universal loan-interest formula</strong>. Production loan calculations may depend on day-count conventions, compounding rules, calendars, payment timing, contractual provisions, and regulatory requirements.</p>
+<p>This example assumes a constant principal and divides a nominal annual rate of 5.25% into 12 equal monthly rates. Annual interest of 525 divided by 12 gives 43.75 for one month. This is <strong>one loan convention</strong>. Actual contracts may specify how to count days, compound interest, and account for payments.</p>
 <h2 id="11125-practical-example--portfolio-return-validation">1.11.25 Practical Example — Portfolio Return Validation</h2>
 <p>Binary floating point remains appropriate for many analytical calculations:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 55" class="python"><code>import math
@@ -334,7 +341,7 @@ calculated_return = 0.07499999999999998
 
 if math.isclose(calculated_return, expected_return, rel_tol=1e-9):
     print("Return calculation validated")</code></pre>
-<p>A statistical portfolio model and an accounting ledger do not necessarily require the same numerical strategy.</p>
+<p>The calculated return passes because it differs from the expected 7.5% by less than the allowed margin. This test checks agreement with the supplied value. Verifying the model also requires checking how that value was derived.</p>
 <h2 id="11126-choosing-the-right-numerical-strategy">1.11.26 Choosing the Right Numerical Strategy</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table><caption>Table 2 — 1.11 — Numerical Precision, Rounding, and Tolerances · 1.11.26 Choosing the Right Numerical Strategy</caption>
 <thead>
@@ -386,7 +393,7 @@ if math.isclose(calculated_return, expected_return, rel_tol=1e-9):
 </tr>
 </tbody>
 </table>
-</div><p>The choice should follow the semantics of the calculation rather than a blanket rule based solely on the fact that the application deals with finance.</p>
+</div><p>A single application might use decimal arithmetic for invoices and floating-point arithmetic for a simulation. Document any conversion between them.</p>
 <h2 id="11127-engineering-guidelines">1.11.27 Engineering Guidelines</h2>
 <p>For reliable numerical financial programs:</p>
 <ol type="1">
@@ -412,10 +419,10 @@ if math.isclose(calculated_return, expected_return, rel_tol=1e-9):
 <li>Derive financial numerical policies from authoritative business, contractual, accounting, or regulatory requirements.</li>
 </ol>
 <h2 id="11128-key-takeaways">1.11.28 Key Takeaways</h2>
-<p>Reliable numerical programming requires more than applying arithmetic operators.</p>
+<p>Before writing a calculation, decide what result a reader should be able to reproduce.</p>
 <p>Python's <code>float</code> provides efficient binary floating-point arithmetic, but many decimal fractions cannot be represented exactly. Approximate calculations therefore sometimes require tolerance-based comparison rather than exact equality.</p>
 <p><code>Decimal</code> provides decimal arithmetic and explicit control over rounding behavior, making it appropriate when calculations require decimal semantics. <code>int</code> can be effective for exact quantities and carefully modeled monetary minor units. Formatting controls presentation and should not be confused with numerical policy.</p>
-<p>Most importantly, reliable numerical behavior requires correct representation, calculation semantics, explicit rounding policy, the correct rounding stage, appropriate tolerance, and boundary testing. Financial software should make these decisions explicit, reviewable, and testable.</p>
+<p>State the rounding mode and the stage at which it applies. Test values on both sides of each boundary, and explain how you chose each tolerance.</p>
 <hr>
 <h2 id="authoritative-references">Authoritative References</h2>
 <ul>
@@ -424,7 +431,7 @@ if math.isclose(calculated_return, expected_return, rel_tol=1e-9):
 <li>Python documentation — built-in <code>round()</code>: <a href="https://docs.python.org/3/builtins/functions.html#round">Python 3 — round</a></li>
 <li>Python documentation — <code>decimal</code> module: <a href="https://docs.python.org/3/library/decimal.html">Python 3 — decimal — Decimal fixed-point and floating-point arithmetic</a></li>
 </ul>
-<p>Financial rounding, reconciliation, accounting, taxation, lending, and regulatory rules must additionally be validated against the authoritative requirements governing the particular application; this section intentionally does not define a universal financial rounding standard.</p>
+<p>Check the rules for rounding, reconciliation, accounting, taxation, lending, and reporting against the requirements that apply to your calculation.</p>
 <hr>
 <h2 id="historical-canonical-workflow-gate">Historical canonical workflow gate</h2>
 <p>The following labels record historical internal manuscript workflow decisions. They do not establish independent review, supported-platform validation, originality or copyright clearance, or public-release approval. The separate Book 1 release and rights decisions remain open.</p>
