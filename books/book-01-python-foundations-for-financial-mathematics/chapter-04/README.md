@@ -1,6 +1,6 @@
 # Chapter 4 — Python Data Structures for Financial Information
 
-**Current validation:** [Scoped runtime evidence](../qa/chapter-04-runtime/README.md) is recorded for this chapter. The [current selected source and ownership review](../qa/ch04-claim-review-2026-12-21/README.md) strengthens exact scalar validation in Sections 4.1–4.10 and records reference, contract and static rendering evidence. Comprehensive acceptance remains pending. [Section 4.1](../qa/authenticity-ch04-01/README.md), [Section 4.2](../qa/authenticity-ch04-02/README.md), [Section 4.3](../qa/authenticity-ch04-03/README.md), [Section 4.4](../qa/authenticity-ch04-04/README.md), [Section 4.5](../qa/authenticity-ch04-05/README.md), [Section 4.6](../qa/authenticity-ch04-06/README.md), [Section 4.7](../qa/authenticity-ch04-07/README.md), [Section 4.8](../qa/authenticity-ch04-08/README.md), [Section 4.9](../qa/authenticity-ch04-09/README.md), and [Section 4.10](../qa/authenticity-ch04-10/README.md) detailed reviews are recorded. The [Chapter 4 review](../qa/book1-audit/ch04_review.md) covers all 14 sections and the solutions. Strict mypy passed on the extracted suites. Independent acceptance remains open.
+**Current validation:** [Scoped runtime evidence](../qa/chapter-04-runtime/README.md) is recorded for this chapter. The [current selected source and ownership review](../qa/ch04-claim-review-2026-12-21/README.md) strengthens exact scalar validation in Sections 4.1–4.10 and records reference, contract and static rendering evidence. Final approval remains pending. [Section 4.1](../qa/authenticity-ch04-01/README.md), [Section 4.2](../qa/authenticity-ch04-02/README.md), [Section 4.3](../qa/authenticity-ch04-03/README.md), [Section 4.4](../qa/authenticity-ch04-04/README.md), [Section 4.5](../qa/authenticity-ch04-05/README.md), [Section 4.6](../qa/authenticity-ch04-06/README.md), [Section 4.7](../qa/authenticity-ch04-07/README.md), [Section 4.8](../qa/authenticity-ch04-08/README.md), [Section 4.9](../qa/authenticity-ch04-09/README.md), and [Section 4.10](../qa/authenticity-ch04-10/README.md) detailed reviews are recorded. The [Chapter 4 review](../qa/book1-audit/ch04_review.md) covers all 14 sections and the solutions. Strict mypy passed on the extracted suites. Independent acceptance remains open.
 
 ## Manuscript Status
 
@@ -24,7 +24,7 @@
 **Canonical manuscript progress:** 4.1–4.14 complete (14/14 sections).  
 **Companion solutions:** [Scoped review recorded](solutions/4.14-solutions-and-reference-implementations.md) — answers to all 20 chapter-wide exercises.  
 **Publication set:** Manuscript + Solutions — prior canonical status; independent release acceptance pending.  
-**Chapter status:** Scoped review covers 14/14 sections. Independent release acceptance remains pending.  
+**Chapter status:** The review covers all 14 sections. Independent release acceptance remains pending.  
 **Next detailed review:** Chapter 5.
 
 ## Publication Policy

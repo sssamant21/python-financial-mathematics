@@ -81,6 +81,6 @@
 
 ## Validation status
 
-All ten [reference scripts](../validation/publication-review/runtime-ch06.json) passed on Linux. Windows execution, independent review and canonical approval remain open.
+All ten [reference scripts](../validation/publication-review/runtime-ch06.json) passed on Linux. The later book-wide regression covered Windows 11. Independent review and final approval remain pending.
 
 **Next:** See the [Book 2 validation tracker](../validation/publication-review/sections.md) for current review and remaining work.

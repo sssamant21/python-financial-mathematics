@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Develop exponential and logarithmic models for financial growth, discounting, rate conversion, and numerical reasoning. Work section by section with exact or explicitly controlled numerical arithmetic, runnable Python labs, worked examples, and acceptance checks.
+Develop exponential and logarithmic models for financial growth, discounting, rate conversion, and numerical reasoning. Work through the examples and run the Python labs. Use exact arithmetic where possible and check the stated numerical limits elsewhere.
 
 ## Manuscript progress
 
@@ -21,7 +21,7 @@ Develop exponential and logarithmic models for financial growth, discounting, ra
 | 4.9 | [Chapter Project — Growth and Rate Conversion Explorer](4.09-growth-and-rate-conversion-explorer.md) | Draft — examples validated |
 | 4.10 | [Exercises and Applied Problems](4.10-exercises-and-applied-problems.md) | Draft — examples validated |
 
-**Detailed review completed for 10/10 draft sections.** Linux regression and strict type checking passed. Windows execution, independent review and approval remain open.
+**Detailed review completed for 10/10 draft sections.** Linux regression and strict type checking passed. The later book-wide regression covered Windows 11. Independent review and final approval remain pending.
 
 ## Section 4.10 companion material
 

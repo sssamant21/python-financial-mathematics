@@ -30,7 +30,7 @@
 - [Reference checks](code/check_section_1_01.py)
 - [Runtime evidence](validation/section-1.01.json)
 
-The example uses only the Python standard library. Run commands are included in the manuscript. The recorded execution used Python 3.12 on Linux; Windows commands are provided but have not been executed on Windows in this session.
+The example uses only the Python standard library. The section includes the commands to run it. The original demonstration ran on Linux with Python 3.12. The Windows commands were outside that run.
 
 ## Section 1.2 Companion Material
 
@@ -122,13 +122,13 @@ The example uses only the Python standard library. Run commands are included in 
 
 ## Chapter 01 Manuscript Completion
 
-All 15 sections, the Section 1.14 project and its walkthrough, and all 20 chapter-wide problem solutions are available in draft. All 15 section reference-check scripts passed on the recorded Linux runtime. Written reasoning and canonical editorial review remain separate; Windows execution has not been recorded.
+All 15 sections, the Section 1.14 project and its walkthrough, and all 20 chapter-wide problem solutions are available in draft. All 15 section reference-check scripts passed on the recorded Linux runtime. These Linux checks cover execution only. The later book-wide Windows 11 regression is documented separately. Independent review of the reasoning and final editorial approval remain open.
 
 Continue with the [Chapter 02 index](../chapter-02/README.md), beginning with Section 2.1 — Algebraic Expressions and Equivalent Forms.
 
 ## Writing and Editorial Workflow
 
-Complete, validate, and push one section at a time. Finish this chapter's project, exercises, and companion solutions before beginning Chapter 02.
+Work through the sections in order. Complete the project and attempt the exercises before comparing your results with the companion solutions.
 
 Draft → Technical + Source Review → Production + Copyright Review → Revised Final / Canonical Edition. Passing runtime checks is separate from canonical editorial designation.
 

@@ -81,6 +81,6 @@
 
 ## Validation status
 
-All ten [reference scripts](../validation/publication-review/runtime-ch09.json) and ten teaching scripts passed on Linux. [Strict type checking](../validation/publication-review/strict-ch09.txt) passed for all 20 files. Windows execution, independent review and canonical approval remain pending.
+All ten [reference scripts](../validation/publication-review/runtime-ch09.json) and ten teaching scripts passed on Linux. [Strict type checking](../validation/publication-review/strict-ch09.txt) passed for all 20 files. The later book-wide regression covered Windows 11. Independent review and final approval remain pending.
 
 **Next chapter** — [Section 10.1, Accumulation and Riemann Sums](../chapter-10/10.01-accumulation-and-riemann-sums.md) · [Section tracker](../validation/publication-review/sections.md)

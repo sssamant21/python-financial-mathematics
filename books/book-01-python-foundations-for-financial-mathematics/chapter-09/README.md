@@ -1,6 +1,6 @@
 # Chapter 9 — Time Value of Money with Python
 
-**Current validation:** [Chapter 9 review](../qa/book1-audit/ch09_review.md) · [Scoped runtime evidence](../qa/chapter-09-runtime/README.md) and [selected claim, numerical and static rendering review](../qa/ch09-claim-review-2026-12-21/README.md) are recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
+**Current validation:** [Chapter 9 review](../qa/book1-audit/ch09_review.md) · [Scoped runtime evidence](../qa/chapter-09-runtime/README.md) and [selected claim, numerical and static rendering review](../qa/ch09-claim-review-2026-12-21/README.md) are recorded for this chapter. Final approval of the mathematics, writing, sources and platform coverage remains pending.
 
 | Section | Title | Status |
 |---|---|---|
@@ -23,7 +23,7 @@
 | 9.17 | [Exercises and Applied Problems](9.17-exercises-and-applied-problems.md) | Scoped review · Hold |
 
 **Manuscript coverage:** 9.1–9.17 drafted (17/17 sections).  
-**Chapter status:** Manuscript complete; scoped reference runtime passed; independent mathematical and editorial review pending.  
+**Chapter status:** The manuscript is complete. The recorded reference checks passed. Independent mathematical and editorial reviews remain pending.  
 **Next:** 10.1 — Cash-Flow Mathematics.
 
 ## Publication Policy
@@ -50,14 +50,14 @@ Section 9.10 adds a standalone nominal/effective rate-conversion lab with revers
 
 Section 9.11 adds a standalone compounding-frequency lab with fixed-nominal versus fixed-effective comparisons, annual-to-daily schedules, limiting behavior, and eight reference tests.
 
-Section 9.12 adds a standalone continuous-compounding lab with exponential accumulation, discounting, rate-convention conversion, numerical boundary checks, and eight reference tests (scoped runtime passed; independent review pending).
+Section 9.12 adds a standalone continuous-compounding lab with exponential accumulation, discounting, rate-convention conversion, numerical boundary checks, and eight reference tests. The recorded checks passed. Independent review remains pending.
 
-Section 9.13 adds a standalone rate-solving lab with periodic, effective annual, nominal annual, and continuous inversions, boundary validation, and eight reference tests (scoped reference runtime passed; independent review pending).
+Section 9.13 adds a standalone rate-solving lab with periodic, effective annual, nominal annual, and continuous inversions, boundary validation, and eight reference tests. The recorded reference checks passed. Independent review remains pending.
 
-Section 9.14 adds a standalone logarithmic time-solving lab with periodic, effective, nominal, and continuous conventions, feasibility checks, and eight reference tests (scoped reference runtime passed; independent review pending).
+Section 9.14 adds a standalone logarithmic time-solving lab with periodic, effective, nominal, and continuous conventions, feasibility checks, and eight reference tests. The recorded reference checks passed. Independent review remains pending.
 
-Section 9.15 adds a reusable standard-library TVM module with discrete and continuous valuation, rate conversions, inverse solvers, signed cash-flow NPV, and eight reference tests (scoped reference runtime passed; independent review pending).
+Section 9.15 adds a reusable standard-library TVM module with discrete and continuous valuation, rate conversions, inverse solvers, signed cash-flow NPV, and eight reference tests. The recorded reference checks passed. Independent review remains pending.
 
-Section 9.16 includes the Time Value of Money Engine capstone with CSV ingestion, JSON audit reporting, financial inverse solvers, and twelve acceptance tests (scoped reference runtime passed; independent review pending).
+Section 9.16 includes the Time Value of Money Engine capstone with CSV ingestion, JSON audit reporting, financial inverse solvers, and twelve acceptance tests. The recorded reference checks passed. Independent review remains pending.
 
-Section 9.17 includes twenty chapter-wide exercises, worked answers, and twenty Python reference checks (scoped reference runtime passed; independent review pending). Chapter 9 manuscript coverage is complete (17/17).
+Section 9.17 includes twenty chapter-wide exercises, worked answers, and twenty Python reference checks. The recorded reference checks passed. Independent review remains pending. Chapter 9 manuscript coverage is complete (17/17).

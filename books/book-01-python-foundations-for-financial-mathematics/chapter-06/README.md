@@ -1,6 +1,6 @@
 # Chapter 6 — NumPy for Financial Mathematics
 
-**Current validation:** [Scoped runtime evidence](../qa/chapter-06-runtime/README.md) is recorded for this chapter. [Selected numerical, input contract, worked-answer and static rendering review](../qa/ch06-claim-review-2026-12-21/README.md) is also recorded. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
+**Current validation:** [Scoped runtime evidence](../qa/chapter-06-runtime/README.md) is recorded for this chapter. [Selected numerical, input contract, worked-answer and static rendering review](../qa/ch06-claim-review-2026-12-21/README.md) is also recorded. Final approval of the mathematics, writing, sources and platform coverage remains pending.
 
 ## Manuscript Status
 
@@ -24,7 +24,7 @@
 | 6.16 | [Chapter Project — Vectorized Portfolio Calculator](6.16-chapter-project-vectorized-portfolio-calculator.md) | Scoped review recorded |
 | 6.17 | [Exercises and Applied Problems](6.17-exercises-and-applied-problems.md) | Scoped review recorded |
 
-The [Chapter 6 validation report](../qa/book1-audit/ch06_review.md) covers all 17 sections. Publication remains on hold.  
+The [Chapter 6 validation report](../qa/book1-audit/ch06_review.md) covers all 17 sections. This educational edition is available online. Independent review remains open.  
 **Chapter status:** Reviewed, with twenty chapter-wide exercises and [companion solutions](6.17-solutions-and-reference-implementations.md).  
 **Next:** 7.1 — Why pandas?
 

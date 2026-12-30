@@ -2,7 +2,7 @@
 
 **Selected source attribution:** [Sections and supporting references](../qa/ch14-ch21-attribution-2026-12-21/README.md#chapter-20) — scoped editorial review; see the validation tracker for execution evidence and deferred limits.
 
-**Current validation:** [Scoped runtime evidence](../qa/chapters-19-20-runtime/README.md) is recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
+**Current validation:** [Scoped runtime evidence](../qa/chapters-19-20-runtime/README.md) is recorded for this chapter. Final approval of the mathematics, writing, sources and platform coverage remains pending.
 
 **Manuscript progress:** 16/16 sections drafted.  
 **Review evidence:** [Section checks and limitations](../qa/book1-audit/ch20_review.md).
@@ -28,4 +28,4 @@
 
 **Next:** 21.1 — Capstone Architecture.
 
-**Chapter status:** Manuscript complete; comprehensive QA deferred and not certified.
+**Chapter status:** The manuscript is complete. Full review and certification remain pending.

@@ -1,6 +1,6 @@
 # Chapter 7 — pandas for Financial Data Analysis
 
-**Current validation:** [Scoped runtime evidence](../qa/chapter-07-runtime/README.md) is recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
+**Current validation:** [Scoped runtime evidence](../qa/chapter-07-runtime/README.md) is recorded for this chapter. Final approval of the mathematics, writing, sources and platform coverage remains pending.
 
 ## Manuscript Status
 
@@ -25,7 +25,7 @@
 | 7.17 | [Chapter Project — Financial Time-Series Analyzer](7.17-chapter-project-financial-time-series-analyzer.md) | Scoped review recorded |
 | 7.18 | [Exercises and Applied Problems](7.18-exercises-and-applied-problems.md) | Scoped review recorded |
 
-The [Chapter 7 validation report](../qa/book1-audit/ch07_review.md) covers all 18 sections. Publication remains on hold.  
+The [Chapter 7 validation report](../qa/book1-audit/ch07_review.md) covers all 18 sections. This educational edition is available online. Independent review remains open.  
 **Chapter status:** Reviewed, with twenty chapter-wide exercises and [companion solutions](7.18-solutions-and-reference-implementations.md).  
 **Next:** 8.1 — Why Visualization Matters.
 

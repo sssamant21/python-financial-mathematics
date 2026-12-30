@@ -1,6 +1,6 @@
 # Chapter 08 — Derivatives and Differentiation
 
-**Manuscript status:** All ten sections are drafts. Detailed review covers all ten sections.
+**Manuscript status:** The detailed review covered all ten draft sections.
 
 [Book README](../README.md) · [Master TOC](../MASTER-TOC.md)
 
@@ -81,6 +81,6 @@
 
 ## Validation status
 
-All ten labs and all ten [reference scripts](../validation/publication-review/runtime-ch08.json) passed on Linux. [Strict type checks](../validation/publication-review/strict-ch08.txt) passed for all 20 teaching and reference files. Windows execution, independent review and canonical approval remain pending.
+All ten labs and all ten [reference scripts](../validation/publication-review/runtime-ch08.json) passed on Linux. [Strict type checks](../validation/publication-review/strict-ch08.txt) passed for all 20 teaching and reference files. The later book-wide regression covered Windows 11. Independent review and final approval remain pending.
 
 **Next:** See the [Book 2 validation tracker](../validation/publication-review/sections.md) for current review and remaining work.

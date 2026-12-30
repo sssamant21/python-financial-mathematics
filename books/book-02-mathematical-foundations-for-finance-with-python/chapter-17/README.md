@@ -1,6 +1,6 @@
 # Chapter 17 — Constrained Optimization
 
-**Status:** All ten sections remain drafts. Detailed review covers all ten sections. All ten [section checks and labs](../validation/publication-review/runtime-ch17.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch17.txt) passed for all ten modules and ten section checkers. Windows testing, independent review and approval remain pending.
+**Status:** All ten draft sections have undergone detailed review. All ten [section checks and labs](../validation/publication-review/runtime-ch17.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch17.txt) passed for all ten modules and ten section checkers. The later book-wide regression covered Windows 11. Independent review and final approval remain pending.
 
 | Section | Title | Status |
 |---|---|---|

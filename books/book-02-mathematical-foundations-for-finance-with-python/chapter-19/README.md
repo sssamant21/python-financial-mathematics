@@ -1,6 +1,6 @@
 # Chapter 19 — Differential Equations and Continuous-Time Models
 
-**Status:** All ten sections remain drafts. Detailed review covers all ten sections. All ten [labs and section checks](../validation/publication-review/runtime-ch19.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch19.txt) passed all ten teaching modules and ten section checkers. Windows testing, independent review and approval remain pending.
+**Status:** All ten draft sections have undergone detailed review. All ten [labs and section checks](../validation/publication-review/runtime-ch19.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch19.txt) passed for all ten teaching modules and ten section checkers. The later book-wide regression covered Windows 11. Independent review and final approval remain pending.
 
 | Section | Title | Status |
 |---|---|---|

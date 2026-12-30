@@ -2,11 +2,11 @@
 
 [Companion solutions](solutions/README.md) · [Chapter 1 recovery report (historical)](RECOVERY-VALIDATION.md)
 
-**Current validation:** [Scoped runtime evidence](../qa/chapter-01-runtime/README.md) and [current selected claim, console-contract and static-render review](../qa/ch01-claim-review-2026-12-21/README.md) are recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
+**Current validation:** [Scoped runtime evidence](../qa/chapter-01-runtime/README.md) and [current selected claim, console-contract and static-render review](../qa/ch01-claim-review-2026-12-21/README.md) are recorded for this chapter. Final approval of the mathematics, writing, sources and platform coverage remains pending.
 
 ## Manuscript status
 
-See the [section findings](../qa/book1-audit/ch01_review.md) and [calculation checks](../qa/book1-audit/ch01_checks.csv). Historical canonical labels describe the previous manuscript. Publication remains on hold.
+See the [section findings](../qa/book1-audit/ch01_review.md) and [calculation checks](../qa/book1-audit/ch01_checks.csv). Historical canonical labels describe the previous manuscript. This educational edition is available online. Independent review remains open.
 
 | Section | Title | Status |
 |---|---|---|
@@ -30,11 +30,11 @@ See the [section findings](../qa/book1-audit/ch01_review.md) and [calculation ch
 |---|---|---|
 | 1.13 | [Solutions and Reference Implementations](solutions/1.13-solutions-and-reference-implementations.md) | Scoped review, release open |
 
-The solutions companion is maintained separately under `solutions/` so the student-facing exercise manuscript remains suitable for independent practice.
+The solutions appear separately under `solutions/` so you can try the exercises before reading the answers.
 
-**Canonical manuscript progress:** 1.1–1.13 complete.  
-**Solutions companion:** Canonical / Complete.  
-**Chapter status:** Canonical / Complete.
+**Previous edition’s manuscript progress:** 1.1–1.13 complete.  
+**Solutions companion:** Complete in the previous edition.  
+**Chapter status:** Complete in the previous edition.
 
 ## Publication Policy
 

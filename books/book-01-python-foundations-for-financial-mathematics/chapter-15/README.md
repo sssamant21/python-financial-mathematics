@@ -2,10 +2,10 @@
 
 **Selected source attribution:** [Sections and supporting references](../qa/ch14-ch21-attribution-2026-12-21/README.md#chapter-15) — scoped editorial review; see the validation tracker for execution evidence and deferred limits.
 
-**Current validation:** [Chapter 15 review](../qa/book1-audit/ch15_review.md) · [Scoped runtime evidence](../qa/chapter-15-runtime/README.md) is recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
+**Current validation:** [Chapter 15 review](../qa/book1-audit/ch15_review.md) · [Scoped runtime evidence](../qa/chapter-15-runtime/README.md) is recorded for this chapter. Final approval of the mathematics, writing, sources and platform coverage remains pending.
 
 **Manuscript progress:** 15/15 sections drafted.  
-**Release status:** Independent acceptance and book-wide release checks remain open.
+**Release status:** Independent approval and the remaining book-wide checks are still pending.
 
 | Section | Topic | Status |
 |---|---|---|
@@ -25,6 +25,6 @@
 | 15.14 | [Chapter Project — Financial Statistical Analysis Toolkit](15.14-chapter-project-financial-statistical-analysis-toolkit.md) | Scoped review · Hold |
 | 15.15 | [Exercises and Applied Problems](15.15-exercises-and-applied-problems.md) | Scoped review · Hold |
 
-**Next:** Consult Book 1 master TOC for the next manuscript chapter; comprehensive QA deferred.
+**Next:** Chapter 16 — Portfolio Mathematics. Begin with Section 16.1 — Portfolio Fundamentals.
 
 **Chapter status:** Manuscript complete (15/15); not certified.

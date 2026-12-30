@@ -2,10 +2,10 @@
 
 **Selected source attribution:** [Sections and supporting references](../qa/ch14-ch21-attribution-2026-12-21/README.md#chapter-16) — scoped editorial review; see the validation tracker for execution evidence and deferred limits.
 
-**Current validation:** [Chapter 16 review](../qa/book1-audit/ch16_review.md) · [Scoped runtime evidence](../qa/chapter-16-runtime/README.md) is recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
+**Current validation:** [Chapter 16 review](../qa/book1-audit/ch16_review.md) · [Scoped runtime evidence](../qa/chapter-16-runtime/README.md) is recorded for this chapter. Final approval of the mathematics, writing, sources and platform coverage remains pending.
 
 **Manuscript progress:** 16/16 sections drafted.  
-**Release status:** Independent acceptance and book-wide release checks remain open.
+**Release status:** Independent approval and the remaining book-wide checks are still pending.
 
 | Section | Topic | Status |
 |---|---|---|
@@ -26,6 +26,6 @@
 | 16.15 | [Chapter Project — Portfolio Risk and Return Engine](16.15-chapter-project-portfolio-risk-and-return-engine.md) | Scoped review · Hold |
 | 16.16 | [Exercises and Applied Problems](16.16-exercises-and-applied-problems.md) | Scoped review · Hold |
 
-**Next:** Chapter 17 — Risk and Performance Measures, Section 17.1 (per locked Master TOC).
+**Next:** Chapter 17 — Numerical Methods with SciPy. Begin with Section 17.1 — Why Numerical Methods Are Needed.
 
 **Chapter status:** All 16 sections drafted. Independent certification pending.

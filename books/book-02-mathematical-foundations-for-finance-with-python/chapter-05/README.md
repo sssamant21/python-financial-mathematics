@@ -81,6 +81,6 @@
 
 ## Validation status
 
-All ten teaching scripts, ten reference scripts and three recurrence tests passed on Linux. [Chapter runtime results](../validation/publication-review/runtime-ch05.json) cover execution only. All 21 Python files passed strict type checking. Windows execution, independent review and canonical approval remain open.
+All ten teaching scripts, ten reference scripts and three recurrence tests passed on Linux. [Chapter runtime results](../validation/publication-review/runtime-ch05.json) cover execution only. All 21 Python files passed strict type checking. The later book-wide regression covered Windows 11. Independent review and final approval remain pending.
 
 **Next:** See the [Book 2 validation tracker](../validation/publication-review/sections.md) for current review and remaining work.

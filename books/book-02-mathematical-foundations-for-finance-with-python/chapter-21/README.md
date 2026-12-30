@@ -1,6 +1,6 @@
 # Chapter 21 — Integrated Capstone: Financial Mathematics Foundations Toolkit
 
-**Draft.** Detailed review covers 10 of 10 sections. All ten reference scripts and nine standalone labs ran on Linux. Windows testing, independent review and approval remain pending.
+**Draft.** The detailed review covered all ten sections. All ten reference scripts and nine standalone labs ran on Linux. The later book-wide regression covered Windows 11. Independent review and final approval remain pending.
 
 | Section | Title | Status |
 |---|---|---|

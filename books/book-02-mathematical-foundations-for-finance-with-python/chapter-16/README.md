@@ -1,6 +1,6 @@
 # Chapter 16 — Unconstrained Optimization and Convexity
 
-**Status** — All ten sections remain drafts. Detailed review covers 16.1–16.10. All ten [section checks and labs](../validation/publication-review/runtime-ch16.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch16.txt) passed all ten modules and ten section checkers. Windows execution, independent review and approval remain pending.
+**Status** — All ten sections remain drafts. Detailed review covers 16.1–16.10. All ten [section checks and labs](../validation/publication-review/runtime-ch16.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch16.txt) passed for all ten modules and ten section checkers. The later book-wide regression covered Windows 11. Independent review and final approval remain pending.
 
 | Section | Title | Status |
 |---|---|---|

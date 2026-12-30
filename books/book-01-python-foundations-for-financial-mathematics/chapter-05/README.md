@@ -1,6 +1,6 @@
 # Chapter 5 — Modules, Packages, Environments, and Reproducibility
 
-**Current validation:** [Scoped runtime evidence](../qa/chapter-05-runtime/README.md) is recorded for this chapter. The [dependency safety regression](../qa/dependency-safety-2026-12-21/README.md) passed both the base and companion verifiers on setuptools 84.2.1. The [current scoped Chapter 5 review](../qa/ch05-claim-review-2026-12-21/README.md) adds an enforced installed-test count, negative acceptance probes, independent source checks and static rendering. The [Chapter 5 review](../qa/book1-audit/ch05_review.md) covers 13 sections and the solutions. Independent acceptance remains pending.
+**Current validation:** [Scoped runtime evidence](../qa/chapter-05-runtime/README.md) is recorded for this chapter. The [dependency safety regression](../qa/dependency-safety-2026-12-21/README.md) passed both the base and companion verifiers with setuptools 84.2.1. The [current scoped Chapter 5 review](../qa/ch05-claim-review-2026-12-21/README.md) adds an enforced installed-test count, negative acceptance probes, independent source checks and static rendering. The [Chapter 5 review](../qa/book1-audit/ch05_review.md) covers 13 sections and the solutions. Independent acceptance remains pending.
 
 ## Manuscript Status
 
@@ -22,7 +22,7 @@
 
 **Manuscript coverage** spans all 13 numbered sections.  
 **Chapter solutions:** [Scoped review recorded](solutions/5.13-solutions-and-reference-implementations.md).  
-**Publication remains on hold** for both the manuscript and solutions.  
+The manuscript and solutions are online as an educational edition. Independent review remains open.  
 **Chapter status:** Scoped review recorded.  
 **Next:** 6.1 — Why NumPy?
 

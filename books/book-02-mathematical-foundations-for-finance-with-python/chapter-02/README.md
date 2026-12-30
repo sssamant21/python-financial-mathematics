@@ -2,7 +2,7 @@
 
 ## Purpose and Prerequisites
 
-Develop algebraic transformations, equation solving, and domain checks for financial formulas. Chapter 01 supplies notation, logic, conventions, and implementation-checking methods. Complete this chapter one numbered section at a time, including its project, exercises, and companion solutions.
+Develop algebraic transformations, equation solving, and domain checks for financial formulas. Chapter 1 introduces the notation, logic and checks used here. Complete this chapter one numbered section at a time, including its project, exercises, and companion solutions.
 
 ## Manuscript Progress
 
@@ -29,7 +29,7 @@ Develop algebraic transformations, equation solving, and domain checks for finan
 - [Reference checks](code/check_section_2_01.py)
 - [Runtime evidence](validation/section-2.01.json)
 
-The lab uses only the Python standard library and has no Chapter 01 code dependency. Run commands appear in the manuscript. The runtime evidence records Linux execution; Windows execution has not been recorded.
+The lab uses only the Python standard library and does not require code from Chapter 1. Run commands appear in the manuscript. The original lab record covers Linux only.
 
 ## Section 2.2 Companion Material
 
@@ -86,7 +86,7 @@ The [Section 2.9 evidence](validation/section-2.09.json) records the tested exam
 - [Exercises and worked solutions](2.10-exercises-and-applied-problems.md)
 - [Reference checks](code/check_section_2_10.py)
 
-The [exercise checks](validation/section-2.10.json) and [Linux regression](../validation/publication-review/runtime-ch02.json) passed. All ten sections have received detailed review. Windows execution and canonical approval remain open.
+The [exercise checks](validation/section-2.10.json) and [Linux regression](../validation/publication-review/runtime-ch02.json) passed. All ten sections have received detailed review. The later book-wide regression covered Windows 11. Independent review and final approval remain pending.
 
 ## Writing and Editorial Workflow
 

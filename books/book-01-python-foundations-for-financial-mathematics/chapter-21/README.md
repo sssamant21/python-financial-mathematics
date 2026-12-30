@@ -2,7 +2,7 @@
 
 **Selected source attribution:** [Sections and supporting references](../qa/ch14-ch21-attribution-2026-12-21/README.md#chapter-21) — scoped editorial review; see the validation tracker for execution evidence and deferred limits.
 
-**Current validation:** See the [section runs](../qa/book1-audit/capstone.log), [installed wheel runs](../qa/book1-audit/capstone_wheel.log) and [selected benchmarks](../qa/book1-audit/capstone_checks.csv). Comprehensive mathematical, editorial, source and platform acceptance remains pending.
+**Current validation:** See the [section runs](../qa/book1-audit/capstone.log), [installed wheel runs](../qa/book1-audit/capstone_wheel.log) and [selected benchmarks](../qa/book1-audit/capstone_checks.csv). Final approval of the mathematics, writing, sources and platform coverage remains pending.
 
 **Manuscript progress:** 18/18 sections drafted.  
 **Review evidence:** [Section checks and limitations](../qa/book1-audit/ch21_review.md).
@@ -30,4 +30,4 @@
 
 **Next phase:** Reconcile the remaining Book 1 validation and release gates.
 
-**Chapter status:** Manuscript complete; comprehensive validation pending and not certified.
+**Chapter status:** The manuscript is complete. Full validation and certification remain pending.

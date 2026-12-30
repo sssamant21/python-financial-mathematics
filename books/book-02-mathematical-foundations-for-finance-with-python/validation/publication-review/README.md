@@ -1,5 +1,7 @@
 # Book 2 publication review
 
+[Manual editorial review of chapter guides, opening lessons and selected exercises](manual-review-2026-12-29/README.md)
+
 [Sentence-level proofreading and verification of both books](sentence-review-2026-12-29/README.md)
 
 [Proofreading of both books, line comparison and live results](proofreading-2026-12-29/README.md)

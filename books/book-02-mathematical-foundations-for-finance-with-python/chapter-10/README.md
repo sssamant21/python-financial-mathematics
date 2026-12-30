@@ -81,6 +81,6 @@
 
 ## Validation status
 
-All ten [reference scripts](../validation/publication-review/runtime-ch10.json) passed on Linux. [Strict type checking](../validation/publication-review/strict-ch10.txt) passed for all ten teaching modules and ten reference scripts. Windows execution, independent review and canonical approval remain pending.
+All ten [reference scripts](../validation/publication-review/runtime-ch10.json) passed on Linux. [Strict type checking](../validation/publication-review/strict-ch10.txt) passed for all ten teaching modules and ten reference scripts. The later book-wide regression covered Windows 11. Independent review and final approval remain pending.
 
 **Next chapter** — [Section 11.1, Vectors, Components, and Labels](../chapter-11/11.01-vectors-components-and-labels.md) · [Section tracker](../validation/publication-review/sections.md)

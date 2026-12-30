@@ -81,6 +81,6 @@
 
 ## Validation status
 
-All ten [section checks and labs](../validation/publication-review/runtime-ch12.json) and 22 supplemental scripts passed on Linux. [Strict type checking](../validation/publication-review/strict-ch12.txt) passed for all 20 Python files. Windows execution, independent review and canonical approval remain pending.
+All ten [section checks and labs](../validation/publication-review/runtime-ch12.json) and 22 supplemental scripts passed on Linux. [Strict type checking](../validation/publication-review/strict-ch12.txt) passed for all 20 Python files. The later book-wide regression covered Windows 11. Independent review and final approval remain pending.
 
 **Next chapter** — [Section 13.1, Span and Linear Combinations](../chapter-13/13.01-span-and-linear-combinations.md) · [Section tracker](../validation/publication-review/sections.md)

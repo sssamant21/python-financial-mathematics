@@ -1,6 +1,6 @@
 # Chapter 14 — Eigenvalues, Quadratic Forms, and Matrix Decompositions
 
-**Status** — All ten sections remain drafts. Detailed review covers 14.1–14.10. All 20 [checks and ten labs](../validation/publication-review/runtime-ch14.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch14.txt) passes all 30 Python files. Windows execution, independent review and canonical approval remain pending.
+**Status** — All ten sections remain drafts. Detailed review covers 14.1–14.10. All [20 checks and ten labs](../validation/publication-review/runtime-ch14.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch14.txt) passed for all 30 Python files. The later book-wide regression covered Windows 11. Independent review and final approval remain pending.
 
 [Book 2 index](../README.md) · [Master TOC](../MASTER-TOC.md)
 

@@ -1,6 +1,6 @@
 # Chapter 8 — Visualization for Financial Mathematics
 
-**Current validation:** [Scoped runtime evidence](../qa/chapter-08-runtime/README.md) is recorded for this chapter. Comprehensive mathematical, editorial, source and platform acceptance remains pending.
+**Current validation:** [Scoped runtime evidence](../qa/chapter-08-runtime/README.md) is recorded for this chapter. Final approval of the mathematics, writing, sources and platform coverage remains pending.
 
 ## Manuscript Status
 
@@ -23,7 +23,7 @@
 
 [Companion solutions](8.14-solutions-and-reference-implementations.md) cover twenty chapter-wide problems with twenty passing reference tests.
 
-The [Chapter 8 validation report](../qa/book1-audit/ch08_review.md) covers all 14 sections. Publication remains on hold.  
+The [Chapter 8 validation report](../qa/book1-audit/ch08_review.md) covers all 14 sections. This educational edition is available online. Independent review remains open.  
 **Chapter status:** Reviewed, with twenty chapter-wide exercises and tested companion solutions.  
 **Next:** 9.1 — The Time Value of Money.
 

@@ -2,9 +2,9 @@
 
 [Companion solutions](solutions/README.md)
 
-See the [current Chapter 3 review](../qa/book1-audit/ch03_review.md) for numerical limits, regression results and unresolved checks. Publication remains on hold.
+See the [current Chapter 3 review](../qa/book1-audit/ch03_review.md) for numerical limits, regression results and unresolved checks. This educational edition is available online. Independent review remains open.
 
-**Current validation:** All 15 numbered sections and all 20 chapter-wide answers have detailed scoped review. See [prior evidence](../qa/authenticity-ch03-13-15/README.md) and [earlier checkpoints](../qa/AUTHENTICITY-TRACKER.md). The chapter harness checks valid examples and expected typing errors separately. Platform checks and independent release acceptance remain open.
+**Current validation:** All 15 numbered sections and all 20 chapter-wide answers have been reviewed within the documented scope. See [prior evidence](../qa/authenticity-ch03-13-15/README.md) and [earlier checkpoints](../qa/AUTHENTICITY-TRACKER.md). The chapter tests check valid examples separately from examples designed to trigger type errors. Platform checks and independent release acceptance remain open.
 
 ## Manuscript Status
 
@@ -26,10 +26,10 @@ See the [current Chapter 3 review](../qa/book1-audit/ch03_review.md) for numeric
 | 3.14 | [Chapter Project — Financial Mathematics Function Library](3.14-chapter-project-financial-mathematics-function-library.md) | Scoped review recorded |
 | 3.15 | [Exercises and Applied Problems](3.15-exercises-and-applied-problems.md) | Scoped review recorded |
 
-**Manuscript progress:** 3.1–3.15 detailed scoped review recorded.  
+**Manuscript progress:** 3.1–3.15 reviewed within the documented scope.  
 **Solutions:** [20 answers reviewed](solutions/3.15-solutions-and-reference-implementations.md).  
 **Publication set:** Manuscript and solutions — scoped review recorded, release acceptance pending.  
-**Chapter status:** Detailed scoped review complete; remaining gates open.
+**Chapter status:** The documented review is complete. Final approval remains pending.
 
 **Next:** Chapter 4, Section 4.1 — Financial Data as Structured Information.
 

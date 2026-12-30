@@ -1,6 +1,6 @@
 # Chapter 18 — Numerical Methods and Computational Reliability
 
-**Status:** All ten sections remain drafts. Detailed review covers 18.1–18.10. All ten [section checks and labs](../validation/publication-review/runtime-ch18.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch18.txt) passed all ten teaching modules and ten section checkers. Windows testing, independent review and approval remain pending.
+**Status:** All ten sections remain drafts. Detailed review covers 18.1–18.10. All ten [section checks and labs](../validation/publication-review/runtime-ch18.json) passed on Linux. [Strict mypy](../validation/publication-review/strict-ch18.txt) passed for all ten teaching modules and ten section checkers. The later book-wide regression covered Windows 11. Independent review and final approval remain pending.
 
 | Section | Title | Status |
 |---|---|---|
