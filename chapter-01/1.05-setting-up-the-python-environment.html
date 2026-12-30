@@ -5,24 +5,24 @@
 <strong>Edition:</strong> Revised Final / Canonical Edition<br>
 <strong>Status:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/book1-audit/READINESS.md">Book 1 review in progress</a>. Earlier completion and approval labels refer to the prior edition.</p></details>
 <h2 id="151-why-environment-setup-matters">1.5.1 Why Environment Setup Matters</h2>
-<p>Before writing financial mathematics programs, we need a controlled Python environment. A program may work correctly on one computer and fail on another because of differences in Python versions, package versions, installed dependencies, operating systems, or environment configuration.</p>
-<p>For quantitative work, we want a workflow that supports correctness, isolation, reproducibility, and maintainability. A calculation whose software environment cannot be identified or recreated becomes much harder to validate.</p>
-<p>Our initial environment contains Python, an isolated virtual environment, NumPy, pandas, Matplotlib, and JupyterLab. More specialized libraries will be added only when the mathematics requires them.</p>
+<p>Two computers can run the same program and produce different results if they use different versions of Python or its packages. Start by identifying the interpreter and the packages your project uses.</p>
+<p>Record the versions and setup steps so that you or a colleague can recreate the environment and check the calculations.</p>
+<p>In this section, you will create a virtual environment and install NumPy, pandas, Matplotlib, and JupyterLab. Later sections introduce additional libraries as needed.</p>
 <h2 id="152-install-and-verify-python">1.5.2 Install and Verify Python</h2>
 <p>Use a currently supported Python 3 release unless a later section explicitly requires another version. Obtain Python from a trusted distribution appropriate for the operating system; the official project provides downloads at <a href="https://www.python.org/downloads/">the official downloads page</a>.</p>
-<p>Verify the interpreter:</p>
+<p>Open a terminal. Choose the command below that starts Python 3 on your system and check the version it reports.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 1" class="bash"><code>python --version</code></pre>
-<p>On systems where Python 3 is exposed separately:</p>
+<p>If your system uses python3 for Python 3, run this command instead.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python3 --version</code></pre>
-<p>On Windows, the Python launcher can commonly be used:</p>
+<p>On Windows, you can also use the Python launcher if it is installed.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 3" class="powershell"><code>py --version</code></pre>
-<p>The important question is not merely the version number, but <strong>which Python interpreter is actually running</strong>.</p>
+<p>Two installations can report the same version. Section 1.5.8 shows you how to check <strong>which Python interpreter is actually running</strong>.</p>
 <h2 id="153-verify-pip">1.5.3 Verify pip</h2>
-<p><code>pip</code> is Python's package installer. Prefer an interpreter-explicit form:</p>
+<p><code>pip</code> installs Python packages. Use the same Python command you selected in Section 1.5.2 to check which copy of pip it runs.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 4" class="bash"><code>python -m pip --version</code></pre>
-<p>or, where appropriate:</p>
+<p>If you selected python3, use the following command instead.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 5" class="bash"><code>python3 -m pip --version</code></pre>
-<p>On Windows before activating a project environment:</p>
+<p>If you selected the Windows launcher, use this command before activating the project environment.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 6" class="powershell"><code>py -m pip --version</code></pre>
 <p>The <code>python -m pip</code> form makes the relationship between the selected Python interpreter and pip explicit.</p>
 <h2 id="154-why-we-use-a-virtual-environment">1.5.4 Why We Use a Virtual Environment</h2>
@@ -35,13 +35,13 @@
     └── .venv</code></pre>
 <p>Each project can maintain its own working dependency set.</p>
 <h2 id="155-create-the-virtual-environment">1.5.5 Create the Virtual Environment</h2>
-<p>From the project directory:</p>
+<p>Open the project directory in your terminal. Run just one of the following three commands, using the interpreter you checked earlier.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 8" class="bash"><code>python -m venv .venv</code></pre>
 <p>Where Python 3 is exposed as <code>python3</code>:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 9" class="bash"><code>python3 -m venv .venv</code></pre>
 <p>On Windows using the Python launcher:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 10" class="powershell"><code>py -m venv .venv</code></pre>
-<p><code>.venv</code> is a convenient project-local environment name.</p>
+<p>The command creates a directory named <code>.venv</code> inside your project. Run the remaining shell commands from the project directory.</p>
 <h2 id="156-activate-the-environment">1.5.6 Activate the Environment</h2>
 <p>For bash/zsh on macOS/Linux:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 11" class="bash"><code>source .venv/bin/activate</code></pre>
@@ -49,40 +49,40 @@
 <pre tabindex="0" role="group" aria-label="Code or output 12" class="powershell"><code>.venv\Scripts\Activate.ps1</code></pre>
 <p>For Windows Command Prompt:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 13" class="cmd"><code>.venv\Scripts\activate.bat</code></pre>
-<p>Activation is a shell convenience: it adjusts the shell environment so commands such as <code>python</code> resolve to the virtual environment.</p>
+<p>Activation changes the search path in the current shell so that <code>python</code> normally starts the interpreter in the virtual environment. If you open another terminal, activate the environment there as well.</p>
 <h2 id="157-activation-is-convenient-not-required">1.5.7 Activation Is Convenient, Not Required</h2>
-<p>Activation is not the same thing as environment creation, and Python does not require an environment to be activated before it can be used. Its interpreter can be invoked directly.</p>
+<p>Creating an environment puts its interpreter and supporting files on disk. You can run that interpreter directly in any shell by specifying its path. The examples below assume you are in the project directory.</p>
 <p>macOS/Linux:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 14" class="bash"><code>.venv/bin/python --version</code></pre>
 <p>Windows:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 15" class="powershell"><code>.venv\Scripts\python.exe --version</code></pre>
-<p>For this book we normally activate the environment because it keeps commands readable.</p>
+<p>The rest of this section assumes you have activated the environment. If you skip activation, use the path shown above in place of the Python command and start JupyterLab from the same environment.</p>
 <h2 id="158-verify-the-active-interpreter">1.5.8 Verify the Active Interpreter</h2>
 <p>After activation:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 16" class="bash"><code>python --version
 python -m pip --version</code></pre>
-<p>From Python:</p>
+<p>In the same terminal, start Python and enter the following two lines at the Python prompt.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 17" class="python"><code>import sys
 print(sys.executable)</code></pre>
-<p>This leads to a durable troubleshooting rule: <strong>identify the interpreter before changing packages</strong>.</p>
+<p>Check that the printed path points inside your project’s virtual environment. Then exit the Python prompt to return to the shell. If the paths disagree, <strong>identify the interpreter before changing packages</strong>.</p>
 <h2 id="159-windows-powershell-note">1.5.9 Windows PowerShell Note</h2>
-<p>Some Windows systems may prevent <code>Activate.ps1</code> from executing because of PowerShell execution-policy settings. On corporate or managed systems, do not weaken security policy indiscriminately merely to activate an environment. Follow organizational policy, consult the Python documentation, ask the appropriate administrator when necessary, or invoke the environment's Python executable directly. Activation itself is optional.</p>
+<p>If PowerShell blocks <code>Activate.ps1</code>, use the direct interpreter path in Section 1.5.7. On a managed computer, follow your organization’s execution policy and ask your administrator for help if needed. You can use the environment without changing that policy.</p>
 <h2 id="1510-install-the-initial-scientific-python-stack">1.5.10 Install the Initial Scientific Python Stack</h2>
 <p>Install only from an approved package source using a supported, security-reviewed pip (at least 26.2.0 for the <a href="https://github.com/advisories/GHSA-qwm4-qh6w-59xr">index URL handling fix</a>). Review the resolved packages and current advisories; the starter command is not a fully locked environment. JupyterLab 4.6.7 fixes a <a href="https://github.com/jupyterlab/jupyterlab/security/advisories/GHSA-qcpv-rmvf-89r5">notebook rendering vulnerability</a> affecting stable releases from 4.1.0 through 4.6.6. Use a reviewed stable patched release; do not enable pre-release installation or treat a version floor as a complete security audit. Work with trusted notebooks and source files, and keep the local Jupyter server authenticated and bound to the local machine. Execution of the revised notebook setup is outside the current validated platform scope.</p>
 <p>After activation, verify the interpreter and run <code>python -m pip --version</code> inside the environment. If the bundled installer is below the reviewed version, follow the approved upgrade procedure before installing the packages.</p>
 <p>With the environment active:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 18" class="bash"><code>python -m pip install numpy pandas matplotlib "jupyterlab&gt;=4.6.7,&lt;5"</code></pre>
 <ul>
-<li><strong>NumPy</strong> provides multidimensional arrays and fundamental numerical-computing capabilities.</li>
-<li><strong>pandas</strong> provides data structures and tools for structured and tabular data.</li>
-<li><strong>Matplotlib</strong> provides visualization capabilities.</li>
-<li><strong>JupyterLab</strong> provides an interactive computational environment combining explanatory text, mathematical notation, executable Python, tables, and plots.</li>
+<li><strong>NumPy</strong> lets you calculate with arrays of values, such as a series of cash flows.</li>
+<li><strong>pandas</strong> helps you organize and analyze labeled data, such as prices indexed by date.</li>
+<li><strong>Matplotlib</strong> lets you plot the data, for example to compare account balances over time.</li>
+<li><strong>JupyterLab</strong> lets you work with notebooks that combine explanations, equations, Python code, tables, and plots.</li>
 </ul>
 <p>Packages will be introduced as the mathematics requires them rather than treated as substitutes for understanding the underlying theory.</p>
 <h2 id="1511-verify-the-installed-packages">1.5.11 Verify the Installed Packages</h2>
-<p>Run:</p>
+<p>In the terminal, list the packages installed for the active interpreter.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 19" class="bash"><code>python -m pip list</code></pre>
-<p>A focused test is:</p>
+<p>Next, start Python in that terminal and run this import check.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 20" class="python"><code>import sys
 import numpy as np
 import pandas as pd
@@ -93,18 +93,18 @@ print("Python executable:", sys.executable)
 print("NumPy:", np.__version__)
 print("pandas:", pd.__version__)
 print("Matplotlib:", matplotlib.__version__)</code></pre>
-<p>This checks the interpreter, environment, imports, and package versions.</p>
+<p>Compare the executable path with the one you checked in Section 1.5.8. If the imports succeed, you should see version numbers for all three libraries. This check does not start JupyterLab.</p>
 <h2 id="1512-start-jupyterlab">1.5.12 Start JupyterLab</h2>
-<p>After installation:</p>
+<p>Exit the Python prompt. In the terminal, start JupyterLab from the project directory.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 21" class="bash"><code>jupyter lab</code></pre>
-<p>Notebooks are especially useful while learning financial mathematics because explanation, mathematics, Python, results, and visualization can coexist. As programs become larger, reusable logic should increasingly move into ordinary Python modules and be tested independently.</p>
+<p>Open a Python notebook and repeat the interpreter check from Section 1.5.8 in a cell. The kernel is the process that runs the notebook code. If its executable path differs from the one you verified in the terminal, check the selected kernel before installing packages again.</p>
 <p>A useful pattern is:</p>
 <ul>
 <li><strong>Notebook → explore and explain</strong></li>
 <li><strong>Python module + tests → reuse and maintain</strong></li>
 </ul>
 <h2 id="1513-first-financial-environment-test">1.5.13 First Financial Environment Test</h2>
-<p>Run a financial calculation as a smoke test of the interpreter:</p>
+<p>In a Python notebook cell or at the Python prompt, calculate the balance on a deposit of 1,000 after three periods. Assume an effective rate of 5% per period, with no fees, deposits, or withdrawals after the initial deposit.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 22" class="python"><code>principal = 1_000.0
 rate = 0.05
 periods = 3
@@ -117,7 +117,7 @@ print(future_value)</code></pre>
 <p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 5"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mn>1000</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.05</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>3</mn></msup><mo>=</mo><mn>1157.625</mn></mrow><annotation encoding="application/x-tex">FV=1000(1.05)^3=1157.625</annotation></semantics></math></span></p>
 <p>Expected output on the reviewed CPython 3.12 Linux environment:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 23" class="text"><code>1157.6250000000002</code></pre>
-<p>The exact mathematical result is 1157.625; the tiny difference comes from binary floating-point arithmetic. Other supported environments may display a slightly different final digit. Compare with a suitable tolerance (for example, absolute error below 1e-9 here), not exact text equality. This smoke test checks the interpreter and this calculation; the separate import and NumPy tests check the selected packages, not the entire notebook/platform environment.</p>
+<p>The exact balance is 1157.625. Binary floating-point arithmetic accounts for the small difference in the printed result. For this example, check that the absolute difference from 1157.625 is less than 1e-9. The last printed digit can vary across systems. This calculation uses only Python. The import check and the next example test the libraries separately.</p>
 <h2 id="1514-test-numpy">1.5.14 Test NumPy</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 24" class="python"><code>import numpy as np
 
@@ -125,9 +125,9 @@ cash_flows = np.array([100.0, 120.0, 150.0])
 
 print(cash_flows)
 print(cash_flows.sum())</code></pre>
-<p>The expected sum is <code>370.0</code>. The purpose is not yet to teach NumPy in depth, but to confirm that the numerical environment works.</p>
+<p>The first line of output shows the three cash flows. The second should show their sum, <code>370.0</code>. This checks that NumPy can create an array and add its elements.</p>
 <h2 id="1515-virtual-environments-should-be-disposable">1.5.15 Virtual Environments Should Be Disposable</h2>
-<p>A virtual environment should be treated as a local, recreatable working environment rather than an irreplaceable or portable project artifact. The important project assets are source code, notebooks, tests, dependency declarations, configuration, and documentation.</p>
+<p>Keep the source code, notebooks, tests, configuration, documentation, and dependency records needed to rebuild the environment.</p>
 <p>Do not treat <code>.venv</code> as something to archive, share, or move between systems. Recreate it from retained dependency information.</p>
 <h2 id="1516-do-not-commit-venv">1.5.16 Do Not Commit <code>.venv</code></h2>
 <p>Add the environment directory to <code>.gitignore</code>:</p>
@@ -141,7 +141,7 @@ matplotlib
 jupyterlab&gt;=4.6.7,&lt;5</code></pre>
 <p>Install it with:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 27" class="bash"><code>python -m pip install -r requirements.txt</code></pre>
-<p>A requirements file records installation requirements, but it does not automatically guarantee perfect reproducibility. Unpinned requirements can resolve to different compatible versions over time; tighter constraints or lock strategies provide stronger repeatability.</p>
+<p>This file lists the packages you need, but it leaves several versions open. Two installations on different dates may therefore select different versions. For more repeatable results, record the Python version and use a lock file that also specifies the versions of indirect dependencies.</p>
 <h2 id="1518-pyprojecttoml-and-modern-project-metadata">1.5.18 <code>pyproject.toml</code> and Modern Project Metadata</h2>
 <p>Modern Python projects commonly use <code>pyproject.toml</code> for standardized project metadata and related packaging configuration. This book will introduce it when we begin creating reusable Python projects. Later chapters will cover dependency organization, version constraints, packaging, dependency groups, and stronger reproducibility strategies.</p>
 <h2 id="1519-recommended-repository-pattern">1.5.19 Recommended Repository Pattern</h2>
@@ -165,11 +165,11 @@ jupyterlab&gt;=4.6.7,&lt;5</code></pre>
 <pre tabindex="0" role="group" aria-label="Code or output 30" class="python"><code>import sys
 print(sys.executable)</code></pre>
 <h3 id="notebook-cannot-import-an-installed-package">Notebook cannot import an installed package</h3>
-<p>The notebook may be using a different Python environment. Inspect <code>sys.executable</code> before reinstalling anything.</p>
+<p>Run the <code>sys.executable</code> check in a notebook cell and compare the result with the path printed in Section 1.5.8. If they differ, select the kernel for your project environment and repeat the import.</p>
 <h3 id="environment-becomes-inconsistent">Environment becomes inconsistent</h3>
 <p>If dependency information is preserved, recreating a disposable environment may be safer than repeatedly modifying an unknown environment.</p>
 <h3 id="venv-accidentally-committed"><code>.venv</code> accidentally committed</h3>
-<p>Remove it from version control and ensure <code>.venv/</code> is present in <code>.gitignore</code>.</p>
+<p>Adding <code>.venv/</code> to <code>.gitignore</code> prevents Git from picking up new, untracked environment files. If Git already tracks the directory, remove it from the index while keeping the local files, then commit the change.</p>
 <h3 id="wrong-python-version">Wrong Python version</h3>
 <p>Check both <code>python --version</code> and <code>sys.executable</code> before changing packages.</p>
 <h2 id="1521-environment-troubleshooting-rule">1.5.21 Environment Troubleshooting Rule</h2>
@@ -196,7 +196,7 @@ What actual error?</code></pre>
 <li>Verify environments with <code>sys.executable</code>.</li>
 <li>Use NumPy, pandas, Matplotlib, and JupyterLab as the initial scientific stack for this book.</li>
 <li>Use notebooks for interactive exploration and explanation; move reusable logic into modules and tests as programs mature.</li>
-<li>Treat virtual environments as disposable and recreatable.</li>
+<li>Keep enough information to rebuild each virtual environment.</li>
 <li>Do not commit <code>.venv</code>.</li>
 <li>Store dependency information with the project.</li>
 <li>A requirements file helps recreate dependencies but does not guarantee perfect reproducibility by itself.</li>
@@ -228,7 +228,7 @@ What actual error?</code></pre>
 <li>Explanatory prose, repository recommendations, and troubleshooting framework: independently developed.</li>
 <li>External figures, tables, exercises, and datasets reproduced: none.</li>
 <li>Third-party source code reproduced: none beyond ordinary documented API/command usage required for instruction.</li>
-<li>Copyright posture: PASS.</li>
+<li>The earlier edition recorded a passing internal copyright check. The scope limits above still apply.</li>
 </ul>
 <h2 id="section-completion-record">Section Completion Record</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 1.5 — Setting Up the Python Environment · Section Completion Record</caption>
@@ -257,5 +257,5 @@ What actual error?</code></pre>
 </tr>
 </tbody>
 </table>
-</div><p><strong>1.5 — COMPLETE / CANONICAL</strong></p>
+</div><p><strong>1.5 — Previous edition complete. Current review in progress.</strong></p>
 <nav class="reading" aria-label="Section navigation"><a href="1.04-financial-mathematics-vs-quantitative-finance-vs-financial-engineering.html">Previous · 1.4 — Financial Mathematics vs. Quantitative Finance vs. Financial Engineering</a><a href="1.06-your-first-python-program-for-financial-mathematics.html">Next · 1.6 — Your First Python Program for Financial Mathematics</a></nav></main><footer>© 2026 Surendra Samant · Free educational edition. Review labels describe the manuscript’s editorial history. Use Tab and the arrow keys to navigate wide examples.<div class="reader-links"><a href="../index.html#copyright">Copyright and Disclaimer</a><a href="../copyright-and-corrections.html">Copyright Concerns and Corrections</a></div></footer></body></html>
