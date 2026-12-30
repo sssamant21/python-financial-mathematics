@@ -14,8 +14,8 @@
 <p>The sample mean is unbiased for μ under these assumptions. With a finite mean, the law of large numbers supports convergence to μ as N increases. Individual estimates can move away from μ as the sample grows.</p>
 <p>If Var(X)=σ² is finite and observations are independent, Var(X̄)=σ²/N and its standard deviation, the standard error, is σ/√N. Estimate it by <strong>s/√N</strong>, where s uses the sample variance with denominator N−1.</p>
 <h2 id="3-worked-discrete-benchmark">3. Worked discrete benchmark</h2>
-<p>Suppose terminal payoff X is 80, 100 or 120 with probabilities .25, .50 and .25. Then:</p>
-<p><strong>E[X]=100</strong>, and <strong>Var(X)=.25(−20)²+.50(0)²+.25(20)²=200</strong>.</p>
+<p>Suppose terminal payoff X is 80, 100 or 120 with probabilities 0.25, 0.50 and 0.25. Then:</p>
+<p><strong>E[X]=100</strong>, and <strong>Var(X)=0.25(−20)²+0.50(0)²+0.25(20)²=200</strong>.</p>
 <p>For 10,000 independent observations the theoretical standard error of the mean is √200/√10000≈<strong>0.14142</strong>. This is the standard deviation of the estimator across repeated samples, not the standard deviation of individual outcomes, which is √200≈14.1421.</p>
 <h2 id="4-sample-variance">4. Sample variance</h2>
 <p>Given observed values, the unbiased sample variance is <strong>s²=Σ(Xᵢ−X̄)²/(N−1)</strong> for N≥2. For [80,100,120], the mean is 100, sample variance is 400 and sample standard deviation is 20. Its estimated standard error is 20/√3≈11.547.</p>
@@ -23,19 +23,19 @@
 <h2 id="5-confidence-intervals">5. Confidence intervals</h2>
 <p>When a normal approximation is appropriate for the sampling distribution, a nominal 95% interval for the mean is:</p>
 <p><strong>X̄ ± 1.96 s/√N.</strong></p>
-<p>For an estimate 100.1 and SE .14142, the interval is approximately [99.823,100.377]. The frequentist interpretation is that the procedure covers the fixed model mean in approximately 95% of repeated samples under its assumptions; the realized interval either covers that value or it does not.</p>
+<p>For an estimate 100.1 and SE 0.14142, the interval is approximately [99.823,100.377]. The frequentist interpretation is that the procedure covers the fixed model mean in approximately 95% of repeated samples under its assumptions; the realized interval either covers that value or it does not.</p>
 <p>This approximation may perform poorly for small samples, rare or highly skewed outcomes, or dependent draws. It does not cover model misspecification, parameter uncertainty or numerical bias automatically.</p>
 <h2 id="6-probability-estimation">6. Probability estimation</h2>
 <p>For an event A, define Iᵢ=1 if A occurs and 0 otherwise. The estimator <strong>p̂=ΣIᵢ/N</strong> is the event frequency. For independent Bernoulli draws with true probability p, its standard error is √[p(1−p)/N]. A common plug-in estimate substitutes p̂.</p>
-<p>For the discrete example, P(X&lt;100)=.25. At N=10,000, theoretical SE is √(.25×.75/10000)≈<strong>.00433</strong>. The plug-in SE becomes zero if no event is observed; this does not prove p=0. For rare events or boundary counts use an appropriate binomial interval and investigate sample size.</p>
+<p>For the discrete example, P(X&lt;100)=0.25. At N=10,000, theoretical SE is √(0.25×0.75/10000)≈<strong>0.00433</strong>. The plug-in SE becomes zero if no event is observed; this does not prove p=0. For rare events or boundary counts use an appropriate binomial interval and investigate sample size.</p>
 <h2 id="7-discounted-payoff-example">7. Discounted payoff example</h2>
-<p>Suppose X in Section 3 is paid in one year and the specified annual effective discount rate is 5%. Define Y=X/1.05. Its exact model expectation is <strong>100/1.05≈95.2381</strong>, and its standard deviation is √200/1.05≈13.4687. For 10,000 independent draws, the theoretical SE of the discounted mean is approximately .13469.</p>
+<p>Suppose X in Section 3 is paid in one year and the specified annual effective discount rate is 5%. Define Y=X/1.05. Its exact model expectation is <strong>100/1.05≈95.2381</strong>, and its standard deviation is √200/1.05≈13.4687. For 10,000 independent draws, the theoretical SE of the discounted mean is approximately 0.13469.</p>
 <p>The probabilities and discount rate must be appropriate for the intended purpose. A real-world expectation discounted at a chosen rate is not automatically an arbitrage-free price; risk-neutral valuation requires consistent assumptions.</p>
 <h2 id="8-bias-precision-and-model-risk">8. Bias, precision and model risk</h2>
 <p><strong>Bias</strong> is the difference between an estimator's expectation and the target. <strong>Sampling variability</strong> describes variation across samples. Mean squared error equals variance plus squared bias when these quantities exist.</p>
 <p>More independent samples typically reduce the variance of a sample mean but do not eliminate a biased payoff approximation, wrong input distribution, time-step bias or implementation mistake. A narrow confidence interval can describe a precisely estimated wrong model.</p>
 <h2 id="9-sample-size-planning">9. Sample size planning</h2>
-<p>If a reasonable preliminary standard deviation estimate is σ and a normal approximation is appropriate, a target approximate 95% half-width h suggests <strong>N≈(1.96σ/h)²</strong>, rounded upward. With σ=√200 and h=.5, this gives approximately 3,074 paths.</p>
+<p>If a reasonable preliminary standard deviation estimate is σ and a normal approximation is appropriate, a target approximate 95% half-width h suggests <strong>N≈(1.96σ/h)²</strong>, rounded upward. With σ=√200 and h=0.5, this gives approximately 3,074 paths.</p>
 <p>This is a planning approximation, not a coverage guarantee. The preliminary σ may be inaccurate; tail behavior, dependence and stopping rules matter. Repeatedly checking an ordinary fixed-sample interval and stopping when it looks narrow can alter coverage; use a method designed for sequential stopping if needed.</p>
 <h2 id="10-variance-reduction-and-dependence">10. Variance reduction and dependence</h2>
 <p>Antithetic sampling, control variates and common random numbers can improve efficiency in appropriate settings. They change the structure of observations, so uncertainty must be calculated for the resulting estimator, such as independent <strong>pair averages</strong> for antithetic pairs or paired differences for comparisons.</p>
@@ -257,7 +257,7 @@ python -m compileall -q monte_carlo_estimation.py</code></pre>
 <li>Save the reference code and record Python version and seed.</li>
 <li>Run 10,000 draws; retain the mean, estimated SE and interval.</li>
 <li>Compare the estimate with the analytical mean in units of estimated SE.</li>
-<li>Estimate P(X&lt;100) and compare with .25.</li>
+<li>Estimate P(X&lt;100) and compare with 0.25.</li>
 <li>Discount payoffs at 5% and compare with 100/1.05.</li>
 <li>Repeat using several independent streams and observe sampling variation.</li>
 <li>Increase sample count and compare uncertainty without assuming monotonic improvement.</li>
@@ -271,21 +271,21 @@ python -m compileall -q monte_carlo_estimation.py</code></pre>
 <li><strong>Exact mean:</strong> Three-state example. <strong>Answer:</strong> 100.</li>
 <li><strong>Exact variance:</strong> Same model. <strong>Answer:</strong> 200.</li>
 <li><strong>Exact SD:</strong> Same model. <strong>Answer:</strong> √200≈14.1421.</li>
-<li><strong>Mean SE:</strong> N=10,000. <strong>Answer:</strong> Approximately .14142.</li>
+<li><strong>Mean SE:</strong> N=10,000. <strong>Answer:</strong> Approximately 0.14142.</li>
 <li><strong>Sample mean:</strong> [80,100,120]. <strong>Answer:</strong> 100.</li>
 <li><strong>Sample variance:</strong> Same sample. <strong>Answer:</strong> 400.</li>
 <li><strong>Sample SD:</strong> Same sample. <strong>Answer:</strong> 20.</li>
 <li><strong>Sample SE:</strong> Same sample. <strong>Answer:</strong> 20/√3≈11.547.</li>
-<li><strong>Event:</strong> X&lt;100. <strong>Answer:</strong> Model probability .25.</li>
+<li><strong>Event:</strong> X&lt;100. <strong>Answer:</strong> Model probability 0.25.</li>
 <li><strong>Indicator:</strong> X=100 under X&lt;100. <strong>Answer:</strong> 0.</li>
-<li><strong>Event SE:</strong> p=.25, N=10,000. <strong>Answer:</strong> Approximately .00433.</li>
+<li><strong>Event SE:</strong> p=0.25, N=10,000. <strong>Answer:</strong> Approximately 0.00433.</li>
 <li><strong>No events:</strong> Does this prove p=0? <strong>Answer:</strong> No.</li>
 <li><strong>Discount:</strong> E[X]=100 at 5%. <strong>Answer:</strong> Approximately 95.2381.</li>
 <li><strong>Discounted SD:</strong> √200/1.05. <strong>Answer:</strong> Approximately 13.4687.</li>
-<li><strong>Discounted mean SE:</strong> N=10,000. <strong>Answer:</strong> Approximately .13469.</li>
+<li><strong>Discounted mean SE:</strong> N=10,000. <strong>Answer:</strong> Approximately 0.13469.</li>
 <li><strong>Fourfold N:</strong> Effect on SE? <strong>Answer:</strong> Approximately halves it under independence.</li>
 <li><strong>Half SE:</strong> How many times as many paths? <strong>Answer:</strong> Approximately four.</li>
-<li><strong>Fixed sample CI:</strong> Estimate 100.1, SE .14142. <strong>Answer:</strong> Approximately [99.823,100.377].</li>
+<li><strong>Fixed sample CI:</strong> Estimate 100.1, SE 0.14142. <strong>Answer:</strong> Approximately [99.823,100.377].</li>
 <li><strong>CI interpretation:</strong> Is the fixed mean random after observing the interval? <strong>Answer:</strong> No, in the frequentist setup.</li>
 <li><strong>Coverage:</strong> Is nominal 95% guaranteed for all samples? <strong>Answer:</strong> No.</li>
 <li><strong>Small sample:</strong> Is normal approximation always reliable? <strong>Answer:</strong> No.</li>
@@ -297,7 +297,7 @@ python -m compileall -q monte_carlo_estimation.py</code></pre>
 <li><strong>Duplicate streams:</strong> Consequence? <strong>Answer:</strong> Effective sample size may be overstated.</li>
 <li><strong>Antithetic pairs:</strong> What is an independent unit for SE? <strong>Answer:</strong> The pair average when pairs are independent.</li>
 <li><strong>Common random numbers:</strong> How estimate uncertainty in a comparison? <strong>Answer:</strong> Use paired differences.</li>
-<li><strong>Planning:</strong> σ=√200, h=.5, z=1.96. <strong>Answer:</strong> Round (1.96√200/.5)² upward, about 3,074.</li>
+<li><strong>Planning:</strong> σ=√200, h=0.5, z=1.96. <strong>Answer:</strong> Round (1.96√200/0.5)² upward, about 3,074.</li>
 <li><strong>Sequential stopping:</strong> Does ordinary fixed-N coverage automatically remain valid? <strong>Answer:</strong> No.</li>
 <li><strong>Seed:</strong> Does it prove correctness? <strong>Answer:</strong> No.</li>
 <li><strong>Benchmark:</strong> Why calculate one? <strong>Answer:</strong> To check the estimator against a known model value.</li>

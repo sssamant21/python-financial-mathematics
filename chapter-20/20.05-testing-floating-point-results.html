@@ -10,24 +10,24 @@
 <p>Tests should identify unacceptable errors without failing on irrelevant last-digit differences. A tolerance is part of the test specification, not a universal property of money or floating-point values.</p>
 <h2 id="2-absolute-error">2. Absolute error</h2>
 <p>For actual a and reference b, absolute error is <strong>|a−b|</strong>. A test can require it to be at most atol, expressed in the output's units.</p>
-<p>For price 100.02 against reference 100.00, absolute error is .02 currency units. Whether that is acceptable depends on the instrument, position size and use. Across one million units, .01 per unit represents 10,000 currency units.</p>
+<p>For price 100.02 against reference 100.00, absolute error is 0.02 currency units. Whether that is acceptable depends on the instrument, position size and use. Across one million units, 0.01 per unit represents 10,000 currency units.</p>
 <h2 id="3-relative-error">3. Relative error</h2>
-<p>When the reference is nonzero, relative error is <strong>|a−b|/|b|</strong>. For 100.02 versus 100, relative error is .0002, or .02%.</p>
+<p>When the reference is nonzero, relative error is <strong>|a−b|/|b|</strong>. For 100.02 versus 100, relative error is 0.0002, or 0.02%.</p>
 <p>Relative error alone is undefined at zero and unstable when the reference is very small. An appropriate absolute scale is needed for near-zero quantities.</p>
 <h2 id="4-mixed-criteria">4. Mixed criteria</h2>
 <p>A commonly used reference-based criterion is:</p>
 <p><strong>|a−b| ≤ atol + rtol |b|.</strong></p>
-<p>It is asymmetric because b is the reference. With a=100.02, b=100, atol=.01 and rtol=.00005, the threshold is .015; the .02 error fails.</p>
+<p>It is asymmetric because b is the reference. With a=100.02, b=100, atol=0.01 and rtol=0.00005, the threshold is 0.015; the 0.02 error fails.</p>
 <p>Python's <code>math.isclose(a,b,rel_tol=...,abs_tol=...)</code> uses a <strong>symmetric</strong> criterion based on the larger magnitude and the maximum of the relative and absolute limits, not the sum above. Select and document the intended rule rather than assuming all comparison helpers behave identically.</p>
 <h2 id="5-choosing-tolerances">5. Choosing tolerances</h2>
-<p>Set tolerances before examining the result, using financial units, algorithmic error, input precision and intended use. A price tolerance in currency cannot be reused as a yield tolerance in decimal rates. A one-basis-point yield difference is .0001 in decimal rate units.</p>
+<p>Set tolerances before examining the result, using financial units, algorithmic error, input precision and intended use. A price tolerance in currency cannot be reused as a yield tolerance in decimal rates. A one-basis-point yield difference is 0.0001 in decimal rate units.</p>
 <p>Do not enlarge a tolerance solely to suppress a failure. Investigate model assumptions, timing, units, conditioning and numerical stability first.</p>
 <h2 id="6-known-value-benchmarks">6. Known-value benchmarks</h2>
 <p>Use independently derived cases:</p>
 <ul>
 <li>110 paid in one period discounted at 10% annual effective rate has PV 100.</li>
 <li>[−100,110] at 10% has NPV 0 in exact arithmetic.</li>
-<li>100→101.50 has simple return .015.</li>
+<li>100→101.50 has simple return 0.015.</li>
 <li>A zero-rate payment of 100 has PV 100.</li>
 </ul>
 <p>The reference and implementation must share timing, currency, compounding and rounding conventions. A small residual does not prove the model or input data are correct.</p>
@@ -180,9 +180,9 @@ python -m compileall -q floating_point_tests.py</code></pre>
 <h2 id="11-twelve-step-hands-on-lab">11. Twelve-step hands-on lab</h2>
 <ol type="1">
 <li>Record the financial quantity, reference, units and comparison rule.</li>
-<li>Demonstrate the binary floating-point behavior of .1+.2.</li>
+<li>Demonstrate the binary floating-point behavior of 0.1+0.2.</li>
 <li>Calculate absolute and relative error for 100.02 versus 100.</li>
-<li>Apply the mixed criterion with atol=.01 and rtol=.00005.</li>
+<li>Apply the mixed criterion with atol=0.01 and rtol=0.00005.</li>
 <li>Compare the explicit criterion with <code>math.isclose</code> and explain their different rules.</li>
 <li>Save the reference code and record Python version.</li>
 <li>Test a zero reference with a justified absolute tolerance.</li>
@@ -194,16 +194,16 @@ python -m compileall -q floating_point_tests.py</code></pre>
 </ol>
 <h2 id="12-forty-worked-exercises">12. Forty worked exercises</h2>
 <ol type="1">
-<li><strong>Absolute error:</strong> 100.02 versus 100. <strong>Answer:</strong> .02.</li>
-<li><strong>Relative error:</strong> Same values. <strong>Answer:</strong> .0002.</li>
-<li><strong>Percentage error:</strong> Same values. <strong>Answer:</strong> .02%.</li>
-<li><strong>Mixed threshold:</strong> .01+.00005×100. <strong>Answer:</strong> .015.</li>
-<li><strong>Mixed result:</strong> Is .02≤.015? <strong>Answer:</strong> No.</li>
+<li><strong>Absolute error:</strong> 100.02 versus 100. <strong>Answer:</strong> 0.02.</li>
+<li><strong>Relative error:</strong> Same values. <strong>Answer:</strong> 0.0002.</li>
+<li><strong>Percentage error:</strong> Same values. <strong>Answer:</strong> 0.02%.</li>
+<li><strong>Mixed threshold:</strong> 0.01+0.00005×100. <strong>Answer:</strong> 0.015.</li>
+<li><strong>Mixed result:</strong> Is 0.02≤0.015? <strong>Answer:</strong> No.</li>
 <li><strong>Reference zero:</strong> Is relative error defined? <strong>Answer:</strong> No.</li>
 <li><strong>Near zero:</strong> What should be considered? <strong>Answer:</strong> An appropriate absolute tolerance.</li>
 <li><strong>Absolute tolerance:</strong> Units? <strong>Answer:</strong> Output units.</li>
 <li><strong>Relative tolerance:</strong> Units? <strong>Answer:</strong> Dimensionless.</li>
-<li><strong>One bp:</strong> Decimal yield? <strong>Answer:</strong> .0001.</li>
+<li><strong>One bp:</strong> Decimal yield? <strong>Answer:</strong> 0.0001.</li>
 <li><strong>Tolerance:</strong> Is one threshold suitable for every financial quantity? <strong>Answer:</strong> No.</li>
 <li><strong>isclose:</strong> Is its rule the sum criterion in Section 4? <strong>Answer:</strong> No.</li>
 <li><strong>Symmetry:</strong> Is the explicit reference-based rule symmetric? <strong>Answer:</strong> Not generally.</li>
@@ -227,7 +227,7 @@ python -m compileall -q floating_point_tests.py</code></pre>
 <li><strong>Platform:</strong> Can reduction order affect last digits? <strong>Answer:</strong> Yes.</li>
 <li><strong>Decimal:</strong> Does using it remove model risk? <strong>Answer:</strong> No.</li>
 <li><strong>Tolerance:</strong> Should it be increased solely to make tests pass? <strong>Answer:</strong> No.</li>
-<li><strong>Price error:</strong> .01 per unit across one million units? <strong>Answer:</strong> 10,000.</li>
+<li><strong>Price error:</strong> 0.01 per unit across one million units? <strong>Answer:</strong> 10,000.</li>
 <li><strong>Timing:</strong> Does a numerical comparison validate the payment schedule? <strong>Answer:</strong> No.</li>
 <li><strong>Nonfinite tolerance:</strong> Accepted by the reference comparator? <strong>Answer:</strong> No.</li>
 <li><strong>Extreme values:</strong> Can naive float tolerance arithmetic overflow? <strong>Answer:</strong> Yes. The reference comparator avoids that intermediate arithmetic with exact represented-input rationals.</li>

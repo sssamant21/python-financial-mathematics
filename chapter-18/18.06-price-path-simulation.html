@@ -26,11 +26,11 @@
 <p>Under a specified measure with constant μ, GBM has <strong>E[Sₜ]=S₀e^(μt)</strong> and <strong>median(Sₜ)=S₀e^((μ−σ²/2)t)</strong>. The mean and median differ when volatility is nonzero.</p>
 <p>Real-world drift and risk-neutral drift have different purposes. Under suitable risk-neutral assumptions for an asset with no payouts, the drift is the continuously compounded risk-free rate; dividends, financing and other details change the setup. Do not substitute an estimated real-world drift into a pricing calculation without justification.</p>
 <h2 id="6-analytical-benchmark">6. Analytical benchmark</h2>
-<p>For S₀=100, μ=.05, σ=.20 and T=1 year, the GBM model gives:</p>
+<p>For S₀=100, μ=0.05, σ=0.20 and T=1 year, the GBM model gives:</p>
 <ul>
-<li>Expected terminal price: <strong>100e^.05 ≈ 105.12711</strong>.</li>
-<li>Median terminal price: <strong>100e^(.05−.20²/2)=100e^.03 ≈ 103.04545</strong>.</li>
-<li>Standard deviation of log terminal price relative to log S₀: <strong>σ√T=.20</strong>.</li>
+<li>Expected terminal price: <strong>100e^0.05 ≈ 105.12711</strong>.</li>
+<li>Median terminal price: <strong>100e^(0.05−0.20²/2)=100e^0.03 ≈ 103.04545</strong>.</li>
+<li>Standard deviation of log terminal price relative to log S₀: <strong>σ√T=0.20</strong>.</li>
 </ul>
 <p>At σ=0 the path is deterministic, Sₜ=S₀e^(μt), which provides a useful code benchmark. The analytical mean is an expectation under the specified model, not a promise about a realized asset.</p>
 <h2 id="7-terminal-and-path-dependent-outcomes">7. Terminal and path-dependent outcomes</h2>
@@ -275,7 +275,7 @@ python -m compileall -q price_path_simulation.py</code></pre>
 <li>Save and run the reference simulation with 10,000 paths.</li>
 <li>Compare simulated mean with the analytical expectation using its standard error.</li>
 <li>Inspect individual paths and confirm each starts at 100.</li>
-<li>Set σ=0 and compare the terminal price with 100e^.05.</li>
+<li>Set σ=0 and compare the terminal price with 100e^0.05.</li>
 <li>Repeat using a different seed and record sampling variation.</li>
 <li>Count discrete observations at or below a barrier and explain missed crossings.</li>
 <li>Run invalid-input and reference tests, retaining actual outputs.</li>
@@ -287,14 +287,14 @@ python -m compileall -q price_path_simulation.py</code></pre>
 <li><strong>Cumulative return:</strong> Same path. <strong>Answer:</strong> −1%.</li>
 <li><strong>Log returns:</strong> How combine across periods? <strong>Answer:</strong> Add them.</li>
 <li><strong>Grid:</strong> T=1 year, n=12. <strong>Answer:</strong> Δt=1/12 year.</li>
-<li><strong>Grid:</strong> T=2 years, n=8. <strong>Answer:</strong> Δt=.25 year.</li>
-<li><strong>GBM drift:</strong> Annual price drift μ=.05 and σ=.2. Log drift? <strong>Answer:</strong> .05−.2²/2=.03.</li>
-<li><strong>Shock scale:</strong> σ=.2, Δt=.25. <strong>Answer:</strong> .2√.25=.1.</li>
-<li><strong>Zero volatility:</strong> S₀=100, μ=.05, T=1. <strong>Answer:</strong> 100e^.05≈105.12711.</li>
-<li><strong>Mean:</strong> Same S₀, μ and T with σ=.2. <strong>Answer:</strong> 100e^.05≈105.12711.</li>
-<li><strong>Median:</strong> Same parameters. <strong>Answer:</strong> 100e^.03≈103.04545.</li>
-<li><strong>Log SD:</strong> σ=.2, T=1. <strong>Answer:</strong> .2.</li>
-<li><strong>Log SD:</strong> σ=.2, T=4. <strong>Answer:</strong> .4 under the model.</li>
+<li><strong>Grid:</strong> T=2 years, n=8. <strong>Answer:</strong> Δt=0.25 year.</li>
+<li><strong>GBM drift:</strong> Annual price drift μ=0.05 and σ=0.2. Log drift? <strong>Answer:</strong> 0.05−0.2²/2=0.03.</li>
+<li><strong>Shock scale:</strong> σ=0.2, Δt=0.25. <strong>Answer:</strong> 0.2√0.25=0.1.</li>
+<li><strong>Zero volatility:</strong> S₀=100, μ=0.05, T=1. <strong>Answer:</strong> 100e^0.05≈105.12711.</li>
+<li><strong>Mean:</strong> Same S₀, μ and T with σ=0.2. <strong>Answer:</strong> 100e^0.05≈105.12711.</li>
+<li><strong>Median:</strong> Same parameters. <strong>Answer:</strong> 100e^0.03≈103.04545.</li>
+<li><strong>Log SD:</strong> σ=0.2, T=1. <strong>Answer:</strong> 0.2.</li>
+<li><strong>Log SD:</strong> σ=0.2, T=4. <strong>Answer:</strong> 0.4 under the model.</li>
 <li><strong>Grid-time exactness:</strong> Does the GBM update remove model risk? <strong>Answer:</strong> No.</li>
 <li><strong>Barrier:</strong> Can a discrete grid miss crossings? <strong>Answer:</strong> Yes.</li>
 <li><strong>Time zero:</strong> Does the reference barrier check include S₀? <strong>Answer:</strong> Yes.</li>

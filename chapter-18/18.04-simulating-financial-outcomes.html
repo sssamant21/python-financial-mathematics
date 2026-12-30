@@ -40,27 +40,27 @@
 </tr>
 </tbody>
 </table>
-</div><p>The probabilities sum to one. The exact expected value is <strong>.25×80 + .50×100 + .25×120 = 100</strong>. Expected profit is <strong>0</strong>, before costs, taxes and discounting.</p>
-<p>The probability of a strictly negative profit is <strong>.25</strong>. If the question instead asks for profit less than or equal to zero, its probability is <strong>.75</strong>. Define the threshold and inequality before reporting a probability.</p>
+</div><p>The probabilities sum to one. The exact expected value is <strong>0.25×80 + 0.50×100 + 0.25×120 = 100</strong>. Expected profit is <strong>0</strong>, before costs, taxes and discounting.</p>
+<p>The probability of a strictly negative profit is <strong>0.25</strong>. If the question instead asks for profit less than or equal to zero, its probability is <strong>0.75</strong>. Define the threshold and inequality before reporting a probability.</p>
 <h2 id="3-outcomes-and-returns">3. Outcomes and returns</h2>
 <p>A simple return is R=(V₁−V₀)/V₀ when V₀&gt;0. The three outcomes correspond to −20%, 0% and +20%. For this model, expected simple return is zero. Profit equals V₁−V₀; terminal value includes the original investment.</p>
 <p>If V₀=0, the simple-return formula is undefined. Costs may change both profit and loss probability. A model's state values need not represent every possible real-world outcome.</p>
 <h2 id="4-sampling-the-states">4. Sampling the states</h2>
-<p>Generate U uniformly on [0,1). Map U&lt;.25 to down, .25≤U&lt;.75 to flat, and U≥.75 to up. These intervals have lengths .25, .50 and .25.</p>
-<p>If five paths produce [80,100,120,100,80], their mean is 96 and observed loss frequency is 2/5=.4. These sample results differ from the exact model expectation and loss probability because the sample is small.</p>
+<p>Generate U uniformly on [0,1). Map U&lt;0.25 to down, 0.25≤U&lt;0.75 to flat, and U≥0.75 to up. These intervals have lengths 0.25, 0.50 and 0.25.</p>
+<p>If five paths produce [80,100,120,100,80], their mean is 96 and observed loss frequency is 2/5=0.4. These sample results differ from the exact model expectation and loss probability because the sample is small.</p>
 <h2 id="5-expected-value-and-sampling-error">5. Expected value and sampling error</h2>
 <p>For independent draws X₁,…,Xₙ, estimate expected terminal value with <strong>X̄=ΣXᵢ/N</strong>. The three-state model's variance is:</p>
-<p><strong>.25(80−100)²+.50(100−100)²+.25(120−100)² = 200.</strong></p>
+<p><strong>0.25(80−100)²+0.50(100−100)²+0.25(120−100)² = 200.</strong></p>
 <p>Its standard deviation is √200≈14.1421. For 10,000 independent draws, the theoretical standard error of the sample mean is <strong>√200/√10000≈0.14142</strong>.</p>
 <p>A sample standard deviation divided by √N estimates standard error under the independent finite-variance assumptions. Four times as many independent draws approximately halves standard error. Estimates need not improve monotonically with each larger sample.</p>
 <h2 id="6-estimating-loss-probability">6. Estimating loss probability</h2>
-<p>Use an indicator Iᵢ=1 if Vᵢ&lt;100 and 0 otherwise. Its sample mean estimates the probability of a loss. Under independent Bernoulli draws with probability p, the model standard error is <strong>√[p(1−p)/N]</strong>. For p=.25 and N=10,000 this is approximately <strong>.00433</strong> (0.433 percentage points).</p>
+<p>Use an indicator Iᵢ=1 if Vᵢ&lt;100 and 0 otherwise. Its sample mean estimates the probability of a loss. Under independent Bernoulli draws with probability p, the model standard error is <strong>√[p(1−p)/N]</strong>. For p=0.25 and N=10,000 this is approximately <strong>0.00433</strong> (0.433 percentage points).</p>
 <p>A plug-in estimate replaces p with the observed frequency, but can misleadingly give zero at observed frequencies 0 or 1. For rare events, use a suitable interval method and enough observations rather than relying only on a normal approximation.</p>
 <h2 id="7-discounted-outcomes">7. Discounted outcomes</h2>
 <p>At an annual effective discount rate r&gt;−1, a one-year payoff V has present value V/(1+r). For the three-state example at 5%, the expected discounted payoff is 100/1.05≈<strong>95.2381</strong>, under the stated probabilities and constant discount rate.</p>
 <p>This is an arithmetic result under those inputs; it is not automatically a market-consistent valuation. Real-world probabilities, risk-neutral probabilities, discounting, and risk premia must be selected consistently for the intended purpose.</p>
 <h2 id="8-fees-and-thresholds">8. Fees and thresholds</h2>
-<p>A fixed fee of 2 paid at the end of the year reduces terminal net value by 2 in every state: [78,98,118]. Expected net terminal value becomes 98. Relative to the original 100 cost, the down and flat states now produce a loss, so loss probability is .75.</p>
+<p>A fixed fee of 2 paid at the end of the year reduces terminal net value by 2 in every state: [78,98,118]. Expected net terminal value becomes 98. Relative to the original 100 cost, the down and flat states now produce a loss, so loss probability is 0.75.</p>
 <p>If a fee is charged at time zero or depends on the outcome, adjust timing and formulas accordingly. Avoid subtracting the same fee twice.</p>
 <h2 id="9-scenario-analysis-and-simulation">9. Scenario analysis and simulation</h2>
 <p>A scenario such as “terminal value 80” is a specified outcome. Monte Carlo simulation samples scenarios according to a model. Scenario stress can be useful without assigning a probability; simulated frequencies require justified probability assumptions.</p>
@@ -238,7 +238,7 @@ if __name__ == "__main__":
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python financial_outcomes.py
 python -m compileall -q financial_outcomes.py</code></pre>
 <p>The ten existing methods, reference demonstration, quiet import and compilation were executed in the scoped <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-18-outcomes-review/README.md">Section 18.4 QA review</a>; baseline failures and corrected results are retained. They do not certify the model, financial assumptions or production readiness.</p>
-<p>Numeric inputs must be finite int/float values within the finite float range, excluding booleans. Integer inputs stay exact; float inputs use their displayed decimal values. Exact whole-number reports stay integers; nonzero results that underflow and results that overflow raise <code>ValueError</code>. Summary profit is computed before rounding the reported mean, avoiding cancellation from a rounded mean. <code>summarize</code> accepts a finite signed cost/threshold and finite signed observations, requires at least two values, and uses unbiased sample variance for its standard error; it does not compute a simple return or validate a positive investment cost. Fees may make net outcomes negative. Loss is strictly net terminal value below the supplied threshold. The fixed .25/.75 state boundaries are exactly representable on the generator grid; this does not certify generator quality or independence.</p>
+<p>Numeric inputs must be finite int/float values within the finite float range, excluding booleans. Integer inputs stay exact; float inputs use their displayed decimal values. Exact whole-number reports stay integers; nonzero results that underflow and results that overflow raise <code>ValueError</code>. Summary profit is computed before rounding the reported mean, avoiding cancellation from a rounded mean. <code>summarize</code> accepts a finite signed cost/threshold and finite signed observations, requires at least two values, and uses unbiased sample variance for its standard error; it does not compute a simple return or validate a positive investment cost. Fees may make net outcomes negative. Loss is strictly net terminal value below the supplied threshold. The fixed 0.25/0.75 state boundaries are exactly representable on the generator grid; this does not certify generator quality or independence.</p>
 <h2 id="12-twelve-step-hands-on-lab">12. Twelve-step hands-on lab</h2>
 <ol type="1">
 <li>State the investment cost, horizon, state values and probabilities.</li>
@@ -247,16 +247,16 @@ python -m compileall -q financial_outcomes.py</code></pre>
 <li>Calculate the exact probability of a strictly negative profit.</li>
 <li>Compute model variance and theoretical standard error for N=10,000.</li>
 <li>Save and run the reference simulation; record seed and Python version.</li>
-<li>Compare the sample mean with 100 and the loss frequency with .25, considering sampling uncertainty.</li>
+<li>Compare the sample mean with 100 and the loss frequency with 0.25, considering sampling uncertainty.</li>
 <li>Repeat using another seed and explain differences.</li>
-<li>Repeat with a fee of 2 and compare with expected net value 98 and loss probability .75.</li>
+<li>Repeat with a fee of 2 and compare with expected net value 98 and loss probability 0.75.</li>
 <li>Discount the exact expected terminal value at 5% and document the probability assumptions.</li>
 <li>Run invalid-input and reference tests, preserving actual output.</li>
 <li>Record inputs, model limitations and results for the planned Book 1 QA phase.</li>
 </ol>
 <h2 id="13-forty-worked-exercises">13. Forty worked exercises</h2>
 <ol type="1">
-<li><strong>Probabilities:</strong> .25+.50+.25. <strong>Answer:</strong> 1.</li>
+<li><strong>Probabilities:</strong> 0.25+0.50+0.25. <strong>Answer:</strong> 1.</li>
 <li><strong>Down profit:</strong> 80−100. <strong>Answer:</strong> −20.</li>
 <li><strong>Flat profit:</strong> 100−100. <strong>Answer:</strong> 0.</li>
 <li><strong>Up profit:</strong> 120−100. <strong>Answer:</strong> 20.</li>
@@ -264,15 +264,15 @@ python -m compileall -q financial_outcomes.py</code></pre>
 <li><strong>Up return:</strong> 20/100. <strong>Answer:</strong> 20%.</li>
 <li><strong>Expected terminal value:</strong> Three-state model. <strong>Answer:</strong> 100.</li>
 <li><strong>Expected profit:</strong> Before fees. <strong>Answer:</strong> 0.</li>
-<li><strong>Strict loss probability:</strong> V&lt;100. <strong>Answer:</strong> .25.</li>
-<li><strong>Nonpositive profit probability:</strong> V≤100. <strong>Answer:</strong> .75.</li>
+<li><strong>Strict loss probability:</strong> V&lt;100. <strong>Answer:</strong> 0.25.</li>
+<li><strong>Nonpositive profit probability:</strong> V≤100. <strong>Answer:</strong> 0.75.</li>
 <li><strong>Sample mean:</strong> [80,100,120,100,80]. <strong>Answer:</strong> 96.</li>
 <li><strong>Sample profit mean:</strong> Same sample, cost 100. <strong>Answer:</strong> −4.</li>
-<li><strong>Sample loss frequency:</strong> Same sample. <strong>Answer:</strong> .4.</li>
+<li><strong>Sample loss frequency:</strong> Same sample. <strong>Answer:</strong> 0.4.</li>
 <li><strong>Variance:</strong> Three-state model. <strong>Answer:</strong> 200.</li>
 <li><strong>Standard deviation:</strong> √200. <strong>Answer:</strong> Approximately 14.1421.</li>
-<li><strong>SE of mean:</strong> N=10,000. <strong>Answer:</strong> Approximately .14142.</li>
-<li><strong>Loss indicator SE:</strong> p=.25, N=10,000. <strong>Answer:</strong> Approximately .00433.</li>
+<li><strong>SE of mean:</strong> N=10,000. <strong>Answer:</strong> Approximately 0.14142.</li>
+<li><strong>Loss indicator SE:</strong> p=0.25, N=10,000. <strong>Answer:</strong> Approximately 0.00433.</li>
 <li><strong>Fourfold sample:</strong> Effect on standard error? <strong>Answer:</strong> Approximately halves it for independent samples.</li>
 <li><strong>Seed:</strong> What does it help with? <strong>Answer:</strong> Replay in a compatible environment.</li>
 <li><strong>More paths:</strong> Do they fix an incorrect model? <strong>Answer:</strong> No.</li>
@@ -281,11 +281,11 @@ python -m compileall -q financial_outcomes.py</code></pre>
 <li><strong>Fee:</strong> Terminal fee 2, flat value. <strong>Answer:</strong> 98.</li>
 <li><strong>Fee:</strong> Terminal fee 2, up value. <strong>Answer:</strong> 118.</li>
 <li><strong>Fee:</strong> Expected net value. <strong>Answer:</strong> 98.</li>
-<li><strong>Fee:</strong> Strict loss probability versus initial cost 100. <strong>Answer:</strong> .75.</li>
+<li><strong>Fee:</strong> Strict loss probability versus initial cost 100. <strong>Answer:</strong> 0.75.</li>
 <li><strong>Double counting:</strong> Why distinguish fee timing? <strong>Answer:</strong> To apply it once at the correct time.</li>
-<li><strong>State threshold:</strong> U=.25 maps to what state? <strong>Answer:</strong> Flat.</li>
-<li><strong>State threshold:</strong> U=.75 maps to what state? <strong>Answer:</strong> Up.</li>
-<li><strong>Negative probability:</strong> Is −.1 valid? <strong>Answer:</strong> No.</li>
+<li><strong>State threshold:</strong> U=0.25 maps to what state? <strong>Answer:</strong> Flat.</li>
+<li><strong>State threshold:</strong> U=0.75 maps to what state? <strong>Answer:</strong> Up.</li>
+<li><strong>Negative probability:</strong> Is −0.1 valid? <strong>Answer:</strong> No.</li>
 <li><strong>Probability sum:</strong> Why must it equal 1? <strong>Answer:</strong> The mutually exclusive states exhaust the specified model.</li>
 <li><strong>Real-world measure:</strong> Automatically risk-neutral? <strong>Answer:</strong> No.</li>
 <li><strong>Stress:</strong> Must a deterministic stress have probability? <strong>Answer:</strong> No.</li>

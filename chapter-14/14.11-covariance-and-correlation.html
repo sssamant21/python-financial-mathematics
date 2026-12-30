@@ -115,14 +115,14 @@
 <p>Assume:</p>
 <ul>
 <li>Weight 1 = 60%, weight 2 = 40%.</li>
-<li>Variance 1 = .04; variance 2 = .09.</li>
-<li>Covariance = .012, corresponding to σ₁=.2, σ₂=.3, ρ=.2.</li>
+<li>Variance 1 = 0.04; variance 2 = 0.09.</li>
+<li>Covariance = 0.012, corresponding to σ₁=0.2, σ₂=0.3, ρ=0.2.</li>
 </ul>
 <p>Then:</p>
-<p><strong>Var(R_p)=(.6²)(.04)+(.4²)(.09)+2(.6)(.4)(.012)</strong></p>
-<p><strong>=.0144+.0144+.00576=.03456.</strong></p>
-<p><strong>σ_p=√.03456≈.18590=18.59%.</strong></p>
-<p>The return units here are decimal fractions, so .18590 corresponds to 18.59 percentage points of standard deviation.</p>
+<p><strong>Var(R_p)=(0.6²)(0.04)+(0.4²)(0.09)+2(0.6)(0.4)(0.012)</strong></p>
+<p><strong>=0.0144+0.0144+0.00576=0.03456.</strong></p>
+<p><strong>σ_p=√0.03456≈0.18590=18.59%.</strong></p>
+<p>The return units here are decimal fractions, so 0.18590 corresponds to 18.59 percentage points of standard deviation.</p>
 <h2 id="8-diversification-and-correlation">8. Diversification and correlation</h2>
 <p>For long-only positive portfolio weights and fixed individual volatilities, lower correlation reduces the covariance contribution to portfolio variance.</p>
 <p>Diversification does not eliminate all risk. Market-wide shocks, liquidity constraints, concentration, and tail dependence can still create significant losses.</p>
@@ -145,7 +145,7 @@
 <p>A proposed two-asset covariance must satisfy:</p>
 <p><strong>|Cov(X,Y)|≤σ_Xσ_Y.</strong></p>
 <p>At perfect correlation or anticorrelation, rounding can change the feasibility decision. For example, variances 2/3 and 6 with covariance −2 give determinant (2/3) × 6 − 4 = 0. The equal-weight portfolio variance is 2/3. Substituting 0.6666666666666666 for 2/3 makes the determinant slightly negative under the lab’s decimal-input rule. Pass <code>Fraction(2, 3)</code> for this exact example. When working from data, retain the original paired observations and calculate the variance of the weighted series as a cross-check.</p>
-<p>For σ₁=.2 and σ₂=.3, the absolute covariance cannot exceed .06. A proposed covariance of .08 is infeasible.</p>
+<p>For σ₁=0.2 and σ₂=0.3, the absolute covariance cannot exceed 0.06. A proposed covariance of 0.08 is infeasible.</p>
 <p>A pairwise-valid set of correlations is not necessarily a valid positive-semidefinite multi-asset matrix. Larger portfolio models should validate matrix feasibility.</p>
 <h2 id="11-operational-and-modeling-risks">11. Operational and modeling risks</h2>
 <ul>
@@ -283,22 +283,22 @@ if __name__=="__main__":
 <li><p><strong>Positive correlation:</strong> Y=2X, nonconstant X. <strong>Solution:</strong> ρ=+1.</p></li>
 <li><p><strong>Negative correlation:</strong> Y=−2X. <strong>Solution:</strong> ρ=−1.</p></li>
 <li><p><strong>Self-covariance:</strong> X=[1,2,3]. <strong>Solution:</strong> Cov_pop(X,X)=2/3.</p></li>
-<li><p><strong>Covariance symmetry:</strong> Cov(X,Y)=.03. <strong>Solution:</strong> Cov(Y,X)=.03.</p></li>
+<li><p><strong>Covariance symmetry:</strong> Cov(X,Y)=0.03. <strong>Solution:</strong> Cov(Y,X)=0.03.</p></li>
 <li><p><strong>Zero covariance example:</strong> X=[−1,0,1],Y=[1,0,1]. <strong>Solution:</strong> Cov_pop(X,Y)=0.</p></li>
 <li><p><strong>Zero is not independence:</strong> Y=X² for symmetric X taking −1,0,1. <strong>Solution:</strong> Cov(X,Y)=0, yet Y depends on X.</p></li>
 <li><p><strong>Units:</strong> X in dollars, Y in percent. <strong>Solution:</strong> Covariance units are dollar-percent; correlation is unitless.</p></li>
 <li><p><strong>Covariance of sum:</strong> Var(X)=4,Var(Y)=9,Cov(X,Y)=2. <strong>Solution:</strong> Var(X+Y)=17.</p></li>
 <li><p><strong>Covariance of difference:</strong> Same inputs. <strong>Solution:</strong> Var(X−Y)=9.</p></li>
-<li><p><strong>Portfolio independent case:</strong> Weights .5,.5; variances .04,.09; covariance 0. <strong>Solution:</strong> Portfolio variance=.0325.</p></li>
-<li><p><strong>Portfolio correlated case:</strong> Weights .6,.4; variances .04,.09; covariance .012. <strong>Solution:</strong> Portfolio variance=.03456.</p></li>
-<li><p><strong>Portfolio volatility:</strong> Variance=.03456. <strong>Solution:</strong> Volatility≈.185903=18.59%.</p></li>
-<li><p><strong>Correlation to covariance:</strong> σ₁=.2, σ₂=.3, ρ=.2. <strong>Solution:</strong> Cov=.012.</p></li>
-<li><p><strong>Perfect positive dependence:</strong> σ₁=.2, σ₂=.3, ρ=1. <strong>Solution:</strong> Cov=.06.</p></li>
-<li><p><strong>Perfect negative dependence:</strong> σ₁=.2, σ₂=.3, ρ=−1. <strong>Solution:</strong> Cov=−.06.</p></li>
-<li><p><strong>Bound check:</strong> σ₁=.2,σ₂=.3,Cov=.08. <strong>Solution:</strong> Invalid: |Cov| exceeds .06.</p></li>
+<li><p><strong>Portfolio independent case:</strong> Weights 0.5, 0.5; variances 0.04, 0.09; covariance 0. <strong>Solution:</strong> Portfolio variance=0.0325.</p></li>
+<li><p><strong>Portfolio correlated case:</strong> Weights 0.6, 0.4; variances 0.04, 0.09; covariance 0.012. <strong>Solution:</strong> Portfolio variance=0.03456.</p></li>
+<li><p><strong>Portfolio volatility:</strong> Variance=0.03456. <strong>Solution:</strong> Volatility≈0.185903=18.59%.</p></li>
+<li><p><strong>Correlation to covariance:</strong> σ₁=0.2, σ₂=0.3, ρ=0.2. <strong>Solution:</strong> Cov=0.012.</p></li>
+<li><p><strong>Perfect positive dependence:</strong> σ₁=0.2, σ₂=0.3, ρ=1. <strong>Solution:</strong> Cov=0.06.</p></li>
+<li><p><strong>Perfect negative dependence:</strong> σ₁=0.2, σ₂=0.3, ρ=−1. <strong>Solution:</strong> Cov=−0.06.</p></li>
+<li><p><strong>Bound check:</strong> σ₁=0.2,σ₂=0.3,Cov=0.08. <strong>Solution:</strong> Invalid: |Cov| exceeds 0.06.</p></li>
 <li><p><strong>Scaling covariance:</strong> Cov(X,Y)=2. <strong>Solution:</strong> Cov(3X,−2Y)=−12.</p></li>
 <li><p><strong>Shift invariance:</strong> Cov(X,Y)=2. <strong>Solution:</strong> Cov(X+10,Y−4)=2.</p></li>
-<li><p><strong>Pearson definition:</strong> Cov=.012,σ₁=.2,σ₂=.3. <strong>Solution:</strong> ρ=.012/(.2×.3)=.2.</p></li>
+<li><p><strong>Pearson definition:</strong> Cov=0.012,σ₁=0.2,σ₂=0.3. <strong>Solution:</strong> ρ=0.012/(0.2×0.3)=0.2.</p></li>
 <li><p><strong>Diversification:</strong> Correlation drops while volatilities and weights stay fixed positive. <strong>Solution:</strong> Two-asset portfolio variance generally falls.</p></li>
 <li><p><strong>Sample pairing:</strong> One asset has missing dates. <strong>Solution:</strong> Align timestamps before computing covariance.</p></li>
 <li><p><strong>Tail dependence:</strong> Two assets have modest historical Pearson correlation. <strong>Solution:</strong> Joint crash risk may still be significant.</p></li>
@@ -316,23 +316,23 @@ if __name__=="__main__":
 <tbody>
 <tr class="odd">
 <td>Asset 1 weight</td>
-<td style="text-align: right;">.60</td>
+<td style="text-align: right;">0.60</td>
 </tr>
 <tr class="even">
 <td>Asset 2 weight</td>
-<td style="text-align: right;">.40</td>
+<td style="text-align: right;">0.40</td>
 </tr>
 <tr class="odd">
 <td>Asset 1 volatility</td>
-<td style="text-align: right;">.20</td>
+<td style="text-align: right;">0.20</td>
 </tr>
 <tr class="even">
 <td>Asset 2 volatility</td>
-<td style="text-align: right;">.30</td>
+<td style="text-align: right;">0.30</td>
 </tr>
 <tr class="odd">
 <td>Correlation</td>
-<td style="text-align: right;">.20</td>
+<td style="text-align: right;">0.20</td>
 </tr>
 </tbody>
 </table>
@@ -340,7 +340,7 @@ if __name__=="__main__":
 <ol type="1">
 <li>Convert correlation to covariance.</li>
 <li>Compute portfolio variance and volatility.</li>
-<li>Recompute portfolio variance for ρ=−.5, 0, .2, and .8.</li>
+<li>Recompute portfolio variance for ρ=−0.5, 0, 0.2, and 0.8.</li>
 <li>Explain why lower correlation reduces variance for positive weights.</li>
 <li>Calculate sample covariance and correlation from aligned paired observations.</li>
 <li>Verify symmetry and the self-covariance identity.</li>
@@ -359,12 +359,12 @@ if __name__=="__main__":
 </thead>
 <tbody>
 <tr class="odd">
-<td>Covariance for ρ=.2</td>
-<td style="text-align: right;">.012</td>
+<td>Covariance for ρ=0.2</td>
+<td style="text-align: right;">0.012</td>
 </tr>
 <tr class="even">
 <td>Portfolio variance</td>
-<td style="text-align: right;">.03456</td>
+<td style="text-align: right;">0.03456</td>
 </tr>
 <tr class="odd">
 <td>Portfolio volatility</td>
@@ -384,7 +384,7 @@ if __name__=="__main__":
 </tr>
 </tbody>
 </table>
-</div><p>The four correlation stresses (−.5, 0, .2, .8) give variances <strong>.01440, .02880, .03456, and .05184</strong>. Each asset contributes weighted volatility .12, so the variance simplifies to .0288(1+ρ). For paired-data steps use X=[1,2,3] and Y=[2,4,6] in matching order. These three observations are an estimator fixture, not estimates of the supplied portfolio parameters.</p>
+</div><p>The four correlation stresses (−0.5, 0, 0.2, 0.8) give variances <strong>0.01440, 0.02880, 0.03456, and 0.05184</strong>. Each asset contributes weighted volatility 0.12, so the variance simplifies to 0.0288(1+ρ). For paired-data steps use X=[1,2,3] and Y=[2,4,6] in matching order. These three observations are an estimator fixture, not estimates of the supplied portfolio parameters.</p>
 <h3 id="acceptance-gate">Acceptance gate</h3>
 <p>Analytical calculations must reconcile with code results within tolerance; correlation must remain within [−1,1]; impossible covariance inputs must fail; and all 12 reference tests must pass when independently executed.</p>
 <h2 id="15-troubleshooting-and-operational-controls">15. Troubleshooting and operational controls</h2>

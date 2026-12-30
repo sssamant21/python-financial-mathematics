@@ -15,7 +15,7 @@
 <p>The exact standard error for independent samples is <strong>σ/√N</strong>; estimate it by <strong>s/√N</strong> with sample standard deviation s. Four times as many independent samples approximately halve the standard error. The distribution of a single error is random, so the observed error need not halve.</p>
 <p>A heavy-tailed or dependent sample may need different methods; finite variance and independence must not be assumed without review.</p>
 <h2 id="3-analytical-benchmark">3. Analytical benchmark</h2>
-<p>Suppose X is 80, 100 or 120 with probabilities .25, .50 and .25. Then E[X]=100 and Var(X)=200. The theoretical standard error of the sample mean is:</p>
+<p>Suppose X is 80, 100 or 120 with probabilities 0.25, 0.50 and 0.25. Then E[X]=100 and Var(X)=200. The theoretical standard error of the sample mean is:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 18.9 — Convergence · 3. Analytical benchmark</caption>
 <thead>
 <tr class="header">
@@ -30,15 +30,15 @@
 </tr>
 <tr class="even">
 <td style="text-align: right;">400</td>
-<td style="text-align: right;">.70711</td>
+<td style="text-align: right;">0.70711</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">10,000</td>
-<td style="text-align: right;">.14142</td>
+<td style="text-align: right;">0.14142</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">40,000</td>
-<td style="text-align: right;">.07071</td>
+<td style="text-align: right;">0.07071</td>
 </tr>
 </tbody>
 </table>
@@ -98,7 +98,7 @@
 <p>For the three-state payoff above, discounting one year at an annual effective rate of 5% gives an exact model mean <strong>100/1.05≈95.2381</strong>. Discount each sample consistently and compare its sample mean with this analytical value.</p>
 <p>This is an expectation under the stated probabilities and discount rate. It is not automatically a market-consistent price; a risk-neutral pricing model requires appropriate measure and discounting assumptions.</p>
 <h2 id="7-rare-event-convergence">7. Rare-event convergence</h2>
-<p>For IID Bernoulli indicators of an event with probability p, the event frequency estimates p, with theoretical standard error √[p(1−p)/N]. If p=.001 and N=1,000, the expected event count is only one. An observed count of zero does not establish that p=0.</p>
+<p>For IID Bernoulli indicators of an event with probability p, the event frequency estimates p, with theoretical standard error √[p(1−p)/N]. If p=0.001 and N=1,000, the expected event count is only one. An observed count of zero does not establish that p=0.</p>
 <p>The plug-in standard error is zero when the observed frequency is zero or one; it is misleading as a measure of uncertainty at the boundary. Use an appropriate binomial interval or rare-event method and assess whether the sample size is adequate.</p>
 <h2 id="8-confidence-intervals-and-stopping">8. Confidence intervals and stopping</h2>
 <p>A fixed-sample nominal 95% normal interval is <strong>X̄±1.96s/√N</strong> where the approximation is appropriate. It addresses sampling variability under assumptions and does not automatically include model error or bias. Small or skewed samples and rare events may need other methods.</p>
@@ -299,7 +299,7 @@ python -m compileall -q monte_carlo_convergence.py</code></pre>
 <li>Explain why prefix estimates are dependent.</li>
 <li>Repeat with several independently constructed streams and compare variation.</li>
 <li>Discount the analytical mean at 5% and state the probability measure assumptions.</li>
-<li>Calculate expected rare-event count for p=.001 and N=1,000.</li>
+<li>Calculate expected rare-event count for p=0.001 and N=1,000.</li>
 <li>Describe why zero observed events does not prove zero probability.</li>
 <li>Run invalid-input and reference tests and retain actual evidence.</li>
 <li>Record sampling, model and monitoring limitations for the later Book 1 QA phase.</li>
@@ -313,8 +313,8 @@ python -m compileall -q monte_carlo_convergence.py</code></pre>
 <li><strong>Variance:</strong> Same model. <strong>Answer:</strong> 200.</li>
 <li><strong>SD:</strong> Same model. <strong>Answer:</strong> √200≈14.1421.</li>
 <li><strong>SE:</strong> N=100. <strong>Answer:</strong> Approximately 1.4142.</li>
-<li><strong>SE:</strong> N=400. <strong>Answer:</strong> Approximately .7071.</li>
-<li><strong>SE:</strong> N=10,000. <strong>Answer:</strong> Approximately .14142.</li>
+<li><strong>SE:</strong> N=400. <strong>Answer:</strong> Approximately 0.7071.</li>
+<li><strong>SE:</strong> N=10,000. <strong>Answer:</strong> Approximately 0.14142.</li>
 <li><strong>Fourfold N:</strong> Effect on SE? <strong>Answer:</strong> Approximately halves it.</li>
 <li><strong>Half SE:</strong> Required N multiplier? <strong>Answer:</strong> Approximately four.</li>
 <li><strong>Single error:</strong> Must it halve with fourfold N? <strong>Answer:</strong> No.</li>
@@ -326,7 +326,7 @@ python -m compileall -q monte_carlo_convergence.py</code></pre>
 <li><strong>Bias:</strong> Does increasing paths remove wrong model assumptions? <strong>Answer:</strong> No.</li>
 <li><strong>Discount:</strong> 100 at 5% for one year. <strong>Answer:</strong> Approximately 95.2381.</li>
 <li><strong>Measure:</strong> Is that automatically a market price? <strong>Answer:</strong> No.</li>
-<li><strong>Rare event:</strong> p=.001, N=1,000. Expected count? <strong>Answer:</strong> 1.</li>
+<li><strong>Rare event:</strong> p=0.001, N=1,000. Expected count? <strong>Answer:</strong> 1.</li>
 <li><strong>Zero events:</strong> Is p necessarily zero? <strong>Answer:</strong> No.</li>
 <li><strong>Plug-in SE:</strong> Why problematic with zero events? <strong>Answer:</strong> It gives zero despite uncertainty.</li>
 <li><strong>Normal CI:</strong> Does it include model error automatically? <strong>Answer:</strong> No.</li>

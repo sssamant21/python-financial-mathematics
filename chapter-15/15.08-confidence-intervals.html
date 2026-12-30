@@ -22,13 +22,13 @@
 <p><strong>x̄ ± z₁₋α/₂ × s/√n.</strong></p>
 <p>For a nominal 95% interval, z₀.₉₇₅≈1.9599639845.</p>
 <h3 id="worked-example">Worked example</h3>
-<p>Consider hypothetical simple returns <strong>[.01,.02,.03]</strong>.</p>
+<p>Consider hypothetical simple returns <strong>[0.01, 0.02, 0.03]</strong>.</p>
 <ul>
-<li>Mean: x̄=.02.</li>
-<li>Sample SD: s=.01.</li>
-<li>Estimated standard error: .01/√3≈.00577350.</li>
-<li>Normal 95% half-width: 1.959964×.00577350≈.011316.</li>
-<li>Normal-approximation interval: approximately <strong>[.008684,.031316]</strong>, or <strong>[0.8684%,3.1316%]</strong>.</li>
+<li>Mean: x̄=0.02.</li>
+<li>Sample SD: s=0.01.</li>
+<li>Estimated standard error: 0.01/√3≈0.00577350.</li>
+<li>Normal 95% half-width: 1.959964×0.00577350≈0.011316.</li>
+<li>Normal-approximation interval: approximately <strong>[0.008684, 0.031316]</strong>, or <strong>[0.8684%,3.1316%]</strong>.</li>
 </ul>
 <p><strong>Warning:</strong> n=3 is far too small to justify a generic normal approximation. This calculation illustrates the formula; it is not a recommended inference procedure for three arbitrary financial returns.</p>
 <h2 id="4-students-t-interval-for-a-mean">4. Student's t interval for a mean</h2>
@@ -36,8 +36,8 @@
 <p><strong>x̄ ± t₁₋α/₂,ₙ₋₁ × s/√n</strong>.</p>
 <p>For n=3, the degrees of freedom are 2, and the two-sided 95% t critical value is approximately <strong>4.30265273</strong>.</p>
 <p>Using the same sample:</p>
-<p><strong>.02 ± 4.30265273(.01/√3)</strong></p>
-<p>gives approximately <strong>[−.00484,.04484]</strong>, or <strong>[−0.484%,4.484%]</strong>.</p>
+<p><strong>0.02 ± 4.30265273(0.01/√3)</strong></p>
+<p>gives approximately <strong>[−0.00484, 0.04484]</strong>, or <strong>[−0.484%,4.484%]</strong>.</p>
 <p>The t interval is wider than the z interval because the standard deviation is estimated from only three observations.</p>
 <p><strong>Important:</strong> Student's t does not magically correct non-normality, autocorrelation, or volatility clustering. The exact finite-sample t result requires its assumptions.</p>
 <h2 id="5-choosing-a-confidence-level">5. Choosing a confidence level</h2>
@@ -312,33 +312,33 @@ python -m compileall -q confidence_intervals.py</code></pre>
 <h2 id="11-hands-on-project--uncertainty-report-for-a-fictional-strategy">11. Hands-on project — Uncertainty report for a fictional strategy</h2>
 <p><strong>Scenario:</strong> A portfolio analyst needs an auditable interval estimate for average daily returns, with assumptions clearly documented.</p>
 <ol type="1">
-<li>Use the supplied synthetic daily simple returns [.01,.02,.03], synthetic period labels 1–3, and target the hypothetical iid population mean. Real dates/calendar are unspecified; retain the manuscript revision.</li>
-<li>Calculate mean, sample SD, and iid standard error for [.01,.02,.03].</li>
+<li>Use the supplied synthetic daily simple returns [0.01, 0.02, 0.03], synthetic period labels 1–3, and target the hypothetical iid population mean. Real dates/calendar are unspecified; retain the manuscript revision.</li>
+<li>Calculate mean, sample SD, and iid standard error for [0.01, 0.02, 0.03].</li>
 <li>Calculate a 95% normal-approximation interval, marking it as pedagogical rather than reliable for n=3.</li>
 <li>Calculate a 95% Student's t interval with df=2 and the stated normality assumption.</li>
-<li>Generate a type-7 bootstrap percentile interval with B=2,000 replicates, alpha=.05 and seed=42.</li>
+<li>Generate a type-7 bootstrap percentile interval with B=2,000 replicates, alpha=0.05 and seed=42.</li>
 <li>Explain differences in interval width and endpoint interpretation.</li>
 <li>Construct a Wilson interval for zero breaches in 10 independent sessions.</li>
 <li>Explain how autocorrelation would affect coverage and propose a dependence-aware alternative.</li>
 <li>Distinguish the CI for a mean from a prediction interval for the next return.</li>
 <li>Retain formulas, critical values, seeds, dataset hashes, code revision, and results for deferred QA.</li>
 </ol>
-<p><strong>Acceptance references:</strong> x̄=.02; s=.01; SE=.01/√3; normal 95% interval approximately [.008684,.031316]; t interval approximately [−.00484,.04484].</p>
+<p><strong>Acceptance references:</strong> x̄=0.02; s=0.01; SE=0.01/√3; normal 95% interval approximately [0.008684, 0.031316]; t interval approximately [−0.00484, 0.04484].</p>
 <h2 id="12-twenty-four-worked-exercises">12. Twenty-four worked exercises</h2>
 <ol type="1">
 <li><p><strong>Point estimate:</strong> Returns 1%,2%,3%. <strong>Worked solution:</strong> Mean=2%.</p></li>
 <li><p><strong>Sample SD:</strong> Same returns. <strong>Worked solution:</strong> s=1 percentage point.</p></li>
 <li><p><strong>Standard error:</strong> Same returns. <strong>Worked solution:</strong> SE=1%/√3≈0.57735 percentage points.</p></li>
-<li><p><strong>Normal 95% half-width:</strong> SE=.00577350. <strong>Worked solution:</strong> 1.959964×SE≈.011316.</p></li>
-<li><p><strong>Normal 95% interval:</strong> Mean=.02, SE=.00577350. <strong>Worked solution:</strong> Approximately [.008684,.031316].</p></li>
+<li><p><strong>Normal 95% half-width:</strong> SE=0.00577350. <strong>Worked solution:</strong> 1.959964×SE≈0.011316.</p></li>
+<li><p><strong>Normal 95% interval:</strong> Mean=0.02, SE=0.00577350. <strong>Worked solution:</strong> Approximately [0.008684, 0.031316].</p></li>
 <li><p><strong>t degrees of freedom:</strong> n=3. <strong>Worked solution:</strong> df=n−1=2.</p></li>
 <li><p><strong>t critical:</strong> 95% two-sided, df=2. <strong>Worked solution:</strong> t≈4.302653.</p></li>
-<li><p><strong>t half-width:</strong> SE=.00577350, t≈4.302653. <strong>Worked solution:</strong> Half-width≈.02484.</p></li>
-<li><p><strong>t interval:</strong> Mean=.02, n=3. <strong>Worked solution:</strong> Approximately [−.00484,.04484].</p></li>
+<li><p><strong>t half-width:</strong> SE=0.00577350, t≈4.302653. <strong>Worked solution:</strong> Half-width≈0.02484.</p></li>
+<li><p><strong>t interval:</strong> Mean=0.02, n=3. <strong>Worked solution:</strong> Approximately [−0.00484, 0.04484].</p></li>
 <li><p><strong>Width comparison:</strong> Same n=3 sample. <strong>Worked solution:</strong> The t interval is wider than the z interval.</p></li>
 <li><p><strong>Coverage:</strong> Nominal 95% confidence procedure. <strong>Worked solution:</strong> Under assumptions, approximately 95% of intervals across repetitions cover the fixed target.</p></li>
 <li><p><strong>Interpretation:</strong> Observed interval [a,b]. <strong>Worked solution:</strong> Do not assign 95% frequentist probability to a fixed parameter being inside this realized interval.</p></li>
-<li><p><strong>Alpha:</strong> 95% confidence. <strong>Worked solution:</strong> α=.05, each equal-tail probability=.025.</p></li>
+<li><p><strong>Alpha:</strong> 95% confidence. <strong>Worked solution:</strong> α=0.05, each equal-tail probability=0.025.</p></li>
 <li><p><strong>99% critical:</strong> Standard normal. <strong>Worked solution:</strong> z≈2.575829; wider than a 95% interval at fixed SE.</p></li>
 <li><p><strong>Sample-size effect:</strong> iid n increases by 4. <strong>Worked solution:</strong> Estimated SE approximately halves if s stays constant.</p></li>
 <li><p><strong>Bootstrap resampling:</strong> n=3 original observations. <strong>Worked solution:</strong> Each bootstrap replicate draws 3 values with replacement.</p></li>

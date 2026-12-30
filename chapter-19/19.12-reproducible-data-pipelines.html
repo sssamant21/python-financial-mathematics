@@ -29,7 +29,7 @@
 <p>Record source, retrieval time, raw-byte checksum, schema version, code revision, parameters, dependency versions and output identity. A hash identifies the hashed bytes; it does not prove source authenticity, completeness or accuracy.</p>
 <p>A JSON or CSV file's whitespace, encoding and line endings affect raw hashes. Logical equivalence requires a separately documented canonicalization policy. Never use a hash as a substitute for retaining authorized source and version information.</p>
 <h2 id="5-synthetic-example">5. Synthetic example</h2>
-<p>Two comparable closes are 100.00 and 101.50 USD. Their simple return is <strong>101.50/100−1=.015</strong>, or 1.5%. The example assumes one instrument, strictly increasing observation dates, positive closes and a consistent price definition.</p>
+<p>Two comparable closes are 100.00 and 101.50 USD. Their simple return is <strong>101.50/100−1=0.015</strong>, or 1.5%. The example assumes one instrument, strictly increasing observation dates, positive closes and a consistent price definition.</p>
 <p>Dates alone do not identify publication or ingestion times. This example cannot certify point-in-time correctness, exchange-calendar coverage or corporate-action treatment.</p>
 <h2 id="6-failure-handling">6. Failure handling</h2>
 <p>Choose a policy before running: fail the batch, quarantine invalid records with reasons, or allow a documented partial result. Do not silently replace missing values with zero or present an incomplete batch as complete.</p>
@@ -269,7 +269,7 @@ python -m compileall -q reproducible_pipeline.py</code></pre>
 <li><strong>Canonical JSON:</strong> Why define it? <strong>Answer:</strong> To obtain a consistent output representation.</li>
 <li><strong>Key order:</strong> Does sorted output help byte comparison? <strong>Answer:</strong> Yes, under the stated serialization.</li>
 <li><strong>Timestamp:</strong> Should run time be expected to match between replays? <strong>Answer:</strong> No.</li>
-<li><strong>Return:</strong> 100→101.50. <strong>Answer:</strong> .015 or 1.5%.</li>
+<li><strong>Return:</strong> 100→101.50. <strong>Answer:</strong> 0.015 or 1.5%.</li>
 <li><strong>Missing row:</strong> Does sample transform produce a partial result? <strong>Answer:</strong> No.</li>
 <li><strong>Duplicate JSON key:</strong> Behavior? <strong>Answer:</strong> Reject.</li>
 <li><strong>NaN:</strong> Accepted as a price? <strong>Answer:</strong> No.</li>

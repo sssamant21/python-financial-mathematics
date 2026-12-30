@@ -33,22 +33,22 @@
 <tbody>
 <tr class="odd">
 <td>Bear</td>
-<td style="text-align: right;">.25</td>
+<td style="text-align: right;">0.25</td>
 <td style="text-align: right;">−$20</td>
 </tr>
 <tr class="even">
 <td>Base</td>
-<td style="text-align: right;">.50</td>
+<td style="text-align: right;">0.50</td>
 <td style="text-align: right;">+$5</td>
 </tr>
 <tr class="odd">
 <td>Bull</td>
-<td style="text-align: right;">.25</td>
+<td style="text-align: right;">0.25</td>
 <td style="text-align: right;">+$30</td>
 </tr>
 </tbody>
 </table>
-</div><p>The committee wants an exact theoretical baseline and a reproducible Monte Carlo report. A separate illustrative credit desk wants to model defaults across 10 independent, identical loans with probability of default .1.</p>
+</div><p>The committee wants an exact theoretical baseline and a reproducible Monte Carlo report. A separate illustrative credit desk wants to model defaults across 10 independent, identical loans with probability of default 0.1.</p>
 <p>These are deliberately simplified educational scenarios. Do not treat the inputs as calibrated market or credit forecasts.</p>
 <h2 id="3-system-architecture">3. System architecture</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>Configuration (probabilities, payoffs, seed, sample count)
@@ -75,17 +75,17 @@ Acceptance checks, test evidence, model limitations</code></pre>
 <p>Use <code>math.fsum</code> for finite summation, <code>statistics.stdev</code> for sample dispersion, and linear interpolation at zero-based index (n−1)p using the decimal text of observations and probabilities, as in Section 14.14.</p>
 <h2 id="4-exact-analytical-baseline">4. Exact analytical baseline</h2>
 <p>The expected payoff is:</p>
-<p><strong>μ=E[X]=.25(−20)+.50(5)+.25(30)=5 dollars.</strong></p>
+<p><strong>μ=E[X]=0.25(−20)+0.50(5)+0.25(30)=5 dollars.</strong></p>
 <p>The second moment is:</p>
-<p><strong>E[X²]=.25(400)+.50(25)+.25(900)=337.5 dollars².</strong></p>
+<p><strong>E[X²]=0.25(400)+0.50(25)+0.25(900)=337.5 dollars².</strong></p>
 <p>Variance:</p>
 <p><strong>Var(X)=337.5−5²=312.5 dollars².</strong></p>
 <p>Standard deviation:</p>
 <p><strong>σ=√312.5≈17.67766953 dollars.</strong></p>
 <p>Only the bear scenario has a negative payoff, so:</p>
-<p><strong>P(X&lt;0)=.25.</strong></p>
+<p><strong>P(X&lt;0)=0.25.</strong></p>
 <p>The expected magnitude of the negative payoff, counted as zero in non-loss states, is:</p>
-<p><strong>E[max(−X,0)]=.25(20)=5 dollars.</strong></p>
+<p><strong>E[max(−X,0)]=0.25(20)=5 dollars.</strong></p>
 <p>This is <em>not</em> the conditional expected loss given that a loss occurs; the latter is $20.</p>
 <h2 id="5-monte-carlo-design">5. Monte Carlo design</h2>
 <p>For each run:</p>
@@ -109,16 +109,16 @@ Acceptance checks, test evidence, model limitations</code></pre>
 <p>When comparing stressed and baseline payoffs using the same underlying draws, every paired difference is exactly $2, apart from floating-point rounding. This removes sampling noise from the estimated difference for this specific deterministic transformation.</p>
 <p>A real stress test may change probabilities, correlations, tails, or the model structure; a simple additive shock does not capture those effects.</p>
 <h2 id="7-independent-loan-default-model">7. Independent-loan default model</h2>
-<p>Let D_i be an independent Bernoulli indicator with p=.1 for each of 10 identical loans.</p>
-<p><strong>N=ΣD_i~Binomial(10,.1).</strong></p>
+<p>Let D_i be an independent Bernoulli indicator with p=0.1 for each of 10 identical loans.</p>
+<p><strong>N=ΣD_i~Binomial(10, 0.1).</strong></p>
 <p>Expected defaults:</p>
-<p><strong>E[N]=10(.1)=1.</strong></p>
+<p><strong>E[N]=10(0.1)=1.</strong></p>
 <p>Variance:</p>
-<p><strong>Var(N)=10(.1)(.9)=.9.</strong></p>
+<p><strong>Var(N)=10(0.1)(0.9)=0.9.</strong></p>
 <p>No defaults:</p>
-<p><strong>P(N=0)=.9¹⁰≈.34867844.</strong></p>
+<p><strong>P(N=0)=0.9¹⁰≈0.34867844.</strong></p>
 <p>At least one default:</p>
-<p><strong>P(N≥1)=1−.9¹⁰≈.65132156.</strong></p>
+<p><strong>P(N≥1)=1−0.9¹⁰≈0.65132156.</strong></p>
 <p>This binomial model assumes independent, identically distributed default indicators. Common macroeconomic shocks and borrower heterogeneity can invalidate that assumption.</p>
 <h2 id="8-bootstrap-uncertainty">8. Bootstrap uncertainty</h2>
 <p>The project includes a nonparametric bootstrap of the simulated payoff mean. Each bootstrap repetition samples n observations <strong>with replacement</strong> from the observed Monte Carlo sample.</p>
@@ -395,7 +395,7 @@ print("Manifest:", manifest(seed, n, PAYOFFS, WEIGHTS))</code></pre>
 <tr class="odd">
 <td>07</td>
 <td>Empirical loss frequency</td>
-<td>.5 for [−1,1,−1,1]</td>
+<td>0.5 for [−1,1,−1,1]</td>
 </tr>
 <tr class="even">
 <td>08</td>
@@ -427,25 +427,25 @@ print("Manifest:", manifest(seed, n, PAYOFFS, WEIGHTS))</code></pre>
 </div><p>The reference suite is not a substitute for integration testing, security review, independent model validation, or business-owner acceptance.</p>
 <h2 id="13-twenty-four-worked-exercises">13. Twenty-four worked exercises</h2>
 <ol type="1">
-<li><p><strong>Probability check:</strong> Weights .25,.50,.25. <strong>Solution:</strong> Sum=1.</p></li>
+<li><p><strong>Probability check:</strong> Weights 0.25, 0.50, 0.25. <strong>Solution:</strong> Sum=1.</p></li>
 <li><p><strong>Scenario expectation:</strong> Payoffs −20,5,30. <strong>Solution:</strong> Expected payoff=$5.</p></li>
 <li><p><strong>Second moment:</strong> Same scenario distribution. <strong>Solution:</strong> E[X²]=337.5.</p></li>
 <li><p><strong>Variance:</strong> Same distribution. <strong>Solution:</strong> 312.5 dollars².</p></li>
 <li><p><strong>Standard deviation:</strong> Same distribution. <strong>Solution:</strong> √312.5≈$17.6777.</p></li>
 <li><p><strong>Loss probability:</strong> Only payoff −20 is negative. <strong>Solution:</strong> 25%.</p></li>
-<li><p><strong>Expected shortfall contribution:</strong> −20 loss with probability .25. <strong>Solution:</strong> Expected loss-only amount=$5.</p></li>
+<li><p><strong>Expected shortfall contribution:</strong> −20 loss with probability 0.25. <strong>Solution:</strong> Expected loss-only amount=$5.</p></li>
 <li><p><strong>No-loss probability:</strong> Other two scenarios. <strong>Solution:</strong> 75%.</p></li>
 <li><p><strong>Stress mean:</strong> Add $2 to every payoff. <strong>Solution:</strong> Mean=$7.</p></li>
 <li><p><strong>Stress variance:</strong> Add $2 to every payoff. <strong>Solution:</strong> Unchanged at 312.5.</p></li>
 <li><p><strong>Scale mean:</strong> Double each payoff. <strong>Solution:</strong> Mean=$10.</p></li>
 <li><p><strong>Scale variance:</strong> Double each payoff. <strong>Solution:</strong> 1250.</p></li>
-<li><p><strong>Bernoulli PD:</strong> Default probability .1. <strong>Solution:</strong> Mean=.1; variance=.09.</p></li>
-<li><p><strong>Binomial defaults:</strong> n=10,p=.1. <strong>Solution:</strong> Expected defaults=1.</p></li>
-<li><p><strong>Binomial variance:</strong> n=10,p=.1. <strong>Solution:</strong> Variance=.9.</p></li>
-<li><p><strong>Zero defaults:</strong> n=10,p=.1. <strong>Solution:</strong> P(X=0)=.9¹⁰≈.348678.</p></li>
-<li><p><strong>At least one default:</strong> n=10,p=.1. <strong>Solution:</strong> P(X≥1)≈.651322.</p></li>
-<li><p><strong>Poisson comparison:</strong> λ=1. <strong>Solution:</strong> P(X=0)=e⁻¹≈.367879.</p></li>
-<li><p><strong>MC error:</strong> σ=√312.5,n=10000. <strong>Solution:</strong> SE≈.176777.</p></li>
+<li><p><strong>Bernoulli PD:</strong> Default probability 0.1. <strong>Solution:</strong> Mean=0.1; variance=0.09.</p></li>
+<li><p><strong>Binomial defaults:</strong> n=10,p=0.1. <strong>Solution:</strong> Expected defaults=1.</p></li>
+<li><p><strong>Binomial variance:</strong> n=10,p=0.1. <strong>Solution:</strong> Variance=0.9.</p></li>
+<li><p><strong>Zero defaults:</strong> n=10,p=0.1. <strong>Solution:</strong> P(X=0)=0.9¹⁰≈0.348678.</p></li>
+<li><p><strong>At least one default:</strong> n=10,p=0.1. <strong>Solution:</strong> P(X≥1)≈0.651322.</p></li>
+<li><p><strong>Poisson comparison:</strong> λ=1. <strong>Solution:</strong> P(X=0)=e⁻¹≈0.367879.</p></li>
+<li><p><strong>MC error:</strong> σ=√312.5,n=10000. <strong>Solution:</strong> SE≈0.176777.</p></li>
 <li><p><strong>Quadruple trials:</strong> n=10000→40000. <strong>Solution:</strong> SE approximately halves.</p></li>
 <li><p><strong>Empirical median:</strong> [1,2,3,4]. <strong>Solution:</strong> 2.5 under linear interpolation.</p></li>
 <li><p><strong>Sample standard error:</strong> [1,2,3]. <strong>Solution:</strong> 1/√3.</p></li>

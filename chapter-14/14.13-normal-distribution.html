@@ -13,11 +13,11 @@
 <p>Its mean is μ, variance is σ², and support is all real numbers. Since it is continuous, <strong>P(X=x)=0</strong> for each fixed x. The density value is not a point probability.</p>
 <h2 id="3-standardization-and-z-scores">3. Standardization and z-scores</h2>
 <p>For X~N(μ,σ²), **Z=(X−μ)/σ~N(0,1)**. A z-score counts standard deviations above or below the mean.</p>
-<p><strong>Example:</strong> X~N(10,2²), x=12 gives z=1 and <strong>P(X≤12)=Φ(1)≈.841345</strong>, where Φ is the standard-normal CDF.</p>
+<p><strong>Example:</strong> X~N(10,2²), x=12 gives z=1 and <strong>P(X≤12)=Φ(1)≈0.841345</strong>, where Φ is the standard-normal CDF.</p>
 <h2 id="4-cumulative-and-survival-functions">4. Cumulative and survival functions</h2>
 <p><strong>F_X(x)=Φ((x−μ)/σ)</strong>.</p>
 <p><strong>P(X&gt;x)=1−F_X(x)</strong>. Numerically, evaluate the survival function directly for extreme right tails to avoid cancellation when F is close to one.</p>
-<p>For Z~N(0,1): <strong>P(Z&gt;1)=P(Z&lt;−1)≈.158655</strong>.</p>
+<p>For Z~N(0,1): <strong>P(Z&gt;1)=P(Z&lt;−1)≈0.158655</strong>.</p>
 <h2 id="5-interval-probabilities">5. Interval probabilities</h2>
 <p><strong>P(a&lt;X≤b)=F_X(b)−F_X(a)</strong>.</p>
 <p>For standard normal Z:</p>
@@ -31,15 +31,15 @@
 <tbody>
 <tr class="odd">
 <td>−1&lt;Z&lt;1</td>
-<td style="text-align: right;">≈.682689</td>
+<td style="text-align: right;">≈0.682689</td>
 </tr>
 <tr class="even">
 <td>−2&lt;Z&lt;2</td>
-<td style="text-align: right;">≈.95450</td>
+<td style="text-align: right;">≈0.95450</td>
 </tr>
 <tr class="odd">
 <td>−3&lt;Z&lt;3</td>
-<td style="text-align: right;">≈.99730</td>
+<td style="text-align: right;">≈0.99730</td>
 </tr>
 </tbody>
 </table>
@@ -80,14 +80,14 @@
 </table>
 </div><p>A quantile is a modeled threshold, not a guaranteed observed outcome.</p>
 <h2 id="8-financial-return-threshold-example">8. Financial return threshold example</h2>
-<p>Assume a hypothetical one-day return <strong>R~N(.001,.02²)</strong>.</p>
-<p>For a −3% return, <strong>z=(−.03−.001)/.02=−1.55</strong>. Hence <strong>P(R≤−.03)=Φ(−1.55)≈.0606</strong>, or approximately 6.06% under this model. This is not an empirically calibrated forecast.</p>
+<p>Assume a hypothetical one-day return <strong>R~N(0.001, 0.02²)</strong>.</p>
+<p>For a −3% return, <strong>z=(−0.03−0.001)/0.02=−1.55</strong>. Hence <strong>P(R≤−0.03)=Φ(−1.55)≈0.0606</strong>, or approximately 6.06% under this model. This is not an empirically calibrated forecast.</p>
 <h2 id="9-simplified-normal-loss-value-at-risk">9. Simplified normal loss Value at Risk</h2>
 <p>Define portfolio loss <strong>L=−VR</strong> for fixed exposure V&gt;0 and one-period return R~N(μ_R,σ_R²). Positive L represents a loss.</p>
 <p>Then <strong>L~N(−Vμ_R,V²σ_R²)</strong> and the <em>unfloored</em> loss quantile at confidence α is:</p>
 <p><strong>VaR_α=V[σ_RΦ⁻¹(α)−μ_R].</strong></p>
-<p>For V=$100,000, μ_R=.01, σ_R=.02 and α=.95:</p>
-<p><strong>VaR_.95≈100,000[.02(1.6448536)−.01]=$2,289.71.</strong></p>
+<p>For V=$100,000, μ_R=0.01, σ_R=0.02 and α=0.95:</p>
+<p><strong>VaR_.95≈100,000[0.02(1.6448536)−0.01]=$2,289.71.</strong></p>
 <p>The model-implied probability of loss exceeding this threshold is 5%. VaR does not quantify the severity of losses beyond the threshold; some reporting conventions also floor VaR at zero.</p>
 <h2 id="10-transformations-and-aggregation">10. Transformations and aggregation</h2>
 <p>For X~N(μ,σ²), **aX+b~N(aμ+b,a²σ²)** when a≠0.</p>
@@ -258,18 +258,18 @@ if __name__=="__main__":
     if not r.wasSuccessful(): raise SystemExit(1)</code></pre>
 <h2 id="14-twenty-four-worked-exercises">14. Twenty-four worked exercises</h2>
 <ol type="1">
-<li><p><strong>Density at zero:</strong> Z~N(0,1). <strong>Solution:</strong> φ(0)=1/√(2π)≈.39894.</p></li>
-<li><p><strong>CDF at zero:</strong> Z~N(0,1). <strong>Solution:</strong> Φ(0)=.5.</p></li>
-<li><p><strong>Right of mean:</strong> Z&gt;0. <strong>Solution:</strong> P=.5.</p></li>
-<li><p><strong>Left tail:</strong> Z&lt;−1. <strong>Solution:</strong> P≈.158655.</p></li>
-<li><p><strong>Right tail:</strong> Z&gt;1. <strong>Solution:</strong> P≈.158655.</p></li>
-<li><p><strong>Within one SD:</strong> −1&lt;Z&lt;1. <strong>Solution:</strong> P≈.682689.</p></li>
-<li><p><strong>Within two SD:</strong> −2&lt;Z&lt;2. <strong>Solution:</strong> P≈.95450.</p></li>
-<li><p><strong>Within three SD:</strong> −3&lt;Z&lt;3. <strong>Solution:</strong> P≈.99730.</p></li>
+<li><p><strong>Density at zero:</strong> Z~N(0,1). <strong>Solution:</strong> φ(0)=1/√(2π)≈0.39894.</p></li>
+<li><p><strong>CDF at zero:</strong> Z~N(0,1). <strong>Solution:</strong> Φ(0)=0.5.</p></li>
+<li><p><strong>Right of mean:</strong> Z&gt;0. <strong>Solution:</strong> P=0.5.</p></li>
+<li><p><strong>Left tail:</strong> Z&lt;−1. <strong>Solution:</strong> P≈0.158655.</p></li>
+<li><p><strong>Right tail:</strong> Z&gt;1. <strong>Solution:</strong> P≈0.158655.</p></li>
+<li><p><strong>Within one SD:</strong> −1&lt;Z&lt;1. <strong>Solution:</strong> P≈0.682689.</p></li>
+<li><p><strong>Within two SD:</strong> −2&lt;Z&lt;2. <strong>Solution:</strong> P≈0.95450.</p></li>
+<li><p><strong>Within three SD:</strong> −3&lt;Z&lt;3. <strong>Solution:</strong> P≈0.99730.</p></li>
 <li><p><strong>Standardization:</strong> X~N(10,2²), x=12. <strong>Solution:</strong> z=1.</p></li>
-<li><p><strong>Nonstandard CDF:</strong> X~N(10,2²). <strong>Solution:</strong> P(X≤12)≈.841345.</p></li>
-<li><p><strong>Nonstandard tail:</strong> X~N(10,2²). <strong>Solution:</strong> P(X&gt;12)≈.158655.</p></li>
-<li><p><strong>Nonstandard interval:</strong> X~N(10,2²). <strong>Solution:</strong> P(8&lt;X&lt;12)≈.682689.</p></li>
+<li><p><strong>Nonstandard CDF:</strong> X~N(10,2²). <strong>Solution:</strong> P(X≤12)≈0.841345.</p></li>
+<li><p><strong>Nonstandard tail:</strong> X~N(10,2²). <strong>Solution:</strong> P(X&gt;12)≈0.158655.</p></li>
+<li><p><strong>Nonstandard interval:</strong> X~N(10,2²). <strong>Solution:</strong> P(8&lt;X&lt;12)≈0.682689.</p></li>
 <li><p><strong>Median:</strong> X~N(10,2²). <strong>Solution:</strong> 10.</p></li>
 <li><p><strong>Mean and variance:</strong> X~N(10,2²). <strong>Solution:</strong> mean=10, variance=4.</p></li>
 <li><p><strong>95th percentile:</strong> Standard normal. <strong>Solution:</strong> 1.644854.</p></li>
@@ -277,22 +277,22 @@ if __name__=="__main__":
 <li><p><strong>Symmetry:</strong> Normal mean μ. <strong>Solution:</strong> P(X&lt;μ−a)=P(X&gt;μ+a).</p></li>
 <li><p><strong>Affine transform:</strong> X~N(10,2²), Y=3X+1. <strong>Solution:</strong> Y~N(31,6²).</p></li>
 <li><p><strong>Independent sum:</strong> X~N(0,1),Y~N(0,4) independent. <strong>Solution:</strong> X+Y~N(0,5).</p></li>
-<li><p><strong>Loss quantile:</strong> R~N(.01,.02²), V=$100,000. <strong>Solution:</strong> 95% loss VaR≈$2,289.71.</p></li>
+<li><p><strong>Loss quantile:</strong> R~N(0.01, 0.02²), V=$100,000. <strong>Solution:</strong> 95% loss VaR≈$2,289.71.</p></li>
 <li><p><strong>Negative VaR:</strong> Positive mean much greater than volatility. <strong>Solution:</strong> Unfloored loss quantile may be negative.</p></li>
 <li><p><strong>Point probability:</strong> X continuous normal. <strong>Solution:</strong> P(X=μ)=0.</p></li>
 <li><p><strong>Heavy tails:</strong> Daily returns exhibit jumps. <strong>Solution:</strong> Normal VaR can underestimate extreme losses.</p></li>
 <li><p><strong>Changing volatility:</strong> Returns show clustering. <strong>Solution:</strong> Constant-σ normal assumption needs review.</p></li>
 </ol>
 <h2 id="15-applied-mini-project--normal-return-risk-monitor">15. Applied mini-project — Normal return risk monitor</h2>
-<p>Use hypothetical <strong>R~N(.01,.02²)</strong> and initial portfolio value <strong>V=$100,000</strong>.</p>
+<p>Use hypothetical <strong>R~N(0.01, 0.02²)</strong> and initial portfolio value <strong>V=$100,000</strong>.</p>
 <h3 id="project-tasks">Project tasks</h3>
 <ol type="1">
 <li>Document the one-period horizon and decimal-return units.</li>
-<li>Calculate P(R≤0) and P(R≤−.03).</li>
+<li>Calculate P(R≤0) and P(R≤−0.03).</li>
 <li>Calculate the 5th and 95th return percentiles.</li>
 <li>Calculate unfloored 95% loss VaR.</li>
 <li>Simulate 20,000 returns with a fixed seed.</li>
-<li>Compare simulated mean and standard deviation to .01 and .02.</li>
+<li>Compare simulated mean and standard deviation to 0.01 and 0.02.</li>
 <li>Compare the empirical 5th percentile to the theoretical threshold.</li>
 <li>Test invalid standard deviations, confidence levels, and exposures.</li>
 <li>Describe why heavy tails and regime changes matter.</li>
@@ -317,10 +317,10 @@ if __name__=="__main__":
 </tr>
 <tr class="odd">
 <td>P(R≤0)</td>
-<td style="text-align: right;">Φ(−.5)≈30.85%</td>
+<td style="text-align: right;">Φ(−0.5)≈30.85%</td>
 </tr>
 <tr class="even">
-<td>P(R≤−.03)</td>
+<td>P(R≤−0.03)</td>
 <td style="text-align: right;">Φ(−2)≈2.2750%</td>
 </tr>
 <tr class="odd">
@@ -337,7 +337,7 @@ if __name__=="__main__":
 </tr>
 <tr class="even">
 <td>P(−1&lt;Z&lt;1)</td>
-<td style="text-align: right;">≈.682689</td>
+<td style="text-align: right;">≈0.682689</td>
 </tr>
 </tbody>
 </table>

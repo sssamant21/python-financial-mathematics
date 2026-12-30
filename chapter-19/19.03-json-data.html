@@ -39,7 +39,7 @@
 <h2 id="5-numbers-and-decimal-precision">5. Numbers and decimal precision</h2>
 <p>A JSON number has a textual representation, but Python's default JSON decoder converts fractional numbers to binary floating-point. For financial quantities where decimal arithmetic is required, one option is to require a decimal string and parse with <code>Decimal</code>; another is to configure a parser's numeric hooks with a documented schema.</p>
 <p><code>Decimal</code> is not a complete financial policy: set appropriate precision, rounding, scale, units and currency. Avoid treating booleans as prices merely because Python's <code>bool</code> is a subclass of <code>int</code>.</p>
-<p>For prices 100.00 and 101.50, the simple return is <strong>.015</strong>, or 1.5%, assuming comparable values and a positive starting price.</p>
+<p>For prices 100.00 and 101.50, the simple return is <strong>0.015</strong>, or 1.5%, assuming comparable values and a positive starting price.</p>
 <h2 id="6-nonstandard-numbers-and-duplicate-keys">6. Nonstandard numbers and duplicate keys</h2>
 <p>JSON standards do not define NaN or Infinity as numeric literals. Python's default decoder can accept these extensions unless configured otherwise. Reject nonstandard constants when the contract requires strict JSON.</p>
 <p>Duplicate object names are ambiguous for downstream systems: some parsers keep one value. A financial ingestion contract should define a policy; this section rejects duplicates at any object level.</p>
@@ -261,7 +261,7 @@ python -m compileall -q financial_json_data.py</code></pre>
 <li><strong>Duplicate key:</strong> Policy in reference code? <strong>Answer:</strong> Reject it.</li>
 <li><strong>Unknown key:</strong> Policy in reference code? <strong>Answer:</strong> Reject it.</li>
 <li><strong>Top-level array:</strong> Accepted as this single record? <strong>Answer:</strong> No.</li>
-<li><strong>Return:</strong> 100→101.50. <strong>Answer:</strong> .015 or 1.5%.</li>
+<li><strong>Return:</strong> 100→101.50. <strong>Answer:</strong> 0.015 or 1.5%.</li>
 <li><strong>Zero starting price:</strong> Valid for return division? <strong>Answer:</strong> No.</li>
 <li><strong>USD:</strong> Is EUR accepted by the example contract? <strong>Answer:</strong> No.</li>
 <li><strong>Price type:</strong> Is adjusted close accepted by the example? <strong>Answer:</strong> No.</li>

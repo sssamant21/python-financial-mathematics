@@ -11,18 +11,18 @@
 <h2 id="2-simple-return">2. Simple return</h2>
 <p>For positive starting value V₀ and ending value V₁:</p>
 <p><strong>R = (V₁−V₀)/V₀</strong>, and <strong>V₁=V₀(1+R)</strong>.</p>
-<p>An increase from 100 to 110 produces R=.10, or 10%. A fall from 100 to 90 produces R=−.10. If a nonnegative asset has limited liability, a simple return cannot be less than −1. At exactly −1, the terminal value is zero.</p>
-<p>Returns of +10% and then −10% produce 100×1.1×.9=99, a cumulative simple return of −1%. Adding the two returns would incorrectly suggest no change.</p>
+<p>An increase from 100 to 110 produces R=0.10, or 10%. A fall from 100 to 90 produces R=−0.10. If a nonnegative asset has limited liability, a simple return cannot be less than −1. At exactly −1, the terminal value is zero.</p>
+<p>Returns of +10% and then −10% produce 100×1.1×0.9=99, a cumulative simple return of −1%. Adding the two returns would incorrectly suggest no change.</p>
 <h2 id="3-log-return">3. Log return</h2>
 <p>For positive starting and ending values, the log return is <strong>L=ln(V₁/V₀)=ln(1+R)</strong>. Conversely, <strong>R=exp(L)−1</strong>. Log returns add over periods; simple returns compound multiplicatively.</p>
-<p>For a simple return of .10, L=ln(1.1)≈.0953102. For small R, <code>math.log1p(R)</code> avoids loss of precision; <code>math.expm1(L)</code> computes exp(L)−1 accurately near zero. A terminal value of zero corresponds to R=−1, but its finite log return is undefined.</p>
+<p>For a simple return of 0.10, L=ln(1.1)≈0.0953102. For small R, <code>math.log1p(R)</code> avoids loss of precision; <code>math.expm1(L)</code> computes exp(L)−1 accurately near zero. A terminal value of zero corresponds to R=−1, but its finite log return is undefined.</p>
 <h2 id="4-discrete-return-model">4. Discrete return model</h2>
-<p>Assume R is −.10 with probability .5 and +.10 with probability .5. Then:</p>
+<p>Assume R is −0.10 with probability 0.5 and +0.10 with probability 0.5. Then:</p>
 <ul>
 <li>E[R]=0.</li>
-<li>Var(R)=.01 and standard deviation=.10.</li>
+<li>Var(R)=0.01 and standard deviation=0.10.</li>
 <li>For V₀=100, terminal values are 90 and 110 and E[V₁]=100.</li>
-<li>Probability of a strictly negative return is .5.</li>
+<li>Probability of a strictly negative return is 0.5.</li>
 </ul>
 <p>A simulation should approximate these benchmarks within sampling uncertainty. The two-state model is educational and omits most market behavior.</p>
 <h2 id="5-normal-simple-returns">5. Normal simple returns</h2>
@@ -35,9 +35,9 @@
 <p>Thus m is the mean log return, not the mean simple return. When s&gt;0, the probability V₁&lt;V₀ is Φ(−m/s), where Φ is the standard normal CDF. At s=0 the outcome is deterministic and must be handled separately.</p>
 <p>These formulas hold for the stated distribution, not for every real asset. Jumps, fat tails, volatility changes and dependence can make a normal log-return model inappropriate.</p>
 <h2 id="7-worked-benchmark">7. Worked benchmark</h2>
-<p>Let V₀=100, m=.04 and s=.20 for one year. The model's expected terminal value is:</p>
-<p><strong>100 exp(.04+.20²/2)=100 exp(.06)≈106.18365.</strong></p>
-<p>Expected simple return is approximately 6.18365%. Median terminal value is <strong>100 exp(.04)≈104.08108</strong>. The mean exceeds the median because the lognormal distribution is right-skewed. The loss probability is Φ(−.2)≈<strong>.42074</strong>.</p>
+<p>Let V₀=100, m=0.04 and s=0.20 for one year. The model's expected terminal value is:</p>
+<p><strong>100 exp(0.04+0.20²/2)=100 exp(0.06)≈106.18365.</strong></p>
+<p>Expected simple return is approximately 6.18365%. Median terminal value is <strong>100 exp(0.04)≈104.08108</strong>. The mean exceeds the median because the lognormal distribution is right-skewed. The loss probability is Φ(−0.2)≈<strong>0.42074</strong>.</p>
 <p>The parameters above are mean and standard deviation of the one-year <strong>log return</strong>, not a forecast or investment recommendation.</p>
 <h2 id="8-estimation-and-uncertainty">8. Estimation and uncertainty</h2>
 <p>For N independent draws, estimate E[R] by the sample mean. Estimate its standard error using sample standard deviation / √N when independent, finite-variance assumptions apply. The sample loss frequency estimates the model loss probability; its uncertainty should use a suitable binomial method.</p>
@@ -271,10 +271,10 @@ python -m compileall -q return_simulations.py</code></pre>
 <li>Calculate simple and log returns for 100→110.</li>
 <li>Calculate the discrete model's expectation and volatility.</li>
 <li>Save the reference implementation and run 10,000 log-return samples.</li>
-<li>Calculate the analytical mean terminal value for m=.04, s=.20.</li>
+<li>Calculate the analytical mean terminal value for m=0.04, s=0.20.</li>
 <li>Compare simulated mean with the analytical value, considering its estimated standard error.</li>
 <li>Calculate the analytical median and explain why it differs from the mean.</li>
-<li>Inspect the frequency of terminal values below 100 and compare with approximately .42074.</li>
+<li>Inspect the frequency of terminal values below 100 and compare with approximately 0.42074.</li>
 <li>Repeat with a different seed; record sampling variation.</li>
 <li>Set s=0 and interpret the deterministic result.</li>
 <li>Try invalid inputs and run the reference tests; retain actual output.</li>
@@ -282,39 +282,39 @@ python -m compileall -q return_simulations.py</code></pre>
 </ol>
 <h2 id="13-forty-worked-exercises">13. Forty worked exercises</h2>
 <ol type="1">
-<li><strong>Simple return:</strong> 100→110. <strong>Answer:</strong> .10.</li>
-<li><strong>Simple return:</strong> 100→90. <strong>Answer:</strong> −.10.</li>
-<li><strong>Terminal value:</strong> 100 with R=.05. <strong>Answer:</strong> 105.</li>
+<li><strong>Simple return:</strong> 100→110. <strong>Answer:</strong> 0.10.</li>
+<li><strong>Simple return:</strong> 100→90. <strong>Answer:</strong> −0.10.</li>
+<li><strong>Terminal value:</strong> 100 with R=0.05. <strong>Answer:</strong> 105.</li>
 <li><strong>Profit:</strong> 100→105. <strong>Answer:</strong> 5.</li>
 <li><strong>Zero price:</strong> Simple return from 100 to 0. <strong>Answer:</strong> −1.</li>
 <li><strong>Log return:</strong> 100→0. <strong>Answer:</strong> No finite log return.</li>
-<li><strong>Log return:</strong> 100→110. <strong>Answer:</strong> ln(1.1)≈.0953102.</li>
+<li><strong>Log return:</strong> 100→110. <strong>Answer:</strong> ln(1.1)≈0.0953102.</li>
 <li><strong>Convert:</strong> L=0. <strong>Answer:</strong> R=0.</li>
 <li><strong>Two periods:</strong> +10%, then −10%. <strong>Answer:</strong> Cumulative return −1%.</li>
 <li><strong>Discrete mean:</strong> Equal ±10% returns. <strong>Answer:</strong> 0.</li>
-<li><strong>Discrete variance:</strong> Equal ±10% returns. <strong>Answer:</strong> .01.</li>
-<li><strong>Discrete SD:</strong> Same model. <strong>Answer:</strong> .10.</li>
-<li><strong>Discrete loss probability:</strong> Same model. <strong>Answer:</strong> .5.</li>
+<li><strong>Discrete variance:</strong> Equal ±10% returns. <strong>Answer:</strong> 0.01.</li>
+<li><strong>Discrete SD:</strong> Same model. <strong>Answer:</strong> 0.10.</li>
+<li><strong>Discrete loss probability:</strong> Same model. <strong>Answer:</strong> 0.5.</li>
 <li><strong>Normal simple return:</strong> Can it be below −1? <strong>Answer:</strong> Yes.</li>
 <li><strong>Clipping:</strong> Does clipping preserve the distribution? <strong>Answer:</strong> No.</li>
 <li><strong>Lognormal positivity:</strong> Is exp(L)&gt;0 in exact arithmetic? <strong>Answer:</strong> Yes.</li>
 <li><strong>Floating point:</strong> Can exp(L) overflow or underflow? <strong>Answer:</strong> Yes.</li>
-<li><strong>Mean log:</strong> m=.04, s=.20. Mean simple return? <strong>Answer:</strong> exp(.06)−1≈.0618365.</li>
+<li><strong>Mean log:</strong> m=0.04, s=0.20. Mean simple return? <strong>Answer:</strong> exp(0.06)−1≈0.0618365.</li>
 <li><strong>Mean terminal:</strong> Initial 100, same parameters. <strong>Answer:</strong> Approximately 106.18365.</li>
-<li><strong>Median terminal:</strong> Same parameters. <strong>Answer:</strong> 100exp(.04)≈104.08108.</li>
-<li><strong>Loss probability:</strong> m=.04, s=.20. <strong>Answer:</strong> Φ(−.2)≈.42074.</li>
-<li><strong>Zero volatility:</strong> m=.04, s=0. <strong>Answer:</strong> Terminal value is deterministically 100exp(.04).</li>
+<li><strong>Median terminal:</strong> Same parameters. <strong>Answer:</strong> 100exp(0.04)≈104.08108.</li>
+<li><strong>Loss probability:</strong> m=0.04, s=0.20. <strong>Answer:</strong> Φ(−0.2)≈0.42074.</li>
+<li><strong>Zero volatility:</strong> m=0.04, s=0. <strong>Answer:</strong> Terminal value is deterministically 100exp(0.04).</li>
 <li><strong>Zero drift and volatility:</strong> m=0, s=0. <strong>Answer:</strong> Terminal value 100.</li>
 <li><strong>Strict loss:</strong> Terminal value exactly 100. <strong>Answer:</strong> Not a loss under V₁&lt;100.</li>
 <li><strong>Monte Carlo mean:</strong> Does it equal analytical mean exactly? <strong>Answer:</strong> Not necessarily.</li>
-<li><strong>SE:</strong> Sample SD 20, N=10,000 independent draws. <strong>Answer:</strong> .2.</li>
+<li><strong>SE:</strong> Sample SD 20, N=10,000 independent draws. <strong>Answer:</strong> 0.2.</li>
 <li><strong>Fourfold N:</strong> Effect on SE? <strong>Answer:</strong> Approximately halves it under the assumptions.</li>
 <li><strong>Model bias:</strong> Do more draws remove it? <strong>Answer:</strong> No.</li>
 <li><strong>Seed:</strong> Purpose? <strong>Answer:</strong> Reproducibility in a compatible environment.</li>
 <li><strong>Different seeds:</strong> Are results expected to be identical? <strong>Answer:</strong> No.</li>
 <li><strong>Annualization:</strong> Is √12 scaling always valid? <strong>Answer:</strong> No; assumptions matter.</li>
 <li><strong>Measure:</strong> Are real-world probabilities automatically risk-neutral? <strong>Answer:</strong> No.</li>
-<li><strong>Discounting:</strong> Expected payoff 100, rate .05. <strong>Answer:</strong> 100/1.05≈95.2381 under the stated model.</li>
+<li><strong>Discounting:</strong> Expected payoff 100, rate 0.05. <strong>Answer:</strong> 100/1.05≈95.2381 under the stated model.</li>
 <li><strong>Small R:</strong> Preferred log computation? <strong>Answer:</strong> log1p(R).</li>
 <li><strong>Small L:</strong> Preferred simple-return computation? <strong>Answer:</strong> expm1(L).</li>
 <li><strong>Volatility input:</strong> Is negative s valid? <strong>Answer:</strong> No.</li>

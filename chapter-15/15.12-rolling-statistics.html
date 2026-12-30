@@ -227,7 +227,7 @@ python -m compileall -q rolling_statistics.py</code></pre>
 <h2 id="12-hands-on-project--rolling-risk-dashboard">12. Hands-on project — Rolling risk dashboard</h2>
 <p><strong>Scenario:</strong> Build a simple rolling risk report for a fictional multi-asset portfolio.</p>
 <ol type="1">
-<li>Use 30 synthetic daily labels 1–30, with real dates unspecified. Asset A is [.01]×10 + [.01,−.01]×5 + [.04,−.04]×5; asset B is [.005,−.005]×5 + [.02,−.02]×10. Pair by label; the numeric API checks lengths, not timestamps.</li>
+<li>Use 30 synthetic daily labels 1–30, with real dates unspecified. Asset A is [0.01]×10 + [0.01, −0.01]×5 + [0.04, −0.04]×5; asset B is [0.005, −0.005]×5 + [0.02, −0.02]×10. Pair by label; the numeric API checks lengths, not timestamps.</li>
 <li>Compute 5-, 10-, and 20-observation rolling means.</li>
 <li>For the same 5-, 10-, 20-observation windows, calculate sample SD; supplementally annualize by √252 under stationary uncorrelated-increment assumptions.</li>
 <li>Compute rolling correlations for two aligned return series.</li>
@@ -250,9 +250,9 @@ python -m compileall -q rolling_statistics.py</code></pre>
 <li><p><strong>Correlation positive:</strong> x=[1,2,3], y=[2,4,6]. <strong>Worked solution:</strong> r=+1.</p></li>
 <li><p><strong>Correlation negative:</strong> x=[1,2,3], y=[6,4,2]. <strong>Worked solution:</strong> r=−1.</p></li>
 <li><p><strong>Undefined correlation:</strong> x=[1,1,1]. <strong>Worked solution:</strong> Zero variance: correlation undefined.</p></li>
-<li><p><strong>Compounded return:</strong> +10%,−10%. <strong>Worked solution:</strong> 1.1×.9−1=−1%.</p></li>
+<li><p><strong>Compounded return:</strong> +10%,−10%. <strong>Worked solution:</strong> 1.1×0.9−1=−1%.</p></li>
 <li><p><strong>Zero-price outcome:</strong> Window includes −100% simple return. <strong>Worked solution:</strong> Compounded simple return=−100%.</p></li>
-<li><p><strong>Annualized volatility:</strong> Daily rolling s=.01, 252 sessions. <strong>Worked solution:</strong> Annualized approximation=.01√252.</p></li>
+<li><p><strong>Annualized volatility:</strong> Daily rolling s=0.01, 252 sessions. <strong>Worked solution:</strong> Annualized approximation=0.01√252.</p></li>
 <li><p><strong>Window length:</strong> 20 observations, w=5. <strong>Worked solution:</strong> 16 full-window outputs.</p></li>
 <li><p><strong>Trailing convention:</strong> Window ending t. <strong>Worked solution:</strong> Includes t and w−1 preceding observations.</p></li>
 <li><p><strong>Lagging a signal:</strong> Signal at t from close t. <strong>Worked solution:</strong> For next-period strategy, trade no earlier than after close t.</p></li>
@@ -260,7 +260,7 @@ python -m compileall -q rolling_statistics.py</code></pre>
 <li><p><strong>Warm-up:</strong> w=5 and 4 initial observations. <strong>Worked solution:</strong> No full-window estimate yet.</p></li>
 <li><p><strong>Missing dates:</strong> Holidays excluded from trading series. <strong>Worked solution:</strong> Five observations need not mean five calendar days.</p></li>
 <li><p><strong>NaN policy:</strong> A return missing inside window. <strong>Worked solution:</strong> Reject, omit, or impute only with documented policy.</p></li>
-<li><p><strong>EWMA:</strong> λ=.94, previous variance v, shock r². <strong>Worked solution:</strong> New variance=.94v+.06r² under the chosen convention.</p></li>
+<li><p><strong>EWMA:</strong> λ=0.94, previous variance v, shock r². <strong>Worked solution:</strong> New variance=0.94v+0.06r² under the chosen convention.</p></li>
 <li><p><strong>Regime shift:</strong> Rolling volatility rises sharply. <strong>Worked solution:</strong> Investigate structural change, not just noise.</p></li>
 <li><p><strong>Overlapping windows:</strong> Adjacent rolling means share observations. <strong>Worked solution:</strong> Outputs are serially dependent.</p></li>
 <li><p><strong>Performance:</strong> Long dataset with repeated slicing. <strong>Worked solution:</strong> Incremental algorithms can improve runtime; verify stability.</p></li>

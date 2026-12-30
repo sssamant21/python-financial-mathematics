@@ -17,7 +17,7 @@
 <li>Stock B is delisted with a −50% period return.</li>
 </ul>
 <p>A survivor-only average is <strong>+20%</strong>. The full-universe arithmetic average is:</p>
-<p><strong>(.20−.50)/2=−.15</strong>, or <strong>−15%</strong>.</p>
+<p><strong>(0.20−0.50)/2=−0.15</strong>, or <strong>−15%</strong>.</p>
 <p>The difference is not a statistical estimation nuance; it is a <strong>change in the population being measured</strong>.</p>
 <p><strong>Controls:</strong> Maintain historical constituent membership, delisting returns, identifier mappings, and point-in-time eligibility. Track why observations were included or excluded.</p>
 <p>Selection bias also appears when an analyst chooses funds with long histories, strategies with strong backtests, or periods that make a hypothesis look favorable.</p>
@@ -42,12 +42,12 @@
 <p>The Python audit below flags any feature whose recorded availability time is later than its decision time. It cannot prove all timing is valid; equal timestamps still require latency checks.</p>
 <p>Suppose a decision and a new quote both carry the timestamp 10:00:00. The preceding quote arrived at 09:59:59. If the strategy requires strictly earlier availability, use <code>pandas.merge_asof</code> with <code>direction="backward"</code> and <code>allow_exact_matches=False</code>. Sort both tables by their time keys, match within each instrument and use availability time on the quote side. This selects the earlier quote when it is within the allowed age. If no quote qualifies, leave the match missing.</p>
 <h2 id="4-data-snooping-and-multiple-comparisons">4. Data snooping and multiple comparisons</h2>
-<p>Suppose a researcher tests 20 true null hypotheses at nominal level α=.05. If each test has an actual marginal false-rejection probability of .05, the expected number of false rejections is:</p>
-<p><strong>20×.05=1</strong>.</p>
-<p>This equality does not require test independence; independence affects the distribution of false rejections and the probability of at least one. If each valid test only bounds its false-rejection probability by .05, the expected count is at most 1 and may be smaller for conservative discrete tests.</p>
+<p>Suppose a researcher tests 20 true null hypotheses at nominal level α=0.05. If each test has an actual marginal false-rejection probability of 0.05, the expected number of false rejections is:</p>
+<p><strong>20×0.05=1</strong>.</p>
+<p>This equality does not require test independence; independence affects the distribution of false rejections and the probability of at least one. If each valid test only bounds its false-rejection probability by 0.05, the expected count is at most 1 and may be smaller for conservative discrete tests.</p>
 <p>A simple familywise safeguard is the <strong>Bonferroni threshold</strong>:</p>
 <p><strong>α_per_test=α_family/m</strong>.</p>
-<p>For α_family=.05 and m=20, the threshold is <strong>.0025</strong>. Bonferroni controls familywise error under valid individual p-values without requiring independence, though it can be conservative.</p>
+<p>For α_family=0.05 and m=20, the threshold is <strong>0.0025</strong>. Bonferroni controls familywise error under valid individual p-values without requiring independence, though it can be conservative.</p>
 <p>Other approaches include false-discovery-rate control, preregistration, transparent experiment tracking, nested model selection, and truly independent out-of-sample evaluation.</p>
 <p><strong>Warning:</strong> Correcting p-values after hiding unreported experiments does not fix an undisclosed search process.</p>
 <h2 id="5-serial-dependence-and-volatility-clustering">5. Serial dependence and volatility clustering</h2>
@@ -335,20 +335,20 @@ python -m compileall -q statistical_pitfalls.py</code></pre>
 <h2 id="14-hands-on-project--bias-and-leakage-audit-of-a-fictional-strategy">14. Hands-on project — Bias and leakage audit of a fictional strategy</h2>
 <p><strong>Scenario:</strong> An investment team reports unusually high returns and low drawdowns. Audit the evidence before accepting the result.</p>
 <ol type="1">
-<li>Use two separate synthetic diagnostics: a one-period universe [.20,−.50] with the second asset delisted, and a 24-period strategy series [.01,.01,−.01,−.01]×3 + [.04,.04,−.04,−.04]×3. Use hypothetical daily simple-return labels 1–24; real dates and actual strategy design are unavailable.</li>
+<li>Use two separate synthetic diagnostics: a one-period universe [0.20, −0.50] with the second asset delisted, and a 24-period strategy series [0.01, 0.01, −0.01, −0.01]×3 + [0.04, 0.04, −0.04, −0.04]×3. Use hypothetical daily simple-return labels 1–24; real dates and actual strategy design are unavailable.</li>
 <li>For the universe fixture retain [True,False] to represent survivor-only selection, then include both names. This illustrates membership effects; real historical constituent reconstruction remains an external-data requirement.</li>
 <li>Recompute the average return with and without excluded names.</li>
 <li>Audit synthetic numeric (decision,available) pairs [(10,9),(10,11),(10,10)], assuming a shared unit. Interpret equality as requiring additional latency review. For actual datetimes require timezone awareness and compare UTC instants.</li>
 <li>Use one synthetic event with original value 100 available at tick 9 and revised value 150 available at tick 12, for decision tick 10. Flag the revision as unavailable then; actual revision provenance is not supplied.</li>
-<li>Retain a complete hypothetical 20-variant ledger with p-values [.001,.003,.02,.07] + [.5]×16. These are diagnostic inputs, not calibrated real test results; actual unreported searches cannot be audited here.</li>
-<li>Use family alpha=.05 and Bonferroni over all 20 declared variants; only .001 passes threshold .0025. State that valid individual p-values and a complete research ledger remain prerequisites.</li>
+<li>Retain a complete hypothetical 20-variant ledger with p-values [0.001, 0.003, 0.02, 0.07] + [0.5]×16. These are diagnostic inputs, not calibrated real test results; actual unreported searches cannot be audited here.</li>
+<li>Use family alpha=0.05 and Bonferroni over all 20 declared variants; only 0.001 passes threshold 0.0025. State that valid individual p-values and a complete research ledger remain prerequisites.</li>
 <li>Compute lag-one return autocorrelation and inspect volatility clustering.</li>
 <li>Identify overlapping returns and revise inference assumptions.</li>
 <li>Review missing data, corporate actions, and cross-market alignment.</li>
-<li>Apply a disclosed hypothetical .001 per-period return cost to the 24-period strategy series and recompute mean. Realistic actual fees, slippage, financing and capacity are unavailable and must remain unresolved.</li>
+<li>Apply a disclosed hypothetical 0.001 per-period return cost to the 24-period strategy series and recompute mean. Realistic actual fees, slippage, financing and capacity are unavailable and must remain unresolved.</li>
 <li>Retain the evidence log and hashes, and recommend not accepting a real strategy claim from these synthetic fixtures. Actual data, membership, timing, costs and independent review remain required; this recommendation is not certification.</li>
 </ol>
-<p><strong>Acceptance references:</strong> Survivor-only mean for [.20,−.50] with only the first asset retained is +.20; full-universe mean is −.15. Bonferroni threshold for α=.05 and 20 tests is .0025. Two-period compounded return for [+10%,−10%] is −1%.</p>
+<p><strong>Acceptance references:</strong> Survivor-only mean for [0.20, −0.50] with only the first asset retained is +0.20; full-universe mean is −0.15. Bonferroni threshold for α=0.05 and 20 tests is 0.0025. Two-period compounded return for [+10%,−10%] is −1%.</p>
 <h2 id="15-twenty-four-worked-exercises">15. Twenty-four worked exercises</h2>
 <ol type="1">
 <li><p><strong>Survivorship bias:</strong> Surviving return +20%, delisted return −50%. <strong>Worked solution:</strong> Survivor-only mean=+20%; full-universe mean=−15%.</p></li>
@@ -363,8 +363,8 @@ python -m compileall -q statistical_pitfalls.py</code></pre>
 <li><p><strong>Nonstationarity:</strong> Volatility doubles after regime shift. <strong>Worked solution:</strong> Full-history estimate may hide current risk.</p></li>
 <li><p><strong>Small sample:</strong> n=3 return observations. <strong>Worked solution:</strong> Asymptotic normality is not assured.</p></li>
 <li><p><strong>Heavy tails:</strong> Large rare losses. <strong>Worked solution:</strong> Normal VaR can understate extreme loss.</p></li>
-<li><p><strong>Data snooping:</strong> 20 true-null tests at nominal level α=.05. <strong>Worked solution:</strong> Expected false positives=1 when each actual marginal false-rejection probability is .05. If valid tests only bound each probability by .05, the expectation is at most 1 and can be lower; independence is not required for the expectation.</p></li>
-<li><p><strong>Bonferroni:</strong> α=.05, 20 tests. <strong>Worked solution:</strong> Individual threshold=.0025.</p></li>
+<li><p><strong>Data snooping:</strong> 20 true-null tests at nominal level α=0.05. <strong>Worked solution:</strong> Expected false positives=1 when each actual marginal false-rejection probability is 0.05. If valid tests only bound each probability by 0.05, the expectation is at most 1 and can be lower; independence is not required for the expectation.</p></li>
+<li><p><strong>Bonferroni:</strong> α=0.05, 20 tests. <strong>Worked solution:</strong> Individual threshold=0.0025.</p></li>
 <li><p><strong>P-hacking:</strong> Select best one-sided direction after results. <strong>Worked solution:</strong> Invalid nominal p-value.</p></li>
 <li><p><strong>Multiple testing dependence:</strong> Highly correlated strategies. <strong>Worked solution:</strong> Expected count still sums marginal probabilities; familywise probability changes.</p></li>
 <li><p><strong>Confounding:</strong> Market factor drives asset and signal. <strong>Worked solution:</strong> Raw correlation may not represent causal signal.</p></li>

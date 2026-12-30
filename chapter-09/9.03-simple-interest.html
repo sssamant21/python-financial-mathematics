@@ -10,7 +10,7 @@
 <p>For principal P, simple rate r per unit of time, and elapsed time t in the same unit, define</p>
 <p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mi>P</mi><mi>r</mi><mi>t</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>A</mi><mo>=</mo><mi>P</mi><mo>+</mo><mi>I</mi><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">I=Prt,\qquad A=P+I=P(1+rt).</annotation></semantics></math></span></p>
 <p>I is interest; A is principal plus accrued interest. If P is measured in USD, both I and A are in USD. The product rt is dimensionless. This section assumes constant nonnegative principal, rate, and time, one currency, no fees or taxes, no interim payments, and no capitalization of accrued interest. Negative rates can be considered algebraically, but the teaching implementation intentionally excludes them.</p>
-<p>A rate of 6% is entered as .06, not 6. The rate is a <strong>simple annual rate</strong> when time is measured in years. Calling it an effective annual compound rate would imply a different accumulation rule across multiple years.</p>
+<p>A rate of 6% is entered as 0.06, not 6. The rate is a <strong>simple annual rate</strong> when time is measured in years. Calling it an effective annual compound rate would imply a different accumulation rule across multiple years.</p>
 <h2 id="an-original-worked-example">An original worked example</h2>
 <p>Suppose 2,400 USD earns simple interest at 6% annually for 18 months. For this synthetic example, 18 months is explicitly defined as 1.5 years; no particular calendar dates are supplied.</p>
 <p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mn>2400</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.06</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>216</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">I=2400(0.06)(1.5)=216,</annotation></semantics></math></span></p>
@@ -53,7 +53,7 @@
 </table>
 </div><p>The equal half-year increments are 72 USD because the base remains 2,400. The table is an accrual illustration, not a schedule of cash receipts. Under the stated no-interim-payment assumption, the lender timeline has −2,400 at time 0 and +2,616 at time 1.5 if the obligation is paid in full. The borrower has the opposite signs. The accrued amounts at intermediate times are not extra payments to add to that final receipt.</p>
 <h2 id="match-the-rate-and-time-units">Match the rate and time units</h2>
-<p>The same simple-interest example can be written with r = .06/12 = .005 per month and t = 18 months:</p>
+<p>The same simple-interest example can be written with r = 0.06/12 = 0.005 per month and t = 18 months:</p>
 <p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 4"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2400</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.005</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>18</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>216</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">2400(0.005)(18)=216.</annotation></semantics></math></span></p>
 <p>Dividing by 12 here is a unit change for a proportional simple-interest rule. It is not the conversion from an effective annual compound rate to an equivalent effective monthly compound rate. That separate conversion uses a different formula and is developed later.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table><caption>Table 2 — 9.3 — Simple Interest · Match the rate and time units</caption>
@@ -66,17 +66,17 @@
 </thead>
 <tbody>
 <tr class="odd">
-<td>.06 per year × 1.5 years</td>
-<td style="text-align: right;">.09</td>
+<td>0.06 per year × 1.5 years</td>
+<td style="text-align: right;">0.09</td>
 <td>Consistent</td>
 </tr>
 <tr class="even">
-<td>.005 per month × 18 months</td>
-<td style="text-align: right;">.09</td>
+<td>0.005 per month × 18 months</td>
+<td style="text-align: right;">0.09</td>
 <td>Consistent</td>
 </tr>
 <tr class="odd">
-<td>.06 per year × 18 months</td>
+<td>0.06 per year × 18 months</td>
 <td style="text-align: right;">1.08 numerically</td>
 <td>Units do not match</td>
 </tr>
@@ -116,7 +116,7 @@
 <p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 5"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>r</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mn>1</mn></msub><mo>+</mo><msub><mi>t</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>P</mi><mi>r</mi><msub><mi>t</mi><mn>1</mn></msub><mo>+</mo><mi>P</mi><mi>r</mi><msub><mi>t</mi><mn>2</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">Pr(t_1+t_2)=Prt_1+Prt_2.</annotation></semantics></math></span></p>
 <p>However, applying a fresh simple-interest contract to the <strong>maturity amount</strong> of the first contract changes the principal for the second. For 1,000 at 5%:</p>
 <ul>
-<li>One two-year simple-interest calculation gives 1,000(1 + .05 × 2) = 1,100.</li>
+<li>One two-year simple-interest calculation gives 1,000(1 + 0.05 × 2) = 1,100.</li>
 <li>One year gives 1,050. Reinvesting the entire 1,050 for another year at 5% gives 1,102.50.</li>
 </ul>
 <p>The extra 2.50 is interest on the first year's interest. Algebraically,</p>

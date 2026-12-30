@@ -9,13 +9,13 @@
 <p>Financial code can produce a plausible number under the wrong convention. Documentation makes its contract reviewable: what the function calculates, accepted inputs, units, timing and limitations. Update documentation with the code and review both.</p>
 <p>Documentation does not prove that the implementation or model is correct. Tests, data checks and independent model validation remain necessary.</p>
 <h2 id="2-a-financial-function-contract">2. A financial function contract</h2>
-<p>State purpose, formula, input types and domains, units, timing, compounding, output, rounding, exceptions and limitations. For a periodic NPV function, identify the time-zero flow and the effective rate per period. A value of 5 is ambiguous unless its unit is specified; 5% is .05 in decimal units.</p>
+<p>State purpose, formula, input types and domains, units, timing, compounding, output, rounding, exceptions and limitations. For a periodic NPV function, identify the time-zero flow and the effective rate per period. A value of 5 is ambiguous unless its unit is specified; 5% is 0.05 in decimal units.</p>
 <p>For [−100,110] with the second flow one year later and a 10% annual effective rate, <strong>NPV=−100+110/1.1=0</strong> in exact arithmetic. State assumptions so readers can independently reproduce the benchmark.</p>
 <h2 id="3-docstrings-and-comments">3. Docstrings and comments</h2>
 <p>A docstring describes a function's contract and can be accessed through Python's help function. Comments explain non-obvious choices near code. Avoid stale comments and descriptions that contradict implementation.</p>
 <p>Type hints and docstrings do not automatically validate inputs. Runtime checks and tests should agree with the documented interface.</p>
 <h2 id="4-errors-and-boundaries">4. Errors and boundaries</h2>
-<p>Document invalid inputs and exceptions. For the annual effective discount model, r&gt;−1: −.05 is valid while −1 is not. State behavior for empty flows, nonfinite values and numerical overflow.</p>
+<p>Document invalid inputs and exceptions. For the annual effective discount model, r&gt;−1: −0.05 is valid while −1 is not. State behavior for empty flows, nonfinite values and numerical overflow.</p>
 <p>Do not turn every failure into a plausible result such as zero. Error messages and logs should not expose credentials or confidential financial input.</p>
 <h2 id="5-numerical-and-rounding-policies">5. Numerical and rounding policies</h2>
 <p>Specify float versus Decimal, precision, rounding and tolerances. A currency price tolerance is not a yield tolerance. A displayed two-decimal result does not imply that intermediate values were rounded. Currency minor units and settlement policies differ.</p>
@@ -182,9 +182,9 @@ python -m compileall -q documented_finance.py</code></pre>
 <li><strong>Contract:</strong> Why document units? <strong>Answer:</strong> A number alone does not convey financial meaning.</li>
 <li><strong>NPV:</strong> [−100,110] at 10%. <strong>Answer:</strong> 0 in exact arithmetic.</li>
 <li><strong>Time zero:</strong> Which flow? <strong>Answer:</strong> The first.</li>
-<li><strong>Rate .10:</strong> Meaning? <strong>Answer:</strong> 10% effective per period.</li>
+<li><strong>Rate 0.10:</strong> Meaning? <strong>Answer:</strong> 10% effective per period.</li>
 <li><strong>Rate −1:</strong> Valid? <strong>Answer:</strong> No.</li>
-<li><strong>Rate −.05:</strong> Valid? <strong>Answer:</strong> Yes.</li>
+<li><strong>Rate −0.05:</strong> Valid? <strong>Answer:</strong> Yes.</li>
 <li><strong>Cash-flow sign:</strong> Negative flows valid? <strong>Answer:</strong> Yes.</li>
 <li><strong>Empty input:</strong> Accepted? <strong>Answer:</strong> No.</li>
 <li><strong>Integer:</strong> Accepted by runtime example? <strong>Answer:</strong> No.</li>

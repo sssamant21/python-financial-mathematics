@@ -10,7 +10,7 @@
 <p>This section defines <strong>loss L=V₀−V₁</strong> for a one-period position with no external cash flows. A positive L is a loss; a negative L is a gain. If cash flows or fees occur, incorporate them consistently. A simulated distribution is conditional on assumptions; it is not a guarantee about future losses.</p>
 <h2 id="2-loss-probability">2. Loss probability</h2>
 <p>Estimate P(L&gt;0) by the fraction of independent simulated losses strictly greater than zero. Zero loss is excluded by this definition. State the threshold and inequality: P(L≥0) can differ, especially with discrete outcomes.</p>
-<p>If N=1,000 and 250 paths have L&gt;0, the estimate is .25. Its uncertainty depends on sampling design; zero observed losses do not prove loss probability is zero.</p>
+<p>If N=1,000 and 250 paths have L&gt;0, the estimate is 0.25. Its uncertainty depends on sampling design; zero observed losses do not prove loss probability is zero.</p>
 <h2 id="3-value-at-risk">3. Value at Risk</h2>
 <p>For loss L and confidence level α in (0,1), define the lower quantile:</p>
 <p><strong>VaRα = inf{x: P(L≤x)≥α}.</strong></p>
@@ -22,17 +22,17 @@
 <p>For a continuous distribution with suitable integrability, this corresponds to the conditional mean loss in the upper tail. For distributions with mass at VaR, simply averaging observations strictly above VaR or at/above VaR can give a different answer; boundary mass must be handled consistently.</p>
 <p>ES averages the upper tail. It equals the largest loss if that loss fills the entire tail. Both VaR and ES depend on the distribution, horizon, valuation and position.</p>
 <h2 id="5-a-transparent-discrete-example">5. A transparent discrete example</h2>
-<p>Consider losses −10, 0, 20 and 40 with probabilities .25 each. Their mean is 12.5. Using the lower quantile definition:</p>
+<p>Consider losses −10, 0, 20 and 40 with probabilities 0.25 each. Their mean is 12.5. Using the lower quantile definition:</p>
 <ul>
-<li>VaR at α=.75 is <strong>20</strong> because P(L≤20)=.75.</li>
-<li>ES at α=.75 is <strong>40</strong>, the average of the highest 25% of the distribution.</li>
-<li>P(L&gt;0)=.5 and P(L&gt;20)=.25.</li>
+<li>VaR at α=0.75 is <strong>20</strong> because P(L≤20)=0.75.</li>
+<li>ES at α=0.75 is <strong>40</strong>, the average of the highest 25% of the distribution.</li>
+<li>P(L&gt;0)=0.5 and P(L&gt;20)=0.25.</li>
 </ul>
-<p>At α=.80, VaR is 40 and ES is also 40. Here P(L&gt;VaR)=0 because of the mass at 40. This illustrates why continuous-distribution intuition can fail for discrete outcomes.</p>
+<p>At α=0.80, VaR is 40 and ES is also 40. Here P(L&gt;VaR)=0 because of the mass at 40. This illustrates why continuous-distribution intuition can fail for discrete outcomes.</p>
 <h2 id="6-empirical-conventions">6. Empirical conventions</h2>
 <p>For sorted observed losses L₍₁₎≤…≤L₍ₙ₎ and equally weighted observations, this chapter uses nearest-rank VaR with <strong>k=ceil(αN)</strong> and VaR=L₍ₖ₎ (one-based indexing).</p>
 <p>For empirical ES, integrate the empirical quantile function over [α,1]. Equivalently, average exactly the highest <strong>N(1−α)</strong> observation-equivalents, using a fractional weight on the boundary observation when that number is not an integer.</p>
-<p>For sorted [−10,0,20,40], α=.75 gives k=3, VaR=20 and ES=40. At α=.625 the upper tail contains 1.5 observation-equivalents: 40 plus half of 20, divided by 1.5, giving <strong>ES≈33.3333</strong>. Other software may use interpolation or different tail conventions; document the chosen method before comparing outputs.</p>
+<p>For sorted [−10,0,20,40], α=0.75 gives k=3, VaR=20 and ES=40. At α=0.625 the upper tail contains 1.5 observation-equivalents: 40 plus half of 20, divided by 1.5, giving <strong>ES≈33.3333</strong>. Other software may use interpolation or different tail conventions; document the chosen method before comparing outputs.</p>
 <h3 id="comparing-the-same-observations-with-section-1511">Comparing the same observations with Section 15.11</h3>
 <p>Start with 100 and simple returns [10%, 0%, −20%, −40%]. The corresponding losses in currency units are [−10, 0, 20, 40]. Here α denotes confidence. In Section 15.11 the argument named <code>alpha</code> denotes <strong>tail probability</strong>, so pass 1 − α and multiply the return-based estimates by 100.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 18.12 — Risk Simulation · Comparing the same observations with Section 15.11</caption>
@@ -70,7 +70,7 @@
 </ol>
 <p>Do not assign an implied probability to a deterministic stress unless a probabilistic model supports it. A Monte Carlo frequency estimates a probability under its modeled distribution.</p>
 <h2 id="8-tail-sampling-and-uncertainty">8. Tail sampling and uncertainty</h2>
-<p>Tail estimates may be noisy because relatively few observations lie in the tail. At α=.99 with 10,000 independent paths, roughly 100 observation-equivalents contribute to empirical ES under the convention above. This is not a guarantee of accuracy.</p>
+<p>Tail estimates may be noisy because relatively few observations lie in the tail. At α=0.99 with 10,000 independent paths, roughly 100 observation-equivalents contribute to empirical ES under the convention above. This is not a guarantee of accuracy.</p>
 <p>Quantile and ES uncertainty is not generally the same as s/√N for a sample mean. Use a method appropriate to the estimator and sampling design, such as independent replications or a carefully designed bootstrap, and investigate stability. Rare-event methods can help but require correct weights and validation.</p>
 <p>Zero observed exceedances do not prove the true probability is zero. A plug-in Bernoulli standard error of zero at the boundary is not a complete uncertainty statement.</p>
 <h2 id="9-dependence-and-model-risk">9. Dependence and model risk</h2>
@@ -283,7 +283,7 @@ if __name__ == "__main__":
     print("VaR 75%:", nearest_rank_var(losses, 0.75))
     print("ES 75%:", empirical_es(losses, 0.75))
     unittest.main(verbosity=2)</code></pre>
-<p>The functions accept finite int/float inputs within finite float range, excluding booleans. Integers remain exact and float inputs use their displayed decimal values. Loss ordering, nearest rank and fractional tail mass use exact rational arithmetic under that convention, avoiding a binary multiplication artifact at boundaries (e.g. alpha=.14,N=50 has rank 7). This explicitly extends the earlier boundary-rounding limitation. ES combines complete signed weighted tail sums before a guarded report, so intermediate sum overflow does not invalidate a finite average. Exact whole-number ES/loss reports remain integers. Invalid inputs and unreportable nonzero results (overflow or underflow to zero) raise ValueError; the finite predicate returns False for oversized inputs. Iterables are consumed once; one observation is permitted for these empirical summaries, but no sampling-uncertainty inference follows. Negative ES is possible when the entire relevant tail consists of gains. The examples use equal weights, not a weighted scenario distribution.</p>
+<p>The functions accept finite int/float inputs within finite float range, excluding booleans. Integers remain exact and float inputs use their displayed decimal values. Loss ordering, nearest rank and fractional tail mass use exact rational arithmetic under that convention, avoiding a binary multiplication artifact at boundaries (e.g. alpha=0.14,N=50 has rank 7). This explicitly extends the earlier boundary-rounding limitation. ES combines complete signed weighted tail sums before a guarded report, so intermediate sum overflow does not invalidate a finite average. Exact whole-number ES/loss reports remain integers. Invalid inputs and unreportable nonzero results (overflow or underflow to zero) raise ValueError; the finite predicate returns False for oversized inputs. Iterables are consumed once; one observation is permitted for these empirical summaries, but no sampling-uncertainty inference follows. Negative ES is possible when the entire relevant tail consists of gains. The examples use equal weights, not a weighted scenario distribution.</p>
 <p>During deferred QA:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python risk_simulation.py
 python -m compileall -q risk_simulation.py</code></pre>
@@ -308,19 +308,19 @@ python -m compileall -q risk_simulation.py</code></pre>
 <li><strong>Loss:</strong> V₀=100, V₁=90. <strong>Answer:</strong> 10.</li>
 <li><strong>Gain:</strong> V₀=100, V₁=110. <strong>Answer:</strong> Loss −10.</li>
 <li><strong>Zero:</strong> V₁=100. <strong>Answer:</strong> Loss 0.</li>
-<li><strong>Loss probability:</strong> [−10,0,20,40] using L&gt;0. <strong>Answer:</strong> .5.</li>
+<li><strong>Loss probability:</strong> [−10,0,20,40] using L&gt;0. <strong>Answer:</strong> 0.5.</li>
 <li><strong>Mean loss:</strong> Same sample. <strong>Answer:</strong> 12.5.</li>
 <li><strong>VaR 75%:</strong> Same equal-weight sample. <strong>Answer:</strong> 20.</li>
 <li><strong>ES 75%:</strong> Same sample. <strong>Answer:</strong> 40.</li>
-<li><strong>Rank:</strong> N=4, α=.75. <strong>Answer:</strong> ceil(3)=3.</li>
+<li><strong>Rank:</strong> N=4, α=0.75. <strong>Answer:</strong> ceil(3)=3.</li>
 <li><strong>VaR 80%:</strong> Same sample. <strong>Answer:</strong> 40.</li>
 <li><strong>P(L&gt;VaR 80):</strong> Same distribution. <strong>Answer:</strong> 0.</li>
 <li><strong>Discrete mass:</strong> Is P(L&gt;VaRα) always 1−α? <strong>Answer:</strong> No.</li>
-<li><strong>Tail count:</strong> N=4, α=.625. <strong>Answer:</strong> 1.5 observation-equivalents.</li>
-<li><strong>ES 62.5%:</strong> Same sample. <strong>Answer:</strong> (40+.5×20)/1.5≈33.3333.</li>
+<li><strong>Tail count:</strong> N=4, α=0.625. <strong>Answer:</strong> 1.5 observation-equivalents.</li>
+<li><strong>ES 62.5%:</strong> Same sample. <strong>Answer:</strong> (40+0.5×20)/1.5≈33.3333.</li>
 <li><strong>VaR:</strong> Is it maximum loss? <strong>Answer:</strong> No.</li>
 <li><strong>ES:</strong> Is it a guaranteed maximum? <strong>Answer:</strong> No.</li>
-<li><strong>Tail count:</strong> N=10,000, α=.99. <strong>Answer:</strong> 100 observation-equivalents.</li>
+<li><strong>Tail count:</strong> N=10,000, α=0.99. <strong>Answer:</strong> 100 observation-equivalents.</li>
 <li><strong>Rare event:</strong> Zero observed exceedances proves zero probability? <strong>Answer:</strong> No.</li>
 <li><strong>Model:</strong> Does more sampling remove misspecification? <strong>Answer:</strong> No.</li>
 <li><strong>Sign:</strong> What is loss in terms of P&amp;L? <strong>Answer:</strong> −P&amp;L under the stated convention.</li>

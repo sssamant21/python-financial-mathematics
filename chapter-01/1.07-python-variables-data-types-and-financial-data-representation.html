@@ -241,7 +241,7 @@ investment = {
 </table>
 </div><p>These are teaching defaults, not universal production architecture. Correct representation depends on domain, calculation method, precision requirements, performance, scale, interfaces, and data contracts.</p>
 <h2 id="1729-common-failure-patterns">1.7.29 Common Failure Patterns</h2>
-<p>Common risks include treating identifiers as numbers, treating missing values as zero, assuming <code>float</code> stores decimal fractions exactly, unintentionally constructing <code>Decimal</code> from <code>float</code>, mixing rate units, treating formatting as a numerical policy, using exact equality blindly for approximate calculations, and treating calendar differences as financial year fractions.</p>
+<p>Keep identifiers separate from numerical quantities and distinguish missing observations from zero. A <code>float</code> may approximate a decimal fraction. Constructing a <code>Decimal</code> directly from that <code>float</code> preserves the binary approximation. Check rate units, specify rounding independently of display formatting and justify tolerances for approximate comparisons. Use the applicable day-count convention to convert calendar intervals into year fractions.</p>
 <h2 id="1730-exercises">1.7.30 Exercises</h2>
 <ol type="1">
 <li>Inspect the types of a principal, rate, periods, currency, and Boolean condition and explain why type alone does not define financial meaning.</li>
@@ -252,7 +252,7 @@ investment = {
 <li>Explain why a zero coupon and a missing coupon value are not equivalent.</li>
 </ol>
 <h2 id="1731-key-takeaways">1.7.31 Key Takeaways</h2>
-<p>Financial data requires value, type, unit, convention, and meaning. <code>float</code> uses binary floating point and remains appropriate for many numerical workloads. <code>Decimal</code> supports exact representation of finite decimal inputs and configurable decimal arithmetic where required, but arithmetic remains governed by precision and rounding rules. Approximate numerical comparisons require justified tolerances. Strings, booleans, missing-value semantics, collections, dates, and explicit units are all part of reliable financial modeling.</p>
+<p>For each financial quantity, record its value, type, unit, convention and meaning. Use <code>float</code> for calculations where binary floating-point precision is sufficient. <code>Decimal</code> can represent finite decimal inputs exactly, but its context still governs arithmetic precision and rounding. Justify tolerances for approximate comparisons. Specify how the model handles strings, Booleans, missing values, collections and dates.</p>
 <p>The canonical design rule is:</p>
 <p><strong>Financial Data = Value + Type + Unit + Convention + Meaning</strong></p>
 <h2 id="verified-references">Verified References</h2>

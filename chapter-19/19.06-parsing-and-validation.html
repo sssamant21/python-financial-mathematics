@@ -55,7 +55,7 @@
 <p>Possible policies include rejecting the batch, quarantining individual rows with reasons, or applying an explicitly approved correction. Retain enough provenance to investigate, without exposing sensitive data unnecessarily.</p>
 <h2 id="5-decimal-and-numeric-domains">5. Decimal and numeric domains</h2>
 <p>Parse decimal text with <code>Decimal</code> when the contract requires decimal arithmetic. Reject NaN and infinity when finite prices are required. State scale and rounding policy; converting a binary float to decimal does not recover an original exact decimal entry.</p>
-<p>For closes 100.00 and 101.50, simple return is <strong>101.50/100−1=.015</strong>, or 1.5%, assuming the same instrument, currency and price definition.</p>
+<p>For closes 100.00 and 101.50, simple return is <strong>101.50/100−1=0.015</strong>, or 1.5%, assuming the same instrument, currency and price definition.</p>
 <h2 id="6-dates-and-availability">6. Dates and availability</h2>
 <p>Validate date format and distinguish observation date from an event instant or publication time. A valid date may still fall on an unexpected market holiday or lack timezone context; such checks require the relevant calendar and source contract.</p>
 <p>A corrected historical record may not have been known at an earlier decision time. Preserve publication or availability timestamps and revisions when the source supports them; otherwise point-in-time accuracy cannot be assumed.</p>
@@ -291,7 +291,7 @@ python -m compileall -q parsing_validation.py</code></pre>
 <li><strong>Date:</strong> Is 2026-01-05 accepted? <strong>Answer:</strong> Yes.</li>
 <li><strong>Date:</strong> Is compact 20260105 accepted by this contract? <strong>Answer:</strong> No.</li>
 <li><strong>Date:</strong> Does validity imply a trading day? <strong>Answer:</strong> No.</li>
-<li><strong>Return:</strong> 100→101.50. <strong>Answer:</strong> .015 or 1.5%.</li>
+<li><strong>Return:</strong> 100→101.50. <strong>Answer:</strong> 0.015 or 1.5%.</li>
 <li><strong>Start price:</strong> Why must it be positive for this return function? <strong>Answer:</strong> To avoid an invalid denominator under the contract.</li>
 <li><strong>Decimal:</strong> Does it validate currency? <strong>Answer:</strong> No.</li>
 <li><strong>Duplicate:</strong> What does this batch policy do? <strong>Answer:</strong> Quarantine later occurrences.</li>

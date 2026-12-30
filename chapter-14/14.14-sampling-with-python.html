@@ -21,22 +21,22 @@ rng = random.Random(42)
 states = ["bear", "base", "bull"]
 with_replacement = rng.choices(states, weights=[1, 2, 1], k=10)
 without_replacement = rng.sample(states, k=2)</code></pre>
-<p>Relative weights [1,2,1] imply probabilities [.25,.5,.25]. The independence of repeated draws depends on the specified sampling mechanism.</p>
+<p>Relative weights [1,2,1] imply probabilities [0.25, 0.5, 0.25]. The independence of repeated draws depends on the specified sampling mechanism.</p>
 <h2 id="4-scenario-weighted-sampling">4. Scenario-weighted sampling</h2>
-<p>Consider three investment payoffs: −$20, +$5, +$30 with probabilities .25, .50, .25.</p>
-<p>The theoretical mean is <strong>E[X]=.25(−20)+.50(5)+.25(30)=$5</strong>.</p>
+<p>Consider three investment payoffs: −$20, +$5, +$30 with probabilities 0.25, 0.50, 0.25.</p>
+<p>The theoretical mean is <strong>E[X]=0.25(−20)+0.50(5)+0.25(30)=$5</strong>.</p>
 <p>Repeated independent draws approximate this distribution. A simulated sample mean need not equal $5 exactly, even with many observations.</p>
 <h2 id="5-law-of-large-numbers">5. Law of large numbers</h2>
 <p>Under suitable assumptions, sample averages converge toward the expected value as sample size increases. This convergence is not necessarily monotonic and does not remove data bias, model misspecification, or financial regime risk.</p>
 <h2 id="6-standard-errors">6. Standard errors</h2>
 <p>For iid observations with finite variance σ², the standard deviation of the sample mean is <strong>σ/√n</strong>. Estimate it with <strong>SE(x̄)=s/√n</strong>.</p>
-<p>For s=.2 and n=400, <strong>SE=.2/20=.01</strong>.</p>
+<p>For s=0.2 and n=400, <strong>SE=0.2/20=0.01</strong>.</p>
 <p>Quadrupling sample size approximately halves the standard error under the same iid variance assumptions. Autocorrelation and clustered observations require dependence-aware methods.</p>
 <h2 id="7-approximate-confidence-intervals">7. Approximate confidence intervals</h2>
 <p>An approximate large-sample 95% normal confidence interval is:</p>
 <p><strong>x̄±1.96×SE(x̄)</strong>.</p>
-<p>For mean=.05, s=.2, n=400:</p>
-<p><strong>.05±1.96(.01)=[.0304,.0696]</strong>.</p>
+<p>For mean=0.05, s=0.2, n=400:</p>
+<p><strong>0.05±1.96(0.01)=[0.0304, 0.0696]</strong>.</p>
 <p>A frequentist 95% interval procedure has approximately 95% coverage over repeated valid samples. It is not a 95% posterior probability statement about the fixed parameter. Small normal samples with unknown variance commonly use Student t intervals instead.</p>
 <h2 id="8-empirical-quantiles">8. Empirical quantiles</h2>
 <p>Empirical quantiles summarize the observed distribution. Different packages use different interpolation conventions. This lab uses linear interpolation at sorted index <strong>(n−1)p</strong>.</p>
@@ -183,29 +183,29 @@ if __name__=="__main__":
 <li><p><strong>Sample variance:</strong> [1,2,3]. <strong>Solution:</strong> 1.</p></li>
 <li><p><strong>Sample SD:</strong> [1,2,3]. <strong>Solution:</strong> 1.</p></li>
 <li><p><strong>Population variance:</strong> [1,2,3] as full population. <strong>Solution:</strong> 2/3.</p></li>
-<li><p><strong>Standard error:</strong> s=1,n=3. <strong>Solution:</strong> 1/√3≈.57735.</p></li>
-<li><p><strong>Return average:</strong> [.01,.02,.03,.04]. <strong>Solution:</strong> 2.5%.</p></li>
+<li><p><strong>Standard error:</strong> s=1,n=3. <strong>Solution:</strong> 1/√3≈0.57735.</p></li>
+<li><p><strong>Return average:</strong> [0.01, 0.02, 0.03, 0.04]. <strong>Solution:</strong> 2.5%.</p></li>
 <li><p><strong>Default rate:</strong> 2 defaults among 100. <strong>Solution:</strong> 2%.</p></li>
 <li><p><strong>Expected defaults:</strong> 100 independent loans, PD 2%. <strong>Solution:</strong> 2.</p></li>
-<li><p><strong>Normalize weights:</strong> [1,2,1]. <strong>Solution:</strong> [.25,.5,.25].</p></li>
-<li><p><strong>Scenario mean:</strong> −20,5,30 weighted .25,.5,.25. <strong>Solution:</strong> $5.</p></li>
+<li><p><strong>Normalize weights:</strong> [1,2,1]. <strong>Solution:</strong> [0.25, 0.5, 0.25].</p></li>
+<li><p><strong>Scenario mean:</strong> −20,5,30 weighted 0.25, 0.5, 0.25. <strong>Solution:</strong> $5.</p></li>
 <li><p><strong>Sample size effect:</strong> n rises from 100 to 400. <strong>Solution:</strong> SE halves under iid assumptions.</p></li>
-<li><p><strong>Sample size:</strong> s=.2,n=400. <strong>Solution:</strong> SE=.01.</p></li>
+<li><p><strong>Sample size:</strong> s=0.2,n=400. <strong>Solution:</strong> SE=0.01.</p></li>
 <li><p><strong>Median:</strong> [1,2,3,4]. <strong>Solution:</strong> 2.5.</p></li>
 <li><p><strong>Minimum quantile:</strong> [1,2,3],p=0. <strong>Solution:</strong> 1.</p></li>
 <li><p><strong>Maximum quantile:</strong> [1,2,3],p=1. <strong>Solution:</strong> 3.</p></li>
-<li><p><strong>Normal CI:</strong> mean=.05,s=.2,n=400. <strong>Solution:</strong> [.0304,.0696] approximately.</p></li>
+<li><p><strong>Normal CI:</strong> mean=0.05,s=0.2,n=400. <strong>Solution:</strong> [0.0304, 0.0696] approximately.</p></li>
 <li><p><strong>Bootstrap example:</strong> Resample [2,2,6]. <strong>Solution:</strong> Mean=10/3.</p></li>
 <li><p><strong>Bootstrap size:</strong> Original sample n=80. <strong>Solution:</strong> Each ordinary resample has 80 draws.</p></li>
 <li><p><strong>Replacement:</strong> Two draws from three states. <strong>Solution:</strong> Repeated state allowed.</p></li>
 <li><p><strong>No replacement:</strong> Two draws from three unique records. <strong>Solution:</strong> No duplicate within draw.</p></li>
 <li><p><strong>Seed:</strong> Same PRNG seed and runtime. <strong>Solution:</strong> Repeatable draw sequence.</p></li>
-<li><p><strong>Monte Carlo SE:</strong> s=.1,n=10000. <strong>Solution:</strong> .001.</p></li>
+<li><p><strong>Monte Carlo SE:</strong> s=0.1,n=10000. <strong>Solution:</strong> 0.001.</p></li>
 <li><p><strong>Selection bias:</strong> Only surviving funds sampled. <strong>Solution:</strong> Estimated performance may be inflated.</p></li>
 <li><p><strong>Dependence:</strong> Daily returns autocorrelated. <strong>Solution:</strong> iid standard errors may be unreliable.</p></li>
 </ol>
 <h2 id="15-applied-mini-project--financial-scenario-sampling-and-uncertainty">15. Applied mini-project — Financial scenario sampling and uncertainty</h2>
-<p>Build an auditable simulation using payoffs −$20, +$5, +$30 with probabilities .25, .50, .25.</p>
+<p>Build an auditable simulation using payoffs −$20, +$5, +$30 with probabilities 0.25, 0.50, 0.25.</p>
 <h3 id="tasks">Tasks</h3>
 <ol type="1">
 <li>Validate outcome values and scenario weights.</li>
@@ -250,7 +250,7 @@ if __name__=="__main__":
 </tr>
 <tr class="even">
 <td>Sample SE [1,2,3]</td>
-<td style="text-align: right;">≈.57735</td>
+<td style="text-align: right;">≈0.57735</td>
 </tr>
 <tr class="odd">
 <td>Median [1,2,3,4]</td>

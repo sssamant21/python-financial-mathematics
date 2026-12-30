@@ -9,7 +9,7 @@
 <p>A calculation can fail because an input is invalid, a numerical range is exceeded, a required file is missing or a service is unavailable. Returning a plausible value such as zero for every failure can silently contaminate financial reports. Zero is a legitimate NPV, return or balance in many contexts.</p>
 <p>Define the function's valid inputs, results and failure behavior. A caller can then decide whether to stop, quarantine an item or take a documented recovery action.</p>
 <h2 id="2-validation-versus-exceptions">2. Validation versus exceptions</h2>
-<p>Validation checks a contract before or during calculation. An exception reports that an operation cannot proceed as specified. For annual effective discounting, r&gt;−1 is required; r=−.05 is valid but r=−1 is not.</p>
+<p>Validation checks a contract before or during calculation. An exception reports that an operation cannot proceed as specified. For annual effective discounting, r&gt;−1 is required; r=−0.05 is valid but r=−1 is not.</p>
 <p>Use explicit checks for external input. Python may remove <code>assert</code> statements under optimization, so assertions must not be the sole production validation.</p>
 <h2 id="3-catch-specific-failures">3. Catch specific failures</h2>
 <p>Catch the exceptions that a boundary can meaningfully handle. For example, translate an <code>OverflowError</code> from an exponential calculation into a documented domain-specific numerical error. Avoid broad <code>except Exception</code> blocks that hide programming defects or return a default.</p>
@@ -30,7 +30,7 @@
 <p>A batch can fail entirely or quarantine invalid records, depending on the contract. A partial batch must not be reported as complete. Preserve counts and error categories with appropriate access controls and avoid indiscriminate logging of raw financial data.</p>
 <p>An exception message should identify the problem category without embedding secrets. Operational logs need their own retention and redaction policies.</p>
 <h2 id="7-numerical-examples">7. Numerical examples</h2>
-<p>A simplified periodic NPV is ΣCₜ/(1+r)ᵗ for r&gt;−1. For [−100,110] at .10, NPV is zero in exact arithmetic and is a valid result. An empty list, NaN or r=−1 is invalid under this example's contract.</p>
+<p>A simplified periodic NPV is ΣCₜ/(1+r)ᵗ for r&gt;−1. For [−100,110] at 0.10, NPV is zero in exact arithmetic and is a valid result. An empty list, NaN or r=−1 is invalid under this example's contract.</p>
 <p>A valid mathematical input can still exceed floating-point range. A numerical exception is not the same as invalid financial data, and a test should distinguish them where the interface promises that distinction.</p>
 <h2 id="8-reference-implementation">8. Reference implementation</h2>
 <p>Save as <code>financial_exceptions.py</code>. It defines specific exception types and a simplified NPV function. It contains no external service or database operations.</p>
@@ -194,7 +194,7 @@ python -m compileall -q financial_exceptions.py</code></pre>
 <h2 id="10-forty-worked-exercises">10. Forty worked exercises</h2>
 <ol type="1">
 <li><strong>Zero NPV:</strong> Is it necessarily an error? <strong>Answer:</strong> No.</li>
-<li><strong>Rate −.05:</strong> Valid under this model? <strong>Answer:</strong> Yes.</li>
+<li><strong>Rate −0.05:</strong> Valid under this model? <strong>Answer:</strong> Yes.</li>
 <li><strong>Rate −1:</strong> Valid? <strong>Answer:</strong> No.</li>
 <li><strong>Empty flows:</strong> Reference behavior? <strong>Answer:</strong> FinancialInputError.</li>
 <li><strong>None flows:</strong> Reference behavior? <strong>Answer:</strong> FinancialInputError.</li>

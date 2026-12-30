@@ -26,17 +26,17 @@
 <tr class="odd">
 <td>100→110</td>
 <td style="text-align: right;">+10%</td>
-<td style="text-align: right;">ln(1.1)≈+.0953102</td>
+<td style="text-align: right;">ln(1.1)≈+0.0953102</td>
 </tr>
 <tr class="even">
 <td>110→99</td>
 <td style="text-align: right;">−10%</td>
-<td style="text-align: right;">ln(.9)≈−.1053605</td>
+<td style="text-align: right;">ln(0.9)≈−0.1053605</td>
 </tr>
 <tr class="odd">
 <td>Entire horizon</td>
 <td style="text-align: right;">−1%</td>
-<td style="text-align: right;">ln(.99)≈−.0100503</td>
+<td style="text-align: right;">ln(0.99)≈−0.0100503</td>
 </tr>
 </tbody>
 </table>
@@ -56,7 +56,7 @@
 <p>Equivalently, for numerical stability:</p>
 <p><strong>G=exp[(1/n)Σln(1+Rᵢ)]−1.</strong></p>
 <p>For [+10%,−10%]:</p>
-<p><strong>G=√(1.1×.9)−1=√.99−1≈−.00501256</strong>, or approximately <strong>−0.5013%</strong> per period.</p>
+<p><strong>G=√(1.1×0.9)−1=√0.99−1≈−0.00501256</strong>, or approximately <strong>−0.5013%</strong> per period.</p>
 <p>The cumulative return is <strong>−1%</strong>. This illustrates <strong>volatility drag</strong>: alternating gains and losses can produce negative compound growth even when the arithmetic average is zero.</p>
 <p>The geometric mean is undefined for a sample containing a −100% return under the positive-wealth geometric-growth formula. The cumulative simple return remains −100% after a total loss.</p>
 <h2 id="5-sample-variance-and-volatility">5. Sample variance and volatility</h2>
@@ -64,12 +64,12 @@
 <p><strong>s²=[1/(n−1)]Σ(Rᵢ−R̄)²</strong>, for n≥2.</p>
 <p>Sample volatility:</p>
 <p><strong>s=√s²</strong>.</p>
-<p>For returns [.01,.02,.03], R̄=.02, sample variance=.0001, and sample SD=.01, or <strong>1 percentage point per observation</strong>.</p>
+<p>For returns [0.01, 0.02, 0.03], R̄=0.02, sample variance=0.0001, and sample SD=0.01, or <strong>1 percentage point per observation</strong>.</p>
 <p>Volatility measures dispersion, not necessarily downside loss, and its estimate can be sensitive to outliers, sampling frequency, stale prices, and regime shifts.</p>
 <h2 id="6-annualization-and-its-assumptions">6. Annualization and its assumptions</h2>
 <p>If observations are daily and there are approximately <strong>252 trading sessions per year</strong>, the common square-root-of-time approximation is:</p>
 <p><strong>σ_annual≈σ_daily√252</strong>.</p>
-<p>For σ_daily=.01, this gives approximately <strong>15.87%</strong>.</p>
+<p>For σ_daily=0.01, this gives approximately <strong>15.87%</strong>.</p>
 <p>This scaling is justified under conditions such as stationary uncorrelated increments with finite variance. Serial correlation, volatility clustering, overlapping returns, and changing regimes can invalidate the approximation.</p>
 <p>For the arithmetic mean, <strong>252×daily mean</strong> is a linear annualized mean convention, not a realized compounded annual return. Compounded annual growth requires an explicit reinvestment model and horizon.</p>
 <h2 id="7-excess-returns-and-risk-adjusted-statistics">7. Excess returns and risk-adjusted statistics</h2>
@@ -81,13 +81,13 @@
 <h2 id="8-historical-value-at-risk">8. Historical value at risk</h2>
 <p>Define <strong>loss L=−R</strong> for a one-period return R. Historical VaR at confidence level 1−α is a chosen empirical upper-tail quantile of loss.</p>
 <p>The reference implementation uses a simple <strong>nearest-rank left-tail return convention</strong>: sort n returns ascending, take the observation at one-based rank <strong>max(1,ceil(αn))</strong>, and negate it.</p>
-<p>For returns <strong>[−.10,−.05,.01,.02]</strong> and α=.25, the selected return is −.10, giving <strong>VaR=.10 (10% loss)</strong>.</p>
+<p>For returns <strong>[−0.10, −0.05, 0.01, 0.02]</strong> and α=0.25, the selected return is −0.10, giving <strong>VaR=0.10 (10% loss)</strong>.</p>
 <p>Empirical quantile conventions vary; interpolation and tail definitions can yield different results. Negating a nearest-rank left-return quantile is not generally identical to applying nearest rank directly to sorted losses at 1−alpha; this section deliberately uses the former convention. The implementation returns a <strong>signed loss threshold</strong>, so VaR can be negative if every observed return is positive. Some reporting systems floor VaR at zero; that is a separate convention and must be stated.</p>
 <p>VaR does not describe how large losses become beyond the selected quantile.</p>
 <h2 id="9-historical-expected-shortfall">9. Historical expected shortfall</h2>
 <p>Expected shortfall (ES), also called conditional VaR under certain conventions, measures tail loss severity. A simplified finite-sample historical estimator averages the worst <strong>max(1,ceil(αn))</strong> observations.</p>
-<p>For returns [−.10,−.05,.01,.02] and α=.5, the worst two are −.10 and −.05, so:</p>
-<p><strong>ES=−[(−.10−.05)/2]=.075 (7.5% loss)</strong>.</p>
+<p>For returns [−0.10, −0.05, 0.01, 0.02] and α=0.5, the worst two are −0.10 and −0.05, so:</p>
+<p><strong>ES=−[(−0.10−0.05)/2]=0.075 (7.5% loss)</strong>.</p>
 <p>This discrete estimator differs from fractional-tail and interpolated ES definitions. With very small samples, tail estimates are extremely unstable. Neither historical VaR nor ES guarantees future tail coverage.</p>
 <h2 id="10-data-engineering-controls-for-return-series">10. Data engineering controls for return series</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table><caption>Table 2 — 15.11 — Financial Return Statistics · 10. Data engineering controls for return series</caption>
@@ -315,38 +315,38 @@ python -m compileall -q financial_return_statistics.py</code></pre>
 <li>Calculate simple and log returns and verify compounding identities.</li>
 <li>Compare arithmetic and geometric means.</li>
 <li>Compute cumulative return and explain volatility drag.</li>
-<li>Use a separate longer synthetic daily simple-return fixture [−.04,−.01,0,.02,.08,.01] and calculate sample volatility; it is not derived from the three-price fixture.</li>
+<li>Use a separate longer synthetic daily simple-return fixture [−0.04, −0.01,0, 0.02, 0.08, 0.01] and calculate sample volatility; it is not derived from the three-price fixture.</li>
 <li>Use 252 periods per year and state the stationary uncorrelated-increment scaling assumptions.</li>
-<li>For the six-return fixture, use a hypothetical same-period risk-free simple return .001 each day and form arithmetic excess differences; record this as a supplemental calculation.</li>
-<li>On the six-return fixture use alpha=.05 for signed VaR and ceil-count ES, with no zero flooring. Document that a one-observation tail is unstable.</li>
+<li>For the six-return fixture, use a hypothetical same-period risk-free simple return 0.001 each day and form arithmetic excess differences; record this as a supplemental calculation.</li>
+<li>On the six-return fixture use alpha=0.05 for signed VaR and ceil-count ES, with no zero flooring. Document that a one-observation tail is unstable.</li>
 <li>Record that real corporate actions, stale quotes, delistings and missing dates cannot be audited from synthetic inputs; specify the required checks for a real source without asserting they were performed.</li>
 <li>Record input data, code revision, statistical conventions, and limitations for deferred QA.</li>
 </ol>
-<p><strong>Acceptance reference:</strong> For [100,110,99], simple returns are +.10 and −.10; total simple return=−.01; total log return=ln(.99); geometric mean=√.99−1.</p>
+<p><strong>Acceptance reference:</strong> For [100,110,99], simple returns are +0.10 and −0.10; total simple return=−0.01; total log return=ln(0.99); geometric mean=√0.99−1.</p>
 <h2 id="13-twenty-four-worked-exercises">13. Twenty-four worked exercises</h2>
 <ol type="1">
-<li><p><strong>Simple return:</strong> Price 100→110. <strong>Worked solution:</strong> 110/100−1=.10.</p></li>
-<li><p><strong>Log return:</strong> Price 100→110. <strong>Worked solution:</strong> ln(1.1)≈.0953102.</p></li>
-<li><p><strong>Negative simple return:</strong> Price 110→99. <strong>Worked solution:</strong> 99/110−1=−.10.</p></li>
-<li><p><strong>Log additivity:</strong> Prices 100→110→99. <strong>Worked solution:</strong> ln(1.1)+ln(.9)=ln(.99).</p></li>
+<li><p><strong>Simple return:</strong> Price 100→110. <strong>Worked solution:</strong> 110/100−1=0.10.</p></li>
+<li><p><strong>Log return:</strong> Price 100→110. <strong>Worked solution:</strong> ln(1.1)≈0.0953102.</p></li>
+<li><p><strong>Negative simple return:</strong> Price 110→99. <strong>Worked solution:</strong> 99/110−1=−0.10.</p></li>
+<li><p><strong>Log additivity:</strong> Prices 100→110→99. <strong>Worked solution:</strong> ln(1.1)+ln(0.9)=ln(0.99).</p></li>
 <li><p><strong>Arithmetic mean:</strong> Returns +10%,−10%. <strong>Worked solution:</strong> 0%.</p></li>
-<li><p><strong>Geometric mean:</strong> Returns +10%,−10%. <strong>Worked solution:</strong> √(.99)−1≈−0.50126%.</p></li>
-<li><p><strong>Cumulative return:</strong> Returns +10%,−10%. <strong>Worked solution:</strong> 1.1×.9−1=−1%.</p></li>
+<li><p><strong>Geometric mean:</strong> Returns +10%,−10%. <strong>Worked solution:</strong> √(0.99)−1≈−0.50126%.</p></li>
+<li><p><strong>Cumulative return:</strong> Returns +10%,−10%. <strong>Worked solution:</strong> 1.1×0.9−1=−1%.</p></li>
 <li><p><strong>Volatility drag:</strong> Arithmetic 0%, geometric negative. <strong>Worked solution:</strong> Compounding reduces growth when returns fluctuate.</p></li>
-<li><p><strong>Sample variance:</strong> Returns 1%,2%,3%. <strong>Worked solution:</strong> s²=.0001.</p></li>
-<li><p><strong>Sample volatility:</strong> Same returns. <strong>Worked solution:</strong> s=.01=1% per observation.</p></li>
-<li><p><strong>Annualized volatility:</strong> Daily s=.01, 252 sessions. <strong>Worked solution:</strong> s_ann=.01√252≈.158745 under scaling assumptions.</p></li>
-<li><p><strong>Annualized arithmetic mean:</strong> Daily mean .001, 252 sessions. <strong>Worked solution:</strong> 252×.001=.252 as linear annualized arithmetic mean; not compounded return.</p></li>
-<li><p><strong>Annualized geometric growth:</strong> Daily geometric mean .001. <strong>Worked solution:</strong> (1.001)^252−1, assuming stable compounding.</p></li>
+<li><p><strong>Sample variance:</strong> Returns 1%,2%,3%. <strong>Worked solution:</strong> s²=0.0001.</p></li>
+<li><p><strong>Sample volatility:</strong> Same returns. <strong>Worked solution:</strong> s=0.01=1% per observation.</p></li>
+<li><p><strong>Annualized volatility:</strong> Daily s=0.01, 252 sessions. <strong>Worked solution:</strong> s_ann=0.01√252≈0.158745 under scaling assumptions.</p></li>
+<li><p><strong>Annualized arithmetic mean:</strong> Daily mean 0.001, 252 sessions. <strong>Worked solution:</strong> 252×0.001=0.252 as linear annualized arithmetic mean; not compounded return.</p></li>
+<li><p><strong>Annualized geometric growth:</strong> Daily geometric mean 0.001. <strong>Worked solution:</strong> (1.001)^252−1, assuming stable compounding.</p></li>
 <li><p><strong>Simple return floor:</strong> Asset price cannot be negative. <strong>Worked solution:</strong> Simple long-only unlevered price return ≥−100%.</p></li>
 <li><p><strong>Log return domain:</strong> Price 0. <strong>Worked solution:</strong> Undefined; do not compute ln(0).</p></li>
 <li><p><strong>Total-return adjustment:</strong> Dividend on ex-date. <strong>Worked solution:</strong> Use adjusted or total-return data where appropriate.</p></li>
-<li><p><strong>Historical VaR:</strong> Returns [−.10,−.05,.01,.02], α=.25. <strong>Worked solution:</strong> Nearest-rank left-tail loss VaR=.10.</p></li>
-<li><p><strong>Historical ES:</strong> Same returns, α=.5. <strong>Worked solution:</strong> Average worst two returns −.075; ES loss=.075.</p></li>
+<li><p><strong>Historical VaR:</strong> Returns [−0.10, −0.05, 0.01, 0.02], α=0.25. <strong>Worked solution:</strong> Nearest-rank left-tail loss VaR=0.10.</p></li>
+<li><p><strong>Historical ES:</strong> Same returns, α=0.5. <strong>Worked solution:</strong> Average worst two returns −0.075; ES loss=0.075.</p></li>
 <li><p><strong>Negative VaR:</strong> All historical returns positive. <strong>Worked solution:</strong> Unfloored signed VaR can be negative; define loss convention.</p></li>
-<li><p><strong>ES sample count:</strong> n=10, α=.05. <strong>Worked solution:</strong> Nearest-rank empirical tail uses at least one observation; extremely unstable.</p></li>
-<li><p><strong>Excess return:</strong> Asset .012, risk-free .002 same period. <strong>Worked solution:</strong> Excess simple return≈.010 using arithmetic difference convention.</p></li>
-<li><p><strong>Sharpe convention:</strong> Mean excess .01, SD .02. <strong>Worked solution:</strong> Per-period Sharpe=.5 under chosen convention.</p></li>
+<li><p><strong>ES sample count:</strong> n=10, α=0.05. <strong>Worked solution:</strong> Nearest-rank empirical tail uses at least one observation; extremely unstable.</p></li>
+<li><p><strong>Excess return:</strong> Asset 0.012, risk-free 0.002 same period. <strong>Worked solution:</strong> Excess simple return≈0.010 using arithmetic difference convention.</p></li>
+<li><p><strong>Sharpe convention:</strong> Mean excess 0.01, SD 0.02. <strong>Worked solution:</strong> Per-period Sharpe=0.5 under chosen convention.</p></li>
 <li><p><strong>Stale prices:</strong> Repeated unchanged closes. <strong>Worked solution:</strong> Can artificially suppress estimated volatility.</p></li>
 <li><p><strong>Return alignment:</strong> Two assets with different calendars. <strong>Worked solution:</strong> Join same observation timestamps before covariance/correlation.</p></li>
 </ol>

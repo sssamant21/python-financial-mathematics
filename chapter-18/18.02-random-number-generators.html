@@ -22,7 +22,7 @@ print(draws)</code></pre>
 <p>A local generator avoids accidental interference from unrelated code sharing module-level state.</p>
 <h2 id="4-from-uniform-draws-to-outcomes">4. From uniform draws to outcomes</h2>
 <p>For an event of probability p in [0,1], the indicator <strong>1{U&lt;p}</strong> has a Bernoulli distribution with theoretical mean p, assuming U is uniform. At p=0 it is always zero; at p=1 it is always one because U&lt;1.</p>
-<p>An asset with initial value 100 and return +10% with probability .6, or −10% otherwise, has expected terminal value .6(110)+.4(90)=<strong>102</strong>. A simulated average estimates this model expectation.</p>
+<p>An asset with initial value 100 and return +10% with probability 0.6, or −10% otherwise, has expected terminal value 0.6(110)+0.4(90)=<strong>102</strong>. A simulated average estimates this model expectation.</p>
 <h2 id="5-other-distributions">5. Other distributions</h2>
 <p>Transformations or dedicated algorithms use random bits or uniform samples to generate other distributions. A normal draw with mean μ and standard deviation σ has theoretical mean μ and variance σ². Do not confuse standard deviation with variance.</p>
 <p>A normal model for simple returns can produce returns below −100%, implying a negative terminal price in the elementary formula V₁=V₀(1+R). Choose and justify an appropriate model; do not silently discard adverse draws without understanding the resulting distribution.</p>
@@ -31,7 +31,7 @@ print(draws)</code></pre>
 rng = random.Random(42)
 samples = [rng.normalvariate(0.05, 0.15) for _ in range(5)]
 print(samples)</code></pre>
-<p>These are illustrative annual simple returns with μ=.05 and σ=.15, not a recommendation or an established market forecast.</p>
+<p>These are illustrative annual simple returns with μ=0.05 and σ=0.15, not a recommendation or an established market forecast.</p>
 <h2 id="6-python-and-numpy">6. Python and NumPy</h2>
 <p>Python's <code>random.Random(seed)</code> maintains a separate standard-library generator. NumPy's <code>numpy.random.default_rng(seed)</code> returns a <code>Generator</code> intended for array-based numerical work. Do not assume equal seeds across different libraries or generator algorithms produce the same draws.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>import numpy as np
@@ -269,12 +269,12 @@ python -m compileall -q random_generators.py</code></pre>
 <li>Record Python version, generator type and seed.</li>
 <li>Save the reference implementation.</li>
 <li>Generate 1,000 uniform values; check range, mean and sample variance.</li>
-<li>Compare the mean with .5 and variance with 1/12, allowing sampling variation.</li>
+<li>Compare the mean with 0.5 and variance with 1/12, allowing sampling variation.</li>
 <li>Recreate the generator with the same seed and verify replay.</li>
-<li>Generate Bernoulli draws at p=.6 and record the sample frequency.</li>
+<li>Generate Bernoulli draws at p=0.6 and record the sample frequency.</li>
 <li>Map them to terminal values 110 and 90 and compare their mean with 102.</li>
 <li>Repeat with several seeds and compare sampling variation.</li>
-<li>Generate normal draws with mean .05 and standard deviation .15; inspect mean and standard deviation.</li>
+<li>Generate normal draws with mean 0.05 and standard deviation 0.15; inspect mean and standard deviation.</li>
 <li>Count draws below −1 and explain the simple-return model limitation.</li>
 <li>If NumPy is available, generate child streams with SeedSequence and record version and assignments.</li>
 <li>Run reference tests, record actual output and preserve evidence for deferred Book 1 QA.</li>
@@ -286,15 +286,15 @@ python -m compileall -q random_generators.py</code></pre>
 <li><strong>State:</strong> What happens after a draw? <strong>Answer:</strong> The generator advances its state.</li>
 <li><strong>Replay:</strong> Same state and operations? <strong>Answer:</strong> Same sequence in a compatible implementation.</li>
 <li><strong>Uniform:</strong> Range of Python random()? <strong>Answer:</strong> [0,1).</li>
-<li><strong>Uniform mean:</strong> Theoretical value? <strong>Answer:</strong> .5.</li>
+<li><strong>Uniform mean:</strong> Theoretical value? <strong>Answer:</strong> 0.5.</li>
 <li><strong>Uniform variance:</strong> Theoretical value? <strong>Answer:</strong> 1/12.</li>
-<li><strong>Bernoulli:</strong> P(U&lt;.6)? <strong>Answer:</strong> .6 under an ideal uniform model.</li>
+<li><strong>Bernoulli:</strong> P(U&lt;0.6)? <strong>Answer:</strong> 0.6 under an ideal uniform model.</li>
 <li><strong>p=0:</strong> What outcome? <strong>Answer:</strong> Always zero.</li>
 <li><strong>p=1:</strong> What outcome? <strong>Answer:</strong> Always one.</li>
 <li><strong>Financial outcome:</strong> 100 with +10%. <strong>Answer:</strong> 110.</li>
 <li><strong>Down outcome:</strong> 100 with −10%. <strong>Answer:</strong> 90.</li>
-<li><strong>Expected value:</strong> p=.6. <strong>Answer:</strong> .6×110+.4×90=102.</li>
-<li><strong>Normal:</strong> Mean .05, SD .15. Variance? <strong>Answer:</strong> .0225.</li>
+<li><strong>Expected value:</strong> p=0.6. <strong>Answer:</strong> 0.6×110+0.4×90=102.</li>
+<li><strong>Normal:</strong> Mean 0.05, SD 0.15. Variance? <strong>Answer:</strong> 0.0225.</li>
 <li><strong>Sample mean:</strong> Must it equal theoretical mean? <strong>Answer:</strong> No.</li>
 <li><strong>Sample variance:</strong> Must it equal theoretical variance? <strong>Answer:</strong> No.</li>
 <li><strong>Seed across libraries:</strong> Same values guaranteed? <strong>Answer:</strong> No.</li>

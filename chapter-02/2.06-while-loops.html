@@ -228,7 +228,7 @@ else:
 </div><p>The next test is <code>10000 &lt; 10000</code>, which is false. Trace tables help expose off-by-one errors, update-order mistakes, incorrect counters, overshoot, missing progress, and incorrect stopping conditions.</p>
 <p>Testing should verify both the final financial result and termination behavior.</p>
 <h2 id="2625-common-while-loop-mistakes">2.6.25 Common <code>while</code> Loop Mistakes</h2>
-<p>Common mistakes include failing to change relevant state, moving state in the wrong direction, using the wrong boundary operator, incorrect initialization, off-by-one counters, confusing iterations with financial periods, ignoring overshoot, using an incorrect financial transition, rounding at the wrong stage, treating comparisons as validation, treating a safety cap as success, using arbitrary limits without justification, and using <code>while</code> when direct iteration would express the model more clearly.</p>
+<p>Initialize the state and check that every iteration moves it toward the stopping condition. Test the boundary and any overshoot. Count financial periods separately from loop iterations and check the order of updates and rounding. Validate inputs before comparing them. Justify any safety limit and report when the loop reaches it before meeting the target. Use <code>while</code> when a condition controls repetition and direct iteration when it expresses the model more clearly.</p>
 <h2 id="2626-financial-while-loop-design-pattern">2.6.26 Financial <code>while</code> Loop Design Pattern</h2>
 <p>A disciplined workflow is:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 30" class="text"><code>1. Define the financial objective

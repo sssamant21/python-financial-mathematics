@@ -15,7 +15,7 @@
 <p>These are different goals. A reproducible wrong model remains wrong, and a repeated seed does not validate market assumptions or establish independence.</p>
 <h2 id="2-simulation-contract">2. Simulation contract</h2>
 <p>Write down the purpose, horizon, currency, input source and timestamp, payoff, probability model, sample count and output measures. State whether returns are simple or logarithmic and whether the run represents a real-world or risk-neutral model.</p>
-<p>For illustration, an asset starts at 100 and ends at 110 with probability .6 or 90 otherwise. Its model expectation is .6×110+.4×90=<strong>102</strong>. A simulation estimates 102; it does not forecast an individual outcome.</p>
+<p>For illustration, an asset starts at 100 and ends at 110 with probability 0.6 or 90 otherwise. Its model expectation is 0.6×110+0.4×90=<strong>102</strong>. A simulation estimates 102; it does not forecast an individual outcome.</p>
 <h2 id="3-the-seed-and-generator">3. The seed and generator</h2>
 <p>A pseudorandom generator is deterministic given its state and operation sequence. Record the seed <strong>and</strong> generator family, implementation and software versions. Equal integer seeds across different libraries or algorithms need not yield the same sequence.</p>
 <p>A local generator limits interference from other functions:</p>
@@ -205,10 +205,10 @@ python -m compileall -q reproducible_simulation.py</code></pre>
 <li>Record Python implementation and version.</li>
 <li>Save the reference implementation and define its two-outcome assumptions.</li>
 <li>Calculate the analytical expected terminal value, 102.</li>
-<li>Run with seed 42, 10,000 samples and p=.6; retain the manifest and digest.</li>
+<li>Run with seed 42, 10,000 samples and p=0.6; retain the manifest and digest.</li>
 <li>Repeat with the same inputs and environment; compare deterministic fields and digest.</li>
 <li>Change the seed and compare the sample mean; do not expect exact agreement.</li>
-<li>Change p to .5 and calculate the new analytical expectation.</li>
+<li>Change p to 0.5 and calculate the new analytical expectation.</li>
 <li>Change the sample count and record the new manifest.</li>
 <li>Demonstrate saving and restoring generator state.</li>
 <li>Add one extra draw before the sample and observe the effect on draw order.</li>
@@ -223,8 +223,8 @@ python -m compileall -q reproducible_simulation.py</code></pre>
 <li><strong>Extra draw:</strong> Effect? <strong>Answer:</strong> It advances state and changes later draws.</li>
 <li><strong>Local generator:</strong> Benefit? <strong>Answer:</strong> It reduces interference from shared state.</li>
 <li><strong>Generator state:</strong> What does restoring it allow? <strong>Answer:</strong> Replay from that point in a compatible implementation.</li>
-<li><strong>Model:</strong> Values 110 and 90, p=.6. Expected value? <strong>Answer:</strong> 102.</li>
-<li><strong>Model:</strong> Same values, p=.5. <strong>Answer:</strong> 100.</li>
+<li><strong>Model:</strong> Values 110 and 90, p=0.6. Expected value? <strong>Answer:</strong> 102.</li>
+<li><strong>Model:</strong> Same values, p=0.5. <strong>Answer:</strong> 100.</li>
 <li><strong>Sample mean:</strong> Must a 10,000-draw estimate equal 102 exactly? <strong>Answer:</strong> No.</li>
 <li><strong>Seed reuse:</strong> Reinitialize with the same seed on every path. Risk? <strong>Answer:</strong> Repeated draws.</li>
 <li><strong>Parallel workers:</strong> Same seed for each. Risk? <strong>Answer:</strong> Duplicate streams.</li>
@@ -235,8 +235,8 @@ python -m compileall -q reproducible_simulation.py</code></pre>
 <li><strong>Checksum:</strong> Does it prove data correctness? <strong>Answer:</strong> No.</li>
 <li><strong>Canonical JSON:</strong> Why sort keys? <strong>Answer:</strong> To make equivalent key order serialize consistently under the chosen encoding.</li>
 <li><strong>Timestamp:</strong> Why exclude it from exact deterministic comparisons? <strong>Answer:</strong> It changes between runs.</li>
-<li><strong>Tolerance:</strong> Actual 100.01, reference 100, atol .02, rtol 0. <strong>Answer:</strong> Pass.</li>
-<li><strong>Tolerance:</strong> Actual 100.02, reference 100, atol .01, rtol 0. <strong>Answer:</strong> Fail.</li>
+<li><strong>Tolerance:</strong> Actual 100.01, reference 100, atol 0.02, rtol 0. <strong>Answer:</strong> Pass.</li>
+<li><strong>Tolerance:</strong> Actual 100.02, reference 100, atol 0.01, rtol 0. <strong>Answer:</strong> Fail.</li>
 <li><strong>Near zero:</strong> Why use absolute tolerance? <strong>Answer:</strong> Relative error can be undefined or unhelpful.</li>
 <li><strong>Floating point:</strong> Why can reduction order matter? <strong>Answer:</strong> Addition is not associative.</li>
 <li><strong>Numerical agreement:</strong> Does it require identical bytes? <strong>Answer:</strong> No.</li>

@@ -26,7 +26,7 @@ print(Decimal(0.1))</code></pre>
 </ul>
 <p>With <strong>ROUND_HALF_UP</strong>, 1.005 → 1.01. The appropriate policy depends on the use case and contract. Decide when rounding occurs: rounding each intermediate line can differ from rounding a final total.</p>
 <h2 id="5-known-value-tests">5. Known-value tests</h2>
-<p>For cash amount 100.00 and rate .05, one-period simple interest is 5.0000 before any presentation rounding. A price moving from 100.00 to 101.50 has simple return .015, or 1.5%.</p>
+<p>For cash amount 100.00 and rate 0.05, one-period simple interest is 5.0000 before any presentation rounding. A price moving from 100.00 to 101.50 has simple return 0.015, or 1.5%.</p>
 <p>Test the numerical value and, if the output contract requires a particular exponent or text format, test that representation separately. Decimal equality treats 1.0 and 1.00 as numerically equal even though their exponents differ.</p>
 <h2 id="6-invalid-and-nonfinite-values">6. Invalid and nonfinite values</h2>
 <p>Define behavior for malformed strings, NaN, infinity, missing values, zero denominators and invalid types. The reference example accepts decimal strings, rejects nonfinite values, and raises explicit exceptions.</p>
@@ -35,7 +35,7 @@ print(Decimal(0.1))</code></pre>
 <p>Use <code>localcontext</code> to define precision and rounding for a calculation without intentionally changing the caller's active context. Record the context and input representation for reproducibility.</p>
 <p>Finite precision and exponent limits can still cause decimal exceptions. The example does not claim to support every possible magnitude or replace a full accounting policy.</p>
 <h2 id="8-independent-benchmarks-and-invariants">8. Independent benchmarks and invariants</h2>
-<p>Derive expected values independently: 100×.05=5; 101.50/100−1=.015. Test that doubling principal doubles simple interest under a fixed rate, and that zero rate gives zero interest.</p>
+<p>Derive expected values independently: 100×0.05=5; 101.50/100−1=0.015. Test that doubling principal doubles simple interest under a fixed rate, and that zero rate gives zero interest.</p>
 <p>Do not compute expected results using the same function under test. Unit tests do not establish that a rate, currency, timing or rounding policy is appropriate for a real instrument.</p>
 <h2 id="9-reference-implementation">9. Reference implementation</h2>
 <p>Save as <code>decimal_calculation_tests.py</code>. It uses only the Python standard library and fixes the local arithmetic context for its examples.</p>
@@ -210,7 +210,7 @@ python -m compileall -q decimal_calculation_tests.py</code></pre>
 <ol type="1">
 <li>Record the currency, scale, precision, rounding mode and intended rounding point.</li>
 <li>Compare Decimal constructed from <code>"0.1"</code> and from float <code>0.1</code>.</li>
-<li>Calculate simple interest on 100.00 at .05.</li>
+<li>Calculate simple interest on 100.00 at 0.05.</li>
 <li>Independently calculate the 1.5% return for 100→101.50.</li>
 <li>Compare half-even and half-up rounding of 1.005.</li>
 <li>Compare numerical equality of 1.0 and 1.00 with their exponents.</li>
@@ -227,11 +227,11 @@ python -m compileall -q decimal_calculation_tests.py</code></pre>
 <li><strong>Float conversion:</strong> Is Decimal(0.1) necessarily the same value? <strong>Answer:</strong> No.</li>
 <li><strong>Precision:</strong> What does context precision limit? <strong>Answer:</strong> Significant digits in arithmetic.</li>
 <li><strong>Scale:</strong> What does it describe in a fixed-decimal contract? <strong>Answer:</strong> Digits after the decimal point.</li>
-<li><strong>Interest:</strong> 100×.05. <strong>Answer:</strong> 5.</li>
+<li><strong>Interest:</strong> 100×0.05. <strong>Answer:</strong> 5.</li>
 <li><strong>Zero rate:</strong> Interest on 100. <strong>Answer:</strong> 0.</li>
 <li><strong>Scaling:</strong> Double principal at fixed rate. <strong>Answer:</strong> Interest doubles.</li>
-<li><strong>Return:</strong> 100→101.50. <strong>Answer:</strong> .015.</li>
-<li><strong>Percentage:</strong> .015 as percent. <strong>Answer:</strong> 1.5%.</li>
+<li><strong>Return:</strong> 100→101.50. <strong>Answer:</strong> 0.015.</li>
+<li><strong>Percentage:</strong> 0.015 as percent. <strong>Answer:</strong> 1.5%.</li>
 <li><strong>Zero start:</strong> Valid return denominator? <strong>Answer:</strong> No.</li>
 <li><strong>Zero end:</strong> Return from 100 to 0. <strong>Answer:</strong> −1.</li>
 <li><strong>Half-even:</strong> 1.005 to cents. <strong>Answer:</strong> 1.00.</li>

@@ -22,14 +22,14 @@
 <h2 id="5-simple-return-relationships">5. Simple return relationships</h2>
 <p>For positive starting price P₀ and nonnegative ending price P₁:</p>
 <p><strong>R=P₁/P₀−1.</strong></p>
-<p>Scaling both prices by the same positive factor leaves the simple return unchanged. A price of 100→101.50 gives .015; 200→203 gives the same return. This assumes the same currency conversion and no fees or cash distributions.</p>
-<p>A sequence of simple returns compounds: +10% then −10% yields 1.1×.9−1=−1%, not zero.</p>
+<p>Scaling both prices by the same positive factor leaves the simple return unchanged. A price of 100→101.50 gives 0.015; 200→203 gives the same return. This assumes the same currency conversion and no fees or cash distributions.</p>
+<p>A sequence of simple returns compounds: +10% then −10% yields 1.1×0.9−1=−1%, not zero.</p>
 <h2 id="6-portfolio-relationships">6. Portfolio relationships</h2>
 <p>For one-period weights wᵢ and simple returns Rᵢ, portfolio return is ΣwᵢRᵢ under the stated no-fee setup. Weights summing to one can be an invariant for a fully invested, unlevered portfolio; other strategies may have leverage, cash or short positions and require different rules.</p>
 <p>For a positive-semidefinite covariance matrix Σ, portfolio variance wᵀΣw is nonnegative in exact arithmetic. A tiny negative computed result can arise from rounding, but a negative result should be investigated against a justified scale-aware threshold; do not silently clip an invalid matrix.</p>
 <h2 id="7-currency-and-units">7. Currency and units</h2>
 <p>Consistently scaling currency units should scale monetary results but leave dimensionless returns unchanged. FX conversions require a stated quote direction and appropriate timestamps. A conversion round trip using a rounded reciprocal need not be exactly identical because of finite precision and fees.</p>
-<p>A rate of 5% is .05 decimal; one basis point is .0001. An invariant test cannot rescue a model that consistently uses the wrong unit.</p>
+<p>A rate of 5% is 0.05 decimal; one basis point is 0.0001. An invariant test cannot rescue a model that consistently uses the wrong unit.</p>
 <h2 id="8-numerical-comparisons">8. Numerical comparisons</h2>
 <p>Float invariants are approximate in computation. Select absolute and relative tolerances based on the output units and expected numerical error. Near zero, an absolute threshold is important. Reject or handle NaN and infinity explicitly.</p>
 <p>Known-value tests and property checks complement each other. A defective function that always returns zero could pass a scaling invariant, so include independent nonzero benchmarks and negative tests.</p>
@@ -204,7 +204,7 @@ class InvariantTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)</code></pre>
-<p>Finite oversized integers consistently reject with ValueError. Return and portfolio dot-product expressions use the complete represented-input rational value before one float report; unrepresentable final results reject with ValueError. The illustrative weight gate tests the represented sum against its unchanged 1e−12 budget exactly and does not renormalize accepted weights. Consequently, a sum accepted near one need not obey every exact fully-invested bound. Collections remain fully materialized without an input-resource cap; broader NPV discount/summation/underflow behavior remains outside this fix.</p>
+<p>The functions raise ValueError for integers outside the supported float range. They evaluate the return and portfolio dot product using exact rational arithmetic on the represented inputs, then convert each result to float once. An unrepresentable result raises ValueError. The weight check compares the represented sum with 1 using the exact tolerance of 1e−12. It leaves accepted weights unchanged. A portfolio whose weights sum to nearly 1 can therefore violate bounds that require the sum to equal 1 exactly. The functions still load entire collections into memory without a size limit. These changes do not address the broader issues of discounting, summation or underflow in NPV calculations.</p>
 <p>The code uses binary floats, equal-period cash flows, long-only weights and no fees. It does not implement covariance validation, dates, taxes, FX, rebalancing or every extreme magnitude. Tolerances are illustrative and must be adapted to the real specification.</p>
 <p>During deferred QA:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python financial_invariants.py
@@ -220,7 +220,7 @@ python -m compileall -q financial_invariants.py</code></pre>
 <li>Insert a zero between flows and explain the timing change.</li>
 <li>Compare PV of positive and negative payments at 5% and 6%.</li>
 <li>Compare returns for 100→101.50 and 200→203.</li>
-<li>Calculate portfolio return for weights .6/.4 and returns .10/−.05.</li>
+<li>Calculate portfolio return for weights 0.6/0.4 and returns 0.10/−0.05.</li>
 <li>Test invalid rate, weights, zero start and nonfinite input.</li>
 <li>Run reference tests and retain actual output.</li>
 <li>Document invariant assumptions and limitations for later Book 1 QA.</li>
@@ -239,12 +239,12 @@ python -m compileall -q financial_invariants.py</code></pre>
 <li><strong>Positive payment:</strong> Increase rate. <strong>Answer:</strong> PV decreases for a future payment.</li>
 <li><strong>Negative future payment:</strong> Increase rate. <strong>Answer:</strong> PV becomes less negative for t&gt;0. Time-zero value is constant.</li>
 <li><strong>Time zero:</strong> Effect of rate on PV? <strong>Answer:</strong> None in this model.</li>
-<li><strong>Return:</strong> 100→101.50. <strong>Answer:</strong> .015.</li>
-<li><strong>Scaled return:</strong> 200→203. <strong>Answer:</strong> .015.</li>
+<li><strong>Return:</strong> 100→101.50. <strong>Answer:</strong> 0.015.</li>
+<li><strong>Scaled return:</strong> 200→203. <strong>Answer:</strong> 0.015.</li>
 <li><strong>Zero start:</strong> Accepted? <strong>Answer:</strong> No.</li>
 <li><strong>Zero end:</strong> Return from 100 to 0. <strong>Answer:</strong> −1.</li>
 <li><strong>Compounding:</strong> +10% then −10%. <strong>Answer:</strong> −1%.</li>
-<li><strong>Portfolio:</strong> .6(.10)+.4(−.05). <strong>Answer:</strong> .04.</li>
+<li><strong>Portfolio:</strong> 0.6(0.10)+0.4(−0.05). <strong>Answer:</strong> 0.04.</li>
 <li><strong>Weights:</strong> Must every strategy sum to one? <strong>Answer:</strong> No; contract and leverage matter.</li>
 <li><strong>Reference weights:</strong> Must they sum to one? <strong>Answer:</strong> Within the stated 1e−12 represented-sum tolerance. Accepted weights are not renormalized.</li>
 <li><strong>Short weights:</strong> Supported by reference code? <strong>Answer:</strong> No.</li>
@@ -254,8 +254,8 @@ python -m compileall -q financial_invariants.py</code></pre>
 <li><strong>Currency scaling:</strong> What happens to monetary NPV? <strong>Answer:</strong> It scales consistently.</li>
 <li><strong>Currency scaling:</strong> What happens to a dimensionless return? <strong>Answer:</strong> It remains unchanged under consistent scaling.</li>
 <li><strong>FX round trip:</strong> Always exact? <strong>Answer:</strong> No; rounding and fees matter.</li>
-<li><strong>5%:</strong> Decimal representation? <strong>Answer:</strong> .05.</li>
-<li><strong>One bp:</strong> Decimal representation? <strong>Answer:</strong> .0001.</li>
+<li><strong>5%:</strong> Decimal representation? <strong>Answer:</strong> 0.05.</li>
+<li><strong>One bp:</strong> Decimal representation? <strong>Answer:</strong> 0.0001.</li>
 <li><strong>Tolerance:</strong> Why use one for floats? <strong>Answer:</strong> Rounding can cause small differences.</li>
 <li><strong>Near zero:</strong> What matters? <strong>Answer:</strong> A justified absolute tolerance.</li>
 <li><strong>NaN:</strong> Accepted in reference NPV? <strong>Answer:</strong> No.</li>

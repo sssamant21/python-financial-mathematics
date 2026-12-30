@@ -15,17 +15,17 @@
 <h3 id="solution-04--fixed-quantity-pl">Solution 04 — Fixed-quantity P&amp;L</h3>
 <p>Results are [50,20,0] currency units. Negative quantity represents a short; this arithmetic excludes borrow fees, distributions, trades, and FX. Section 6.16 deliberately has a narrower long-only contract.</p>
 <h3 id="solution-05--broadcasting-direction">Solution 05 — Broadcasting direction</h3>
-<p>(2,2) / (2,) broadcasts the opening vector across rows. The output has shape (2,2), with the same scenario rows and asset columns; returns are [[.10,-.05],[-.20,.05]]. Equal row and column counts can hide a wrong axis; document column identities.</p>
+<p>(2,2) / (2,) broadcasts the opening vector across rows. The output has shape (2,2), with the same scenario rows and asset columns; returns are [[0.10, -0.05],[-0.20, 0.05]]. Equal row and column counts can hide a wrong axis; document column identities.</p>
 <h3 id="solution-06--aggregation-axes">Solution 06 — Aggregation axes</h3>
-<p>Row means [.025,-.075]; column means [-.05,0]. Row means imply equal asset weights if interpreted as portfolio returns. Column means equally weight scenarios without supplied probabilities.</p>
+<p>Row means [0.025, -0.075]; column means [-0.05,0]. Row means imply equal asset weights if interpreted as portfolio returns. Column means equally weight scenarios without supplied probabilities.</p>
 <h3 id="solution-07--cash-flow-vector">Solution 07 — Cash-flow vector</h3>
 <p>The vector calculation is <code>np.sum(c / 1.05**t)</code> for c=[100,100,1100] and t=[1,2,3]. The scalar calculation is 100/1.05 + 100/1.05² + 1100/1.05³, approximately 1136.162401469. Times are years from valuation and all flows share currency. These are deterministic promised flows under a supplied flat rate.</p>
 <h3 id="solution-08--successive-returns">Solution 08 — Successive returns</h3>
-<p>Interval returns [.10,-.10]. Linked return (1.1*.9)-1 = -.01. Adding the interval returns gives zero and is incorrect for this time path.</p>
+<p>The interval returns are [0.10, −0.10]. Compounding gives (1.1 × 0.9) − 1 = −0.01. Adding the returns gives zero because it ignores the smaller balance on which the second return applies.</p>
 <h3 id="solution-09--opening-weights">Solution 09 — Opening weights</h3>
-<p>Weights [.6,.3,.1], portfolio return .045. These are opening-value weights for the same interval; using closing weights changes the calculation.</p>
+<p>Weights [0.6, 0.3, 0.1], portfolio return 0.045. These are opening-value weights for the same interval; using closing weights changes the calculation.</p>
 <h3 id="solution-10--multiple-portfolios">Solution 10 — Multiple portfolios</h3>
-<p>Output shape (2 scenarios,2 portfolios), values [[.045,-.05],[-.105,.05]]. Rows of W are alternative opening-weight portfolios; all asset columns must align.</p>
+<p>Output shape (2 scenarios,2 portfolios), values [[0.045, -0.05],[-0.105, 0.05]]. Rows of W are alternative opening-weight portfolios; all asset columns must align.</p>
 <h3 id="solution-11--linear-system">Solution 11 — Linear system</h3>
 <p>x=2, y=1. The two row products are 2×2+1=5 and 2+3×1=5, so A @ solution − b has residual [0,0] in exact arithmetic. A small residual alone does not guarantee sensitivity is low for every system.</p>
 <h3 id="solution-12--singular-model">Solution 12 — Singular model</h3>
@@ -43,9 +43,9 @@
 <h3 id="solution-18--benchmark-boundary">Solution 18 — Benchmark boundary</h3>
 <p>The python_pnl and numpy_pnl functions below both return lists and include their own arithmetic/allocation; NumPy includes list conversion and tolist. They assume aligned, finite numeric lists in the supplied fixed-quantity price-only contract, and reject unequal lengths rather than silently truncating zip. They are exercise functions, not general validated APIs for arbitrary inputs. Warm each case, repeat timing, retain raw samples and environment, exclude setup equally. A resident-array kernel is a separate boundary; no universal speedup follows.</p>
 <h3 id="solution-19--project-reconciliation">Solution 19 — Project reconciliation</h3>
-<p>Opening value 1000; ending values [1045,895,1000]; P&amp;L [45,-105,0]; returns [.045,-.105,0]. Opening weights [.6,.3,.1] multiply the asset return rows: .6×.10 + .3×(−.05) = .045, .6×(−.20) + .3×.05 = −.105, and the flat row gives zero. Multiplying those three returns by 1000 reproduces direct P&amp;L. Independent scenarios must not be compounded. This standalone check complements, rather than imports or reruns, the full Section 6.16 validation suite.</p>
+<p>The opening value is 1000. The three scenarios give ending values of [1045, 895, 1000], P&amp;L of [45, −105, 0] and returns of [0.045, −0.105, 0]. Apply the opening weights [0.6, 0.3, 0.1] to each row of asset returns. The first two calculations give 0.6 × 0.10 + 0.3 × (−0.05) = 0.045 and 0.6 × (−0.20) + 0.3 × 0.05 = −0.105. The flat scenario gives zero. Multiply each return by 1000 to recover the corresponding P&amp;L. Keep these independent scenarios separate. This standalone check supplements the Section 6.16 validation suite without importing or running it.</p>
 <h3 id="solution-20--identity-and-permutation">Solution 20 — Identity and permutation</h3>
-<p>The aligned return is .045. Reversing weights alone gives -.005. Preserve labels with every axis and require exact identity/order or use a separately validated alignment adapter. Numeric arrays cannot detect a plausible but mislabeled column.</p>
+<p>The aligned return is 0.045. Reversing weights alone gives -0.005. Preserve labels with every axis and require exact identity/order or use a separately validated alignment adapter. Numeric arrays cannot detect a plausible but mislabeled column.</p>
 <h2 id="complete-runnable-reference-suite">Complete Runnable Reference Suite</h2>
 <p>Save the following listing as <code>numpy_lab_617/chapter06_solutions.py</code>. It has no imports from earlier labs and requires only NumPy plus Python's standard library. The code checks the fixed fixtures; it is not a reusable validated financial API for arbitrary inputs.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""Standalone acceptance checks for all twenty Chapter 6 problems."""

@@ -47,7 +47,7 @@
 <h2 id="3-cash-flow-example">3. Cash-flow example</h2>
 <p>For periodic cash flows Cₜ, use the effective rate r for one cash-flow period. Use an annual effective rate directly only when the period is one year.</p>
 <p><strong>NPV=Σ Cₜ/(1+r)ᵗ</strong>, with r&gt;−1.</p>
-<p>The input list must identify time-zero and subsequent periods. Under this section's contract, it must be nonempty and contain finite built-in numeric values. Negative cash flows are valid; r=−.05 is valid and r=−1 is invalid.</p>
+<p>The input list must identify time-zero and subsequent periods. Under this section's contract, it must be nonempty and contain finite built-in numeric values. Negative cash flows are valid; r=−0.05 is valid and r=−1 is invalid.</p>
 <p>For [−100,110] at 10%, NPV is zero in exact arithmetic. A validation rule does not verify that these cash flows, dates or rate are appropriate for an actual transaction.</p>
 <h2 id="4-return-example">4. Return example</h2>
 <p>For simple return R=(P₁−P₀)/P₀, this section requires P₀&gt;0 and P₁≥0. A zero starting price is invalid because it is a denominator; a zero ending price gives −100%.</p>
@@ -59,7 +59,7 @@
 <p>NaN and infinity can propagate and make comparisons misleading. Reject them where finite values are required. A mathematically valid input can still exceed floating-point range or underflow; define supported ranges and behavior separately from the mathematical domain.</p>
 <p>The example catches exponential overflow and rejects nonfinite results, but it cannot detect every underflow or cancellation case.</p>
 <h2 id="7-units-currency-and-time">7. Units, currency and time</h2>
-<p>Five percent is .05 as a decimal; 100 basis points is .01. Record currency, price type, rate convention, payment timing and units. An observation date is not a publication timestamp. In backtests, check whether data was available by the decision time and preserve revisions where available.</p>
+<p>Five percent is 0.05 as a decimal; 100 basis points is 0.01. Record currency, price type, rate convention, payment timing and units. An observation date is not a publication timestamp. In backtests, check whether data was available by the decision time and preserve revisions where available.</p>
 <p>A generic numeric validator cannot infer whether 5 means 5%, 500% or five basis points. Require explicit units in the surrounding contract.</p>
 <h2 id="8-explicit-exceptions">8. Explicit exceptions</h2>
 <p>Raise a documented exception for invalid input. Do not rely solely on <code>assert</code>, since Python can omit assert statements under optimization. Do not catch every error and return zero: zero may be a valid NPV or return and would hide the failure.</p>
@@ -280,7 +280,7 @@ python -m compileall -q financial_input_validation.py</code></pre>
 <h2 id="11-forty-worked-exercises">11. Forty worked exercises</h2>
 <ol type="1">
 <li><strong>NPV:</strong> [−100,110] at 10%. <strong>Answer:</strong> 0 in exact arithmetic.</li>
-<li><strong>Rate −.05:</strong> Valid? <strong>Answer:</strong> Yes under this model.</li>
+<li><strong>Rate −0.05:</strong> Valid? <strong>Answer:</strong> Yes under this model.</li>
 <li><strong>Rate −1:</strong> Valid? <strong>Answer:</strong> No.</li>
 <li><strong>Negative cash flow:</strong> Automatically invalid? <strong>Answer:</strong> No.</li>
 <li><strong>Zero start:</strong> Valid for simple return? <strong>Answer:</strong> No.</li>
@@ -293,8 +293,8 @@ python -m compileall -q financial_input_validation.py</code></pre>
 <li><strong>Boolean:</strong> Accepted as cash flow? <strong>Answer:</strong> No.</li>
 <li><strong>String number:</strong> Accepted? <strong>Answer:</strong> No.</li>
 <li><strong>Decimal input:</strong> Accepted by this implementation? <strong>Answer:</strong> No.</li>
-<li><strong>Rate 5%:</strong> Decimal value? <strong>Answer:</strong> .05.</li>
-<li><strong>100 bp:</strong> Decimal value? <strong>Answer:</strong> .01.</li>
+<li><strong>Rate 5%:</strong> Decimal value? <strong>Answer:</strong> 0.05.</li>
+<li><strong>100 bp:</strong> Decimal value? <strong>Answer:</strong> 0.01.</li>
 <li><strong>Currency:</strong> Does npv validate it? <strong>Answer:</strong> No.</li>
 <li><strong>Dates:</strong> Does npv validate them? <strong>Answer:</strong> No.</li>
 <li><strong>Timing:</strong> What does the first cash flow mean? <strong>Answer:</strong> Time zero.</li>
