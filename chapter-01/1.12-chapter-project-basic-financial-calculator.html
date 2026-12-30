@@ -5,18 +5,18 @@
 <strong>Chapter:</strong> Chapter 1 — Introduction to Python for Financial Mathematics</p></details>
 <hr>
 <h2 id="1121-project-objective">1.12.1 Project Objective</h2>
-<p>Chapter 1 introduced the core Python concepts needed to begin implementing financial mathematics: variables and data types, financial data representation, arithmetic operators, expressions and precedence, user input and output, numerical precision, decimal arithmetic, rounding, conditional logic, and basic validation.</p>
-<p>This project combines those concepts into a small but complete application: a <strong>Basic Financial Calculator</strong>.</p>
-<p>The calculator supports six educational calculations:</p>
+<p>How much interest does a deposit earn? What happens to the balance if interest compounds monthly? How close must two account balances be to pass a reconciliation check?</p>
+<p>In this project, you will build a <strong>Basic Financial Calculator</strong> that answers these questions using the Python skills you learned in Chapter 1.</p>
+<p>The menu offers six calculations.</p>
 <ol type="1">
-<li>simple interest,</li>
-<li>compound interest and future value,</li>
-<li>percentage change,</li>
-<li>investment profit or loss,</li>
-<li>transaction fees,</li>
-<li>financial reconciliation.</li>
+<li>Simple interest</li>
+<li>Compound interest and future value</li>
+<li>Percentage change</li>
+<li>Investment profit or loss</li>
+<li>Transaction fees</li>
+<li>Financial reconciliation</li>
 </ol>
-<p>The purpose is not to reproduce a banking, brokerage, accounting, or trading platform. The goal is to practice translating financial definitions into readable and numerically disciplined Python.</p>
+<p>For each calculation, identify the inputs, translate the formula into Python, and check the result by hand. Pay particular attention to the units of each rate and the point at which you round.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>User
   │
   ▼
@@ -39,13 +39,13 @@ Format result
   │
   ▼
 Display financial output</code></pre>
-<p>A reliable financial calculation requires more than a correct formula. Its representation, assumptions, rounding policy, validation rules, and presentation must also be clear.</p>
+<p>For example, the calculator accepts an annual rate as a percentage. Before multiplying by the principal, it converts that percentage to a decimal.</p>
 <h2 id="1122-project-requirements">1.12.2 Project Requirements</h2>
-<p>The project integrates variables and data types, arithmetic operators, expressions, operator precedence, user input, type conversion, decimal arithmetic, explicit rounding, conditional logic, basic validation, and readable output.</p>
+<p>To build the calculator step by step, run the Python blocks in Sections 1.12.4 through 1.12.19 in order in the same session. Later blocks reuse earlier imports, functions, and variables. To run the complete program on its own, go to Section 1.12.21.</p>
 <blockquote>
 <p><strong>Financial calculations should make their assumptions, numerical representation, rounding policy, and validation rules explicit.</strong></p>
 </blockquote>
-<p>For monetary examples, the project uses Python's <code>Decimal</code> type because the examples are designed around decimal financial quantities and explicit decimal rounding. This does not imply that every financial application should use <code>Decimal</code>; numerical representation should follow the requirements of the calculation.</p>
+<p>Use <code>Decimal</code> to read monetary amounts directly from text and to round them to cents. Constructing each <code>Decimal</code> from the input string avoids an intermediate conversion to binary floating point.</p>
 <h2 id="1123-calculator-menu">1.12.3 Calculator Menu</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="text"><code>==================================================
 BASIC FINANCIAL CALCULATOR
@@ -57,13 +57,13 @@ BASIC FINANCIAL CALCULATOR
 5. Transaction Fee
 6. Financial Reconciliation
 ==================================================</code></pre>
-<p>The user selects an operation, and the calculator requests the inputs required by that calculation.</p>
+<p>Choose one operation per run. The calculator asks only for the inputs that operation needs.</p>
 <h2 id="1124-establishing-the-numerical-policy">1.12.4 Establishing the Numerical Policy</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from decimal import Decimal, ROUND_HALF_UP
 
 MONEY_QUANTUM = Decimal("0.01")
 ROUNDING_MODE = ROUND_HALF_UP</code></pre>
-<p><code>MONEY_QUANTUM</code> represents the two-decimal-place monetary scale used by this project's examples. <code>ROUNDING_MODE</code> specifies the project's example rounding rule. These values are <strong>not universal financial standards</strong>. Different currencies, securities, contracts, tax systems, accounting policies, and regulatory environments may require different scales and rounding rules.</p>
+<p><code>MONEY_QUANTUM</code> sets the monetary scale to two decimal places. <code>ROUNDING_MODE</code> rounds to the nearest cent, with exact ties going away from zero. These are <strong>project choices</strong>. Other currencies and contracts may require different rules.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>from decimal import Decimal
 
 
@@ -72,9 +72,9 @@ def round_money(value: Decimal) -&gt; Decimal:
         MONEY_QUANTUM,
         rounding=ROUNDING_MODE,
     )</code></pre>
-<p>Centralizing numerical policy makes it visible, reviewable, testable, and easier to change.</p>
+<p>Calling the same function whenever you round a monetary amount lets you test the rule in one place.</p>
 <h2 id="1125-understanding-the-decimal-calculation-lifecycle">1.12.5 Understanding the Decimal Calculation Lifecycle</h2>
-<p>Using <code>Decimal</code> does not mean that calculations have unlimited precision. Decimal arithmetic operates under an active <strong>decimal context</strong>, which includes a precision setting and other arithmetic behavior.</p>
+<p>A <code>Decimal</code> can store every digit of a decimal string, but arithmetic can still round the result. The active <strong>decimal context</strong> sets the working precision in significant digits and controls how arithmetic handles rounding and exceptional conditions.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 5" class="text"><code>Decimal representation
         │
         ▼
@@ -91,15 +91,15 @@ quantize()
         │
         ▼
 Display formatting</code></pre>
-<p>The default decimal context is sufficient for the ordinary educational examples in this project. However, final <code>quantize()</code> controls the requested output exponent and rounding behavior; it does not restore precision already lost during earlier arithmetic. Production applications should choose working precision according to their numerical requirements.</p>
+<p>The default precision is sufficient for the short examples that follow. The final call to <code>quantize()</code> rounds a monetary result to cents. It cannot recover digits lost earlier in the calculation. Section 1.12.21 uses a higher working precision to handle a wider range of inputs.</p>
 <h2 id="1126-numerical-validity-vs-business-validity">1.12.6 Numerical Validity vs. Business Validity</h2>
-<p>A value can be syntactically valid Python input while still being inappropriate for a particular financial product. Negative interest rates or balances can be legitimate in some financial contexts, while a particular product may prohibit them.</p>
+<p>A negative interest rate is a valid number. Whether a calculator should accept it depends on the model and the terms of the product.</p>
 <blockquote>
 <p><strong>Numerical validity and business validity are different concerns.</strong></p>
 </blockquote>
-<p>This calculator validates important mathematical requirements, but it does not attempt to encode the business rules of every possible financial product.</p>
+<p>This calculator accepts negative interest rates but rejects negative transaction fees. Each menu option checks the assumptions of its own model.</p>
 <h2 id="1127-reading-finite-decimal-input">1.12.7 Reading Finite Decimal Input</h2>
-<p><code>Decimal</code> supports special values such as <code>NaN</code>, <code>Infinity</code>, and <code>-Infinity</code>. Those values are useful in some numerical environments but are not appropriate as ordinary inputs to this calculator.</p>
+<p><code>Decimal</code> accepts special values such as <code>NaN</code>, <code>Infinity</code>, and <code>-Infinity</code>. The calculator requires finite amounts and rates, so it rejects all three.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>from decimal import Decimal
 
 
@@ -110,13 +110,13 @@ def read_decimal(prompt: str) -&gt; Decimal:
         raise ValueError("Financial input must be finite.")
 
     return value</code></pre>
-<p>This provides one location for reading input, converting it to <code>Decimal</code>, and rejecting nonfinite numerical values. The complete console below also enforces an explicit teaching resource envelope.</p>
+<p>This function reads the input, converts it to <code>Decimal</code>, and rejects nonfinite values. The full program also limits the length of the input, the number of digits, and the exponent.</p>
 <h2 id="1128-calculation-1--simple-interest">1.12.8 Calculation 1 — Simple Interest</h2>
-<p>A common simple-interest model is:</p>
+<p>Simple interest accrues on the original principal throughout the term.</p>
 <p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mi>P</mi><mo>×</mo><mi>r</mi><mo>×</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">I=P\times r\times t</annotation></semantics></math></span></p>
-<p>where <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span> is principal, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> is the annual interest rate expressed as a decimal, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></span> is time in years, and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 5"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math></span> is interest. The ending amount is:</p>
+<p>where <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></span> is the principal, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> is the annual interest rate expressed as a decimal, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></span> is time in years, and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 5"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math></span> is interest. The ending amount is:</p>
 <p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 6"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>P</mi><mo>+</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">A=P+I</annotation></semantics></math></span></p>
-<p>For a $10,000 principal, 5% annual rate, and three years:</p>
+<p>Suppose you deposit $10,000 at a simple annual rate of 5% for three years. The interest is</p>
 <p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 7"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mn>10000</mn><mo>×</mo><mn>0.05</mn><mo>×</mo><mn>3</mn><mo>=</mo><mn>1500</mn></mrow><annotation encoding="application/x-tex">I=10000\times0.05\times3=1500</annotation></semantics></math></span></p>
 <p>and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 8"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>11500</mn></mrow><annotation encoding="application/x-tex">A=11500</annotation></semantics></math></span>.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>principal = Decimal("10000.00")
@@ -129,12 +129,15 @@ ending_balance = principal + interest
 interest = round_money(interest)
 ending_balance = round_money(ending_balance)</code></pre>
 <h2 id="1129-converting-percentage-input">1.12.9 Converting Percentage Input</h2>
-<p>Users commonly enter <code>5</code> to mean 5%, while the formula requires <code>0.05</code>.</p>
+<p>At the prompt, enter <code>5</code> for an annual rate of 5%. Dividing by 100 gives the decimal rate <code>0.05</code> used in the formula.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>rate_percent = read_decimal(
     "Annual interest rate (%): "
 )
-annual_rate = rate_percent / Decimal("100")</code></pre>
-<p>Confusing <code>5</code> and <code>0.05</code> changes the calculation by a factor of 100.</p>
+annual_rate = rate_percent / Decimal("100")
+interest = principal * annual_rate * years
+ending_balance = round_money(principal + interest)
+interest = round_money(interest)</code></pre>
+<p>Entering <code>5</code> at this prompt gives the intended rate. Entering <code>0.05</code> would mean 0.05%, one hundredth of the intended rate.</p>
 <h2 id="11210-displaying-simple-interest-results">1.12.10 Displaying Simple-Interest Results</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 9" class="python"><code>print()
 print("SIMPLE INTEREST RESULTS")
@@ -142,9 +145,9 @@ print("-" * 30)
 print(f"Principal:      ${principal:,.2f}")
 print(f"Interest:       ${interest:,.2f}")
 print(f"Ending Balance: ${ending_balance:,.2f}")</code></pre>
-<p>Formatting improves presentation. It does not define the financial calculation or its rounding policy.</p>
+<p>The calculator uses the rate you entered to recompute interest and the ending balance. At 5%, it displays 1,500.00 dollars in interest and a balance of 11,500.00 dollars.</p>
 <h2 id="11211-calculation-2--compound-interest-and-future-value">1.12.11 Calculation 2 — Compound Interest and Future Value</h2>
-<p>A common future-value model is:</p>
+<p>With compound interest, each period earns interest on the balance at the start of that period, including interest from earlier periods.</p>
 <p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 9"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><mi>V</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">FV=PV(1+r)^n</annotation></semantics></math></span></p>
 <p>where <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 10"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">PV</annotation></semantics></math></span> is present value, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 11"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> is the rate per compounding period, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 12"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> is the number of compounding periods, and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 13"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">FV</annotation></semantics></math></span> is future value.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>present_value = Decimal("10000.00")
@@ -156,11 +159,11 @@ future_value = (
     * (Decimal("1") + annual_rate) ** years
 )
 future_value = round_money(future_value)</code></pre>
-<p>Under these assumptions, the result is approximately <code>$16,288.95</code>.</p>
+<p>At an effective annual rate of 5%, a deposit of 10,000 dollars grows to <code>$16,288.95</code> after ten years of annual compounding.</p>
 <h2 id="11212-generalizing-compounding-frequency">1.12.12 Generalizing Compounding Frequency</h2>
-<p>A common generalized model is:</p>
+<p>To compound more than once a year, divide the nominal annual rate by the number of periods per year and count all the periods in the term.</p>
 <p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 14"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><mi>V</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mfrac><mi>r</mi><mi>m</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>m</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">FV=PV\left(1+\frac{r}{m}\right)^{mt}</annotation></semantics></math></span></p>
-<p>where <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 15"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> is the nominal annual rate, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 16"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span> is compounding periods per year, and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 17"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></span> is years.</p>
+<p>where <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 15"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span> is the nominal annual rate, <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 16"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span> is the number of compounding periods per year, and <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 17"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></span> is the term in years.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>present_value = Decimal("10000.00")
 annual_rate = Decimal("0.05")
 years = 10
@@ -173,17 +176,18 @@ future_value = (
     present_value
     * (Decimal("1") + periodic_rate)
     ** number_of_periods
-)</code></pre>
-<p>This educational calculation assumes a constant nominal annual rate, regular compounding, no intermediate deposits or withdrawals, and final-value rounding under the project's example policy. A real financial product may use different conventions.</p>
+)
+future_value = round_money(future_value)</code></pre>
+<p>At a nominal annual rate of 5% compounded monthly, the deposit grows to 16,470.09 dollars after 120 months. The rate stays constant, and there are no deposits or withdrawals during the term.</p>
 <h2 id="11213-rounding-stage-and-compound-interest">1.12.13 Rounding Stage and Compound Interest</h2>
-<p>The preceding implementation calculates the future value and rounds only the final result. A real account or contract may instead require interest to be calculated, rounded, and posted during every period. These approaches can produce different ending balances.</p>
+<p>The example above rounds the final balance to cents. An account that rounds and credits interest every month can finish with a different balance because each rounded credit changes the principal for the next month.</p>
 <blockquote>
 <p><strong>The required rounding stage must come from the financial specification governing the calculation.</strong></p>
 </blockquote>
-<p>The calculator uses final-value rounding because that matches the mathematical model being taught—not because final-only rounding is universally correct.</p>
+<p>Try the same deposit and rate for just one year. Rounding each monthly interest credit to cents before adding it to the balance gives 10,511.64 dollars. Rounding only the final balance gives 10,511.62 dollars.</p>
 <h2 id="11214-calculation-3--percentage-change">1.12.14 Calculation 3 — Percentage Change</h2>
 <p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 18"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Percentage Change</mtext><mo>=</mo><mfrac><mrow><mi>N</mi><mi>e</mi><mi>w</mi><mo>−</mo><mi>O</mi><mi>l</mi><mi>d</mi></mrow><mrow><mi>O</mi><mi>l</mi><mi>d</mi></mrow></mfrac><mo>×</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">\text{Percentage Change}=\frac{New-Old}{Old}\times100</annotation></semantics></math></span></p>
-<p>For an old value of $125 and new value of $140, the percentage change is 12%.</p>
+<p>A rise from $125 to $140 is a gain of $15. Divide 15 by the starting value of 125 and multiply by 100 to get a 12% increase.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 12" class="python"><code>old_value = Decimal("125")
 new_value = Decimal("140")
 
@@ -207,9 +211,9 @@ else:
 <blockquote>
 <p><strong>Validate the mathematical assumptions of a formula before evaluating it.</strong></p>
 </blockquote>
-<p>A negative nonzero starting value is mathematically permitted by the expression, but percentage-change interpretation can become domain-dependent. Production applications should define the intended financial meaning.</p>
+<p>With a negative starting value, the sign can be surprising. A rise from −100 to −80 gives a percentage change of −20% under this formula. Decide whether that measure answers your question before reporting it.</p>
 <h2 id="11216-calculation-4--investment-profit-or-loss">1.12.16 Calculation 4 — Investment Profit or Loss</h2>
-<p>A simplified investment profit/loss calculation is:</p>
+<p>For an investment bought and then sold in full, multiply the change in price per unit by the number of units sold.</p>
 <p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 19"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>/</mi><mi>L</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mi>e</mi><mi>l</mi><mi>l</mi><mi>i</mi><mi>n</mi><mi>g</mi><mi>P</mi><mi>r</mi><mi>i</mi><mi>c</mi><mi>e</mi><mo>−</mo><mi>P</mi><mi>u</mi><mi>r</mi><mi>c</mi><mi>h</mi><mi>a</mi><mi>s</mi><mi>e</mi><mi>P</mi><mi>r</mi><mi>i</mi><mi>c</mi><mi>e</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>×</mo><mi>Q</mi><mi>u</mi><mi>a</mi><mi>n</mi><mi>t</mi><mi>i</mi><mi>t</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">P/L=(SellingPrice-PurchasePrice)\times Quantity</annotation></semantics></math></span></p>
 <pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>purchase_price = Decimal("50.00")
 selling_price = Decimal("58.00")
@@ -225,7 +229,7 @@ elif profit_loss &lt; Decimal("0"):
     status = "LOSS"
 else:
     status = "BREAK-EVEN"</code></pre>
-<p><code>Decimal</code> is intentionally used for quantity because financial assets can sometimes support fractional quantities. A specific product may instead require whole-number quantities or another precision rule.</p>
+<p>Using <code>Decimal</code> for the quantity allows fractional units. A product that trades only in whole units would need an additional check.</p>
 <h2 id="11217-profitloss-percentage">1.12.17 Profit/Loss Percentage</h2>
 <p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 20"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mi>n</mi><mi>v</mi><mi>e</mi><mi>s</mi><mi>t</mi><mi>m</mi><mi>e</mi><mi>n</mi><mi>t</mi><mo>=</mo><mi>P</mi><mi>u</mi><mi>r</mi><mi>c</mi><mi>h</mi><mi>a</mi><mi>s</mi><mi>e</mi><mi>P</mi><mi>r</mi><mi>i</mi><mi>c</mi><mi>e</mi><mo>×</mo><mi>Q</mi><mi>u</mi><mi>a</mi><mi>n</mi><mi>t</mi><mi>i</mi><mi>t</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">Investment=PurchasePrice\times Quantity</annotation></semantics></math></span></p>
 <p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 21"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>e</mi><mi>t</mi><mi>u</mi><mi>r</mi><mi>n</mi><mo>=</mo><mfrac><mrow><mi>P</mi><mi>r</mi><mi>o</mi><mi>f</mi><mi>i</mi><mi>t</mi><mi>/</mi><mi>L</mi><mi>o</mi><mi>s</mi><mi>s</mi></mrow><mrow><mi>I</mi><mi>n</mi><mi>v</mi><mi>e</mi><mi>s</mi><mi>t</mi><mi>m</mi><mi>e</mi><mi>n</mi><mi>t</mi></mrow></mfrac><mo>×</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">Return=\frac{Profit/Loss}{Investment}\times100</annotation></semantics></math></span></p>
@@ -237,7 +241,7 @@ if initial_investment != Decimal("0"):
         / initial_investment
         * Decimal("100")
     )</code></pre>
-<p>Classify the unrounded profit/loss and use that same unrounded amount in the percentage return. Round the monetary amount separately for display. For example, buying one unit at 0.10 and selling it at 0.104 gives a raw gain of 0.004 and a 4% return; the displayed gain rounds to 0.00, but its classification remains PROFIT.</p>
+<p>Use the unrounded gain or loss to classify the trade and calculate the return. Buying one unit at 0.10 and selling it at 0.104 gives a gain of 0.004 and a return of 4%. The calculator displays 0.00 for the gain and still reports PROFIT. If the initial investment is zero, the percentage return is undefined.</p>
 <p>This simplified model excludes commissions, taxes, dividends, financing costs, bid-ask spreads, corporate actions, and transaction timing.</p>
 <h2 id="11218-calculation-5--transaction-fee">1.12.18 Calculation 5 — Transaction Fee</h2>
 <p>Suppose a fee is charged <strong>in addition to</strong> the transaction amount:</p>
@@ -246,7 +250,7 @@ if initial_investment != Decimal("0"):
 fee_rate = Decimal("0.0125")
 fee = round_money(transaction_amount * fee_rate)
 total_paid = round_money(transaction_amount + fee)</code></pre>
-<p>Under the project's rounding policy, the fee is <code>$15.63</code>. This is only one fee model. Some systems deduct fees from proceeds, use tiered schedules, apply minimum or maximum charges, or follow other contractual rules.</p>
+<p>The calculator rounds the fee to <code>$15.63</code> before adding it to the transaction amount. The customer pays 1,266.38 dollars in total. A fee deducted from the proceeds would require a different calculation.</p>
 <h2 id="11219-calculation-6--financial-reconciliation">1.12.19 Calculation 6 — Financial Reconciliation</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 17" class="python"><code>system_a = Decimal("1250000.00")
 system_b = Decimal("1250000.01")
@@ -258,14 +262,17 @@ if difference &lt;= tolerance:
     print("Values reconcile")
 else:
     print("Reconciliation exception")</code></pre>
-<p>The <code>$0.01</code> tolerance is illustrative. A reconciliation tolerance must come from the applicable business, accounting, contractual, operational, or control requirement.</p>
+<p>The balances differ by exactly <code>$0.01</code>. The comparison accepts equality, so the balances reconcile under this example rule.</p>
 <h2 id="11220-do-not-round-reconciliation-differences-automatically">1.12.20 Do Not Round Reconciliation Differences Automatically</h2>
-<p>The complete program compares <code>difference &lt;= tolerance</code> using an exact Decimal difference within its declared input envelope. The local precision of 301 covers at most 100 coefficient digits, a difference of at most 200 input exponent positions, and one carry digit. The original raw comparison values are displayed alongside the two-decimal monetary report. It does not automatically round <code>difference</code> before comparing it with the tolerance.</p>
+<p>The complete program tests <code>difference &lt;= tolerance</code> using the exact difference. Its input limits allow up to 100 digits per coefficient and an exponent gap of up to 200 places. Allowing one extra digit for a carry gives a working precision of 301 digits for subtraction. The report shows both raw and rounded values. For example, a <code>difference</code> of 0.014 displays as 0.01 but exceeds a tolerance of 0.01.</p>
 <blockquote>
 <p><strong>Do not introduce additional rounding into reconciliation logic unless the reconciliation specification explicitly requires it.</strong></p>
 </blockquote>
 <h2 id="11221-complete-basic-financial-calculator">1.12.21 Complete Basic Financial Calculator</h2>
-<p>The following program integrates the Chapter 1 concepts into one runnable application. The complete console accepts stripped numeric text up to 256 characters, with at most 100 Decimal coefficient digits and tuple exponents from -100 through 100. Compound periods are whole, bounded by 10,000, and frequency is 1–366; the growth factor must be positive even at zero horizon. Simple-interest time must be nonnegative (fractional years are allowed). The simplified long-position investment uses nonnegative prices and positive quantity, and its added-fee operation requires a nonnegative amount and fee rate. A zero investment denominator produces an undefined return. Signed reconciliation balances and signed interest rates remain permitted within their operation-specific domains. These are teaching restrictions, not universal product rules. The complete console sets a local working precision of 1,000 significant digits. This covers the simple-interest product and sum, gross trading profit and posted fee calculations within these bounds. With three factors, each smaller in magnitude than 10²⁰⁰, and a percentage conversion, the product has no place below 10⁻³⁰². Adding the principal still fits within 1,000 digits. Division and repeated compounding can still round. The other context settings are inherited. The text bound is checked after reading a line and is not a transport-level resource limit. It intentionally uses a procedural structure so that the implementation can be understood primarily with concepts introduced so far.</p>
+<p>Run the following program in a fresh session. After removing surrounding whitespace, it checks that each numeric input has at most 256 characters. This check happens after the program reads the line. Decimal inputs must be finite, with at most 100 coefficient digits and an exponent from −100 to 100 inclusive.</p>
+<p>For simple interest, time may include a fraction of a year but cannot be negative. For compound interest, enter a nonnegative whole number of years and 1 to 366 compounding periods per year. The total cannot exceed 10,000 periods. Both models accept negative rates, but the compound growth factor must be positive even for a term of zero years.</p>
+<p>For investment returns, prices must be nonnegative and quantity must be positive. A zero purchase price makes the percentage return undefined. For fees, both the transaction amount and the fee rate must be nonnegative. Reconciliation allows signed balances and requires a nonnegative tolerance.</p>
+<p>The program sets the working precision to 1,000 significant digits and inherits the other decimal settings. This precision covers simple interest, gross trading gains or losses, and fee calculations within the input limits. For example, each of the three simple-interest inputs has magnitude below 10²⁰⁰. After conversion from percent, the product has no digits below the 10⁻³⁰² place. The product and the sum with the principal therefore fit within 1,000 digits. Division and compounding can still introduce rounding.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 18" class="python"><code>from decimal import (
     Decimal,
     InvalidOperation,
@@ -371,7 +378,10 @@ try:
                     if number_of_periods == 0
                     else present_value * growth_factor**number_of_periods
                 )
-                future_value = round_money(future_value)
+                try:
+                    future_value = round_money(future_value)
+                except InvalidOperation as error:
+                    raise ValueError("Future value is too large to round to cents.") from error
 
                 print()
                 print("FUTURE VALUE RESULTS")
@@ -484,7 +494,7 @@ except EOFError:
 except ValueError as error:
     print(f"Invalid input: {error}")</code></pre>
 <h2 id="11222-why-the-program-is-intentionally-procedural">1.12.22 Why the Program Is Intentionally Procedural</h2>
-<p>A larger production application would normally separate input, validation, calculation, numerical policy, presentation, and error handling into clearer components. This project appears in Chapter 1, so the procedural structure is an instructional choice, not a recommended architecture for a large financial application.</p>
+<p>The program follows the menu choices from top to bottom so that you can trace each input through to its result. As the program grows, move the calculations into separate functions so you can test them without entering values at the keyboard.</p>
 <h2 id="11223-example-execution--simple-interest">1.12.23 Example Execution — Simple Interest</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 19" class="text"><code>Select calculation: 1
 Principal amount: 10000
@@ -521,18 +531,18 @@ Difference: $0.01
 Tolerance:  $0.01
 Raw difference: 0.01; raw tolerance: 0.01
 Status: WITHIN TOLERANCE</code></pre>
-<p>Because <code>difference == tolerance</code> and the control is <code>difference &lt;= tolerance</code>, the values are within the example tolerance.</p>
+<p>The values satisfy <code>difference == tolerance</code>. Since the rule is <code>difference &lt;= tolerance</code>, a difference exactly at the limit passes.</p>
 <h2 id="11226-testing-the-calculator">1.12.26 Testing the Calculator</h2>
 <p>Try option 5 with a transaction amount of <code>0.004999999999999999999999999999999</code> and a fee of 100%. The raw fee is just below half a cent. Posting it gives 0.00 and the total also displays as 0.00. At exactly 0.005, the posted fee is 0.01 and the total displays as 0.02. Rounding the product prematurely to 28 significant digits can make these two cases look identical.</p>
-<p>A calculator should not be validated with only one successful example. Important cases include valid and invalid decimal input, <code>NaN</code>, <code>Infinity</code>, zero interest, zero and negative years, invalid compounding frequency, percentage-change increases/decreases/no-change/zero denominator, profit/loss/break-even, fractional quantities, transaction-fee rounding boundaries, reconciliation below/at/above tolerance, negative tolerance, and rounding midpoint boundaries.</p>
-<p>Testing should verify both mathematical correctness and policy behavior.</p>
+<p>Test every menu option with valid and invalid inputs. Try malformed numbers, <code>NaN</code>, and <code>Infinity</code>. For interest, try zero and negative terms and an invalid compounding frequency. For percentage change, test an increase, a decrease, no change, and a zero starting value. For investments, include a fractional quantity, a gain, a loss, and a break-even trade.</p>
+<p>Check both the numerical result and the message shown to the user.</p>
 <h2 id="11227-boundary-testing">1.12.27 Boundary Testing</h2>
-<p>Boundaries are particularly important in financial calculations. For reconciliation, test differences below, equal to, and above tolerance. For rounding, test just below, exactly at, and just above a midpoint. For percentage change, test an original value of zero.</p>
+<p>Try a reconciliation tolerance of 0.01 with differences of 0.009, 0.010, and 0.011. All three differences display as 0.01. Only the first two should pass. Then try a negative tolerance and confirm that the calculator rejects it.</p>
 <blockquote>
 <p><strong>Test where the behavior changes, not only where the calculation is easy.</strong></p>
 </blockquote>
 <h2 id="11228-manual-verification">1.12.28 Manual Verification</h2>
-<p>A useful development pattern is:</p>
+<p>Calculate an expected result by hand before running the program.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 22" class="text"><code>Financial formula
        │
        ▼
@@ -546,25 +556,25 @@ Automated test
        │
        ▼
 Validated calculation</code></pre>
-<p>As financial models become more complicated, independent verification becomes increasingly important.</p>
+<p>If the results differ, check the rate conversion, the number of periods, and the rounding stage before changing the formula.</p>
 <h2 id="11229-what-this-project-does-not-model">1.12.29 What This Project Does Not Model</h2>
-<p>The calculator is intentionally educational. It does not attempt to implement day-count conventions, business-day calendars, payment schedules, cash-flow timing, taxes, commissions, bid-ask spreads, dividends, FX conventions, currency metadata, security-specific precision, regulatory rounding requirements, database persistence, authentication, authorization, audit logging, transaction processing, or market-data integration.</p>
-<p>These require additional financial theory, business rules, data models, and software-engineering concepts.</p>
+<p>The calculator omits day-count rules, business-day calendars, payment schedules, and the timing of intermediate cash flows. It also leaves out taxes, commissions, bid–ask spreads, dividends, currency conversion, and product-specific precision and rounding rules.</p>
+<p>It runs one calculation at a time without storing transactions, connecting to market data, authenticating users, managing permissions, or keeping an audit log.</p>
 <h2 id="11230-production-perspective">1.12.30 Production Perspective</h2>
-<p>Although introductory, the project establishes production-relevant habits: explicit numerical representation, centralized numerical policy, finite-value validation, mathematical validation, business-rule awareness, explicit rounding stages, separation of calculation and presentation, explicit reconciliation controls, and boundary testing.</p>
-<p>These practices form an important bridge between introductory Python programming and later production financial engineering.</p>
+<p>A reviewer should be able to trace each result from the original input through validation, conversion, calculation, rounding, and display.</p>
+<p>For example, the reconciliation report includes the unrounded difference so that a reviewer can explain an exception even when the displayed amounts appear to agree.</p>
 <h2 id="11231-suggested-project-extensions">1.12.31 Suggested Project Extensions</h2>
-<p>Useful extensions include a repeating menu and explicit exit option, stronger domain-specific validation, reusable calculation functions, configurable monetary precision, additional compounding frequencies, basis-point conversion, discount and present-value calculations, calculation history, automated tests, and separation of calculation logic from presentation.</p>
+<p>Start by adding a repeating menu and an exit option. Then move each calculation into a function and write tests for its boundary cases. Other extensions include a calculation history, configurable rounding rules, basis-point conversion, and a present-value calculation.</p>
 <h2 id="11232-project-review-checklist">1.12.32 Project Review Checklist</h2>
 <ul class="task-list">
 <li><label><input type="checkbox">Calculator starts successfully</label></li>
 <li><label><input type="checkbox">All six calculations appear in the menu</label></li>
-<li><label><input type="checkbox">Simple interest works</label></li>
-<li><label><input type="checkbox">Compound interest works</label></li>
-<li><label><input type="checkbox">Percentage change works</label></li>
-<li><label><input type="checkbox">Profit/loss works</label></li>
-<li><label><input type="checkbox">Transaction fee works</label></li>
-<li><label><input type="checkbox">Reconciliation works</label></li>
+<li><label><input type="checkbox">Simple interest on 10,000 at 5% for three years is 1,500</label></li>
+<li><label><input type="checkbox">Monthly compounding at a nominal annual rate of 5% grows 10,000 to 16,470.09 in ten years</label></li>
+<li><label><input type="checkbox">A rise from 125 to 140 gives a 12% increase</label></li>
+<li><label><input type="checkbox">Buying 100 units at 50 and selling at 58 gives a profit of 800</label></li>
+<li><label><input type="checkbox">A 1.25% fee on 1,250.75 rounds to 15.63</label></li>
+<li><label><input type="checkbox">A difference of exactly one cent passes a one-cent tolerance</label></li>
 <li><label><input type="checkbox">Decimal input is used appropriately</label></li>
 <li><label><input type="checkbox">NaN and infinity are rejected</label></li>
 <li><label><input type="checkbox">Percentage input is converted correctly</label></li>
@@ -610,9 +620,9 @@ Validation
         │
         ▼
 Basic Financial Calculator</code></pre>
-<p>A reliable implementation must preserve the financial definition, numerical representation, formula, assumptions, rounding policy, rounding stage, validation, and testing.</p>
+<p>Check that your Python expression uses the same units, assumptions, and order of operations as the formula you wrote down.</p>
 <h2 id="11234-key-takeaways">1.12.34 Key Takeaways</h2>
-<p>The Basic Financial Calculator brings together the skills from Chapter 1. Translate formulas into Python and represent decimal amounts with <code>Decimal</code>. Check mathematical assumptions, reject nonfinite inputs and rule out invalid denominators. A number can be mathematically valid yet violate a business rule. Convert percentages, calculate fees, classify profit or loss and allow fractional quantities where appropriate. Specify when to round monetary amounts and how much precision to keep during the calculation. Test boundary cases, check the arithmetic by hand and reconcile results using explicit tolerances.</p>
+<p>The calculator reads decimal amounts as <code>Decimal</code> values, converts percentages to decimal rates, and checks each formula’s inputs. The timing of rounding depends on the operation. The calculator adds a rounded fee to the transaction amount, uses the unrounded gain to calculate an investment return, and compares the exact difference with a reconciliation tolerance.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 24" class="text"><code>Financial definition
         +
 Correct representation
@@ -628,14 +638,14 @@ Input validation
 Boundary testing
         =
 Reliable financial calculation</code></pre>
-<p>This project completes the applied integration of the core programming concepts introduced in Chapter 1 and establishes the foundation for progressively more sophisticated financial mathematics in later chapters.</p>
+<p>For each new formula you encounter, work out a small example by hand and identify a boundary case before writing the Python code.</p>
 <h2 id="authoritative-references">Authoritative References</h2>
 <ul>
 <li><a href="https://docs.python.org/3/library/decimal.html">Python documentation — <code>decimal</code> module</a> — <code>Decimal</code>, decimal contexts, precision, rounding modes, <code>quantize()</code>, <code>is_finite()</code>, signals, and <code>InvalidOperation</code>.</li>
 <li><a href="https://docs.python.org/3/builtins/functions.html">Python documentation — Built-in Functions</a> — <code>input()</code>, <code>int()</code>, and related standard Python behavior.</li>
 <li><a href="https://docs.python.org/3/library/string.html#formatspec">Python documentation — Format Specification Mini-Language</a> — numeric output formatting.</li>
 </ul>
-<p>Financial formulas in this project are intentionally simplified educational models. Production calculations must additionally be validated against the authoritative contractual, accounting, product, institutional, market, tax, or regulatory requirements governing the specific financial application.</p>
+<p>These formulas use simplified assumptions. Before applying them to an actual product, check the applicable contract, accounting rules, tax requirements, and calculation conventions.</p>
 <hr>
 <h2 id="historical-canonical-workflow-gate">Historical canonical workflow gate</h2>
 <p>The following labels record historical internal manuscript workflow decisions. They do not establish independent review, supported-platform validation, originality or copyright clearance, or public-release approval. The separate Book 1 release and rights decisions remain open.</p>
