@@ -5,7 +5,7 @@
 <strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
 <strong>Chapter:</strong> Chapter 2 — Python Control Flow for Financial Models</p></details>
 <h2 id="from-financial-conditions-to-operators">From Financial Conditions to Operators</h2>
-<p>Section 2.1 introduced Boolean financial conditions. Comparison operators construct individual conditions, while logical operators combine or modify them to form compound rules. This section develops those operators while reserving conditional execution for Section 2.3.</p>
+<p>Section 2.1 asked whether a balance meets a minimum. What if an account needs review whenever it exceeds an exposure limit or has a material reconciliation difference? Start by writing each comparison separately. Then combine the results into one rule.</p>
 <h2 id="comparison-operators">Comparison Operators</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 2.2 — Comparison and Logical Operators · Comparison Operators</caption>
 <thead>
@@ -41,34 +41,51 @@
 </tr>
 </tbody>
 </table>
-</div><p>For the ordinary built-in numeric and <code>Decimal</code> values used in this book, these comparisons produce Boolean results.</p>
+</div><p>Each comparison below returns a Boolean value when applied to the finite real numbers and <code>Decimal</code> amounts in these examples. The first example checks whether a balance of 12,500 meets a minimum of 10,000.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import Decimal
 
 balance = Decimal("12500.00")
 minimum_balance = Decimal("10000.00")
-meets_minimum_balance = balance &gt;= minimum_balance</code></pre>
+meets_minimum_balance = balance &gt;= minimum_balance
+print(meets_minimum_balance)</code></pre>
 <h2 id="assignment-versus-equality">Assignment Versus Equality</h2>
-<p><code>=</code> assigns a value; <code>==</code> compares values.</p>
-<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>balance = Decimal("1000.00")
-is_exact_value = balance == Decimal("1000.00")</code></pre>
+<p>Use <code>=</code> to assign a value to a name. Use <code>==</code> to ask whether two values are equal. In the next example, the first line after the import stores the balance. The second stores the result of the comparison.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from decimal import Decimal
+
+balance = Decimal("1000.00")
+is_exact_value = balance == Decimal("1000.00")
+print(is_exact_value)</code></pre>
 <h2 id="inclusive-and-exclusive-boundaries">Inclusive and Exclusive Boundaries</h2>
-<p><code>&lt;</code> and <code>&gt;</code> exclude equality. <code>&lt;=</code> and <code>&gt;=</code> include equality. A single equality boundary can change the financial meaning of a rule.</p>
-<p>Common translations include: equal to → <code>==</code>; different from → <code>!=</code>; below → <code>&lt;</code>; at most → <code>&lt;=</code>; above → <code>&gt;</code>; at least → <code>&gt;=</code>. These are translation aids; the governing specification determines the actual boundary.</p>
+<p>The operators <code>&lt;</code> and <code>&gt;</code> exclude equality. The operators <code>&lt;=</code> and <code>&gt;=</code> include it. For example, a balance of exactly 10,000 meets a minimum of 10,000 but does not exceed it.</p>
+<p>Read the rule aloud before choosing an operator. “At most” includes the upper limit, and “at least” includes the lower limit. “Below” and “above” both exclude the limit.</p>
 <h2 id="exact-equality-versus-financial-tolerance">Exact Equality Versus Financial Tolerance</h2>
-<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>system_a = Decimal("1000.000")
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from decimal import Decimal
+
+system_a = Decimal("1000.000")
 system_b = Decimal("1000.006")
 tolerance = Decimal("0.010")
 
 difference = abs(system_a - system_b)
-is_reconciled = difference &lt;= tolerance</code></pre>
-<p>For these compatible finite amounts and nonnegative tolerance, the active decimal context has sufficient working precision to compute the exact difference. Larger or higher-precision inputs may require a different working context; never assume Decimal construction alone guarantees exact arithmetic. Although the systems are numerically unequal, the reconciliation condition is <code>True</code> under this tolerance-based model. Numerical inequality does not necessarily imply a financial reconciliation exception when an acceptable tolerance is defined.</p>
+is_reconciled = difference &lt;= tolerance
+print(system_a == system_b, is_reconciled)</code></pre>
+<p>The balances differ by 0.006, so the equality test returns <code>False</code>. The difference is within the tolerance of 0.010, so the reconciliation test returns <code>True</code>. Both balances use the same currency and scale. The default decimal precision preserves this difference exactly. Check the working precision when amounts have more digits.</p>
 <h2 id="storing-comparison-results">Storing Comparison Results</h2>
-<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>meets_minimum_balance = balance &gt;= minimum_balance
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>from decimal import Decimal
+
+balance = Decimal("10000.00")
+minimum_balance = Decimal("10000.00")
+exposure = Decimal("51000.00")
+exposure_limit = Decimal("50000.00")
+difference = Decimal("0.006")
+tolerance = Decimal("0.010")
+
+meets_minimum_balance = balance &gt;= minimum_balance
 exceeds_exposure_limit = exposure &gt; exposure_limit
-has_reconciliation_exception = difference &gt; tolerance</code></pre>
-<p>Descriptive Boolean names make the financial meaning of <code>True</code> visible.</p>
+has_reconciliation_exception = difference &gt; tolerance
+print(meets_minimum_balance, exceeds_exposure_limit, has_reconciliation_exception)</code></pre>
+<p>Here the balance meets the minimum, exposure exceeds the limit, and the reconciliation difference is within tolerance. The first two variables are <code>True</code>. The third is <code>False</code> because its name describes an exception.</p>
 <h2 id="logical-operators">Logical Operators</h2>
-<p>Python's primary logical operators are <code>and</code>, <code>or</code>, and <code>not</code>.</p>
+<p>For Boolean inputs, <code>and</code> requires both conditions to hold, <code>or</code> requires at least one, and <code>not</code> reverses the truth value. The first row shows that both inputs can be true for <code>or</code> to return true.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table><caption>Table 2 — 2.2 — Comparison and Logical Operators · Logical Operators</caption>
 <thead>
 <tr class="header">
@@ -124,9 +141,11 @@ has_reconciliation_exception = difference &gt; tolerance</code></pre>
 </tbody>
 </table>
 </div><h2 id="compound-financial-conditions">Compound Financial Conditions</h2>
-<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>investment_amount = Decimal("25000.00")
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>from decimal import Decimal
+
+investment_amount = Decimal("25000.00")
 profit_loss = Decimal("2000.00")
-return_rate = Decimal("0.08")
+return_rate = profit_loss / investment_amount
 target_return = Decimal("0.05")
 minimum_investment = Decimal("10000.00")
 
@@ -138,18 +157,21 @@ meets_model_requirements = (
     is_profitable
     and meets_target_return
     and meets_minimum_investment
-)</code></pre>
-<p>Named intermediate conditions improve readability, testing, debugging, and reviewability when they expose important financial reasoning.</p>
+)
+print(meets_model_requirements)</code></pre>
+<p>The gain of 2,000 on an investment of 25,000 gives an 8% return. The gain is positive, the return meets the 5% target, and the investment exceeds the 10,000 minimum. Try raising the target to 9% and check which variable changes the final decision.</p>
 <h2 id="truthiness-and-operand-returning-behavior">Truthiness and Operand-Returning Behavior</h2>
-<p><code>and</code> and <code>or</code> use truth-value testing and do not necessarily return literal <code>True</code> or <code>False</code>.</p>
+<p>With other types of input, <code>and</code> and <code>or</code> test the truth of their operands and return one of those operands. The result can be a number, a string, or another object.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>print(0 or 100)    # 100
 print(50 and 100)  # 100</code></pre>
-<p>They can return operands. By contrast, <code>not</code> produces a Boolean result. Explicit comparisons and descriptive Boolean variables are generally clearer for financial rules.</p>
+<p>In the first expression, zero is false, so <code>or</code> returns 100. In the second, 50 is true, so <code>and</code> returns 100. This matters when zero is a valid amount. The expression <code>balance or 100</code> would replace a zero balance with 100. The operator <code>not</code> always returns a Boolean.</p>
 <h2 id="logical-versus-bitwise-operators">Logical Versus Bitwise Operators</h2>
-<p>Do not confuse logical <code>and</code>, <code>or</code>, and <code>not</code> with bitwise operators such as <code>&amp;</code>, <code>|</code>, and <code>^</code>. For the ordinary Boolean financial conditions developed here, use logical operators. Bitwise operations serve different purposes.</p>
+<p>Use <code>and</code>, <code>or</code>, and <code>not</code> to combine or negate individual conditions. For integers, <code>&amp;</code>, <code>|</code>, and <code>^</code> operate on bits. Replacing <code>and</code> with <code>&amp;</code> also removes the short-circuit behavior used in the next example.</p>
 <h2 id="short-circuit-evaluation">Short-Circuit Evaluation</h2>
-<p>Python evaluates <code>and</code> and <code>or</code> from left to right and may stop before evaluating every operand.</p>
-<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>initial_investment = Decimal("0.00")
+<p>Python evaluates operands from left to right. It stops at the first false operand of <code>and</code> or the first true operand of <code>or</code>. This lets you check a denominator before using it.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>from decimal import Decimal
+
+initial_investment = Decimal("0.00")
 profit_loss = Decimal("500.00")
 target_rate = Decimal("0.05")
 
@@ -160,10 +182,11 @@ meets_target = (
     and (
         profit_loss / initial_investment &gt;= target_rate
     )
-)</code></pre>
-<p>Because the left operand is false, the dependent division is not evaluated. Short-circuit evaluation can guard a dependent expression, but it does not make invalid input valid and does not replace proper input validation.</p>
+)
+print(meets_target)</code></pre>
+<p>The initial investment is zero, so the first condition is false and Python skips the division. The combined test returns <code>False</code>. The percentage return is undefined in this case. Keep the first result if you need to distinguish an undefined return from a valid return below the target.</p>
 <h2 id="operator-precedence-and-parentheses">Operator Precedence and Parentheses</h2>
-<p>For the operators relevant here, a useful hierarchy is:</p>
+<p>Read the following list from highest to lowest precedence.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 8" class="text"><code>comparisons
      ↓
 not
@@ -171,24 +194,32 @@ not
 and
      ↓
 or</code></pre>
-<p>Thus, <code>A or B and C</code> is interpreted as <code>A or (B and C)</code>, and <code>not a == b</code> means <code>not (a == b)</code>. An expression such as <code>a == not b</code> is invalid syntax.</p>
-<p>Even when precedence already produces the desired result, parentheses can expose financial intent:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 9" class="python"><code>requires_review = (
+<p>Python groups <code>A or B and C</code> as <code>A or (B and C)</code>. It also reads <code>not a == b</code> as <code>not (a == b)</code>. To compare a Boolean with the negation of another, write <code>a == (not b)</code>. Omitting those parentheses in <code>a == not b</code> causes a syntax error.</p>
+<p>In this review rule, exceeding the exposure limit is enough to trigger review. Otherwise, a difference triggers review only if it exceeds the tolerance and reaches the materiality threshold. The parentheses show which two conditions must hold together.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="python"><code>exceeds_limit = False
+is_unreconciled = True
+is_material = False
+
+requires_review = (
     exceeds_limit
     or (
         is_unreconciled
         and is_material
     )
-)</code></pre>
+)
+print(requires_review)</code></pre>
 <h2 id="chained-comparisons">Chained Comparisons</h2>
-<p>Python supports chained comparisons:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>minimum_rate = Decimal("0.02")
+<p>A chained comparison can check both ends of a range. Here the permitted rates run from 2% through 10%, including both endpoints.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>from decimal import Decimal
+
+minimum_rate = Decimal("0.02")
 maximum_rate = Decimal("0.10")
 rate = Decimal("0.06")
 
-is_within_range = minimum_rate &lt;= rate &lt;= maximum_rate</code></pre>
-<p>This maps naturally to the mathematical relationship <code>minimum_rate ≤ rate ≤ maximum_rate</code>. The middle expression is evaluated only once, and chained comparisons short-circuit if an earlier comparison fails.</p>
-<p>Boundary behavior:</p>
+is_within_range = minimum_rate &lt;= rate &lt;= maximum_rate
+print(is_within_range)</code></pre>
+<p>The condition <code>minimum_rate ≤ rate ≤ maximum_rate</code> holds for 6%. Python evaluates the middle expression once. If the lower bound fails, Python skips the upper-bound comparison.</p>
+<p>Try these decimal rates, including both endpoints.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table><caption>Table 4 — 2.2 — Comparison and Logical Operators · Chained Comparisons</caption>
 <thead>
 <tr class="header">
@@ -220,24 +251,36 @@ is_within_range = minimum_rate &lt;= rate &lt;= maximum_rate</code></pre>
 </tbody>
 </table>
 </div><h2 id="equality-versus-identity">Equality Versus Identity</h2>
-<p><code>==</code> tests value equality; <code>is</code> tests object identity. Do not use <code>amount is Decimal("100.00")</code> to test financial value equality. Use <code>amount == Decimal("100.00")</code>.</p>
-<p>Identity testing is appropriate for singleton objects such as <code>None</code>:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>value is None</code></pre>
+<p>Use <code>==</code> to compare values and <code>is</code> to check whether two names refer to the same object. Two separate decimal objects can represent the same amount. To compare an amount with 100.00, use <code>amount == Decimal("100.00")</code>.</p>
+<p>Use an identity check for <code>None</code> when it represents a missing observation. The example also shows why a known balance of zero should be treated differently.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>value = None
+print(value is None)
+value = 0
+print(value is None)</code></pre>
 <h2 id="membership-conditions">Membership Conditions</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 12" class="python"><code>allowed_currencies = {"USD", "EUR", "GBP"}
 currency = "USD"
-is_supported_currency = currency in allowed_currencies</code></pre>
-<p><code>in</code> and <code>not in</code> support conditions based on membership in approved categories. For dictionaries, membership tests keys.</p>
+is_supported_currency = currency in allowed_currencies
+print(is_supported_currency)</code></pre>
+<p>The code <code>"USD"</code> belongs to the set, so <code>in</code> returns <code>True</code>. Use <code>not in</code> to test for an unsupported currency. With a dictionary, these operators check the keys.</p>
 <h2 id="decimal-special-values">Decimal Special Values</h2>
-<p><code>Decimal</code> can represent <code>NaN</code>, <code>Infinity</code>, and <code>-Infinity</code>.</p>
-<pre tabindex="0" role="group" aria-label="Code or output 13" class="python"><code>rate = Decimal("NaN")
-is_finite_rate = rate.is_finite()</code></pre>
-<p>For a quiet Decimal NaN (<code>NaN</code>), <code>==</code> returns <code>False</code> and <code>!=</code> returns <code>True</code> without signaling. Ordering comparisons using <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, or <code>&gt;=</code> signal <code>InvalidOperation</code>. A signaling NaN (<code>sNaN</code>) also signals on equality and inequality comparisons. If the signal is trapped, the comparison raises; otherwise, the flag is set and <code>!=</code> returns <code>True</code> while the other five comparisons return <code>False</code>. Both kinds fail <code>is_finite()</code>.</p>
-<p>Financial quantities expected to be ordinary finite values should normally be validated before ordered comparisons are relied upon.</p>
+<p>A <code>Decimal</code> can represent special values such as <code>NaN</code>, <code>Infinity</code>, and <code>-Infinity</code>. Check that a rate is finite before comparing it with a limit.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 13" class="python"><code>from decimal import Decimal
+
+rate = Decimal("NaN")
+is_finite_rate = rate.is_finite()
+print(is_finite_rate)</code></pre>
+<p>A quiet NaN (<code>NaN</code>) compares unequal even to itself. With decimal operands, <code>==</code> returns <code>False</code> and <code>!=</code> returns <code>True</code>. Ordering comparisons signal <code>InvalidOperation</code>. A signaling NaN (<code>sNaN</code>) also signals on equality and inequality tests. When the trap is enabled, the signal raises an exception. With the trap disabled, Python sets the flag and returns <code>False</code> for each comparison except <code>!=</code>, which returns <code>True</code>.</p>
+<p>Both kinds of NaN fail <code>is_finite()</code>. The same check also rejects positive and negative infinity.</p>
 <h2 id="representative-financial-models">Representative Financial Models</h2>
 <h3 id="minimum-balance">Minimum balance</h3>
-<pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>minimum_balance = Decimal("25000.00")
-meets_minimum_balance = balance &gt;= minimum_balance</code></pre>
+<pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>from decimal import Decimal
+
+balance = Decimal("25000.00")
+
+minimum_balance = Decimal("25000.00")
+meets_minimum_balance = balance &gt;= minimum_balance
+print(meets_minimum_balance)</code></pre>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 5"><table><caption>Table 5 — 2.2 — Comparison and Logical Operators · Minimum balance</caption>
 <thead>
 <tr class="header">
@@ -261,9 +304,15 @@ meets_minimum_balance = balance &gt;= minimum_balance</code></pre>
 </tbody>
 </table>
 </div><h3 id="reconciliation">Reconciliation</h3>
-<pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>tolerance = Decimal("0.01")
+<pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>from decimal import Decimal
+
+system_a = Decimal("1000.000")
+system_b = Decimal("1000.010")
+
+tolerance = Decimal("0.01")
 difference = abs(system_a - system_b)
-is_reconciled = difference &lt;= tolerance</code></pre>
+is_reconciled = difference &lt;= tolerance
+print(is_reconciled)</code></pre>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 6"><table><caption>Table 6 — 2.2 — Comparison and Logical Operators · Reconciliation</caption>
 <thead>
 <tr class="header">
@@ -287,10 +336,25 @@ is_reconciled = difference &lt;= tolerance</code></pre>
 </tbody>
 </table>
 </div><h3 id="inclusive-rate-range">Inclusive rate range</h3>
-<pre tabindex="0" role="group" aria-label="Code or output 16" class="python"><code>is_valid_rate = minimum_rate &lt;= rate &lt;= maximum_rate</code></pre>
+<pre tabindex="0" role="group" aria-label="Code or output 16" class="python"><code>from decimal import Decimal
+
+minimum_rate = Decimal("0.02")
+maximum_rate = Decimal("0.10")
+rate = Decimal("0.10")
+
+is_valid_rate = minimum_rate &lt;= rate &lt;= maximum_rate
+print(is_valid_rate)</code></pre>
 <h3 id="compound-review-rule">Compound review rule</h3>
-<p>In this illustrative rule, materiality is measured by the reconciliation difference. Section 2.4 uses item amount as a different, explicitly chosen decision variable. Neither is a universal materiality rule.</p>
-<pre tabindex="0" role="group" aria-label="Code or output 17" class="python"><code>exceeds_limit = exposure &gt; exposure_limit
+<p>In this example, the exposure limit is 50,000, the reconciliation tolerance is 0.01, and a difference of 100 or more is material. An exposure of exactly 50,000 passes the exposure check. A difference of exactly 100 triggers review because it exceeds the tolerance and meets the materiality threshold. Section 2.4 measures materiality using the item amount instead.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 17" class="python"><code>from decimal import Decimal
+
+exposure = Decimal("50000.00")
+exposure_limit = Decimal("50000.00")
+difference = Decimal("100.00")
+tolerance = Decimal("0.01")
+materiality_threshold = Decimal("100.00")
+
+exceeds_limit = exposure &gt; exposure_limit
 is_unreconciled = difference &gt; tolerance
 is_material = difference &gt;= materiality_threshold
 
@@ -300,7 +364,8 @@ requires_review = (
         is_unreconciled
         and is_material
     )
-)</code></pre>
+)
+print(requires_review)</code></pre>
 <h2 id="scenario-based-verification">Scenario-Based Verification</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 7"><table><caption>Table 7 — 2.2 — Comparison and Logical Operators · Scenario-Based Verification</caption>
 <thead>
@@ -320,23 +385,41 @@ requires_review = (
 </tr>
 <tr class="even">
 <td><code>False</code></td>
-<td><code>True</code></td>
 <td><code>False</code></td>
+<td><code>True</code></td>
 <td><code>False</code></td>
 </tr>
 <tr class="odd">
 <td><code>False</code></td>
 <td><code>True</code></td>
+<td><code>False</code></td>
+<td><code>False</code></td>
+</tr>
+<tr class="even">
+<td><code>False</code></td>
 <td><code>True</code></td>
+<td><code>True</code></td>
+<td><code>True</code></td>
+</tr>
+<tr class="odd">
+<td><code>True</code></td>
+<td><code>False</code></td>
+<td><code>False</code></td>
 <td><code>True</code></td>
 </tr>
 <tr class="even">
 <td><code>True</code></td>
 <td><code>False</code></td>
-<td><code>False</code></td>
+<td><code>True</code></td>
 <td><code>True</code></td>
 </tr>
 <tr class="odd">
+<td><code>True</code></td>
+<td><code>True</code></td>
+<td><code>False</code></td>
+<td><code>True</code></td>
+</tr>
+<tr class="even">
 <td><code>True</code></td>
 <td><code>True</code></td>
 <td><code>True</code></td>
@@ -344,9 +427,9 @@ requires_review = (
 </tr>
 </tbody>
 </table>
-</div><p>Scenario tables state the intended model independently from its implementation and help verify compound logic.</p>
+</div><p>The table tests all eight combinations of the three flags. Only six combinations can arise from the numbers above. A difference of at least 100 must also exceed 0.01, so the two rows marked material but reconciled test the Boolean expression in isolation.</p>
 <h2 id="common-mistakes">Common Mistakes</h2>
-<p>Distinguish assignment (<code>=</code>) from comparison (<code>==</code>). Decide whether the boundary is inclusive and use a tolerance when the rule calls for one. Remember that <code>and</code> and <code>or</code> return an operand, which need not be a <code>bool</code>. Trace short-circuit evaluation and distinguish logical operators from bitwise operators. Simplify negations and use parentheses to make precedence clear. Check equality separately from identity. A <code>Decimal</code> can represent infinity or NaN, so check that an amount is finite.</p>
+<p>A common error is to use <code>&gt;</code> where the requirement says “at least.” Another is to assume that <code>and</code> and <code>or</code> always return a <code>bool</code>. Check the types of the operands and the order of evaluation. For a <code>Decimal</code> amount, check finiteness before applying a limit.</p>
 <h2 id="financial-condition-design-pattern">Financial Condition Design Pattern</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 18" class="text"><code>1. Write the financial rule
           ↓
@@ -369,7 +452,7 @@ requires_review = (
 10. Test boundaries and logical scenarios
           ↓
 11. Verify the financial interpretation</code></pre>
-<p>A useful correctness hierarchy is:</p>
+<p>Ask a separate question at each level of the check.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 19" class="text"><code>Python-valid
      ↓
 numerically valid
@@ -379,12 +462,12 @@ mathematically valid
 model-valid
      ↓
 financially meaningful</code></pre>
-<p>Valid syntax is only the beginning; executable code can still implement the wrong financial rule.</p>
+<p>For example, a valid comparison can still reject a balance exactly at the minimum if you use a strict inequality.</p>
 <h2 id="production-minded-perspective">Production-Minded Perspective</h2>
-<p>Important financial conditions should trace to explicit requirements, use the intended numerical representation, validate necessary prerequisites, define inclusive and exclusive boundaries precisely, distinguish exact equality from tolerance-based equivalence, expose important logical structure, account for evaluation order, and be tested at boundaries and across meaningful logical combinations.</p>
-<p>The examples here demonstrate programming and modeling principles; they are not complete production financial policy engines or universal accounting, investment, contractual, compliance, credit, fraud, regulatory, or risk-management rules.</p>
+<p>Record the source of each threshold and state whether equality passes. Test the individual conditions before combining them. When reviewing a decision, keep enough information to identify which condition triggered it.</p>
+<p>The examples use simplified assumptions. An application also needs rules for missing data, invalid values, and what to do when an item requires review.</p>
 <h2 id="from-expressions-to-conditional-execution">From Expressions to Conditional Execution</h2>
-<p>The progression so far is:</p>
+<p>Trace the review decision from the original amounts to the final condition.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 20" class="text"><code>financial values
       ↓
 comparison
@@ -397,8 +480,8 @@ compound condition</code></pre>
 <p>Section 2.3 introduces <code>if</code>, <code>elif</code>, and <code>else</code> and shows how these conditions determine which statements Python executes.</p>
 <h2 id="section-summary">Section Summary</h2>
 <p>The primary comparison operators are <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, and <code>&gt;=</code>. The primary logical operators are <code>and</code>, <code>or</code>, and <code>not</code>.</p>
-<p>Key principles include assignment versus equality, inclusive versus exclusive boundaries, exact equality versus tolerance-based equivalence, operand-returning behavior of <code>and</code> and <code>or</code>, short-circuit evaluation, logical precedence, explicit grouping, chained comparisons, equality versus identity, membership conditions, <code>Decimal</code> special-value handling, and scenario-based verification.</p>
-<p>The central progression is:</p>
+<p>Use <code>and</code> when all conditions must hold and <code>or</code> when any one is enough. Check the order of evaluation before relying on a short circuit. For <code>Decimal</code> inputs, test finiteness and verify that the arithmetic preserves the precision needed at the boundary.</p>
+<p>To check your implementation, work through the following steps.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 21" class="text"><code>financial specification
        ↓
 mathematical relationship
@@ -411,11 +494,11 @@ logical structure
        ↓
 verified compound condition</code></pre>
 <h2 id="worked-check">Worked check</h2>
-<p>To test the review rule, hold exposure at its limit and move the difference above tolerance but below materiality. The item still passes this screen. Now increase exposure above its limit while setting the difference to zero. The exposure branch alone triggers review.</p>
+<p>Set exposure to 50,000 and the difference to 0.02. Exposure is at its limit. The difference exceeds the tolerance but falls below 100, so the item needs no review. Now set exposure to 50,000.01 and the difference to zero. The exposure breach alone triggers review.</p>
 <h2 id="authoritative-references">Authoritative References</h2>
 <p>Primary implementation references: <a href="https://docs.python.org/3.12/library/stdtypes.html#truth-value-testing">Python built-in types and truth values</a>, <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>, and <a href="https://docs.python.org/3.12/reference/expressions.html">Python expression semantics</a>.</p>
-<p>Technical behavior in this section should be validated against official Python documentation for built-in types and truth-value testing, the Python Language Reference for expressions and comparisons, and the Python <code>decimal</code> documentation for <code>Decimal</code>, special values, signals, traps, and <code>InvalidOperation</code>.</p>
-<p>The financial thresholds, tolerances, ranges, exposure limits, qualification conditions, and review rules are independently developed instructional examples.</p>
+<p>The built-in types reference covers truth testing, and the language reference explains precedence and comparisons. The <code>decimal</code> documentation describes how <code>Decimal</code> handles a signal such as <code>InvalidOperation</code> when its trap is enabled or disabled.</p>
+<p>The thresholds, tolerances, and review rules in this lesson are examples. Use the requirements of the model you are implementing.</p>
 <h2 id="canonical-workflow-gate">Canonical Workflow Gate</h2>
 <p>These labels record historical internal manuscript workflow decisions. They do not establish independent review, supported-platform validation, originality or copyright clearance, or public-release approval. The separate Book 1 release and rights decisions remain open.</p>
 <p><strong>Section:</strong> 2.2 — Comparison and Logical Operators<br>
