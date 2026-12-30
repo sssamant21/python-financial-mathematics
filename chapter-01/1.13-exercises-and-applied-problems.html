@@ -5,8 +5,8 @@
 <strong>Chapter:</strong> Chapter 1 — Introduction to Python for Financial Mathematics</p></details>
 <hr>
 <h2 id="1131-purpose">1.13.1 Purpose</h2>
-<p>This section provides exercises and applied problems covering the concepts developed throughout Chapter 1.</p>
-<p>The exercises progress through five levels:</p>
+<p>Use these 48 exercises, four applied problems, and three challenges to prepare for the Chapter 1 capstone. In the capstone, you will build and test a financial calculator.</p>
+<p>Work through the five stages in order.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>Foundation
     │
     ▼
@@ -20,29 +20,29 @@ Debugging
     │
     ▼
 Integration</code></pre>
-<p>The objective is to develop four related skills:</p>
+<p>As you work, practice four skills.</p>
 <ol type="1">
-<li>understanding foundational Python concepts,</li>
-<li>translating financial mathematics into Python expressions,</li>
-<li>handling decimal financial quantities carefully,</li>
-<li>validating and interpreting calculated results.</li>
+<li>Explain how Python evaluates an expression.</li>
+<li>Translate a financial formula into Python.</li>
+<li>Choose a numerical representation and decide when to round.</li>
+<li>Verify the result and explain what it means.</li>
 </ol>
-<p>For each problem, consider the financial definition, appropriate representation, mathematical expression, Python implementation, required validation, rounding stage, and independent verification.</p>
-<p>For the Python fragments, first run <code>from decimal import Decimal, ROUND_HALF_UP</code>. Unless an exercise states otherwise, monetary examples use decimal quantities. Any rounding policy should be stated explicitly rather than assumed.</p>
+<p>Before you write code, identify the unknown, label each input with its units, and check the assumptions behind the formula. Work out an expected answer independently so that you have something to compare with the program’s output.</p>
+<p>Before running the Python examples, enter <code>from decimal import Decimal, ROUND_HALF_UP, ROUND_HALF_EVEN</code>. Unless an exercise specifies otherwise, construct monetary amounts from decimal strings. State how and when you round.</p>
 <hr>
 <h2 id="part-i--concept-review">Part I — Concept Review</h2>
 <h3 id="1132-exercise-1--financial-mathematics">1.13.2 Exercise 1 — Financial Mathematics</h3>
-<p>In your own words, explain <strong>financial mathematics</strong>. Distinguish among the financial problem, mathematical model, and computer implementation. Give two examples of financial questions that mathematics can help answer.</p>
+<p>Explain <strong>financial mathematics</strong> in your own words. Give two financial questions that mathematics can help answer. For each one, distinguish the question, the model you would use, and the work a computer would do.</p>
 <h3 id="1133-exercise-2--why-use-python">1.13.3 Exercise 2 — Why Use Python?</h3>
 <p>Identify at least five reasons Python can be useful when studying or implementing financial mathematics. For each reason, explain whether the benefit relates primarily to programming, mathematics, data, automation, reproducibility, financial analysis, or more than one category.</p>
 <h3 id="1134-exercise-3--related-financial-fields">1.13.4 Exercise 3 — Related Financial Fields</h3>
-<p>Explain the distinction among financial mathematics, quantitative finance, and financial engineering. Then explain why these fields overlap without necessarily being identical.</p>
+<p>Describe the main focus of financial mathematics, quantitative finance, and financial engineering. Give an example of a problem that draws on more than one field.</p>
 <h3 id="1135-exercise-4--financial-variables">1.13.5 Exercise 4 — Financial Variables</h3>
-<p>Suppose a financial calculation uses principal = $25,000, annual rate = 6%, and time = 4 years. Create descriptive Python variables representing the values. Explain why names such as <code>principal</code>, <code>annual_rate</code>, and <code>years</code> are generally more maintainable than <code>x</code>, <code>y</code>, and <code>z</code>.</p>
+<p>A deposit of $25,000 earns 6% a year for four years. Store these inputs in Python variables. Explain what a reader can learn from the names <code>principal</code>, <code>annual_rate</code>, and <code>years</code> that would be harder to infer from <code>x</code>, <code>y</code>, and <code>z</code>.</p>
 <hr>
 <h2 id="part-ii--python-data-representation">Part II — Python Data Representation</h2>
 <h3 id="1136-exercise-5--identify-the-data-type">1.13.6 Exercise 5 — Identify the Data Type</h3>
-<p>Identify the likely Python type of each value:</p>
+<p>Identify the Python type of each expression.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>25000
 25000.75
 "25000.75"
@@ -50,39 +50,39 @@ True
 Decimal("25000.75")</code></pre>
 <p>Explain which representations are appropriate for whole-number counters, textual user input, Boolean conditions, and decimal monetary examples.</p>
 <h3 id="1137-exercise-6--decimal-construction">1.13.7 Exercise 6 — Decimal Construction</h3>
-<p>Compare <code>Decimal("0.1")</code> with <code>Decimal(0.1)</code>. Explain why the expressions do not necessarily represent the same decimal value. Which construction should generally be preferred when the intended decimal literal is exactly <code>0.1</code>?</p>
+<p>Compare <code>Decimal("0.1")</code> with <code>Decimal(0.1)</code>. What value does each constructor receive? Which expression gives you exactly one tenth when the intended decimal input is <code>0.1</code>?</p>
 <h3 id="1138-exercise-7--financial-data">1.13.8 Exercise 7 — Financial Data</h3>
-<p>Create <code>Decimal</code> variables representing an account balance of $18,450.75, transaction amount of $925.40, fee of $3.25, and interest rate of 4.75%. Represent the interest rate both as a percentage and as the decimal rate <code>0.0475</code>. Do not initialize intended decimal financial values from binary floating-point literals.</p>
+<p>Use <code>Decimal</code> to store a balance of $18,450.75, a transaction amount of $925.40, a fee of $3.25, and an interest rate of 4.75%. Store the rate both as a percentage and as the decimal fraction <code>0.0475</code>. Start with strings to preserve the decimal inputs exactly.</p>
 <hr>
 <h2 id="part-iii--operators-and-expressions">Part III — Operators and Expressions</h2>
 <h3 id="1139-exercise-8--account-arithmetic">1.13.9 Exercise 8 — Account Arithmetic</h3>
-<p>Given:</p>
+<p>Start with the following account activity.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>account_balance = Decimal("10000.00")
 deposit = Decimal("1250.00")
 withdrawal = Decimal("450.00")</code></pre>
-<p>implement an expression that calculates the new account balance. Calculate the expected result manually before running the program and verify the Python result.</p>
+<p>Calculate the closing balance by hand. Write a Python expression that adds the deposit and subtracts the withdrawal, then check your result against the manual calculation.</p>
 <h3 id="11310-exercise-9--transaction-value">1.13.10 Exercise 9 — Transaction Value</h3>
-<p>Given price per unit of $42.75 and quantity of 125, implement <code>TransactionValue = Price × Quantity</code>. Calculate and verify the result. Explain whether quantity must always be an integer in real financial applications.</p>
+<p>A customer buys 125 units at $42.75 each. Translate <code>TransactionValue = Price × Quantity</code> into Python and verify the total. Give an example of a transaction that permits a fractional quantity.</p>
 <h3 id="11311-exercise-10--percentage-conversion">1.13.11 Exercise 10 — Percentage Conversion</h3>
 <p>Convert 5%, 7.25%, 0.50%, 12.75%, and -0.25% into decimal rates using <code>Decimal</code>. Explain the relationship <code>DecimalRate = PercentageRate / 100</code>.</p>
 <h3 id="11312-exercise-11--operator-precedence">1.13.12 Exercise 11 — Operator Precedence</h3>
-<p>Consider:</p>
+<p>Assume the principal, annual decimal rate, and term in years have already been defined.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>result = principal + principal * rate * years</code></pre>
-<p>Explain the evaluation order. Rewrite the expression using parentheses so the intended financial structure is visually explicit.</p>
+<p>Which operations does Python perform first? Add parentheses to show the interest calculation and explain how it contributes to the ending balance.</p>
 <h3 id="11313-exercise-12--mathematical-translation">1.13.13 Exercise 12 — Mathematical Translation</h3>
-<p>Translate <code>A = P(1 + r)^n</code> into Python using P = 5000, r = 4%, and n = 8 compounding periods. Use <code>Decimal</code> where appropriate. Calculate future value before monetary rounding, then round the final result to two decimal places using an explicitly selected rounding mode.</p>
+<p>Translate <code>A = P(1 + r)^n</code> into Python for a principal of 5,000, a rate of 4% per period, and eight periods. Use <code>Decimal</code> and Python’s exponentiation operator. Record the result before rounding, then round it to cents and name the rounding mode you chose.</p>
 <hr>
 <h2 id="part-iv--financial-input-and-output">Part IV — Financial Input and Output</h2>
 <h3 id="11314-exercise-13--user-input">1.13.14 Exercise 13 — User Input</h3>
-<p>Implement a program that asks for principal, annual interest rate, and number of years. Convert inputs into appropriate numerical representations and display the interpreted values before performing a financial calculation.</p>
+<p>Write a program that asks for the principal, the annual rate as a percentage, and the term in years. Convert the inputs to numbers and display the principal, the decimal rate, and the term so the user can check them.</p>
 <h3 id="11315-exercise-14--percentage-input">1.13.15 Exercise 14 — Percentage Input</h3>
 <p>Suppose the user enters <code>6.5</code> for an annual percentage rate. Implement code that converts it to <code>0.065</code>. Explain why using <code>6.5</code> directly in a formula expecting a decimal rate would be incorrect.</p>
 <h3 id="11316-exercise-15--monetary-formatting">1.13.16 Exercise 15 — Monetary Formatting</h3>
-<p>Given <code>amount = Decimal("1234567.8")</code>, display <code>$1,234,567.80</code>. Explain the distinction among calculation, numerical rounding, and display formatting, and why rounding and formatting should not automatically be treated as interchangeable.</p>
+<p>Given <code>amount = Decimal("1234567.8")</code>, display <code>$1,234,567.80</code>. Explain which operation calculates the amount, which rounds it to a specified scale, and which controls how it appears on screen.</p>
 <hr>
 <h2 id="part-v--precision-and-rounding">Part V — Precision and Rounding</h2>
 <h3 id="11317-exercise-16--floating-point-observation">1.13.17 Exercise 16 — Floating-Point Observation</h3>
-<p>Run <code>print(0.1 + 0.2)</code>, then compare it with <code>Decimal("0.1") + Decimal("0.2")</code>. Explain what the experiment demonstrates about binary floating-point representation and decimal arithmetic.</p>
+<p>Run <code>print(0.1 + 0.2)</code>. Then evaluate <code>Decimal("0.1") + Decimal("0.2")</code>. Compare the two sums and explain how the representation of the inputs affects the results.</p>
 <h3 id="11318-exercise-17--comparing-rounding-modes">1.13.18 Exercise 17 — Comparing Rounding Modes</h3>
 <p>Using a quantum of <code>Decimal("0.01")</code>, test <code>Decimal("125.665")</code> and <code>Decimal("125.675")</code> with <code>ROUND_HALF_UP</code> and <code>ROUND_HALF_EVEN</code>. Compare the results. Explain why <code>125.665</code> distinguishes the modes, why <code>125.675</code> produces the same result under both, and why a financial application must specify its required rounding rule.</p>
 <h3 id="11319-exercise-18--centralized-rounding-policy">1.13.19 Exercise 18 — Centralized Rounding Policy</h3>
@@ -91,23 +91,23 @@ withdrawal = Decimal("450.00")</code></pre>
 ROUNDING_MODE = ROUND_HALF_UP</code></pre>
 <p>Implement <code>round_money(value)</code> and test <code>12.345</code>, <code>99.999</code>, <code>1000.005</code>, and <code>0.004</code>. Record and verify each result. Explain why centralizing monetary rounding can improve consistency.</p>
 <h3 id="11320-exercise-19--rounding-stage">1.13.20 Exercise 19 — Rounding Stage</h3>
-<p>Compare final-only rounding with rounding and posting after every interest period. Explain why the policies can produce different ending balances and why the governing financial specification—not programmer preference—determines the appropriate rounding stage.</p>
+<p>Start with 1.00 and earn 0.5% per period for two periods. Use half-up rounding to cents. Compare the ending balances when you round only at the end and when you round and credit interest after each period. Explain why the two balances differ and how you would choose the applicable rule.</p>
 <hr>
 <h2 id="part-vi--simple-interest">Part VI — Simple Interest</h2>
 <h3 id="11321-exercise-20--simple-interest">1.13.21 Exercise 20 — Simple Interest</h3>
-<p>Using <code>I = Prt</code>, calculate interest and ending balance for P = $12,500, r = 4.5%, and t = 3 years. Implement using <code>Decimal</code> and manually verify the result.</p>
+<p>Using <code>I = Prt</code>, calculate the simple interest and ending balance on $12,500 at 4.5% a year for three years. Implement the formula with <code>Decimal</code> and check the result by hand.</p>
 <h3 id="11322-exercise-21--zero-interest">1.13.22 Exercise 21 — Zero Interest</h3>
-<p>Use principal = $10,000, rate = 0%, and time = 5 years. Calculate interest and ending balance. Explain why a zero interest rate is a useful boundary test.</p>
+<p>A deposit of $10,000 earns 0% interest for five years. Calculate the interest and ending balance. What should remain unchanged when the rate is zero?</p>
 <h3 id="11323-exercise-22--fractional-time">1.13.23 Exercise 22 — Fractional Time</h3>
-<p>Use principal = $8,000, annual rate = 6%, and time = 1.5 years. Calculate simple interest and explain whether <code>years</code> must be an integer. Treat <code>1.5 years</code> as an explicitly supplied model input. Real instruments may derive year fractions using contractual day-count conventions, which are outside Chapter 1 scope.</p>
+<p>Calculate simple interest on $8,000 at 6% a year for 1.5 years. Must <code>years</code> be an integer? Use <code>1.5 years</code> as the supplied term. You do not need to derive it from calendar dates.</p>
 <hr>
 <h2 id="part-vii--compound-interest">Part VII — Compound Interest</h2>
 <h3 id="11324-exercise-23--annual-compounding">1.13.24 Exercise 23 — Annual Compounding</h3>
-<p>Using <code>FV = PV(1 + r)^n</code>, calculate future value for present value = $15,000, annual rate = 5%, time = 10 years, annual compounding, and n = 10 compounding periods. Use <code>Decimal</code> and explicitly state the final rounding policy.</p>
+<p>Use <code>FV = PV(1 + r)^n</code> to find the value of a $15,000 deposit after ten years at 5% compounded annually. Use <code>Decimal</code> and state how you round the final balance.</p>
 <h3 id="11325-exercise-24--monthly-compounding">1.13.25 Exercise 24 — Monthly Compounding</h3>
-<p>Use <code>FV = PV(1 + r/m)^(mt)</code> with present value = $15,000, nominal annual rate = 5% convertible monthly, 12 compounding periods per year, and 10 years. Compare the result with annual compounding and explain the difference under the model assumptions.</p>
+<p>Apply <code>FV = PV(1 + r/m)^(mt)</code> to the same $15,000 deposit for ten years at a nominal annual rate of 5% compounded monthly. How many compounding periods are there? Compare the ending balance with Exercise 23 and explain the difference.</p>
 <h3 id="11326-exercise-25--compounding-validation">1.13.26 Exercise 25 — Compounding Validation</h3>
-<p>Explain the mathematical problem created when <code>periods_per_year = 0</code> and implement validation preventing it. These exercises also assume rates for which the periodic growth factor <code>1 + r/m</code> is meaningful under the stated model; complete domain validation depends on the financial specification.</p>
+<p>What goes wrong when <code>periods_per_year = 0</code>? Reject a nonpositive compounding frequency before dividing. Assume the periodic growth factor <code>1 + r/m</code> must be positive.</p>
 <hr>
 <h2 id="part-viii--percentage-change-and-returns">Part VIII — Percentage Change and Returns</h2>
 <h3 id="11327-exercise-26--price-increase">1.13.27 Exercise 26 — Price Increase</h3>
@@ -115,39 +115,39 @@ ROUNDING_MODE = ROUND_HALF_UP</code></pre>
 <h3 id="11328-exercise-27--price-decrease">1.13.28 Exercise 27 — Price Decrease</h3>
 <p>A security price changes from $120 to $102. Calculate the percentage change and explain the sign of the result.</p>
 <h3 id="11329-exercise-28--zero-starting-value">1.13.29 Exercise 28 — Zero Starting Value</h3>
-<p>Given old value = 0 and new value = 50, explain why the standard percentage-change formula cannot be evaluated and implement validation before division.</p>
+<p>A value rises from 0 to 50. Explain why the standard percentage change is undefined and write a check that prevents division by zero.</p>
 <h3 id="11330-exercise-29--negative-starting-value">1.13.30 Exercise 29 — Negative Starting Value</h3>
-<p>Given old value = -100 and new value = -50, evaluate the standard percentage-change expression mathematically. Discuss why its financial interpretation can depend on the domain, distinguishing mathematical computability from financial interpretation.</p>
+<p>A balance rises from −100 to −50. Calculate the percentage change using the signed starting balance as the denominator. Why does the result have a negative sign even though the balance increased?</p>
 <hr>
 <h2 id="part-ix--investment-profit-and-loss">Part IX — Investment Profit and Loss</h2>
-<p>For Exercises 30–33, use a simplified model excluding fees, taxes, dividends, financing costs, bid-ask spreads, corporate actions, and timing effects. Preserve unrounded computational values until the applicable numerical policy requires rounding.</p>
+<p>For Exercises 30–33, ignore fees, taxes, dividends, financing costs, bid–ask spreads, corporate actions, and timing effects. Calculate each return from the unrounded gain or loss. For the monetary display, round to cents using the half-up rule.</p>
 <h3 id="11331-exercise-30--investment-profit">1.13.31 Exercise 30 — Investment Profit</h3>
-<p>An investor purchases 250 units at $32.50 and sells them at $37.80. Calculate initial investment, raw profit/loss, display-rounded profit/loss, and percentage return. Calculate percentage return from the unrounded computational profit/loss rather than a value rounded only for presentation.</p>
+<p>An investor buys 250 units at $32.50 each and sells them at $37.80 each. Calculate the initial investment, the profit before and after rounding, and the percentage return.</p>
 <h3 id="11332-exercise-31--investment-loss">1.13.32 Exercise 31 — Investment Loss</h3>
-<p>Use purchase price = $75, selling price = $68, and quantity = 150. Calculate initial investment, raw profit/loss, display-rounded loss, and percentage return. Explain the negative sign.</p>
+<p>An investor buys 150 units at $75 each and sells them at $68 each. Calculate the initial investment, the signed gain or loss before and after rounding, and the percentage return. Explain the sign of the return.</p>
 <h3 id="11333-exercise-32--break-even">1.13.33 Exercise 32 — Break-Even</h3>
-<p>Use purchase price = $40, selling price = $40, and quantity = 500. Calculate profit/loss, status, and return percentage. Implement logic classifying the result as <code>BREAK-EVEN</code>.</p>
+<p>An investor buys 500 units at $40 each and sells them at the same price. Calculate the gain or loss and the percentage return. Write code that classifies this trade as <code>BREAK-EVEN</code>.</p>
 <h3 id="11334-exercise-33--fractional-quantity">1.13.34 Exercise 33 — Fractional Quantity</h3>
-<p>Use purchase price = $125.40, selling price = $132.10, and quantity = 2.75. Calculate simplified profit/loss and percentage return. Explain why <code>Decimal</code> can be useful for fractional quantities.</p>
+<p>An investor buys 2.75 units at $125.40 each and sells them at $132.10 each. Calculate the unrounded profit, the displayed profit, and the percentage return. Explain how <code>Decimal</code> helps preserve the exact fractional quantity.</p>
 <hr>
 <h2 id="part-x--transaction-fees">Part X — Transaction Fees</h2>
 <h3 id="11335-exercise-34--percentage-based-fee">1.13.35 Exercise 34 — Percentage-Based Fee</h3>
-<p>Use transaction amount = $4,250.00 and fee rate = 1.75%. Calculate raw fee, fee under an explicitly stated monetary rounding policy, and total paid when the fee is charged in addition to the transaction amount. Document the rounding stage.</p>
+<p>A customer pays a fee of 1.75% on top of a $4,250.00 transaction. Calculate the unrounded fee, the fee posted to the account, and the total paid. State when and how you round the fee.</p>
 <h3 id="11336-exercise-35--fee-deducted-from-proceeds">1.13.36 Exercise 35 — Fee Deducted From Proceeds</h3>
-<p>Using the same values, assume instead that the fee is deducted from transaction proceeds. Calculate <code>NetProceeds = TransactionAmount - Fee</code>. Compare the two fee semantics and explain why the correct interpretation must come from the applicable business rule.</p>
+<p>Now deduct the posted fee from the proceeds of the same transaction. Calculate <code>NetProceeds = TransactionAmount - Fee</code>. Explain how the amount received by the seller differs from the amount paid by the customer in Exercise 34.</p>
 <hr>
 <h2 id="part-xi--reconciliation-and-tolerances">Part XI — Reconciliation and Tolerances</h2>
-<p>Calculate reconciliation differences using actual <code>Decimal</code> values. Do not introduce additional rounding before comparison unless the reconciliation policy explicitly requires it.</p>
+<p>Use <code>Decimal</code> for the balances and tolerance. Compare the absolute difference with the tolerance before rounding for display. A difference exactly equal to the tolerance passes.</p>
 <h3 id="11337-exercise-36--exact-match">1.13.37 Exercise 36 — Exact Match</h3>
-<p>Use System A = $750,000.00, System B = $750,000.00, and tolerance = $0.01. Calculate difference and reconciliation status.</p>
+<p>Both systems report $750,000.00. With a tolerance of $0.01, what is the absolute difference, and do the balances reconcile?</p>
 <h3 id="11338-exercise-37--difference-below-tolerance">1.13.38 Exercise 37 — Difference Below Tolerance</h3>
-<p>Use System A = $1000.000, System B = $1000.006, and tolerance = $0.01. Calculate the exact difference before display formatting and determine whether the values reconcile.</p>
+<p>System A reports $1,000.000 and System B reports $1,000.006. Calculate the exact difference. Does it fall within a tolerance of $0.01?</p>
 <h3 id="11339-exercise-38--difference-exactly-at-tolerance">1.13.39 Exercise 38 — Difference Exactly at Tolerance</h3>
-<p>Use System A = $1000.00, System B = $1000.01, and tolerance = $0.01. Evaluate <code>difference &lt;= tolerance</code>, determine status, and explain why equality is an important boundary test.</p>
+<p>System A reports $1,000.00 and System B reports $1,000.01. With a tolerance of $0.01, evaluate <code>difference &lt;= tolerance</code>. Why is it important to test equality?</p>
 <h3 id="11340-exercise-39--difference-above-tolerance">1.13.40 Exercise 39 — Difference Above Tolerance</h3>
-<p>Use System A = $1000.000, System B = $1000.011, and tolerance = $0.01. Determine reconciliation status without rounding before comparison. Explain how premature rounding could change a control decision.</p>
+<p>System A reports $1,000.000 and System B reports $1,000.011. Compare the exact difference with a tolerance of $0.01. How would rounding the difference to cents first change the decision?</p>
 <h3 id="11341-exercise-40--invalid-tolerance">1.13.41 Exercise 40 — Invalid Tolerance</h3>
-<p>Consider tolerance = -0.01. Implement validation appropriate for this reconciliation model and explain why the tolerance magnitude cannot be negative.</p>
+<p>A user enters −0.01 as the tolerance. Write a check that rejects negative tolerances. Explain why zero is valid and what it requires of the balances.</p>
 <hr>
 <h2 id="part-xii--input-validation">Part XII — Input Validation</h2>
 <h3 id="11342-exercise-41--invalid-decimal-input">1.13.42 Exercise 41 — Invalid Decimal Input</h3>
@@ -155,7 +155,7 @@ ROUNDING_MODE = ROUND_HALF_UP</code></pre>
 <h3 id="11343-exercise-42--non-finite-values">1.13.43 Exercise 42 — Non-Finite Values</h3>
 <p>Test <code>Decimal("NaN")</code>, <code>Decimal("Infinity")</code>, and <code>Decimal("-Infinity")</code>. Use <code>value.is_finite()</code> to determine whether each should be accepted by the Chapter 1 calculator. Explain why syntactically valid <code>Decimal</code> input is not automatically acceptable financial input.</p>
 <h3 id="11344-exercise-43--reusable-decimal-input">1.13.44 Exercise 43 — Reusable Decimal Input</h3>
-<p>Implement <code>read_decimal(prompt)</code> to request input, strip whitespace, convert to <code>Decimal</code>, reject nonfinite values, and return the valid result. Test <code>125.75</code>, whitespace-surrounded input, <code>abc</code>, <code>NaN</code>, and <code>Infinity</code>.</p>
+<p>Implement <code>read_decimal(prompt)</code> to read a value, strip surrounding whitespace, convert it to <code>Decimal</code>, and reject nonfinite values. Test <code>125.75</code> with and without surrounding spaces, then try <code>abc</code>, <code>NaN</code>, and <code>Infinity</code>.</p>
 <hr>
 <h2 id="part-xiii--debugging-exercises">Part XIII — Debugging Exercises</h2>
 <h3 id="11345-exercise-44--percentage-error">1.13.45 Exercise 44 — Percentage Error</h3>
@@ -163,35 +163,35 @@ ROUNDING_MODE = ROUND_HALF_UP</code></pre>
 <h3 id="11346-exercise-45--float-to-decimal-construction">1.13.46 Exercise 45 — Float-to-Decimal Construction</h3>
 <p>Review <code>amount = Decimal(0.1)</code>. Replace it with a construction appropriate when the intended decimal value is exactly <code>0.1</code> and explain the numerical difference.</p>
 <h3 id="11347-exercise-46--division-by-zero-bug">1.13.47 Exercise 46 — Division-by-Zero Bug</h3>
-<p>Review the standard percentage-change expression. Identify the input condition that makes it invalid and implement validation before division.</p>
+<p>A program divides the change in a balance by the starting balance. Identify the input that causes division by zero and show where to check it.</p>
 <h3 id="11348-exercise-47--reconciliation-rounding-bug">1.13.48 Exercise 47 — Reconciliation Rounding Bug</h3>
-<p>Explain why rounding <code>abs(system_a - system_b)</code> before tolerance comparison can be dangerous. Rewrite the logic so the actual calculated difference is compared unless the governing reconciliation specification explicitly requires prior rounding.</p>
+<p>Show how rounding <code>abs(system_a - system_b)</code> to cents before comparison can reverse the decision in Exercise 39. Rewrite the comparison to use the unrounded difference.</p>
 <h3 id="11349-exercise-48--hidden-rounding-policy">1.13.49 Exercise 48 — Hidden Rounding Policy</h3>
-<p>Review <code>result = round(amount, 2)</code>. Explain why it might fail to make a financial application's required decimal quantum and rounding policy sufficiently explicit. This does not mean Python's <code>round()</code> is inherently incorrect. Rewrite the example so decimal representation, rounding quantum, and rounding mode are explicit.</p>
+<p>Review <code>result = round(amount, 2)</code>. Which rounding rule does <code>round()</code> use for a decimal amount with two places requested? Rewrite the code to specify the decimal input, the rounding increment, and the rounding mode explicitly.</p>
 <hr>
 <h2 id="part-xiv--applied-problems">Part XIV — Applied Problems</h2>
 <h3 id="11350-applied-problem-1--savings-growth-calculator">1.13.50 Applied Problem 1 — Savings Growth Calculator</h3>
-<p>Implement a program accepting initial deposit, nominal annual interest rate, years, and compounding periods per year. Use the compound future-value model. Use <code>Decimal</code>, reject nonfinite inputs, require positive compounding frequency, document the model domain, rounding policy, and rounding stage, and display initial value, future value, and total growth.</p>
+<p>Build a savings calculator that accepts an initial deposit, a nominal annual rate as a percentage, a term in years, and a compounding frequency. Use <code>Decimal</code>, reject nonfinite inputs, and require a positive integer frequency. Explain which terms produce a whole number of periods and when you round. Display the deposit, final balance, and total growth.</p>
 <h3 id="11351-applied-problem-2--investment-trade-calculator">1.13.51 Applied Problem 2 — Investment Trade Calculator</h3>
-<p>Implement a simplified trade calculator accepting purchase price, selling price, quantity, and fee rate. Calculate purchase value, sale value, purchase fee, sale fee, raw net profit/loss, display-rounded net profit/loss, and return percentage. Explicitly define fee semantics and calculate derived percentages from appropriate computational values rather than display-rounded intermediates.</p>
+<p>Build a trade calculator that accepts the purchase price, selling price, quantity, and fee rate. Calculate the value and fee for each side of the trade. State when you round each fee and how it affects the cost or proceeds. Calculate the percentage return on the total purchase cost using the unrounded net gain or loss. Display the monetary result to cents.</p>
 <h3 id="11352-applied-problem-3--account-reconciliation-checker">1.13.52 Applied Problem 3 — Account Reconciliation Checker</h3>
-<p>Implement a reconciliation program accepting System A balance, System B balance, and tolerance. Reject nonfinite input and negative tolerance, calculate the actual <code>Decimal</code> difference, compare before display rounding, and treat equality with tolerance as within tolerance. Test exact match, below, at, and above tolerance.</p>
+<p>Read two account balances and a nonnegative tolerance. Reject nonfinite inputs. Use <code>Decimal</code> to calculate the absolute difference and compare it with the tolerance before formatting. Test an exact match and differences below, at, and above the limit.</p>
 <h3 id="11353-applied-problem-4--financial-scenario-comparison">1.13.53 Applied Problem 4 — Financial Scenario Comparison</h3>
 <p>Compare $10,000 invested for 10 years under annual rates of 4%, 5%, and 6%, assuming annual compounding. Display scenario, starting value, annual rate, future value, and growth. Explain the results only within the assumptions of the model.</p>
 <hr>
 <h2 id="part-xv--integrated-challenges">Part XV — Integrated Challenges</h2>
 <h3 id="11354-challenge-1--extend-the-chapter-calculator">1.13.54 Challenge 1 — Extend the Chapter Calculator</h3>
-<p>Extend the Section 1.12 calculator with Present Value, Discount Amount, and Basis-Point Conversion. Before implementation, define each formula, inputs, mathematical validation, domain assumptions, numerical representation, rounding policy, and rounding stage.</p>
+<p>Extend the Section 1.12 calculator with three operations. Discount a future receipt to its present value, calculate the price reduction from an original price to a sale price, and convert basis points to a decimal rate. For each operation, specify the formula, units, valid inputs, and rounding rule before writing code.</p>
 <h3 id="11355-challenge-2--separate-calculation-from-presentation">1.13.55 Challenge 2 — Separate Calculation From Presentation</h3>
-<p>Select one calculation from Section 1.12 and refactor it conceptually into input, validation, calculation, required rounding, and presentation. Explain the benefits for readability, testing, maintainability, and numerical-policy visibility.</p>
+<p>Choose one calculation from Section 1.12. Separate input, validation, calculation, rounding, and display. Explain how you could test the calculation independently of the display format.</p>
 <h3 id="11356-challenge-3--design-a-test-matrix">1.13.56 Challenge 3 — Design a Test Matrix</h3>
-<p>Create a test matrix considering normal cases, zero boundaries, meaningful negative values, large values, fractional values, invalid text, nonfinite values, rounding boundaries, mathematical boundaries, and business-rule boundaries. For each test record operation, inputs, expected behavior, and reason.</p>
+<p>Design a test matrix that includes typical inputs, zero, valid negative values, large and fractional amounts, invalid text, and nonfinite numbers. Include rounding midpoints and values at the limits of the model. For each case, record the operation, inputs, expected result, and reason for the test.</p>
 <hr>
 <h2 id="part-xvi--chapter-1-capstone">Part XVI — Chapter 1 Capstone</h2>
 <h3 id="11357-financial-calculation-console">1.13.57 Financial Calculation Console</h3>
 <p>Build a command-line application supporting at least Simple Interest, Compound Interest, Percentage Change, Investment Profit/Loss, Transaction Fee, and Reconciliation.</p>
 <p>Choose descriptive variable names. Use <code>Decimal</code> for decimal financial quantities and avoid binary floating-point literals when the starting values must be exact. Reject nonfinite inputs, convert percentages correctly and check denominators and compounding assumptions. Require a nonnegative reconciliation tolerance. State how and when to round monetary amounts, and retain the calculated values until that step. Format the results clearly, document your assumptions, check the arithmetic by hand and test the boundaries.</p>
-<p>Demonstrate at least one successful calculation, one zero-boundary calculation, one invalid-input case, one rounding-boundary case, and one reconciliation-boundary case. For each test record inputs, expected result, actual result, and Pass/Fail status.</p>
+<p>Demonstrate a successful calculation, a zero input, an invalid input, a rounding midpoint, and a difference exactly at the reconciliation tolerance. For each test, record the inputs, expected result, actual result, and whether the test passed.</p>
 <hr>
 <h2 id="part-xvii--reflection">Part XVII — Reflection</h2>
 <h3 id="11358-reflection-questions">1.13.58 Reflection Questions</h3>
@@ -213,8 +213,8 @@ ROUNDING_MODE = ROUND_HALF_UP</code></pre>
 </ol>
 <hr>
 <h2 id="11359-chapter-1-competency-check">1.13.59 Chapter 1 Competency Check</h2>
-<p>After completing Chapter 1, you should be able to explain and demonstrate Python execution basics, variables and data types, financial data representation, operators, expressions and precedence, financial input and output, decimal arithmetic, precision and rounding, validation, basic financial calculations, testing, and verification.</p>
-<p>You should also understand the progression:</p>
+<p>By the end of Chapter 1, you should be able to read financial inputs, choose suitable Python types, translate formulas into expressions, and explain the order of operations. You should also be able to validate inputs, apply a rounding rule, and check the output against an independent calculation.</p>
+<p>Check your work at each of these four levels.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 6" class="text"><code>Python-valid
      │
      ▼
@@ -225,26 +225,26 @@ Mathematically valid
      │
      ▼
 Financially meaningful</code></pre>
-<p>A Python program can execute successfully while implementing a financially inappropriate rule. Reliable financial programming therefore requires both computational correctness and understanding of the financial model.</p>
+<p>For example, a program can run without errors and still use an annual interest rate once per month. Check that each rate covers the same period as the calculation.</p>
 <hr>
 <h2 id="11360-chapter-1-completion-perspective">1.13.60 Chapter 1 Completion Perspective</h2>
 <p>Chapter 1 began with the question: <strong>What is financial mathematics, and how can Python help us work with it?</strong></p>
-<p>It concludes with the ability to implement, inspect, test, and reason about small financial calculations.</p>
+<p>You can now answer that question by explaining the assumptions behind your calculator and demonstrating how you checked its results.</p>
 <p>The central Chapter 1 principle is:</p>
 <blockquote>
 <p>Reliable financial computation does not begin with code. It begins with a clearly defined financial problem and mathematical model.</p>
 </blockquote>
-<p>Python then provides a mechanism for representing, evaluating, validating, testing, and automating that model.</p>
+<p>Use Python to evaluate the model, test its limits, and repeat the calculation with new inputs.</p>
 <hr>
 <h2 id="authoritative-references">Authoritative References</h2>
-<p>Technical behavior used by these exercises should be validated primarily against the official Python documentation, including:</p>
+<p>Use the following Python documentation to check the behavior of the examples.</p>
 <ul>
 <li><a href="https://docs.python.org/3/library/decimal.html">Python <code>decimal</code> documentation</a> — <code>Decimal</code>, decimal construction, contexts, precision, <code>quantize()</code>, rounding modes, <code>is_finite()</code>, signals, traps, and <code>InvalidOperation</code>.</li>
 <li><a href="https://docs.python.org/3/builtins/functions.html">Python Built-in Functions documentation</a> — <code>input()</code>, <code>int()</code>, <code>round()</code>, and related built-in behavior.</li>
 <li><a href="https://docs.python.org/3/library/string.html#formatspec">Python formatting documentation</a> — formatted string literals and the Format Specification Mini-Language.</li>
 </ul>
 <p>The financial formulas are simplified instructional models. Production calculations must additionally be validated against the contractual, accounting, market, institutional, tax, regulatory, or other authoritative requirements governing the specific financial application.</p>
-<p>Worked solutions should remain separate from the primary exercise manuscript so the exercises retain their instructional value.</p>
+<p>Attempt the problems before consulting the <a href="solutions/1.13-solutions-and-reference-implementations.html">worked solutions</a>. If an answer differs from yours, compare the assumptions and rounding stages as well as the arithmetic.</p>
 <hr>
 <h2 id="historical-canonical-workflow-gate">Historical canonical workflow gate</h2>
 <p>The following labels record historical internal manuscript workflow decisions. They do not establish independent review, supported-platform validation, originality or copyright clearance, or public-release approval. The separate Book 1 release and rights decisions remain open.</p>
@@ -262,6 +262,6 @@ Financially meaningful</code></pre>
 <hr>
 <h2 id="historical-chapter-1-completion-gate">Historical Chapter 1 completion gate</h2>
 <p>The following record refers to the earlier edition. The current candidate awaits release approval.</p>
-<p>With Sections <strong>1.1 through 1.13</strong> canonical, the complete locked Chapter 1 sequence is complete.</p>
+<p>The earlier edition marked all thirteen sections, <strong>1.1 through 1.13</strong>, as canonical.</p>
 <p><strong>Chapter 1 — Introduction to Python for Financial Mathematics: CANONICAL / COMPLETE</strong></p>
 <nav class="reading" aria-label="Section navigation"><a href="1.12-chapter-project-basic-financial-calculator.html">Previous · 1.12 — Chapter Project — Basic Financial Calculator</a><a href="../chapter-02/2.01-boolean-expressions-and-financial-conditions.html">Next · 2.1 — Boolean Expressions and Financial Conditions</a></nav></main><footer>© 2026 Surendra Samant · Free educational edition. Review labels describe the manuscript’s editorial history. Use Tab and the arrow keys to navigate wide examples.<div class="reader-links"><a href="../index.html#copyright">Copyright and Disclaimer</a><a href="../copyright-and-corrections.html">Copyright Concerns and Corrections</a></div></footer></body></html>

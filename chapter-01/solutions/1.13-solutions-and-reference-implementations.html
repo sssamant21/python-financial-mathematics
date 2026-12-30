@@ -6,7 +6,7 @@
 <strong>Chapter:</strong> Chapter 1 — Introduction to Python for Financial Mathematics</p></details>
 <hr>
 <h2 id="1-purpose">1. Purpose</h2>
-<p>This companion provides worked solutions, verification calculations, debugging explanations, and reference implementations for Section 1.13. It is intentionally separate from the student-facing exercise manuscript.</p>
+<p>Use this companion to check your answers to Section 1.13. Compare each step of your calculation with the worked solution, especially where a rate changes units or a fee is rounded.</p>
 <p>The solution process follows:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>Financial problem
         ↓
@@ -27,7 +27,7 @@ Verification
 Financial interpretation</code></pre>
 <p>A program producing output is not, by itself, evidence that the financial calculation is correct. Where practical, expected results should be determined independently of the implementation being tested.</p>
 <h2 id="2-solution-conventions">2. Solution Conventions</h2>
-<p>Unless a solution states otherwise:</p>
+<p>Run this setup once before trying the short examples. The applied programs and the capstone each include their own imports.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from decimal import Decimal, InvalidOperation, ROUND_HALF_EVEN, ROUND_HALF_UP
 
 MONEY_QUANTUM = Decimal("0.01")
@@ -37,21 +37,24 @@ ROUNDING_MODE = ROUND_HALF_UP
 def round_money(value: Decimal) -&gt; Decimal:
     return value.quantize(MONEY_QUANTUM, rounding=ROUNDING_MODE)</code></pre>
 <p>When an exact decimal literal is intended, construct it from a string, such as <code>Decimal("0.1")</code>, rather than from a binary float. Unless a model explicitly allows otherwise, examples reject <code>NaN</code>, <code>Infinity</code>, and <code>-Infinity</code> using <code>is_finite()</code>.</p>
-<p><code>ROUND_HALF_UP</code> with a quantum of <code>Decimal("0.01")</code> is an instructional policy where explicitly specified; it is not a universal financial rule. Unless a model explicitly requires intermediate posting or rounding, calculate first, derive dependent calculations, apply required numerical rounding, and then format for presentation. Display-rounded values should not silently become computational inputs.</p>
+<p>Where specified, <code>ROUND_HALF_UP</code> with a quantum of <code>Decimal("0.01")</code> rounds to the nearest cent and breaks ties away from zero. Keep unrounded amounts for later calculations unless the model requires a rounded amount to be posted and reused.</p>
 <p><code>Decimal</code> provides decimal representation, but arithmetic remains subject to the active decimal context, including precision, rounding behavior, flags, and traps. Using <code>Decimal</code> does not imply unlimited precision for every intermediate calculation.</p>
-<p>The solutions distinguish Python-valid, numerically valid, mathematically valid, valid-under-the-model, and financially meaningful inputs.</p>
+<p>Ask whether Python can read the input, whether the arithmetic is defined, and whether the value satisfies the financial assumptions of the problem.</p>
 <hr>
 <h2 id="part-i--concept-review-solutions">Part I — Concept Review Solutions</h2>
 <h3 id="solution-1--financial-mathematics">Solution 1 — Financial Mathematics</h3>
 <p>Financial mathematics applies mathematical methods to financial problems. Separate the financial problem, the mathematical model, and the computer implementation. For example, a simplified compound-growth model is:</p>
 <p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><mi>V</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">FV=PV(1+r)^n</annotation></semantics></math></span></p>
-<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>future_value = present_value * (Decimal("1") + rate) ** periods</code></pre>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>present_value = Decimal("10000")
+rate = Decimal("0.05")
+periods = 3
+future_value = present_value * (Decimal("1") + rate) ** periods</code></pre>
 <p>How much will a deposit grow at a specified rate over a given number of periods? What equal payment will repay a loan on a specified schedule? In each case, the question identifies the unknown. The model states the assumptions and relates the quantities. The code evaluates those relationships. Running the code alone cannot verify the assumptions.</p>
 <h3 id="solution-2--why-use-python">Solution 2 — Why Use Python?</h3>
 <p>Python can express mathematical calculations clearly, automate repetitive work, process financial data, validate inputs, reproduce calculations consistently, support testing, compare scenarios, and scale from instructional scripts to larger analytical systems. Python does not automatically make a financial model correct.</p>
-<p>For the requested categories: readable formulas relate to programming and mathematics; processing structured observations relates to data and financial analysis; repeated reporting relates to automation; retained code, inputs and environment records relate to reproducibility; and known-answer checks relate to programming, mathematics and validation. These categories overlap.</p>
+<p>Readable formulas help with programming and mathematics. Processing observations supports data analysis. Repeated reports illustrate automation. Saving the code, inputs, and environment makes a calculation reproducible. Tests against known results help verify the mathematics and the implementation.</p>
 <h3 id="solution-3--related-financial-fields">Solution 3 — Related Financial Fields</h3>
-<p>Financial mathematics focuses on mathematical methods for financial relationships and problems. Quantitative finance broadly applies mathematics, statistics, computation, and data analysis to financial questions. Financial engineering commonly combines finance, mathematics, computation, and engineering-oriented methods to analyze or construct financial systems, instruments, and strategies. The boundaries overlap.</p>
+<p>Financial mathematics describes financial relationships with equations. Quantitative finance also uses statistics, data, and computation to analyze financial questions. Financial engineering uses these tools to design instruments and systems. A team building a loan calculator might derive a payment formula, compare repayment scenarios, and implement a schedule that follows the contract.</p>
 <h3 id="solution-4--financial-variables">Solution 4 — Financial Variables</h3>
 <pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>principal = Decimal("25000")
 annual_rate = Decimal("0.06")
@@ -66,7 +69,7 @@ interest = principal * annual_rate * years</code></pre>
 "25000.75"            # str
 True                  # bool
 Decimal("25000.75")   # Decimal</code></pre>
-<p>Whole-number counters commonly use <code>int</code>; unparsed user input is <code>str</code>; conditions use <code>bool</code>; and the intended decimal monetary examples use <code>Decimal</code> constructed from text. A type alone does not establish units, currency or a valid financial domain.</p>
+<p>Use <code>int</code> for whole-number counters. Keyboard input starts as <code>str</code>, and comparisons usually produce <code>bool</code> values. For decimal amounts, construct <code>Decimal</code> values from text. Record the currency and units separately.</p>
 <h3 id="solution-6--decimal-construction">Solution 6 — Decimal Construction</h3>
 <p><code>Decimal("0.1")</code> represents the supplied decimal value exactly. <code>Decimal(0.1)</code> converts the exact value represented by the binary floating-point object. When exactly decimal <code>0.1</code> is intended, prefer <code>Decimal("0.1")</code>.</p>
 <h3 id="solution-7--financial-data">Solution 7 — Financial Data</h3>
@@ -91,13 +94,16 @@ new_balance = account_balance + deposit - withdrawal</code></pre>
 <pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>price = Decimal("42.75")
 quantity = Decimal("125")
 transaction_value = price * quantity</code></pre>
-<p><strong>Result:</strong> <code>$5,343.75</code>. Some financial assets and systems permit fractional quantities.</p>
+<p><strong>Result:</strong> <code>$5,343.75</code>. A trade in fractional shares could have a quantity such as 2.75, so an integer is appropriate only when the product requires whole units.</p>
 <h3 id="solution-10--percentage-conversion">Solution 10 — Percentage Conversion</h3>
 <p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 5"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>e</mi><mi>c</mi><mi>i</mi><mi>m</mi><mi>a</mi><mi>l</mi><mi>R</mi><mi>a</mi><mi>t</mi><mi>e</mi><mo>=</mo><mfrac><mrow><mi>P</mi><mi>e</mi><mi>r</mi><mi>c</mi><mi>e</mi><mi>n</mi><mi>t</mi><mi>a</mi><mi>g</mi><mi>e</mi><mi>R</mi><mi>a</mi><mi>t</mi><mi>e</mi></mrow><mn>100</mn></mfrac></mrow><annotation encoding="application/x-tex">DecimalRate=\frac{PercentageRate}{100}</annotation></semantics></math></span></p>
 <p><code>5% → 0.05</code>, <code>7.25% → 0.0725</code>, <code>0.50% → 0.005</code>, <code>12.75% → 0.1275</code>, <code>-0.25% → -0.0025</code>.</p>
 <h3 id="solution-11--operator-precedence">Solution 11 — Operator Precedence</h3>
-<p>Multiplication occurs before addition in <code>principal + principal * rate * years</code>. The explicitly grouped form is <code>principal + (principal * rate * years)</code>. A clearer staged implementation is:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 9" class="python"><code>interest = principal * rate * years
+<p>Multiplication occurs before addition in <code>principal + principal * rate * years</code>. Grouping the interest term gives <code>principal + (principal * rate * years)</code>. A clearer staged implementation is:</p>
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="python"><code>principal = Decimal("25000")
+rate = Decimal("0.06")
+years = 4
+interest = principal * rate * years
 ending_balance = principal + interest</code></pre>
 <h3 id="solution-12--mathematical-translation">Solution 12 — Mathematical Translation</h3>
 <p>For <span class="math-wrap inline" tabindex="0" role="group" aria-label="Formula 6"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">A=P(1+r)^n</annotation></semantics></math></span>, with <code>P=5000</code>, <code>r=0.04</code>, and <code>n=8</code>:</p>
@@ -118,7 +124,7 @@ annual_rate = annual_rate_percent / Decimal("100")
 print("Interpreted principal:", principal)
 print("Interpreted annual decimal rate:", annual_rate)
 print("Interpreted years:", years)</code></pre>
-<p>These interpreted inputs are displayed before any financial calculation. This snippet demonstrates conversion and display; the applied implementations below add reusable validation and calculation-specific domain checks.</p>
+<p>This example displays the inputs so you can check them before calculating interest. The savings calculator later in this section also validates the values against its model.</p>
 <h3 id="solution-14--percentage-input">Solution 14 — Percentage Input</h3>
 <p>The input is the number <code>6.5</code> on the percentage scale. Divide once to get <code>6.5 / 100 = 0.065</code>. The notation <code>6.5%</code> already means <code>0.065</code>. Dividing that fraction by 100 again would give <code>0.00065</code>, or only <code>0.065%</code>. To convert the typed input, use the following calculation.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 12" class="python"><code>rate_percent = Decimal("6.5")
@@ -127,13 +133,13 @@ rate = rate_percent / Decimal("100")</code></pre>
 <h3 id="solution-15--monetary-formatting">Solution 15 — Monetary Formatting</h3>
 <pre tabindex="0" role="group" aria-label="Code or output 13" class="python"><code>amount = Decimal("1234567.8")
 print(f"${amount:,.2f}")</code></pre>
-<p>Output: <code>$1,234,567.80</code>. Calculation, required numerical rounding, and presentation formatting are distinct operations.</p>
+<p>The output is <code>$1,234,567.80</code>. The format adds a currency symbol, groups thousands, and displays two decimal places. The stored amount stays the same.</p>
 <hr>
 <h2 id="part-v--precision-and-rounding-solutions">Part V — Precision and Rounding Solutions</h2>
 <h3 id="solution-16--floating-point-observation">Solution 16 — Floating-Point Observation</h3>
-<p><code>0.1 + 0.2</code> commonly displays <code>0.30000000000000004</code>, while:</p>
+<p>On a typical Python system, <code>0.1 + 0.2</code> displays as <code>0.30000000000000004</code>. Now evaluate the decimal expression below.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>Decimal("0.1") + Decimal("0.2")</code></pre>
-<p>produces <code>Decimal('0.3')</code>. Binary floating-point and decimal arithmetic have different representation characteristics.</p>
+<p>The result is <code>Decimal('0.3')</code>. The strings give exact decimal inputs, while the binary floating-point literals approximate one tenth and two tenths.</p>
 <h3 id="solution-17--comparing-rounding-modes">Solution 17 — Comparing Rounding Modes</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — Chapter 1 Solutions — 1.13 Solutions and Reference Implementations · Solution 17 — Comparing Rounding Modes</caption>
 <thead>
@@ -185,7 +191,7 @@ print(f"${amount:,.2f}")</code></pre>
 </tr>
 </tbody>
 </table>
-</div><p>Centralization makes the policy visible and reusable.</p>
+</div><p>With one rounding function, you can test the policy once and apply it consistently wherever the same rule is required.</p>
 <h3 id="solution-19--rounding-stage">Solution 19 — Rounding Stage</h3>
 <p>Start with 1.00 and earn 0.5% per period for two periods. With half-up cent posting, the first balance of 1.005 becomes 1.01. The second balance of 1.01505 becomes 1.02. Keeping both periods unrounded gives 1.010025, which rounds once to 1.01. The one-cent difference comes from earning interest on the first rounded balance. Neither policy is universally correct; the financial specification determines the required rounding stage.</p>
 <hr>
@@ -208,16 +214,18 @@ print(f"${amount:,.2f}")</code></pre>
 <pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>present_value = Decimal("15000")
 rate = Decimal("0.05")
 periods = 10
-future_value = present_value * (Decimal("1") + rate) ** periods</code></pre>
+future_value = present_value * (Decimal("1") + rate) ** periods
+display_amount = round_money(future_value)</code></pre>
 <p>Under the stated final-rounding policy: <strong>$24,433.42</strong>.</p>
 <h3 id="solution-24--monthly-compounding">Solution 24 — Monthly Compounding</h3>
 <p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 12"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mn>15000</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mfrac><mn>0.05</mn><mn>12</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mn>120</mn></msup></mrow><annotation encoding="application/x-tex">FV=15000\left(1+\frac{0.05}{12}\right)^{120}</annotation></semantics></math></span></p>
 <p>Treat 5% as a nominal annual rate convertible monthly. The ending balance rounds to <strong>$24,705.14</strong>. If 5% were an effective annual rate, the equivalent monthly rate would be <code>1.05 ** (1 / 12) - 1</code>. That convention would reproduce the annual balance of $24,433.42. With the same positive nominal quote, monthly compounding produces a higher ending value than annual compounding because interest is incorporated more frequently.</p>
 <h3 id="solution-25--compounding-validation">Solution 25 — Compounding Validation</h3>
 <p>A zero or negative compounding frequency is invalid for this model:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 16" class="python"><code>if periods_per_year &lt;= 0:
+<pre tabindex="0" role="group" aria-label="Code or output 16" class="python"><code>periods_per_year = 12
+if periods_per_year &lt;= 0:
     raise ValueError("Compounding frequency must be positive.")</code></pre>
-<p>The model should also define an appropriate domain for the periodic growth factor <code>1 + r/m</code>.</p>
+<p>Also check that the periodic growth factor <code>1 + r/m</code> is positive before raising it to a power in this model.</p>
 <hr>
 <h2 id="part-viii--percentage-change-solutions">Part VIII — Percentage Change Solutions</h2>
 <h3 id="solution-26--price-increase">Solution 26 — Price Increase</h3>
@@ -230,14 +238,14 @@ future_value = present_value * (Decimal("1") + rate) ** periods</code></pre>
 <p>Percentage change is undefined when the starting value is zero. Option 3 in the console below checks <code>if old_value == 0</code> and raises <code>ValueError</code> before division. Enter 0 and 50 to exercise that guard.</p>
 <h3 id="solution-29--negative-starting-value">Solution 29 — Negative Starting Value</h3>
 <p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 15"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>−</mi><mn>50</mn><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>100</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>−</mi><mn>100</mn></mrow></mfrac><mo>×</mo><mn>100</mn><mo>=</mo><mi>−</mi><mn>50</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\frac{-50-(-100)}{-100}\times100=-50\%</annotation></semantics></math></span></p>
-<p>The arithmetic is computable; its financial interpretation depends on what the negative starting quantity represents.</p>
+<p>The balance rises by 50. Dividing that increase by the negative starting balance gives −50%. For a balance that represents debt, a move toward zero can be an improvement even though the percentage change is negative.</p>
 <hr>
 <h2 id="part-ix--investment-profit-and-loss-solutions">Part IX — Investment Profit and Loss Solutions</h2>
 <p>Unless stated otherwise, these simplified calculations exclude fees, taxes, dividends, financing costs, bid-ask spreads, corporate actions, and timing effects.</p>
 <h3 id="solution-30--investment-profit">Solution 30 — Investment Profit</h3>
 <p>Purchase value: <code>32.50 × 250 = 8125</code>. Sale value: <code>37.80 × 250 = 9450</code>. Raw profit is 1325, displayed as <code>$1,325.00</code>.</p>
 <p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 16"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>e</mi><mi>t</mi><mi>u</mi><mi>r</mi><mi>n</mi><mo>=</mo><mfrac><mn>1325</mn><mn>8125</mn></mfrac><mo>×</mo><mn>100</mn><mo>≈</mo><mn>16.3076923</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">Return=\frac{1325}{8125}\times100\approx16.3076923\%</annotation></semantics></math></span></p>
-<p>Calculate return from the computational profit, not a value rounded merely for presentation.</p>
+<p>Dividing the unrounded profit by the initial cost gives the return on the money invested.</p>
 <h3 id="solution-31--investment-loss">Solution 31 — Investment Loss</h3>
 <p>Initial investment: <code>$11,250.00</code>; loss: <code>-$1,050.00</code>; return: approximately <code>-9.333333%</code>. The sale realizes 7 less per unit than the purchase cost. Multiplying by 150 gives −1050 before formatting.</p>
 <h3 id="solution-32--break-even">Solution 32 — Break-Even</h3>
@@ -261,7 +269,7 @@ future_value = present_value * (Decimal("1") + rate) ** periods</code></pre>
 <h3 id="solution-39--above-tolerance">Solution 39 — Above Tolerance</h3>
 <p><code>|1000.000 - 1000.011| = 0.011</code>; because <code>0.011 &gt; 0.01</code>, status is <strong>RECONCILIATION EXCEPTION</strong>. Prematurely rounding <code>0.011</code> to <code>0.01</code> could incorrectly change the control decision.</p>
 <h3 id="solution-40--invalid-tolerance">Solution 40 — Invalid Tolerance</h3>
-<p>For this model, tolerance represents an allowed nonnegative difference magnitude, so a negative tolerance is rejected. Option 6 implements the guard <code>if tolerance &lt; 0</code> before comparing the balances. Zero is valid and requires exact agreement.</p>
+<p>A tolerance is the largest absolute difference the model accepts. Option 6 rejects a negative tolerance with <code>if tolerance &lt; 0</code>. A tolerance of zero requires an exact match.</p>
 <hr>
 <h2 id="part-xii--input-validation-solutions">Part XII — Input Validation Solutions</h2>
 <h3 id="solution-41--invalid-decimal-input">Solution 41 — Invalid Decimal Input</h3>
@@ -286,7 +294,7 @@ def demonstrate_input() -&gt; None:
         print("Enter a decimal number.")
     except ValueError:
         print("Enter a finite amount.")</code></pre>
-<p>The caller below handles malformed input and nonfinite numbers separately. Under the default context, enter <code>abc</code> for the first error. Both <code>125.75</code> and <code>125.75</code> return the same value, while <code>NaN</code> and signed infinities take the second error path.</p>
+<p>Call <code>demonstrate_input()</code> to run the example. Under the default decimal context, <code>abc</code> triggers the conversion error. Both <code>125.75</code> and <code>" 125.75 "</code> give the same number when you type the second value with spaces and omit the quotation marks. The function rejects <code>NaN</code> and both infinities.</p>
 <hr>
 <h2 id="part-xiii--debugging-solutions">Part XIII — Debugging Solutions</h2>
 <h3 id="solution-44--percentage-error">Solution 44 — Percentage Error</h3>
@@ -294,19 +302,20 @@ def demonstrate_input() -&gt; None:
 <h3 id="solution-45--float-to-decimal-construction">Solution 45 — Float-to-Decimal Construction</h3>
 <p>When exactly decimal <code>0.1</code> is intended, prefer <code>Decimal("0.1")</code> rather than <code>Decimal(0.1)</code>.</p>
 <h3 id="solution-46--division-by-zero-bug">Solution 46 — Division-by-Zero Bug</h3>
-<p>Validate <code>old_value != 0</code> before calculating percentage change.</p>
+<p>Check <code>old_value != 0</code> before dividing. Option 3 in the capstone shows the full check and calculation.</p>
 <h3 id="solution-47--reconciliation-rounding-bug">Solution 47 — Reconciliation Rounding Bug</h3>
 <p>Calculate <code>difference = abs(system_a - system_b)</code> and compare the unrounded difference with tolerance. Create a separate display-rounded value only if needed.</p>
 <h3 id="solution-48--explicit-rounding-policy">Solution 48 — Explicit Rounding Policy</h3>
-<p>Python's built-in <code>round()</code> is not inherently incorrect. For <code>Decimal</code>, rounding behavior is defined by the type's implementation and decimal context. At a financial-policy boundary, <code>quantize()</code> can make the required quantum and rounding mode explicit:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 18" class="python"><code>result = amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)</code></pre>
-<p>The teaching point is policy visibility, not that <code>round()</code> is universally wrong.</p>
+<p>When you call <code>round()</code> with two decimal places on a <code>Decimal</code>, the active context supplies the rounding mode. To specify the rounding rule at the point of use, call <code>quantize()</code> with an explicit mode.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 18" class="python"><code>amount = Decimal("125.665")
+result = amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)</code></pre>
+<p>With half-up rounding, 125.665 becomes 125.67. The default half-even rule would give 125.66.</p>
 <hr>
 <h2 id="part-xiv--applied-problem-reference-implementations">Part XIV — Applied Problem Reference Implementations</h2>
 <h3 id="applied-problem-1--savings-growth-calculator">Applied Problem 1 — Savings Growth Calculator</h3>
 <h4 id="model">Model</h4>
 <p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 17"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><mi>V</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mfrac><mi>r</mi><mi>m</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>m</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">FV=PV\left(1+\frac{r}{m}\right)^{mt}</annotation></semantics></math></span></p>
-<p>This instructional implementation assumes finite decimal inputs, nonnegative time, positive compounding frequency, a positive periodic growth factor, a whole number of discrete compounding periods, and final monetary rounding for presentation. Treatment of stub periods, fractional periods, day-count conventions, or contractual posting rules requires additional specification.</p>
+<p>Enter the nominal annual rate as a percentage and the frequency as a positive whole number. The term may include part of a year if it produces a whole number of compounding periods. The model requires a positive growth factor. It rounds the final balance and growth separately for display.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 19" class="python"><code>from decimal import Decimal, DecimalException, ROUND_HALF_UP, localcontext
 
 MONEY_QUANTUM = Decimal("0.01")
@@ -335,9 +344,12 @@ def read_decimal(prompt: str) -&gt; Decimal:
 
 try:
     present_value = read_decimal("Initial deposit: ")
-    annual_rate_percent = read_decimal("Annual rate (%): ")
+    annual_rate_percent = read_decimal("Nominal annual rate (%): ")
     years = read_decimal("Years: ")
-    periods_per_year = int(input("Compounding periods per year: ").strip())
+    frequency_text = input("Compounding periods per year: ").strip()
+    if len(frequency_text) &gt; 256:
+        raise ValueError("Frequency input too long.")
+    periods_per_year = int(frequency_text)
 
     if years &lt; 0:
         raise ValueError("Years cannot be negative in this savings-growth model.")
@@ -349,42 +361,44 @@ try:
     if annual_rate_percent &lt;= Decimal(-100 * periods_per_year):
         raise ValueError("Periodic growth factor must be positive for this model.")
 
-    annual_rate = annual_rate_percent / Decimal("100")
-    m = Decimal(periods_per_year)
-    periodic_rate = annual_rate / m
-    growth_factor = Decimal("1") + periodic_rate
+    with localcontext() as work:
+        work.prec = 1000
+        annual_rate = annual_rate_percent / Decimal("100")
+        m = Decimal(periods_per_year)
+        periodic_rate = annual_rate / m
+        growth_factor = Decimal("1") + periodic_rate
 
-    if growth_factor &lt;= 0:
-        raise ValueError("Periodic growth factor must be positive for this model.")
+        if growth_factor &lt;= 0:
+            raise ValueError("Periodic growth factor must be positive for this model.")
 
-    # Multiplying bounded Decimal years by a frequency &lt;=366 is exact
-    # in this local precision; do not round a fractional period to an integer.
-    with localcontext() as ctx:
-        ctx.prec = 301
-        total_periods_decimal = Decimal(periods_per_year) * years
-    if total_periods_decimal != total_periods_decimal.to_integral_value():
-        raise ValueError(
-            "This reference implementation requires a whole number of discrete compounding periods."
+        # Multiplying bounded Decimal years by a frequency &lt;=366 is exact
+        # in this local precision; do not round a fractional period to an integer.
+        with localcontext() as ctx:
+            ctx.prec = 301
+            total_periods_decimal = Decimal(periods_per_year) * years
+        if total_periods_decimal != total_periods_decimal.to_integral_value():
+            raise ValueError(
+                "This reference implementation requires a whole number of discrete compounding periods."
+            )
+
+        if total_periods_decimal &gt; 10000:
+            raise ValueError("Compounding periods exceed the teaching horizon.")
+        total_periods = int(total_periods_decimal)
+        future_value = (
+            present_value
+            if total_periods == 0
+            else present_value * growth_factor**total_periods
         )
+        total_growth = future_value - present_value
 
-    if total_periods_decimal &gt; 10000:
-        raise ValueError("Compounding periods exceed the teaching horizon.")
-    total_periods = int(total_periods_decimal)
-    future_value = (
-        present_value
-        if total_periods == 0
-        else present_value * growth_factor**total_periods
-    )
-    total_growth = future_value - present_value
-
-    print("Initial value:", f"${round_money(present_value):,.2f}")
-    print("Future value:", f"${round_money(future_value):,.2f}")
-    print("Total growth:", f"${round_money(total_growth):,.2f}")
+        print("Initial value:", f"${round_money(present_value):,.2f}")
+        print("Future value:", f"${round_money(future_value):,.2f}")
+        print("Total growth:", f"${round_money(total_growth):,.2f}")
 except (DecimalException, ValueError, EOFError):
     print("Invalid financial input.")</code></pre>
-<p>The complete Decimal console examples in this companion use a 256-character stripped numeric-text limit, at most 100 coefficient digits and tuple exponents -100 through 100. The trading-fee example and final menu use a local precision of 1,000 significant digits to avoid premature rounding of bounded products before cent posting. Division and powers can still round. The savings example caps frequency at 366 and discrete periods at 10,000. The bounded product of years and frequency is computed exactly in a local 301-digit context before its integrality check. The whole-period restriction is intentional. For example, 1.5 years with monthly compounding produces 18 periods and is acceptable; an input producing fractional periods requires an additional model rule.</p>
+<p>Each decimal input may contain up to 256 characters after trimming, 100 coefficient digits, and an exponent from −100 through 100. The savings calculator allows 1 to 366 periods per year and at most 10,000 periods in total. It checks the period count at 301 digits of precision, so a fractional period cannot disappear through rounding. For example, 1.5 years at 12 periods per year gives exactly 18 periods. The savings, trade, and capstone calculations use 1,000 significant digits of working precision. Division and powers can still require rounding.</p>
 <h3 id="applied-problem-2--investment-trade-calculator">Applied Problem 2 — Investment Trade Calculator</h3>
-<p>This instructional model assumes nonnegative purchase/selling prices, positive quantity, nonnegative fee rate, fees charged independently on purchase and sale values, and each fee posted at cent precision.</p>
+<p>Use nonnegative purchase and sale prices, a positive quantity, and a nonnegative fee rate. Calculate the purchase and sale fees separately and round each to cents before applying it.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 20" class="text"><code>transaction value
        ↓
 raw fee
@@ -465,7 +479,7 @@ try:
         )
 except (DecimalException, ValueError, EOFError):
     print("Invalid financial input.")</code></pre>
-<p>Because the model treats rounded fees as posted fees, they intentionally become downstream computational inputs.</p>
+<p>Add the posted purchase fee to the purchase value and subtract the posted sale fee from the sale value. Divide the net gain or loss by the total purchase cost to find the return. If that cost is zero, the return is undefined.</p>
 <h3 id="applied-problem-3--account-reconciliation-checker">Applied Problem 3 — Account Reconciliation Checker</h3>
 <p>The model uses <code>Difference = |SystemA - SystemB|</code> and declares reconciliation when <code>Difference &lt;= Tolerance</code>. The actual difference is computed exactly within the declared input envelope using a local 301-digit context, then compared before display rounding. With at most 100 coefficient digits and exponent spread at most 200, 301 digits allow the full difference including carry.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 22" class="python"><code>from decimal import Decimal, DecimalException, localcontext
@@ -602,7 +616,7 @@ for name, rate in scenarios:
 </tr>
 </tbody>
 </table>
-</div><p>These are model results, not forecasts of investment performance.</p>
+</div><p>Each scenario starts with $10,000 and compounds annually for ten years without additional deposits or withdrawals. The 6% scenario earns the most because each year’s growth factor is larger. These examples assume constant rates throughout the term.</p>
 <hr>
 <h2 id="part-xv--integrated-challenge-reference-solutions">Part XV — Integrated Challenge Reference Solutions</h2>
 <h3 id="challenge-1--extend-the-calculator">Challenge 1 — Extend the Calculator</h3>
@@ -634,7 +648,7 @@ with localcontext() as work:
     interest = calculate_simple_interest(principal, rate, years)
     display_interest = interest.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     print(f"Interest: ${display_interest:,.2f}")</code></pre>
-<p>The input layer converts percentage points to a decimal rate. The function checks the time and finite-value rules before multiplying. Test the returned 1687.50 independently of the currency symbol or thousands separator. Changing the display policy then leaves the formula and its tests intact.</p>
+<p>Divide the annual percentage by 100 to obtain the decimal rate. The function checks that the inputs are finite and the term is nonnegative. Test the unformatted interest of 1,687.50 separately from the currency symbol and thousands separator.</p>
 <h3 id="challenge-3--test-matrix">Challenge 3 — Test Matrix</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 5"><table><caption>Table 5 — Chapter 1 Solutions — 1.13 Solutions and Reference Implementations · Challenge 3 — Test Matrix</caption>
 <thead>
@@ -722,7 +736,7 @@ with localcontext() as work:
 </table>
 </div><hr>
 <h2 id="part-xvi--chapter-1-capstone-reference-implementation">Part XVI — Chapter 1 Capstone Reference Implementation</h2>
-<p>This is a <strong>Chapter 1 reference implementation</strong>, not a production-ready financial application. Options 1–6 implement the core exercise. Options 7–9 solve Challenge 1. Option 2 uses an effective rate per compounding period. For an annual rate, each period must be a year. In addition to the companion text/Decimal envelope, simple-interest time is nonnegative, and compound periods are whole and bounded by 10,000. Growth factor is positive even at zero horizon. The local precision is 1,000 significant digits. Powers and division may round. A nonzero amount can display as zero after cent rounding. The console inherits the remaining context settings.</p>
+<p>Options 1–6 implement the <strong>Chapter 1 capstone</strong>. Options 7–9 solve Challenge 1. Option 2 expects an effective rate per period and a whole number of periods from 0 to 10,000. For example, enter 5 and 10 for ten years of annual compounding at 5%. The growth factor must be positive even at zero periods. Simple interest permits fractional years but rejects negative terms. The console uses the decimal input limits described in Applied Problem 1 and a working precision of 1,000 significant digits. Powers and division may round. A small nonzero amount can display as zero after rounding to cents.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 25" class="python"><code>from decimal import Decimal, DecimalException, ROUND_HALF_UP, localcontext
 
 MONEY_QUANTUM = Decimal("0.01")
@@ -971,22 +985,22 @@ except (DecimalException, ValueError, EOFError):
 </tbody>
 </table>
 </div><p>See the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch01-06-13/README.md">scoped capstone execution evidence</a>; the independent arithmetic uses exact fractions and integer cent rounding. All ten cases exited normally (including the intentional input rejections).</p>
-<p>For each test, record inputs, expected result, actual result, and pass/fail. A program is not verified merely because it executes without raising an exception.</p>
+<p>Record the inputs, expected result, actual result, and outcome for every test. Explain any discrepancy before accepting the calculation.</p>
 <hr>
 <h2 id="part-xviii--reflection-answer-guide">Part XVIII — Reflection Answer Guide</h2>
 <p><strong>Why is formula translation more than typing mathematics?</strong> Implementation must define numerical representation, units, validation, assumptions, rounding policy, rounding stage, and output interpretation.</p>
-<p><strong>Why can numerical representation affect results?</strong> Computers use finite numerical representations; binary floating-point and decimal arithmetic have different characteristics.</p>
+<p><strong>Why can numerical representation affect results?</strong> One tenth has a finite decimal representation but requires an approximation in binary floating point. An operation on that approximation can round differently near a boundary.</p>
 <p><strong>Decimal representation vs. context precision:</strong> <code>Decimal</code> provides decimal representation, while the active decimal context governs arithmetic precision, rounding behavior, flags, and traps.</p>
 <p><strong>Why should rounding policy be explicit?</strong> Different rounding rules can produce different results at midpoint boundaries.</p>
 <p><strong>Why does rounding stage matter?</strong> A rounded value reused in later calculations can change subsequent results.</p>
-<p><strong>Why are calculation and formatting different?</strong> Calculation determines a numerical result; formatting determines how it is displayed.</p>
+<p><strong>Why are calculation and formatting different?</strong> A calculation produces a value. Formatting controls how the reader sees it.</p>
 <p><strong>Why validate denominators?</strong> Division is undefined when the denominator is zero.</p>
 <p><strong>Numerical validity vs. model validity:</strong> A number can be representable and mathematically computable while violating the assumptions of a financial model.</p>
 <p><strong>Why avoid undocumented reconciliation rounding?</strong> Premature rounding can change whether a control passes or fails.</p>
 <p><strong>Why test boundaries?</strong> Defects frequently appear around zero, equality thresholds, rounding midpoints, invalid input, and domain limits.</p>
-<p><strong>Why preserve computational values?</strong> Presentation rounding should not silently alter subsequent calculations unless the specification requires the rounded value to be posted and reused.</p>
 <p><strong>Which assumptions do the Chapter 1 models make?</strong> Each selected operation assumes compatible amounts and units, its stated rate/time convention, and its declared sign and input domain. The basic examples omit product-specific calendars, taxes, market frictions and other contractual details. The trade/fee examples state their own posted-fee policy; reconciliation compares the actual difference with a nonnegative tolerance. These are operation-specific teaching contracts, not universal rules.</p>
-<p><strong>What could be redesigned after later chapters?</strong> One reasonable answer is to separate input parsing, domain validation, calculation, numerical policy and presentation into testable functions; add structured errors, a repeating menu and explicit configuration; and retain reproducible tests. The Chapter 1 procedural implementation is intentionally introductory, so this is a design discussion rather than evidence of a completed production application.</p>
+<p><strong>Why preserve computational values?</strong> Presentation rounding should not silently alter subsequent calculations unless the specification requires the rounded value to be posted and reused.</p>
+<p><strong>What could be redesigned after later chapters?</strong> Separate input parsing, validation, calculation, rounding, and display into testable functions. A repeating menu could let users compare scenarios without restarting the console.</p>
 <hr>
 <h2 id="part-xix--solution-design-principles">Part XIX — Solution Design Principles</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 26" class="text"><code>Understand the financial problem
