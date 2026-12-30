@@ -9,11 +9,11 @@
 </blockquote>
 <h2 id="111-financial-mathematics-the-core-idea">1.1.1 Financial Mathematics: The Core Idea</h2>
 <p>Financial mathematics applies mathematical reasoning to problems involving money, time, cash flows, interest rates, uncertainty, valuation, and financial decisions.</p>
-<p>Typical questions include what an investment will be worth in the future, what a future payment is worth today, how cash flows should be valued, how loans and bonds are analyzed, and how financial returns and risks can be measured.</p>
+<p>How much will a deposit earn over five years? What is a future payment worth today? The same tools help us compare loans, price bonds and measure the return and risk of an investment.</p>
 <p>The basic workflow is:</p>
 <p><strong>Financial Problem → Mathematical Model → Calculation → Financial Interpretation</strong></p>
 <h2 id="112-money-has-a-time-dimension">1.1.2 Money Has a Time Dimension</h2>
-<p>One of the foundational ideas in finance is the time value of money. A dollar available today and a dollar available later are generally not economically equivalent when money can earn a return over time.</p>
+<p>The time value of money explains why the date of a payment matters. If you can earn interest, a dollar received today can grow before a dollar due next year arrives.</p>
 <p>Suppose <code>PV = 1000</code> and money earns an effective annual rate <code>r = 0.05</code> for one year. Then:</p>
 <p><code>FV = PV(1 + r) = 1000(1.05) = 1050</code></p>
 <p>This introduces three essential dimensions: <strong>money + time + rate</strong>.</p>
@@ -23,20 +23,20 @@
 <p>Start with the present value <code>PV</code> and apply the effective rate <code>r</code> once per period. After <code>n</code> periods the balance is the future value <code>FV</code>. For example, a deposit of 200 earning 5% per year grows to 210 after one year and 220.50 after two. The second year earns 10.50 because the first year’s interest also earns interest.</p>
 <p>Solving for present value:</p>
 <p><code>PV = FV / (1 + r)^n</code></p>
-<p>Compounding moves value forward through time; discounting moves future value back toward a valuation date.</p>
+<p>Compounding moves a balance forward in time. Discounting reverses that calculation to find the equivalent amount on an earlier date.</p>
 <h2 id="114-compounding">1.1.4 Compounding</h2>
 <p>With <code>PV = 1000</code>, <code>r = 0.05</code>, and <code>n = 3</code>:</p>
 <p><code>FV = 1000(1.05)^3 = 1157.625</code></p>
 <p>Period by period:</p>
 <p><code>1000 → 1050 → 1102.50 → 1157.625</code></p>
-<p>The accumulated value becomes the base for subsequent growth.</p>
+<p>Each period begins with the previous period’s closing balance. Interest earned in one period can therefore earn interest in the next.</p>
 <h2 id="115-discounting">1.1.5 Discounting</h2>
-<p>If <code>FV = 10000</code> five years from now and the effective annual discount rate is <code>0.06</code>:</p>
+<p>Suppose you will receive <code>FV = 10000</code> in five years. Use an effective annual interest rate of <code>0.06</code> to discount the payment to today.</p>
 <p><code>PV = 10000 / (1.06)^5 ≈ 7472.58</code></p>
-<p>Discounting allows amounts occurring at different times to be compared on a common valuation date.</p>
+<p>Once you express both amounts on the same date, you can compare them directly.</p>
 <h2 id="116-cash-flows">1.1.6 Cash Flows</h2>
-<p>A cash flow is an amount associated with a point or interval in time. A simplified timeline might contain an initial investment of <code>-1000</code> followed by inflows of <code>300</code>, <code>400</code>, and <code>500</code>.</p>
-<p>Under a simplified constant-rate discrete-compounding model, a general present-value structure is:</p>
+<p>A cash flow is a payment or receipt. Record its amount, sign and timing from one participant’s perspective. For example, the investor records an outflow of <code>-1000</code> today and receipts of <code>300</code>, <code>400</code> and <code>500</code> at the ends of periods one, two and three, respectively.</p>
+<p>To find the present value of the stream, discount each cash flow at the same effective rate per period and add the results.</p>
 <p><code>PV = Σ[t=0,…,n] CF_t / (1 + r)^t</code></p>
 <p>The first cash flow is at time zero and receives no discount. In the example, at 5% per period, the net present value is <code>−1000 + 300/1.05 + 400/1.05² + 500/1.05³</code>, or about 80.44. Moving the initial payment to period one would change the answer.</p>
 <p>This idea leads naturally to net present value, bond valuation, annuities, project valuation, and discounted cash-flow analysis.</p>
@@ -44,26 +44,26 @@
 <p>A number such as <code>0.05</code> is incomplete without context. It could represent an annual effective rate, monthly effective rate, nominal quoted rate, continuously compounded rate, discount rate, yield, or another convention.</p>
 <p><strong>Rate = numerical value + time basis + convention + financial meaning.</strong></p>
 <h2 id="118-simple-and-compound-interest">1.1.8 Simple and Compound Interest</h2>
-<p>Under a simplified simple-interest model:</p>
+<p>With simple interest, each period earns interest on the original principal.</p>
 <p><code>FV = PV(1 + rn)</code></p>
-<p>Under periodic compound interest:</p>
+<p>With compound interest, each period earns interest on the accumulated balance.</p>
 <p><code>FV = PV(1 + r)^n</code></p>
 <p>For <code>PV = 1000</code>, <code>r = 0.05</code>, and <code>n = 10</code>, simple interest gives <code>1500</code>, while annual compounding gives approximately <code>1628.89</code>.</p>
 <h2 id="119-annuities">1.1.9 Annuities</h2>
-<p>Many financial contracts contain repeated cash flows, including loans, mortgages, pensions, savings contributions, and coupon-like payment streams.</p>
+<p>Mortgages, pensions and savings plans often involve a series of payments. An annuity model describes the amount and timing of those payments.</p>
 <p>For an ordinary annuity with payment <code>C</code> at the end of each of <code>n</code> periods and a constant effective rate <code>r &gt; -1</code> per period, a common present-value formula is:</p>
 <p><code>PV = C(1 - (1 + r)^(-n)) / r</code>, for <code>r != 0</code>.</p>
 <p>At a zero rate, the present value is simply <code>nC</code>. Later sections derive this from discounted cash flows rather than treating it as a formula to memorize.</p>
 <h2 id="1110-loans-and-amortization">1.1.10 Loans and Amortization</h2>
-<p>A loan can be viewed as an initial cash flow plus future repayment cash flows. Mathematical models can determine periodic payments, outstanding balances, interest portions, principal portions, and amortization schedules.</p>
+<p>From the borrower’s perspective, the loan proceeds are an inflow and repayments are outflows. An amortization schedule shows how much of each payment covers interest, how much reduces principal and how much remains outstanding.</p>
 <h2 id="1111-bonds">1.1.11 Bonds</h2>
 <p>A basic fixed-coupon bond can be modeled as coupons plus principal repayment. A simplified valuation framework is:</p>
 <p><code>P = Σ[t=1,…,n] C_t/(1 + y)^t + F/(1 + y)^n</code></p>
 <p>Assume valuation on a coupon date just after payment, equally spaced periods, one effective yield per period above −100%, and full payment of all promised amounts. The last period includes both its coupon and principal. For a two-period bond paying 5 each period and 100 at redemption, a yield of 5% gives <code>5 / 1.05 + 105 / 1.05² = 100</code>. A yield above the coupon rate reduces the price below par under these assumptions.</p>
-<p>where <code>P</code> is bond value, <code>C_t</code> is coupon cash flow, <code>F</code> is face/redemption value, <code>y</code> is the appropriate yield or discount rate per modeled period, and <code>n</code> is the number of periods.</p>
-<p>The underlying idea is that value is the present value of future cash flows under the chosen model.</p>
+<p>In the formula, <code>P</code> is the bond price, <code>C_t</code> is the coupon paid at the end of period t and <code>F</code> is the amount repaid at maturity. The effective yield per period is <code>y</code>, and <code>n</code> counts the remaining periods.</p>
+<p>Discount the coupons and the redemption payment to the same valuation date, then add their present values.</p>
 <h2 id="1112-investment-returns">1.1.12 Investment Returns</h2>
-<p>For a nonzero positive starting investment value and no external or intermediate cash flows, a simple holding-period return is:</p>
+<p>Suppose the investment starts with a positive value and no cash enters or leaves it during the holding period. The simple return measures the change in value relative to the starting value.</p>
 <p><code>R = (V1 - V0) / V0</code></p>
 <p>If <code>V0 = 100</code> and <code>V1 = 108</code>, then <code>R = 0.08 = 8%</code>.</p>
 <p>In practice, return calculations become more involved when dividends, deposits, withdrawals, timing differences, and multiple periods are introduced.</p>
@@ -83,9 +83,9 @@
 <h2 id="1116-derivatives-and-contingent-claims">1.1.16 Derivatives and Contingent Claims</h2>
 <p>Options, forwards, futures, and swaps derive value from other assets or financial variables. For example, a European call option payoff at maturity is:</p>
 <p><code>max(S_T - K, 0)</code>.</p>
-<p>Here <code>S_T</code> is the underlying price at maturity and <code>K</code> is the strike; this payoff excludes the premium paid for the option. This introduces state-dependent payoffs, uncertainty, valuation, probability, and discounting.</p>
+<p>Here <code>S_T</code> is the price of the underlying asset at maturity and <code>K</code> is the strike price. The payoff depends on the price at maturity. To calculate the buyer’s profit, you must also account for the premium and when it was paid.</p>
 <h2 id="1117-financial-mathematics-is-not-formula-memorization">1.1.17 Financial Mathematics Is Not Formula Memorization</h2>
-<p>A disciplined calculation asks what the financial question is, which quantities are known and unknown, what units and rate conventions apply, when cash flows occur, what assumptions the model makes, whether uncertainty is involved, which numerical method is appropriate, and how results will be validated.</p>
+<p>Start with the decision you need to make. Which quantities are known, and which must you find? Specify the units, rate conventions and payment dates. State the assumptions and identify any uncertain inputs. Choose a calculation method and decide how to check the result.</p>
 <p><strong>Financial mathematics is not formula substitution alone.</strong></p>
 <h2 id="1118-mathematical-models-are-simplifications">1.1.18 Mathematical Models Are Simplifications</h2>
 <p>A future-value model may assume a constant rate, known compounding periods, no fees, no taxes, no defaults, and no intermediate withdrawals. Mathematical correctness must therefore be combined with appropriate assumptions.</p>
@@ -102,8 +102,8 @@ future_value = principal * (1 + rate_per_period) ** periods
 print(future_value)</code></pre>
 <p>The key translation is <strong>financial concept → mathematical model → computational representation</strong>.</p>
 <h2 id="1121-financial-mathematics-and-numerical-precision">1.1.21 Financial Mathematics and Numerical Precision</h2>
-<p>Computer representations do not encode every mathematical number exactly in every numeric format. Financial applications may require careful choices involving binary floating point, decimal arithmetic, rounding, tolerances, currency precision, and numerical stability.</p>
-<p>We therefore distinguish mathematical value, computer representation, displayed value, and financial rounding policy.</p>
+<p>A computer can store some numbers exactly and only approximate others. Choose the number format, precision and rounding rules to suit the calculation. When comparing two results, decide how much numerical error is acceptable.</p>
+<p>Keep four things distinct. What is the exact mathematical value? What value does the computer store? What does the reader see? When does the financial agreement require rounding?</p>
 <h2 id="1122-workflow-used-throughout-this-series">1.1.22 Workflow Used Throughout This Series</h2>
 <p>The standard workflow is:</p>
 <ol type="1">
@@ -120,14 +120,14 @@ print(future_value)</code></pre>
 <p>Suppose an investor places <code>$5,000</code> into an account earning an effective annual rate of <code>4%</code> for five years with annual compounding and no intermediate cash flows.</p>
 <p><code>PV = 5000</code>, <code>r = 0.04</code>, <code>n = 5</code>.</p>
 <p><code>FV = 5000(1.04)^5 ≈ 6083.26</code>.</p>
-<p>Under the stated assumptions, the investment grows to approximately <code>$6,083.26</code> after five years. The assumptions are part of the answer; the number alone is incomplete.</p>
+<p>With interest reinvested and no other cash flows, the account grows to approximately <code>$6,083.26</code> after five years. A withdrawal or a change in the rate would require a new calculation.</p>
 <p><strong>Connecting the financial examples</strong></p>
 <p>If equally likely outcomes pay 0 and 100, their expected payoff is 50 even though neither outcome pays 50.</p>
 <p>A portfolio with starting weights of 60% and 40% and returns of 5% and −2% earns 2.2% before costs. A spreadsheet and Python should apply the same weights to the same period.</p>
 <p>At a 10% effective rate, 100 today grows to 110 in one year. To reverse the calculation, divide 110 by 1.10. The result is 100 today. For a savings goal, place the target amount on its due date and discount back over the actual number of periods at the assumed rate.</p>
 <p>At expiry, a European call with strike 100 pays 15 when the asset is worth 115 and zero when it is worth 90. Computing profit also requires accounting for the premium and its timing.</p>
 <h2 id="1124-key-takeaways">1.1.24 Key Takeaways</h2>
-<p>Financial mathematics applies mathematical reasoning to financial quantities, cash flows, time, rates, uncertainty, valuation, and decisions. Time value of money, present/future value, compounding, discounting, cash-flow timing, rate conventions, probability, portfolio mathematics, and model assumptions form the foundation for later material. Programming becomes valuable as calculations scale, and numerical representation must be handled deliberately.</p>
+<p>Record the amount and date of every cash flow. Match the interest rate to the length of each period and use a common date when comparing values. If outcomes are uncertain, consider their probabilities and how the returns on different investments move together. Python can repeat these calculations at scale, but you still need to check the model, the numerical precision and the interpretation.</p>
 <p>The central workflow is:</p>
 <p><strong>Financial Problem → Mathematical Model → Computational Model → Validation → Financial Interpretation</strong></p>
 <h2 id="verified-references">Verified References</h2>

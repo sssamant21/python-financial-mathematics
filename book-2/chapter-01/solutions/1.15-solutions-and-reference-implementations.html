@@ -11,8 +11,8 @@
 <p><strong>Status:</strong> Draft — companion calculations checked; canonical editorial review pending.</p>
 <p><a href="../1.15-exercises-and-applied-problems.html">Exercises</a> · <a href="../code/section_1_15.py">Reference calculations</a> · <a href="../code/check_section_1_15.py">Reference checks</a></p>
 <h2 id="problem-01--minor-unit-allocation">Problem 01 — Minor-Unit Allocation</h2>
-<p>Use nonnegative integer total cents and a strictly positive integer recipient count, excluding Boolean inputs. Division gives 101 = 4 × 25 + 1. The first recipient receives 26 cents and the other three receive 25 each. Total is 101 and the largest difference is one cent.</p>
-<p>The exact share 101/4 = 25.25 cents lies outside the required integer allocation domain. Rounding every share independently can fail to preserve the total, so allocate the remainder explicitly. Python's Boolean/integer relationship does not make <code>True</code> a meaningful recipient-count input under this interface.</p>
+<p>The total must be a nonnegative integer number of cents, and the number of recipients must be a positive integer. Exclude Booleans from both inputs. Since 101 = 4 × 25 + 1, give everyone 25 cents and give the first recipient the remaining cent. The payments total 101 cents and differ by at most one cent.</p>
+<p>An equal share of 101/4 = 25.25 cents cannot be paid in whole cents. Rounding each share to 25 cents would distribute only 100 cents. Assign the remaining cent explicitly. Although Python treats Booleans as a subtype of integers, this interface rejects <code>True</code> as a recipient count.</p>
 <h2 id="problem-02--scenario-roles">Problem 02 — Scenario Roles</h2>
 <p>Principal 500 and horizon 2 stay fixed. Rate is the varied scenario parameter; final balance is the output. At 2%, balance is 500(1.02)^2 = 2601/5 = 520.2. At 4%, it is 500(1.04)^2 = 2704/5 = 540.8.</p>
 <p>An input can vary across scenarios while remaining fixed within each calculation. No objective, feasible set, or selection rule has been supplied, so this is not an optimization decision. The computations also do not establish that either hypothetical rate will occur.</p>
