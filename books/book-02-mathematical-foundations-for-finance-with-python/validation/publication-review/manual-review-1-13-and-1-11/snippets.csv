@@ -1,0 +1,179 @@
+block,before,after
+2,"future_value = present_value * (Decimal(""1"") + rate) ** periods","present_value = Decimal(""10000"")
+rate = Decimal(""0.05"")
+periods = 3
+future_value = present_value * (Decimal(""1"") + rate) ** periods"
+8,"interest = principal * rate * years
+ending_balance = principal + interest","principal = Decimal(""25000"")
+rate = Decimal(""0.06"")
+years = 4
+interest = principal * rate * years
+ending_balance = principal + interest"
+14,"present_value = Decimal(""15000"")
+rate = Decimal(""0.05"")
+periods = 10
+future_value = present_value * (Decimal(""1"") + rate) ** periods","present_value = Decimal(""15000"")
+rate = Decimal(""0.05"")
+periods = 10
+future_value = present_value * (Decimal(""1"") + rate) ** periods
+display_amount = round_money(future_value)"
+15,"if periods_per_year <= 0:
+    raise ValueError(""Compounding frequency must be positive."")","periods_per_year = 12
+if periods_per_year <= 0:
+    raise ValueError(""Compounding frequency must be positive."")"
+17,"result = amount.quantize(Decimal(""0.01""), rounding=ROUND_HALF_UP)","amount = Decimal(""125.665"")
+result = amount.quantize(Decimal(""0.01""), rounding=ROUND_HALF_UP)"
+18,"from decimal import Decimal, DecimalException, ROUND_HALF_UP, localcontext
+
+MONEY_QUANTUM = Decimal(""0.01"")
+
+
+def round_money(value: Decimal) -> Decimal:
+    return value.quantize(MONEY_QUANTUM, rounding=ROUND_HALF_UP)
+
+
+def read_decimal(prompt: str) -> Decimal:
+    raw = input(prompt).strip()
+    if len(raw) > 256:
+        raise ValueError(""Financial input exceeds the teaching text limit."")
+    value = Decimal(raw)
+    if not value.is_finite():
+        raise ValueError(""Input must be finite."")
+    parts = value.as_tuple()
+    if (
+        len(parts.digits) > 100
+        or not isinstance(parts.exponent, int)
+        or not -100 <= parts.exponent <= 100
+    ):
+        raise ValueError(""Financial input exceeds the teaching Decimal envelope."")
+    return value
+
+
+try:
+    present_value = read_decimal(""Initial deposit: "")
+    annual_rate_percent = read_decimal(""Annual rate (%): "")
+    years = read_decimal(""Years: "")
+    periods_per_year = int(input(""Compounding periods per year: "").strip())
+
+    if years < 0:
+        raise ValueError(""Years cannot be negative in this savings-growth model."")
+    if periods_per_year <= 0:
+        raise ValueError(""Compounding frequency must be positive."")
+
+    if periods_per_year > 366:
+        raise ValueError(""Compounding frequency exceeds the teaching limit."")
+    if annual_rate_percent <= Decimal(-100 * periods_per_year):
+        raise ValueError(""Periodic growth factor must be positive for this model."")
+
+    annual_rate = annual_rate_percent / Decimal(""100"")
+    m = Decimal(periods_per_year)
+    periodic_rate = annual_rate / m
+    growth_factor = Decimal(""1"") + periodic_rate
+
+    if growth_factor <= 0:
+        raise ValueError(""Periodic growth factor must be positive for this model."")
+
+    # Multiplying bounded Decimal years by a frequency <=366 is exact
+    # in this local precision; do not round a fractional period to an integer.
+    with localcontext() as ctx:
+        ctx.prec = 301
+        total_periods_decimal = Decimal(periods_per_year) * years
+    if total_periods_decimal != total_periods_decimal.to_integral_value():
+        raise ValueError(
+            ""This reference implementation requires a whole number of discrete compounding periods.""
+        )
+
+    if total_periods_decimal > 10000:
+        raise ValueError(""Compounding periods exceed the teaching horizon."")
+    total_periods = int(total_periods_decimal)
+    future_value = (
+        present_value
+        if total_periods == 0
+        else present_value * growth_factor**total_periods
+    )
+    total_growth = future_value - present_value
+
+    print(""Initial value:"", f""${round_money(present_value):,.2f}"")
+    print(""Future value:"", f""${round_money(future_value):,.2f}"")
+    print(""Total growth:"", f""${round_money(total_growth):,.2f}"")
+except (DecimalException, ValueError, EOFError):
+    print(""Invalid financial input."")","from decimal import Decimal, DecimalException, ROUND_HALF_UP, localcontext
+
+MONEY_QUANTUM = Decimal(""0.01"")
+
+
+def round_money(value: Decimal) -> Decimal:
+    return value.quantize(MONEY_QUANTUM, rounding=ROUND_HALF_UP)
+
+
+def read_decimal(prompt: str) -> Decimal:
+    raw = input(prompt).strip()
+    if len(raw) > 256:
+        raise ValueError(""Financial input exceeds the teaching text limit."")
+    value = Decimal(raw)
+    if not value.is_finite():
+        raise ValueError(""Input must be finite."")
+    parts = value.as_tuple()
+    if (
+        len(parts.digits) > 100
+        or not isinstance(parts.exponent, int)
+        or not -100 <= parts.exponent <= 100
+    ):
+        raise ValueError(""Financial input exceeds the teaching Decimal envelope."")
+    return value
+
+
+try:
+    present_value = read_decimal(""Initial deposit: "")
+    annual_rate_percent = read_decimal(""Nominal annual rate (%): "")
+    years = read_decimal(""Years: "")
+    frequency_text = input(""Compounding periods per year: "").strip()
+    if len(frequency_text) > 256:
+        raise ValueError(""Frequency input too long."")
+    periods_per_year = int(frequency_text)
+
+    if years < 0:
+        raise ValueError(""Years cannot be negative in this savings-growth model."")
+    if periods_per_year <= 0:
+        raise ValueError(""Compounding frequency must be positive."")
+
+    if periods_per_year > 366:
+        raise ValueError(""Compounding frequency exceeds the teaching limit."")
+    if annual_rate_percent <= Decimal(-100 * periods_per_year):
+        raise ValueError(""Periodic growth factor must be positive for this model."")
+
+    with localcontext() as work:
+        work.prec = 1000
+        annual_rate = annual_rate_percent / Decimal(""100"")
+        m = Decimal(periods_per_year)
+        periodic_rate = annual_rate / m
+        growth_factor = Decimal(""1"") + periodic_rate
+
+        if growth_factor <= 0:
+            raise ValueError(""Periodic growth factor must be positive for this model."")
+
+        # Multiplying bounded Decimal years by a frequency <=366 is exact
+        # in this local precision; do not round a fractional period to an integer.
+        with localcontext() as ctx:
+            ctx.prec = 301
+            total_periods_decimal = Decimal(periods_per_year) * years
+        if total_periods_decimal != total_periods_decimal.to_integral_value():
+            raise ValueError(
+                ""This reference implementation requires a whole number of discrete compounding periods.""
+            )
+
+        if total_periods_decimal > 10000:
+            raise ValueError(""Compounding periods exceed the teaching horizon."")
+        total_periods = int(total_periods_decimal)
+        future_value = (
+            present_value
+            if total_periods == 0
+            else present_value * growth_factor**total_periods
+        )
+        total_growth = future_value - present_value
+
+        print(""Initial value:"", f""${round_money(present_value):,.2f}"")
+        print(""Future value:"", f""${round_money(future_value):,.2f}"")
+        print(""Total growth:"", f""${round_money(total_growth):,.2f}"")
+except (DecimalException, ValueError, EOFError):
+    print(""Invalid financial input."")"
