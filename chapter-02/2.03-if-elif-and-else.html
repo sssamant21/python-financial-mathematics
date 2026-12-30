@@ -5,7 +5,7 @@
 <strong>Book:</strong> Book 1 — Python Foundations for Financial Mathematics<br>
 <strong>Chapter:</strong> Chapter 2 — Python Control Flow for Financial Models</p></details>
 <h2 id="231-from-conditions-to-conditional-execution">2.3.1 From Conditions to Conditional Execution</h2>
-<p>Sections 2.1 and 2.2 developed financial conditions and compound Boolean expressions. These expressions answer questions, but a financial program often needs to perform an action based on the answer. Python provides <code>if</code>, <code>elif</code>, and <code>else</code> for conditional execution.</p>
+<p>Sections 2.1 and 2.2 showed how to test a condition. Now use the result to choose an action. Should a program report a profit, a loss, or a break-even trade? Python’s <code>if</code>, <code>elif</code>, and <code>else</code> clauses let you choose among those outcomes.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 1" class="text"><code>financial values
       ↓
 comparison
@@ -16,7 +16,7 @@ if / elif / else
       ↓
 selected execution path</code></pre>
 <h2 id="232-what-is-control-flow">2.3.2 What Is Control Flow?</h2>
-<p>Python normally executes statements sequentially. Conditional statements change that sequence by allowing execution to follow different paths based on truth-value testing. This selection of execution paths is part of control flow.</p>
+<p>Control flow is the order in which a program runs its statements. Python normally runs them in sequence. A conditional statement can skip a group of statements or choose one group from several alternatives.</p>
 <h2 id="233-anatomy-of-an-if-statement">2.3.3 Anatomy of an <code>if</code> Statement</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from decimal import Decimal
 
@@ -24,139 +24,222 @@ profit_loss = Decimal("1250.00")
 
 if profit_loss &gt; 0:
     print("The investment is profitable.")</code></pre>
-<p>If the condition is truthy, the controlled statements execute. If it is falsy, the suite is skipped and execution continues after the <code>if</code> statement.</p>
+<p>The gain of 1,250.00 makes the condition true, so Python prints the message. Change the amount to zero and run the example again. Python skips the indented line and continues after the <code>if</code> statement.</p>
 <h2 id="234-conditions-clauses-and-suites">2.3.4 Conditions, Clauses, and Suites</h2>
-<p>Python's language reference describes the <code>if</code>, <code>elif</code>, and <code>else</code> parts as clauses. When Python selects a clause, it executes the statements that belong to it. Those statements form its suite. In these examples, indentation shows where each suite begins and ends. Python also permits simple statements on the same line after the colon. Nested compound statements require the indented form. This book also uses the terms branch and block where they make the decision structure easier to understand.</p>
-<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>if profit_loss &gt; 0:
-    classification = "Profit"
-elif profit_loss &lt; 0:
-    classification = "Loss"
-else:
-    classification = "Break-even"</code></pre>
-<h2 id="235-colon-and-indentation">2.3.5 Colon and Indentation</h2>
-<p>A conditional clause header ends with a colon. In the multiline form shown here, its suite is indented.</p>
-<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>if balance &gt;= minimum_balance:
-    print("Minimum balance satisfied.")</code></pre>
-<p>Indentation is syntactically significant in Python. This book uses four spaces per indentation level, consistent with PEP 8 style guidance. Four spaces are a style recommendation rather than a requirement that defines Python's grammar.</p>
-<h2 id="236-named-boolean-conditions">2.3.6 Named Boolean Conditions</h2>
-<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>meets_minimum_balance = balance &gt;= minimum_balance
+<p>Each <code>if</code>, <code>elif</code>, or <code>else</code> header and the statements it controls form a clause. Python calls the statements in a clause its suite. In the example below, each suite contains one assignment. The indentation shows which assignment belongs to which clause.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from decimal import Decimal
 
-if meets_minimum_balance:
-    print("Minimum balance satisfied.")</code></pre>
-<p>Named conditions can make important financial reasoning easier to inspect and test.</p>
-<h2 id="237-two-way-decisions-with-else">2.3.7 Two-Way Decisions with <code>else</code></h2>
-<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>if balance &gt;= minimum_balance:
-    status = "Minimum Balance Satisfied"
-else:
-    status = "Minimum Balance Not Satisfied"</code></pre>
-<p>For an <code>if</code>/<code>else</code> statement, when condition evaluation completes normally, exactly one of the two suites is selected. A condition can raise an exception before either suite begins. <code>else</code> has no condition; it handles the path where the preceding condition did not select its suite.</p>
-<h2 id="238-multiway-decisions-with-elif">2.3.8 Multiway Decisions with <code>elif</code></h2>
-<p><code>elif</code> tests another condition when earlier conditions in the same <code>if</code> statement were not truthy.</p>
-<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>if condition_1:
-    ...
-elif condition_2:
-    ...
-else:
-    ...</code></pre>
-<p>Multiple <code>elif</code> clauses are allowed.</p>
-<h2 id="239-profit-loss-and-break-even">2.3.9 Profit, Loss, and Break-Even</h2>
-<p>A two-way profit/loss model can incorrectly classify zero when the financial model recognizes break-even separately.</p>
-<pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>profit_loss = Decimal("0.00")
+profit_loss = Decimal("-250.00")
 
 if profit_loss &gt; 0:
     classification = "Profit"
 elif profit_loss &lt; 0:
     classification = "Loss"
 else:
-    classification = "Break-even"</code></pre>
-<p>The control-flow structure should reflect the states defined by the financial model.</p>
+    classification = "Break-even"
+print(classification)</code></pre>
+<h2 id="235-colon-and-indentation">2.3.5 Colon and Indentation</h2>
+<p>End the header with a colon. On the next line, indent the statements that should run when the condition is true.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>from decimal import Decimal
+
+balance = Decimal("10000.00")
+minimum_balance = Decimal("10000.00")
+
+if balance &gt;= minimum_balance:
+    print("Minimum balance satisfied.")</code></pre>
+<p>Indentation determines which statements belong to a block. This book follows the PEP 8 recommendation of four spaces per level. Python requires consistent indentation within a block.</p>
+<h2 id="236-named-boolean-conditions">2.3.6 Named Boolean Conditions</h2>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>from decimal import Decimal
+
+balance = Decimal("10000.00")
+minimum_balance = Decimal("10000.00")
+
+meets_minimum_balance = balance &gt;= minimum_balance
+
+if meets_minimum_balance:
+    print("Minimum balance satisfied.")</code></pre>
+<p>The variable <code>meets_minimum_balance</code> names the rule. You can check its value separately from the message the program prints.</p>
+<h2 id="237-two-way-decisions-with-else">2.3.7 Two-Way Decisions with <code>else</code></h2>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>from decimal import Decimal
+
+balance = Decimal("9999.99")
+minimum_balance = Decimal("10000.00")
+
+if balance &gt;= minimum_balance:
+    status = "Requirement Satisfied"
+else:
+    status = "Requirement Not Satisfied"
+print(status)</code></pre>
+<p>If the comparison produces a Boolean result, exactly one branch runs. Here the balance falls one cent short, so Python selects <code>else</code>. The <code>else</code> clause has no condition of its own. If evaluating the comparison raises an exception, neither branch runs.</p>
+<h2 id="238-multiway-decisions-with-elif">2.3.8 Multiway Decisions with <code>elif</code></h2>
+<p>Python tests an <code>elif</code> condition only when all earlier conditions in the same <code>if</code> statement were false.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>from decimal import Decimal
+
+balance = Decimal("10000.00")
+minimum_balance = Decimal("10000.00")
+
+if balance &gt; minimum_balance:
+    print("Above minimum")
+elif balance == minimum_balance:
+    print("At minimum")
+else:
+    print("Below minimum")</code></pre>
+<p>The two balances are equal, so the first test fails and the second succeeds. Try a balance one cent above the minimum and then one cent below it.</p>
+<h2 id="239-profit-loss-and-break-even">2.3.9 Profit, Loss, and Break-Even</h2>
+<p>A trade with zero profit is neither a gain nor a loss. Give it a separate outcome so that it cannot fall into the loss category.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>from decimal import Decimal
+
+profit_loss = Decimal("0.00")
+
+if profit_loss &gt; 0:
+    classification = "Profit"
+elif profit_loss &lt; 0:
+    classification = "Loss"
+else:
+    classification = "Break-even"
+print(classification)</code></pre>
+<p>With a profit or loss of zero, both comparisons are false. The final branch assigns the label Break-even, which the program then prints.</p>
 <h2 id="2310-first-match-execution">2.3.10 First-Match Execution</h2>
-<p>Python evaluates <code>if</code> and <code>elif</code> conditions in order. The suite belonging to the first truthy condition executes. Later conditions and suites in that same <code>if</code> statement are skipped.</p>
-<p>If no condition is truthy, the <code>else</code> suite executes when <code>else</code> is present; otherwise, no suite in that <code>if</code> statement executes.</p>
+<p>Python tests the <code>if</code> and <code>elif</code> conditions from top to bottom. As soon as one is true, Python runs its suite and skips the remaining conditions in that statement.</p>
+<p>If all conditions are false, Python runs the <code>else</code> suite when one is present. Without <code>else</code>, execution continues after the <code>if</code> statement.</p>
 <h2 id="2311-branch-ordering">2.3.11 Branch Ordering</h2>
-<pre tabindex="0" role="group" aria-label="Code or output 9" class="python"><code>return_rate = Decimal("0.12")
+<pre tabindex="0" role="group" aria-label="Code or output 9" class="python"><code>from decimal import Decimal
+
+return_rate = Decimal("0.12")
 
 if return_rate &gt;= Decimal("0.10"):
     classification = "High"
 elif return_rate &gt;= Decimal("0.05"):
     classification = "Target"
 else:
-    classification = "Below Target"</code></pre>
-<p>For overlapping lower-bound thresholds such as these, the more restrictive threshold must be tested before the broader one. Branch order is part of the model. Other decision structures may require different ordering.</p>
+    classification = "Below Target"
+print(classification)</code></pre>
+<p>A 12% return meets both the 10% and 5% thresholds. Testing 10% first gives the intended label, High. If you tested 5% first, every return of 10% or more would receive the label Target, and the High branch would never run.</p>
 <h2 id="2312-multiple-elif-clauses">2.3.12 Multiple <code>elif</code> Clauses</h2>
-<pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>if return_rate &gt;= Decimal("0.15"):
+<pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>from decimal import Decimal
+
+return_rate = Decimal("0.15")
+
+if return_rate &gt;= Decimal("0.15"):
     classification = "Exceptional"
 elif return_rate &gt;= Decimal("0.10"):
     classification = "High"
 elif return_rate &gt;= Decimal("0.05"):
     classification = "Target"
 else:
-    classification = "Below Target"</code></pre>
-<p>These categories are instructional examples rather than universal investment classifications.</p>
+    classification = "Below Target"
+print(classification)</code></pre>
+<p>A return of exactly 15% qualifies as Exceptional. A return just below 15% but at least 10% qualifies as High. These labels and thresholds belong to this example.</p>
 <h2 id="2313-independent-if-statements-versus-elif">2.3.13 Independent <code>if</code> Statements Versus <code>elif</code></h2>
-<p>Separate <code>if</code> statements test their conditions independently, so more than one suite can execute. Initialize both flags for each evaluation; an unselected suite otherwise leaves its flag unassigned or unchanged from a prior scenario.</p>
-<pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>reached_target = False
+<p>Use separate <code>if</code> statements when more than one action can apply. Initialize both flags each time you evaluate a return. Otherwise, a flag can retain a value from the previous calculation.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>from decimal import Decimal
+
+return_rate = Decimal("0.12")
+
+reached_target = False
 reached_high_return = False
 
 if return_rate &gt;= Decimal("0.05"):
     reached_target = True
 
 if return_rate &gt;= Decimal("0.10"):
-    reached_high_return = True</code></pre>
-<p>A single <code>if</code>/<code>elif</code> chain selects at most one suite. A useful design heuristic is to use separate <code>if</code> statements for independent conditions or actions and an <code>if</code>/<code>elif</code>/<code>else</code> chain for alternative paths, subject to the actual model requirements.</p>
+    reached_high_return = True
+print(reached_target, reached_high_return)</code></pre>
+<p>At 12%, both flags are true. A single <code>if</code> and <code>elif</code> chain would select only the first matching branch. Use separate tests to record every threshold reached and a chain to assign one label.</p>
 <h2 id="2314-optional-elif-and-else">2.3.14 Optional <code>elif</code> and <code>else</code></h2>
-<p>Neither <code>elif</code> nor <code>else</code> is mandatory. Python supports <code>if</code> alone, <code>if</code> with <code>else</code>, and multiway <code>if</code>/<code>elif</code>/<code>else</code> forms. The appropriate structure depends on how many execution paths the model requires.</p>
+<p>Use <code>if</code> alone when no action is needed if the test fails. Add <code>elif</code> to test another possibility. Add <code>else</code> when you need a fallback for every remaining case.</p>
 <h2 id="2315-compound-conditions">2.3.15 Compound Conditions</h2>
-<pre tabindex="0" role="group" aria-label="Code or output 12" class="python"><code>is_profitable = profit_loss &gt; 0
+<pre tabindex="0" role="group" aria-label="Code or output 12" class="python"><code>from decimal import Decimal
+
+investment_amount = Decimal("10000.00")
+profit_loss = Decimal("600.00")
+return_rate = profit_loss / investment_amount
+target_return = Decimal("0.05")
+
+is_profitable = profit_loss &gt; 0
 meets_target_return = return_rate &gt;= target_return
 meets_requirements = is_profitable and meets_target_return
 
 if meets_requirements:
     print("Scenario meets the model requirements.")</code></pre>
-<p>For consequential or complicated logic, named conditions can make the model easier to review.</p>
+<p>The investment earns 600 on 10,000, a return of 6%. Both conditions hold. Raise the target to 7% and run the example again. The profit remains positive, but the program skips the message.</p>
 <h2 id="2316-multiline-conditions">2.3.16 Multiline Conditions</h2>
-<pre tabindex="0" role="group" aria-label="Code or output 13" class="python"><code>if (
+<pre tabindex="0" role="group" aria-label="Code or output 13" class="python"><code>from decimal import Decimal
+
+investment_amount = Decimal("10000.00")
+profit_loss = Decimal("600.00")
+return_rate = profit_loss / investment_amount
+target_return = Decimal("0.05")
+minimum_investment = Decimal("10000.00")
+
+if (
     investment_amount &gt;= minimum_investment
     and return_rate &gt;= target_return
     and profit_loss &gt; 0
 ):
-    classification = "Meets Model Requirements"</code></pre>
-<p>This book generally prefers parenthesized multiline formatting for longer conditions because it exposes their structure clearly. Python permits other valid formatting approaches.</p>
+    classification = "Meets Model Requirements"
+else:
+    classification = "Does Not Meet Model Requirements"
+print(classification)</code></pre>
+<p>Parentheses let you put each test on its own line. All three tests must pass. The final branch assigns a result when any test fails, so the variable cannot retain a classification from an earlier run.</p>
 <h2 id="2317-truthiness-in-conditional-statements">2.3.17 Truthiness in Conditional Statements</h2>
-<p>The expression following <code>if</code> does not need to produce the literal object <code>True</code> or <code>False</code>; Python tests its truth value.</p>
-<pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>balance = Decimal("100.00")
+<p>Python tests the truth value of the expression after <code>if</code>. That expression can be a number or a string as well as <code>True</code> or <code>False</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>from decimal import Decimal
+
+balance = Decimal("100.00")
 
 if balance:
     print("Balance is nonzero.")</code></pre>
-<p>Financial code often benefits from expressing the intended question explicitly:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>if balance != 0:
+<p>For a finite balance, the following comparison makes the intended test explicit. A negative balance also passes because it is nonzero.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>from decimal import Decimal
+
+balance = Decimal("-100.00")
+
+if balance != 0:
     print("Balance is nonzero.")</code></pre>
-<p>Similarly, <code>if currency:</code> tests whether a string is nonempty; it does not establish that the currency is approved. Truth-value testing is not a substitute for financial-domain validation.</p>
+<p>For a string, <code>if currency:</code> checks only that the string contains at least one character. Even a single space passes. To test whether the currency is supported, compare the code with the allowed set from Section 2.2.</p>
 <h2 id="2318-missing-values-and-none">2.3.18 Missing Values and <code>None</code></h2>
-<pre tabindex="0" role="group" aria-label="Code or output 16" class="python"><code>if rate is None:
+<pre tabindex="0" role="group" aria-label="Code or output 16" class="python"><code>rate = None
+
+if rate is None:
     print("Rate is unavailable.")</code></pre>
-<p>An application may choose to interpret <code>None</code> as missing or unavailable data, but Python itself does not assign a financial meaning to it. <code>None</code> is also distinct from a numerical value such as <code>Decimal("0")</code>.</p>
+<p>Here <code>None</code> means the rate is unavailable. Replace it with <code>0</code> and run the example again. A known rate of zero is different from a missing rate, so the message disappears.</p>
 <h2 id="2319-guarding-dependent-calculations">2.3.19 Guarding Dependent Calculations</h2>
-<pre tabindex="0" role="group" aria-label="Code or output 17" class="python"><code>initial_investment = Decimal("0.00")
+<pre tabindex="0" role="group" aria-label="Code or output 17" class="python"><code>from decimal import Decimal
+
+initial_investment = Decimal("0.00")
 profit_loss = Decimal("500.00")
 
 return_rate: Decimal | None
 if initial_investment != 0:
     return_rate = profit_loss / initial_investment
 else:
-    return_rate = None</code></pre>
-<p>The <code>if</code> statement prevents a zero-denominator calculation. Assigning <code>None</code> is only one instructional representation of an unavailable result; actual treatment depends on the specification.</p>
+    return_rate = None
+print(return_rate)</code></pre>
+<p>The <code>if</code> statement checks the denominator before dividing. With an initial investment of zero, the percentage return is undefined. The example stores <code>None</code> to distinguish this outcome from a return of 0%.</p>
 <h2 id="2320-else-is-not-a-validation-guarantee">2.3.20 <code>else</code> Is Not a Validation Guarantee</h2>
-<pre tabindex="0" role="group" aria-label="Code or output 18" class="python"><code>if rate &gt;= minimum_rate:
+<pre tabindex="0" role="group" aria-label="Code or output 18" class="python"><code>from decimal import Decimal
+
+rate = Decimal("0.04")
+minimum_rate = Decimal("0.05")
+
+if rate &gt;= minimum_rate:
     status = "Accepted"
 else:
-    status = "Rejected"</code></pre>
-<p><code>else</code> does not inherently mean valid, safe, or rejected. It means that none of the preceding conditions in that <code>if</code> statement was truthy. Real systems may need to distinguish valid alternatives from missing, malformed, nonfinite, or otherwise unsupported states. Defensive input validation is developed in Section 2.11.</p>
+    status = "Rejected"
+print(status)</code></pre>
+<p>Here <code>else</code> means that a finite rate is below the minimum. The example assumes the rate is available and finite. Validate those assumptions before the <code>if</code> statement when the input comes from a user or a file. Section 2.11 covers input validation.</p>
 <h2 id="2321-nested-control-flow--preview">2.3.21 Nested Control Flow — Preview</h2>
-<pre tabindex="0" role="group" aria-label="Code or output 19" class="python"><code>if investment_amount &gt; 0:
+<pre tabindex="0" role="group" aria-label="Code or output 19" class="python"><code>from decimal import Decimal
+
+investment_amount = Decimal("10000.00")
+return_rate = Decimal("0.06")
+target_return = Decimal("0.05")
+
+if investment_amount &gt; 0:
     if return_rate &gt;= target_return:
         print("Requirements satisfied.")</code></pre>
-<p>In a simple case, a combined condition may produce the same visible outcome, but nesting and Boolean combination are not universally interchangeable. Substantial treatment of nesting is reserved for Section 2.9.</p>
+<p>The outer test checks the investment amount. Only a positive amount leads to the return test. You could combine these two conditions with <code>and</code> here because the outer block has no other action. Section 2.9 explores nested decisions.</p>
 <h2 id="2322-decision-tables-before-branches">2.3.22 Decision Tables Before Branches</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 2.3 — if, elif, and else · 2.3.22 Decision Tables Before Branches</caption>
 <thead>
@@ -180,9 +263,9 @@ else:
 </tr>
 </tbody>
 </table>
-</div><p>A decision table states the intended model independently before the branch structure is implemented. It can expose missing cases, overlapping conditions, incorrect boundaries, and problematic branch ordering.</p>
+</div><p>Write down the expected classification for each possible sign before implementing the branches. If the code sends zero to the loss branch, the middle row exposes the mistake.</p>
 <h2 id="2323-boundary-testing">2.3.23 Boundary Testing</h2>
-<p>For a minimum balance of 10,000:</p>
+<p>Test the two-way decision in Section 2.3.7 with a minimum balance of 10,000.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table><caption>Table 2 — 2.3 — if, elif, and else · 2.3.23 Boundary Testing</caption>
 <thead>
 <tr class="header">
@@ -205,9 +288,9 @@ else:
 </tr>
 </tbody>
 </table>
-</div><p>Testing below, at, and above an important threshold verifies the intended equality boundary.</p>
+</div><p>The middle row distinguishes “at least” from “more than.” A strict comparison would reject the balance at the minimum.</p>
 <h2 id="2324-multi-branch-testing">2.3.24 Multi-Branch Testing</h2>
-<p>For the instructional return classification:</p>
+<p>Use the four labels in Section 2.3.12. The table gives rates as decimal fractions, so 0.050 means 5%.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table><caption>Table 3 — 2.3 — if, elif, and else · 2.3.24 Multi-Branch Testing</caption>
 <thead>
 <tr class="header">
@@ -246,9 +329,9 @@ else:
 </tr>
 </tbody>
 </table>
-</div><p>This verifies both threshold boundaries and branch ordering.</p>
+</div><p>Check each label against the table. If the 10% test comes before the 15% test, both 0.150 and 0.200 will be classified as High.</p>
 <h2 id="2325-branch-completeness">2.3.25 Branch Completeness</h2>
-<p>Before coding a multiway decision, identify the meaningful states defined by the current model. For profit/loss, positive, zero, and negative values have explicit outcomes. This is branch completeness relative to the model; it does not imply that every introductory example must handle every malformed or unsupported input.</p>
+<p>A decision is complete when it assigns an outcome to every input in the stated domain. For a finite gain or loss, the three possibilities are positive, zero, and negative. If the program also accepts missing values, decide how it should handle them before testing the sign.</p>
 <h2 id="2326-common-mistakes">2.3.26 Common Mistakes</h2>
 <p>Check the colon and indentation. Use assignment (<code>=</code>) to store a value and equality (<code>==</code>) to compare values. When thresholds overlap, test the more restrictive condition first if it should take priority. Handle zero separately when it means break-even. Use independent <code>if</code> statements for independent decisions and <code>elif</code> for alternatives. State financial conditions explicitly, validate inputs before relying on <code>else</code> and keep nesting shallow.</p>
 <h2 id="2327-financial-conditional-design-pattern">2.3.27 Financial Conditional Design Pattern</h2>
@@ -273,7 +356,7 @@ else:
 10. Test every meaningful branch
              ↓
 11. Verify the financial interpretation</code></pre>
-<p>A useful correctness hierarchy is:</p>
+<p>Review the program at each of these levels.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 21" class="text"><code>syntactically valid
        ↓
 computationally valid
@@ -285,16 +368,16 @@ branch-complete
 model-valid
        ↓
 financially meaningful</code></pre>
-<p>A program can execute without error and still select the wrong financial path.</p>
+<p>For example, a program can run successfully and still classify a break-even trade as a loss.</p>
 <h2 id="2328-production-minded-perspective">2.3.28 Production-Minded Perspective</h2>
-<p>Conditional statements can influence whether calculations proceed, exceptions are identified, scenarios receive classifications, transactions enter processing paths, reconciliation items require review, or operational thresholds are considered crossed.</p>
-<p>Production financial control flow should trace back to explicit requirements. Important practices include separating calculations from decisions when practical, using precise boundaries, distinguishing missing values from legitimate zero values, deliberately ordering overlapping branches, distinguishing independent actions from alternative paths, avoiding accidental catch-all behavior, using descriptive conditions, testing every meaningful execution path, testing equality boundaries, handling invalid or unsupported input states appropriately, and keeping complicated decision logic reviewable.</p>
-<p>The examples in this section are instructional models, not universal accounting, banking, trading, investment, contractual, compliance, credit, fraud, regulatory, or risk-management policies.</p>
+<p>A branch can determine whether a calculation proceeds, a transaction needs review, or an exception is reported. For each decision, record the rule, its inputs, and the action each branch should take.</p>
+<p>Check how the program handles missing values and zero. When conditions overlap, identify which one takes priority. Use separate tests if several actions may apply. Test every branch and include values on both sides of each threshold.</p>
+<p>The thresholds and classifications in this section illustrate how to implement a rule. Use the requirements of the product or agreement when choosing actual thresholds.</p>
 <h2 id="2329-from-branching-syntax-to-financial-decision-rules">2.3.29 From Branching Syntax to Financial Decision Rules</h2>
-<p>This section established the mechanics of conditional execution. Production-minded models must additionally define actual decision states, thresholds, inclusive or exclusive boundaries, independent versus overlapping conditions, rule priority, expected actions, and verification strategy. Section 2.4 develops this next layer: systematic financial decision-rule modeling.</p>
+<p>Section 2.4 starts with a financial requirement and turns it into a decision rule. You will specify the possible outcomes, decide which conditions take priority, and test the actions that follow.</p>
 <h2 id="2330-section-summary">2.3.30 Section Summary</h2>
-<p>Python conditional execution is built primarily around <code>if</code>, <code>elif</code>, and <code>else</code>. Clause headers end with a colon, indentation defines suites, and Python evaluates <code>if</code> and <code>elif</code> conditions from top to bottom. The first truthy condition selects its suite; later conditions in that same <code>if</code> statement are not evaluated. Without <code>else</code>, no suite may execute when every condition is falsy.</p>
-<p>Branch ordering matters when conditions overlap. Separate <code>if</code> statements can execute independently. Truthiness does not establish financial validity, <code>None</code> is distinct from numerical zero, control flow can guard dependent calculations, <code>else</code> is not a validation guarantee, and decision tables plus boundary and multi-branch tests help verify intended behavior.</p>
+<p>Python tests the conditions in an <code>if</code> and <code>elif</code> chain in order. The first true condition selects its block. The optional <code>else</code> block runs when all tests are false. Indentation shows which statements belong to each block.</p>
+<p>Use independent <code>if</code> statements when several actions can apply. Keep <code>None</code> separate from zero, check a denominator before dividing, and validate inputs before relying on <code>else</code>. Compare each outcome with a decision table.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 22" class="text"><code>financial specification
        ↓
 calculation
@@ -309,10 +392,10 @@ selected execution path
        ↓
 financial result or action</code></pre>
 <h2 id="worked-check">Worked check</h2>
-<p>For the 5% and 10% return bands, test 4.99%, 5%, 9.99% and 10%. The expected labels are Below Target, Target, Target and High. Reversing the two lower-bound checks would absorb the entire High band into Target.</p>
+<p>For the three labels in Section 2.3.11, try 4.99%, 5%, 9.99%, and 10%. The expected labels are Below Target, Target, Target, and High, respectively. If you check for 5% first, the last case incorrectly receives the label Target.</p>
 <h2 id="authoritative-references">Authoritative References</h2>
 <p>Primary implementation references: <a href="https://docs.python.org/3.12/tutorial/controlflow.html">Python tutorial: control flow</a>, <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>, <a href="https://docs.python.org/3.12/reference/compound_stmts.html#the-if-statement">Python compound statements</a>, and <a href="https://peps.python.org/pep-0008/">PEP 8</a>.</p>
-<p>Technical behavior in this section should be validated primarily against the Python Language Reference for compound statements and expressions, the Python Standard Library documentation for truth-value testing and <code>decimal</code>, and PEP 8 for indentation and multiline formatting recommendations.</p>
+<p>Consult the Python language reference for how a clause is selected, the <code>decimal</code> documentation for how amounts are represented, and PEP 8 for indentation and multiline formatting.</p>
 <p>The financial thresholds, classifications, tolerances, branch structures, and decision examples are independently developed instructional models.</p>
 <h2 id="canonical-workflow-gate">Canonical Workflow Gate</h2>
 <p>These labels record historical internal manuscript workflow decisions. They do not establish independent review, supported-platform validation, originality or copyright clearance, or public-release approval. The separate Book 1 release and rights decisions remain open.</p>

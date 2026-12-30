@@ -13,27 +13,27 @@
 <strong>Status:</strong> Draft — reference implementation and acceptance checks validated; canonical editorial review pending.</p>
 <p><a href="index.html">Chapter 01</a> · <a href="1.13-checking-mathematical-and-computational-results.html">Previous: 1.13 — Checking Mathematical and Computational Results</a> · <a href="../MASTER-TOC.html">Master TOC</a></p>
 <h2 id="1141-project-goal-and-learning-outcomes">1.14.1 Project Goal and Learning Outcomes</h2>
-<p>Build a small command-line toolkit that checks reported financial results against explicit mathematical specifications. It should explain whether a result agrees with its formula, whether required constraints hold, and whether the supplied record can be interpreted at all.</p>
-<p>The project integrates the chapter's main ideas: objects and domains, parameters and decisions, indexed inputs, equations and inequalities, logical conjunction, assumptions, units, conventions, and executable evidence. Its main deliverable is an inspectable report, not a single unexplained Boolean.</p>
+<p>Build a command-line toolkit that checks reported financial results. For each record, decide whether you have enough information to run the calculation, whether the reported values match the formula, and whether all required constraints hold.</p>
+<p>A reviewer should be able to tell why a record passed or failed. Preserve the submitted values, identify each check by name, and report the result of each check separately.</p>
 <p>The complete <a href="code/section_1_14.py">reference implementation</a>, <a href="data/section-1.14-cases.json">sample batch</a>, <a href="code/check_section_1_14.py">acceptance checks</a>, and <a href="solutions/1.14-project-walkthrough.html">companion walkthrough</a> accompany this section. You can implement the requirements first, then compare your work with the reference. No paid data, network service, external package, or cloud account is required.</p>
 <h2 id="1142-the-problem-statement">1.14.2 The Problem Statement</h2>
-<p>A reviewer receives small records containing a formula name, inputs, currency label, and reported result. Some records are correct, some contain arithmetic mistakes, and some are missing the information needed to interpret them. The toolkit should retain each record and attach a clear outcome.</p>
-<p>Its three registered model names are <code>growth</code>, <code>simple_accrual</code>, and <code>transfer</code>. They use the functions from Sections 1.10–1.13. This is an integration project: it does not introduce a new financial model or silently broaden the domains of those functions.</p>
-<p>For growth and accrual, the observation is a scalar reported balance or interest amount. For a transfer, the observation contains reported fee and final account balances, while the proposed transfer itself is an input. The transfer record must satisfy the destination target and source reserve as well as agree with the accounting equations.</p>
-<p>The toolkit checks a proposed transfer; it does not select the minimum transfer from Section 1.11. Preserving that distinction prevents a formula validator from unexpectedly becoming an optimizer.</p>
+<p>Imagine receiving a batch of financial records. One reports the wrong balance. Another omits the interest rate. A third reports the correct balances for a transfer that would breach a reserve requirement. Your report must distinguish these three problems.</p>
+<p>The toolkit supports three models, <code>growth</code>, <code>simple_accrual</code>, and <code>transfer</code>. It reuses the functions from Sections 1.10–1.13 and adds rules for reading records and reporting results.</p>
+<p>For growth, compare the reported final balance with the calculated balance. For accrual, compare the reported interest with the calculated interest. For a transfer, check the reported fee and both final balances. Then verify that the source retains its reserve and the destination reaches its target.</p>
+<p>Section 1.11 asked for the smallest feasible transfer. This project asks whether a specific proposed transfer works. Keep the submitted amount unchanged so the reviewer can see exactly what was checked.</p>
 <h2 id="1143-mathematical-specifications">1.14.3 Mathematical Specifications</h2>
 <p>The growth calculation is</p>
 <p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>P</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>P</mi><mo>≥</mo><mn>0</mn><mo>,</mo><mspace width="1.0em"></mspace><mi>r</mi><mo>&gt;</mo><mi>−</mi><mn>1</mn><mo>,</mo><mspace width="1.0em"></mspace><mi>n</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>120</mn><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">A=P(1+r)^n,\qquad P\geq0,\quad r&gt;-1,\quad n\in\{0,\ldots,120\}.</annotation></semantics></math></span></p>
-<p>The project adds a teaching limit of 120 periods. It normalizes an explicit rate representation before using the exact growth audit from Section 1.13. That audit includes the power formula, repeated-period reference, round trip, and weak bounds. Related checks are not claimed to be independent proofs.</p>
+<p>The toolkit accepts 0 through 120 whole periods. Convert the quoted rate to a decimal fraction before calling the growth audit from Section 1.13. The audit compares the result with the formula and a period-by-period calculation. It also discounts the result back to the starting date and checks whether the balance is nonnegative and moves in the expected direction.</p>
 <p>Simple annual accrual uses</p>
 <p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mi>P</mi><mi>r</mi><mi>α</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>α</mi><mo>=</mo><mi>d</mi><mi>/</mi><mn>360</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">or</mtext><mspace width="0.222em"></mspace><mi>d</mi><mi>/</mi><mn>365</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">I=Pr\alpha,
 \qquad
 \alpha=d/360\ \text{or}\ d/365,</annotation></semantics></math></span></p>
-<p>under the exact names <code>ACT/360</code> and <code>ACT/365F</code>. Count actual calendar days from the start date up to but excluding the end date. Equal dates give zero interest. Reversed dates are invalid. Principal stays constant. A leap day contributes one day when included, and the denominator stays fixed under either convention. Negative rates are allowed; principal must be nonnegative.</p>
+<p>where <code>ACT/360</code> uses 360 and <code>ACT/365F</code> uses 365. Count actual calendar days from the start date up to but excluding the end date. Include February 29 if it falls in the interval. The denominator stays fixed. Equal dates give zero interest, and an end date before the start date is invalid. The principal must be nonnegative and stays constant. The rate may be negative.</p>
 <p>For a proposed transfer <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x\geq0</annotation></semantics></math></span>, use the Section 1.11 fee definition</p>
 <p><span class="formula block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>F</mi><mo>+</mo><mi>k</mi><mi>x</mi><mspace width="1.0em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>&gt;</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">g(0)=0,\qquad g(x)=F+kx\quad(x&gt;0),</annotation></semantics></math></span></p>
-<p>and equations <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>′</mi><mo>=</mo><mi>S</mi><mo>−</mo><mi>x</mi><mo>−</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">S&#39;=S-x-g(x)</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>′</mi><mo>=</mo><mi>D</mi><mo>+</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">D&#39;=D+x</annotation></semantics></math></span>. Require <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>′</mi><mo>≥</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">S&#39;\geq R</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>′</mi><mo>≥</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">D&#39;\geq T</annotation></semantics></math></span>. Inputs and fee parameters are nonnegative; the fee is paid extra by the source. The transfer fee rate is already a decimal fraction, not a quotation to be inferred.</p>
-<p>All records use exact rational arithmetic and one declared currency and scale within each record. There is no exchange conversion, contractual rounding, or cent-increment restriction.</p>
+<p>and equations <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>′</mi><mo>=</mo><mi>S</mi><mo>−</mo><mi>x</mi><mo>−</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">S&#39;=S-x-g(x)</annotation></semantics></math></span>, <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>′</mi><mo>=</mo><mi>D</mi><mo>+</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">D&#39;=D+x</annotation></semantics></math></span>. Require <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>′</mi><mo>≥</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">S&#39;\geq R</annotation></semantics></math></span> and <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>′</mi><mo>≥</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">D&#39;\geq T</annotation></semantics></math></span>. The source pays the fee in addition to the transfer. All inputs must be nonnegative. Supply the fee rate as a decimal fraction.</p>
+<p>Use one currency and one scale for all monetary values within a record. The toolkit uses exact fractions. It neither converts currencies nor rounds amounts to cents.</p>
 <h2 id="1144-define-the-outcomes-before-writing-code">1.14.4 Define the Outcomes Before Writing Code</h2>
 <div class="scroll"><table><caption>Table 1 — 1.14 — Chapter Project — Financial Formula Validation Toolkit · 1.14.4 Define the Outcomes Before Writing Code</caption>
 
@@ -62,11 +62,11 @@
 </tr>
 </tbody>
 </table></div>
-<p>An incorrect numeric observation is usually FAIL, not INVALID. It is legitimate data to investigate. A missing observation or an unsupported object is INVALID because the comparison cannot be performed under the interface.</p>
-<p>A transfer can have perfectly correct reported arithmetic and still FAIL because it breaches a constraint. The report retains the individual checks so that an arithmetic mismatch and an infeasible proposal remain distinguishable.</p>
-<p>Batch-envelope errors are handled separately. An empty batch, unsupported schema version, missing case identifier, or duplicate identifier prevents a trustworthy batch report and ends the command with exit code 2. Individual records with valid identifiers can be INVALID without stopping their neighboring records.</p>
+<p>A reported balance of 110 when the formula gives 121 is a FAIL. The toolkit can calculate the expected balance and quantify the error. A missing balance is INVALID because there is no value to compare.</p>
+<p>A transfer can fail even when the fee and both balances are correct. Separate checks for the reserve and the target tell the reviewer which constraint the transfer violates.</p>
+<p>An empty batch, an unsupported schema version, or a missing or duplicate case identifier stops the command with exit code 2. Once the batch and its identifiers pass validation, an INVALID case does not prevent the toolkit from checking the remaining cases.</p>
 <h2 id="1145-specify-the-input-schema">1.14.5 Specify the Input Schema</h2>
-<p>A document contains exactly <code>schema_version</code> and <code>cases</code>. The version is integer 1, excluding Boolean values; <code>cases</code> is a list of 1–100 records. Identifiers must be unique strings with at least one non-whitespace character. The console escapes line breaks in identifiers so each result occupies one line. Each record contains exactly <code>id</code>, <code>formula</code>, <code>currency</code>, <code>inputs</code>, and <code>observed</code>.</p>
+<p>The document has exactly two fields, <code>schema_version</code> and <code>cases</code>. Set the version to the integer 1. The <code>cases</code> list must contain 1 to 100 records. Each record has exactly five fields, <code>id</code>, <code>formula</code>, <code>currency</code>, <code>inputs</code>, and <code>observed</code>. Use a unique string with at least one non-whitespace character for each identifier. The console escapes embedded line breaks so each result fits on one line.</p>
 <div class="scroll"><table><caption>Table 2 — 1.14 — Chapter Project — Financial Formula Validation Toolkit · 1.14.5 Specify the Input Schema</caption>
 
 <thead>
@@ -94,9 +94,9 @@
 </tr>
 </tbody>
 </table></div>
-<p>Growth and accrual accept rate representations <code>decimal</code>, <code>percent</code>, and <code>basis_points</code>, using the conversion from Section 1.10. Dates must be canonical <code>YYYY-MM-DD</code> strings. The currency label must contain three uppercase ASCII letters. This is a syntax check, not membership validation against a currency registry.</p>
-<p>Use JSON integers or rational strings such as <code>"0.01"</code> and <code>"3600/73"</code> for financial values. For instance, the JSON number <code>0.10</code> becomes a float and makes the individual growth case INVALID. The string <code>"0.10"</code> preserves the exact decimal rate. A numeric literal such as <code>1e999</code> overflows the float conversion, so the loader rejects the entire file with exit code 2 even when no report is requested. Boolean values and null are not substitutes for missing numbers.</p>
-<p>For example, a complete growth record is:</p>
+<p>For growth and accrual, specify the rate as <code>decimal</code>, <code>percent</code>, or <code>basis_points</code>. The toolkit converts it as described in Section 1.10. Write dates as <code>YYYY-MM-DD</code>. The currency label must contain exactly three uppercase ASCII letters. The toolkit checks the format without consulting a currency registry.</p>
+<p>Enter amounts and rates as JSON integers or strings such as <code>"0.01"</code> and <code>"3600/73"</code>. A JSON number such as <code>0.10</code> becomes a float, so the toolkit marks that case INVALID. The string <code>"0.10"</code> preserves the exact value. A number such as <code>1e999</code> overflows the float conversion and causes the loader to reject the entire file with exit code 2. Booleans and null are invalid numeric inputs.</p>
+<p>The following object describes one growth case.</p>
 <pre class="json"><code>{
   &quot;id&quot;: &quot;growth-correct&quot;,
   &quot;formula&quot;: &quot;growth&quot;,
@@ -109,9 +109,9 @@
   },
   &quot;observed&quot;: 121
 }</code></pre>
-<p>This record belongs inside the document's <code>cases</code> list. Exact keys reject spelling mistakes and unexpected fields rather than discarding them. The JSON loader also rejects duplicate object keys and nonstandard NaN/Infinity tokens, avoiding silent overwriting or nonfinite values at the file boundary.</p>
+<p>Place this object inside the document’s <code>cases</code> list. The toolkit checks for missing and unexpected fields. The JSON loader rejects duplicate keys and nonstandard tokens such as NaN and Infinity before it evaluates any cases.</p>
 <h2 id="1146-organize-the-implementation">1.14.6 Organize the Implementation</h2>
-<p>The project adds one executable module and reuses four existing modules in the chapter's <code>code</code> directory:</p>
+<p>The toolkit uses five modules in the chapter’s <code>code</code> directory. Four come from earlier sections.</p>
 <div class="scroll"><table><caption>Table 3 — 1.14 — Chapter Project — Financial Formula Validation Toolkit · 1.14.6 Organize the Implementation</caption>
 
 <thead>
@@ -143,16 +143,16 @@
 </tr>
 </tbody>
 </table></div>
-<p>Keep all five modules together. Running the project from the full repository supplies these dependencies; copying only its newest file will not.</p>
-<p>The reference separates <code>load_document</code>, <code>run_batch</code>, and <code>evaluate_case</code>. Loading handles JSON syntax; batch validation handles identity and envelope rules; case evaluation handles the selected model and observation. <code>json_ready</code> converts fractions to exact strings for serialization. It does not round or silently convert them to floats.</p>
-<p>The dispatcher uses explicit branches for the registered names. It does not execute a formula string, import a module supplied by a record, or guess a model from input shape. Adding a model requires adding its specification, schema, implementation branch, and checks deliberately.</p>
+<p>Keep all five modules together. The default command also needs the sample JSON file in the chapter’s <code>data</code> directory. Use Python 3.11 or later because the project imports <code>Never</code> from <code>typing</code>.</p>
+<p>The function <code>load_document</code> reads the JSON file. Next, <code>run_batch</code> checks the document structure and case identifiers. Then <code>evaluate_case</code> applies the selected model to one record. Before the toolkit writes the report, <code>json_ready</code> converts fractions to exact strings.</p>
+<p>The toolkit selects a function by matching the formula name against the three supported names. To add a model, specify its inputs and equations, add a branch for it, and test both valid and invalid cases.</p>
 <h2 id="1147-build-the-report-contract">1.14.7 Build the Report Contract</h2>
-<p>A report contains schema version, comparison policy, scope, status counts, overall success, and the ordered case results. Each result retains the submitted record and includes its status, named checks, details, and any expected input error.</p>
-<p>For a valid growth observation of 110, the report includes reference 121 and discrepancy −11. For an invalid record, checks are empty and details are null; an error identifies why evaluation could not proceed. Empty checks do not produce a PASS because INVALID is assigned explicitly rather than inferred through <code>all([])</code>.</p>
+<p>The report lists the schema version, comparison policy, scope, counts by status, and overall result. Cases appear in the order submitted. Each result includes the original record, its status, the named checks, the calculation details, and any input error.</p>
+<p>For the missing-period example, the toolkit reports a reference balance of 121 and a discrepancy of −11. For an INVALID record, it returns an empty set of checks, null details, and an error message. Assign INVALID explicitly because <code>all([])</code> returns true even when no checks have run.</p>
 <p>Fractions are serialized as exact strings, so the accrual value <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3600</mn><mi>/</mi><mn>73</mn></mrow><annotation encoding="application/x-tex">3600/73</annotation></semantics></math></span> remains <code>"3600/73"</code>. Integers used as control fields and Boolean check outcomes retain their JSON types. A consumer must understand this report schema rather than assume every numeric-looking string is a float.</p>
-<p>Overall success requires every supplied case to be PASS. It is not a majority vote. The report's scope says that it covers only the declared cases and registered models; it does not claim that a passing record represents a suitable real transaction or verified external data.</p>
+<p>The batch succeeds only when every case passes. The report covers the supplied records and the three models. A passing result cannot confirm that the original source used the right currency or rate convention.</p>
 <h2 id="1148-work-through-the-sample-batch">1.14.8 Work Through the Sample Batch</h2>
-<p>The supplied batch has eight records with expected outcomes:</p>
+<p>Predict the outcome of each of the eight sample records before running the program.</p>
 <div class="scroll"><table><caption>Table 4 — 1.14 — Chapter Project — Financial Formula Validation Toolkit · 1.14.8 Work Through the Sample Batch</caption>
 
 <thead>
@@ -205,15 +205,15 @@
 </tr>
 </tbody>
 </table></div>
-<p>For the failing transfer, fee is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>+</mo><mn>0.01</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>700</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">5+0.01(700)=12</annotation></semantics></math></span>. Source balance is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><mo>−</mo><mn>700</mn><mo>−</mo><mn>12</mn><mo>=</mo><mn>288</mn></mrow><annotation encoding="application/x-tex">1000-700-12=288</annotation></semantics></math></span>; destination balance is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>200</mn><mo>+</mo><mn>700</mn><mo>=</mo><mn>900</mn></mrow><annotation encoding="application/x-tex">200+700=900</annotation></semantics></math></span>. The fee and both reported balances are correct. The source has <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>288</mn><mo>−</mo><mn>300</mn><mo>=</mo><mi>−</mi><mn>12</mn></mrow><annotation encoding="application/x-tex">288-300=-12</annotation></semantics></math></span> of reserve slack. The destination has <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>900</mn><mo>−</mo><mn>900</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">900-900=0</annotation></semantics></math></span> of target slack, so equality satisfies that constraint. Only the source-reserve condition fails. This is a useful test of whether the toolkit preserves distinct meanings instead of calling every failure a formula error.</p>
-<p>Expected totals are four PASS, two FAIL, and two INVALID. Deliberate negative examples remain in the fixture; do not change their observations just to make the default batch return overall success.</p>
+<p>For the transfer that breaches the reserve, the fee is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>+</mo><mn>0.01</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>700</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">5+0.01(700)=12</annotation></semantics></math></span>. The source balance is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><mo>−</mo><mn>700</mn><mo>−</mo><mn>12</mn><mo>=</mo><mn>288</mn></mrow><annotation encoding="application/x-tex">1000-700-12=288</annotation></semantics></math></span>. The destination balance is <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>200</mn><mo>+</mo><mn>700</mn><mo>=</mo><mn>900</mn></mrow><annotation encoding="application/x-tex">200+700=900</annotation></semantics></math></span>. The fee and both reported balances are correct. The source has <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>288</mn><mo>−</mo><mn>300</mn><mo>=</mo><mi>−</mi><mn>12</mn></mrow><annotation encoding="application/x-tex">288-300=-12</annotation></semantics></math></span> of reserve slack. The destination has <span class="formula inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>900</mn><mo>−</mo><mn>900</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">900-900=0</annotation></semantics></math></span> of target slack, so equality satisfies that constraint. Only the source-reserve condition fails. The arithmetic is correct, but the transfer would leave too little in the source account.</p>
+<p>Expect four PASS, two FAIL, and two INVALID results. Keep the deliberately incorrect examples in the original sample file. They let you check whether the program can detect different kinds of errors.</p>
 <h2 id="1149-run-the-project">1.14.9 Run the Project</h2>
-<p>From the chapter directory:</p>
+<p>Open a terminal in the chapter directory and run each command separately.</p>
 <pre class="text"><code>python code/section_1_14.py
 python code/section_1_14.py data/section-1.14-cases.json --output validation/local-section-1.14-report.json
 python code/check_section_1_14.py</code></pre>
-<p>On Windows, <code>py</code> may replace <code>python</code>. In PowerShell, inspect the immediately preceding command's exit code with <code>$LASTEXITCODE</code>; in a POSIX shell, use <code>echo $?</code>. Inspect the code after the command of interest, before another command replaces it.</p>
-<p>The first two commands intentionally return exit code 1 because the demonstration batch contains FAIL and INVALID records. They print:</p>
+<p>On Windows, you can use <code>py</code> in place of <code>python</code> if your launcher selects Python 3.11 or later. Check the exit code immediately after each command. Use <code>$LASTEXITCODE</code> in PowerShell or <code>echo $?</code> in a POSIX shell.</p>
+<p>The first two commands evaluate the same batch and intentionally exit with code 1. Both print the following results.</p>
 <pre class="text"><code>growth-correct: PASS
 growth-missing-period: FAIL
 growth-missing-rate: INVALID
@@ -223,7 +223,7 @@ transfer-feasible: PASS
 transfer-reserve-breach: FAIL
 growth-zero-periods: PASS
 PASS=4 FAIL=2 INVALID=2</code></pre>
-<p>The second command also writes the JSON report to the explicitly supplied path. Without <code>--output</code>, it writes no report file. The program checks whether the output points to the input, including through a hard link. An existing, unrelated output file is replaced. If the command exits 2 during input validation, a previous report may still exist at that path. Check the exit code before reading it. Use a new output filename when you want to retain an earlier local run.</p>
+<p>The second command writes a JSON report. Without <code>--output</code>, the program prints the results without saving a file. It refuses to overwrite the input, even through a hard link, but replaces an unrelated file at the output path. Choose a new filename to keep earlier reports. If input validation fails with exit code 2, an older report may still be present. Check the exit code before reading the file.</p>
 <div class="scroll"><table><caption>Table 5 — 1.14 — Chapter Project — Financial Formula Validation Toolkit · 1.14.9 Run the Project</caption>
 <thead>
 <tr class="header">
@@ -246,40 +246,40 @@ PASS=4 FAIL=2 INVALID=2</code></pre>
 </tr>
 </tbody>
 </table></div>
-<p>The acceptance-check command should return zero. Its job is to verify all expected outcomes, including the demonstration command's nonzero result.</p>
+<p>The third command checks the toolkit itself. It should exit with code 0 because the toolkit correctly identifies the deliberately incorrect and invalid cases in the sample.</p>
 <h2 id="11410-complete-the-build-in-milestones">1.14.10 Complete the Build in Milestones</h2>
 <ol type="1">
-<li>Write the three mathematical contracts and record domains before implementing dispatch.</li>
-<li>Implement exact-key and identity validation. Verify missing and unexpected fields explicitly.</li>
-<li>Normalize rate representations and dates, then call the chapter functions. Keep the submitted observations unchanged.</li>
-<li>Build named result checks, preserve details, and assign PASS, FAIL, or INVALID according to the contract.</li>
-<li>Serialize rational results without rounding and add the command-line exit behavior.</li>
-<li>Run the mixed fixture, all-pass subsets, malformed inputs, and acceptance checks. Record evidence and explain limitations.</li>
+<li>Write down the formula, assumptions, and allowed inputs for each model.</li>
+<li>Check the required field names and case identifiers. Test missing, misspelled, and extra fields.</li>
+<li>Convert the rates and dates before calling the chapter functions. Preserve the observations as submitted.</li>
+<li>Name each check, keep the calculation details, and assign PASS, FAIL, or INVALID.</li>
+<li>Write exact fractions as strings and return the exit code that matches the batch outcome.</li>
+<li>Run the sample batch, a batch in which every case passes, and a malformed batch. Run the acceptance checks and record the results.</li>
 </ol>
-<p>Do not replace a missing value with zero or catch every possible exception as INVALID. The reference catches expected conversion and domain errors per case. An unexpected programming exception should remain visible so it can be repaired instead of disguised as an ordinary data issue.</p>
-<p>The project limits input files to 1,000,000 bytes and batches to 100 records for a small teaching workload. These are interface limits, not a general service-hardening claim. It runs trusted local exercises and does not implement a production workload or security boundary.</p>
+<p>A missing observation is different from a reported zero. Preserve that distinction when handling input errors. Catch the conversion and domain errors you expect, and let unexpected exceptions surface so you can investigate them.</p>
+<p>Use small, trusted local files for this project. The reference program limits each file to 1,000,000 bytes and each batch to 100 records. These limits alone do not make it suitable for processing untrusted submissions.</p>
 <h2 id="11411-acceptance-tests-and-evidence">1.14.11 Acceptance Tests and Evidence</h2>
 <p>The <a href="code/check_section_1_14.py">acceptance script</a> verifies more than the displayed totals. It inspects the named failure checks, exact serialized values, zero-action fee behavior, rate-representation equivalence, malformed schemas, invalid dates, duplicate identities, strict JSON loading, and input immutability.</p>
-<p>It also runs the command as a subprocess to verify exit codes 0, 1, and 2, report writing, and input-path protection. Temporary files are removed after the checks. The reference check script refuses optimized execution because its assertions must remain active.</p>
+<p>The script also runs the command in a separate process to check exit codes 0, 1, and 2. It verifies that the command writes a report when requested and protects the input file. Run the script without <code>-O</code> so its assertions remain active.</p>
 <p>The <a href="validation/section-1.14.json">validation record</a> contains the tested runtime, commands, outputs, acceptance counts, and hashes of the project artifacts and imported modules. Its PASS means the acceptance checks behaved as expected, not that every sample record passed. Linux execution is recorded; Windows execution is not claimed.</p>
-<p>No test can confirm that an external source labeled its rate or currency correctly. The project verifies the declared convention and supplied inputs. Independent source review, economic model assessment, and canonical editorial review remain separate work.</p>
+<p>Check the original data separately. A record can pass the formula checks even if its source mislabeled the currency or supplied an annual rate for a monthly period.</p>
 <h2 id="11412-six-project-challenges">1.14.12 Six Project Challenges</h2>
 <ol type="1">
-<li>Correct the missing-period observation in a copied batch and predict the new counts. Does the whole batch now pass?</li>
-<li>Replace the unsupported accrual convention with <code>ACT/365F</code>. What exact observation makes that record pass?</li>
-<li>Make the reserve-breach transfer meet a target of 700 while preserving the original reserve. Update every affected input and observed value.</li>
-<li>Add a zero-transfer case with source equal to reserve and destination equal to target. What fee must the report expect despite a positive fixed-fee parameter?</li>
-<li>Express the same 10% growth rate as decimal, percent, and basis points. Verify equal references without relaxing exact comparison.</li>
-<li>Produce one invalid case and one malformed batch. Explain why their command-line handling differs and preserve evidence for both.</li>
+<li>In a copy of the sample batch, correct the balance that omits one period. Predict the new counts and exit code. Does every record now pass?</li>
+<li>Change the unsupported day-count convention to <code>ACT/365F</code>. What happens if you keep the reported interest of 50? What exact value would make the record pass?</li>
+<li>In the record that breaches the reserve, lower the destination target to 700. Find the smallest transfer that meets that target and preserves the original reserve. Update the proposed transfer, fee, and both reported balances.</li>
+<li>Create a case with no transfer. Set the source balance equal to its reserve and the destination balance equal to its target. What fee should the report show if the fixed fee for a positive transfer is 5?</li>
+<li>Express the same 10% growth rate as a decimal, a percentage, and a number of basis points. Verify that all three produce the same exact reference balance.</li>
+<li>Create one case with an invalid field and one batch with duplicate case identifiers. Record each command, exit code, and result. Explain why only one command produces a case report.</li>
 </ol>
 <p>Keep these changes in separate local copies so the shipped fixture remains a reproducible demonstration. The <a href="solutions/1.14-project-walkthrough.html">companion walkthrough</a> gives exact answers and explains the acceptance criteria.</p>
 <h2 id="11413-review-and-extension-boundaries">1.14.13 Review and Extension Boundaries</h2>
-<p>A complete submission includes the specification, runnable code, fixture, report, acceptance results, and explanation of at least one valid-but-failing record and one invalid record. A reviewer should be able to explain a status from named checks without reading hidden assumptions into the record.</p>
-<p>Potential extensions include an explicit transfer-fee quotation field, additional day-count conventions, irregular cash-flow dates, or contractual rounding. Each extension requires a changed specification and tests. Adding a string to an accepted-name list without implementing its actual rules is not support for a new convention.</p>
-<p>The next section provides chapter-wide exercises and applied problems. This project and its companion material complete only Section 1.14; they do not mark Chapter 01 complete or begin Chapter 02.</p>
+<p>Submit your specification, code, sample input, report, and acceptance results. Explain one arithmetic mismatch, one failed constraint, one missing field, and one unsupported convention. Identify the check or input error that explains each outcome.</p>
+<p>To extend the project, you could add another day-count convention, a transfer fee quoted as a percentage, or a rule for rounding payments. For each extension, document the calculation and test it before accepting the new input.</p>
+<p>Section 1.15 brings the chapter together with exercises and applied problems.</p>
 <h2 id="11414-summary-and-sources">1.14.14 Summary and Sources</h2>
-<p>The toolkit combines mathematical specifications with explicit schemas and reproducible reports. It keeps invalid data separate from a valid calculation that fails a comparison or constraint. Exact rational values, named checks, deliberate negative examples, and tested exit codes make its behavior inspectable.</p>
-<p>The reference supports three registered small models, one currency per record, the stated domains, and exact comparison. It does not implement live data ingestion, currency conversion, contractual rounding, extra day-count variants, optimization, or production accuracy policies. Canonical editorial review remains pending.</p>
+<p>The toolkit preserves each submitted record and explains its outcome. A FAIL identifies a disagreement with a formula or a violated constraint. INVALID identifies a record that the toolkit cannot evaluate. A malformed batch prevents the toolkit from issuing a case report.</p>
+<p>The reference implementation supports three models and exact comparisons within one currency per record. It omits live data, currency conversion, contractual rounding, and optimization. Independent editorial review remains pending.</p>
 <p>Sources and prerequisites:</p>
 <ul>
 <li><a href="https://docs.python.org/3/library/json.html">Python documentation — json</a>, decoding hooks and serialization behavior.</li>
