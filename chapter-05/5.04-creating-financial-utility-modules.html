@@ -254,7 +254,7 @@ def events_on_or_after(value: object, cutoff: object) -&gt; dict[str, object]:
     selected = [event for event in events if event[0] &gt;= cutoff]
     return _schedule_record(schedule_id, currency, sorted(selected, key=_event_key))</code></pre>
 <p>The private validation helper returns only checked scalar fields and event tuples. Both public functions reconstruct outputs through one helper, reducing opportunities for ordering or ownership behavior to drift.</p>
-<p>The function annotations communicate returned shape; runtime checks enforce accepted values. A dict[str, object] result is intentionally flexible for this stage of the book, so callers need a type check before indexing an events value as a list when using strict static checking.</p>
+<p>The annotations describe the shape of the result. Runtime checks determine which values the function accepts. At this stage, the result type dict[str, object] deliberately allows several types of values. Under strict static checking, verify that the events value is a list before indexing it.</p>
 <h2 id="548-file-2--application-runner">5.4.8 File 2 — Application Runner</h2>
 <p>Save as run_schedule.py:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Choose input and cutoff outside the reusable schedule utility."""

@@ -20,7 +20,7 @@
 <h2 id="4-worked-periodic-irr-example">4. Worked periodic IRR example</h2>
 <p>An investment costs $100 today and pays $60 at the end of each of the next two years.</p>
 <p><strong>NPV(r)=−100+60/(1+r)+60/(1+r)²</strong>.</p>
-<p>At r=0, NPV=20. At r=0.20, NPV=−100+50+41.6667≈−8.3333. Thus the continuous NPV function changes sign between 0% and 20%.</p>
+<p>At r=0, NPV=20. At r=0.20, NPV=−100+50+41.6667≈−8.3333. Thus, the continuous NPV function changes sign between 0% and 20%.</p>
 <p>Bisection can locate the root. Repricing at the returned IRR should reproduce an NPV close to zero.</p>
 <h2 id="5-multiple-irrs-and-nonconventional-cash-flows">5. Multiple IRRs and nonconventional cash flows</h2>
 <p>Consider [-100,230,-132]:</p>
@@ -75,7 +75,7 @@
 <p>A payment of $100 on January 1, 2025 is followed by $110 on January 1, 2026. There are 365 days between dates, so the exponent is exactly one under ACT/365 fixed.</p>
 <p>The equation becomes:</p>
 <p><strong>−100+110/(1+r)=0</strong>.</p>
-<p>Thus XIRR=10%.</p>
+<p>Thus, XIRR=10%.</p>
 <p>For 182 days, the exponent would be 182/365, not 0.5 exactly.</p>
 <h2 id="14-numerical-methods-for-yields-and-irr">14. Numerical methods for yields and IRR</h2>
 <p><strong>Bisection:</strong> Requires a continuous sign-changing bracket. Simple, predictable, and robust.</p>
@@ -447,7 +447,7 @@ if __name__ == "__main__":
 python -m compileall -q solving_yield_and_irr_problems.py</code></pre>
 <p><strong>Implementation limits:</strong> No real bond calendar, clean/dirty price conversion, coupon stubs, ex-coupon logic, credit risk, option-adjusted spread, semiannual quotation conversion, or root enumeration is implemented. Scoped execution of the reference and SciPy snippet, independent expectations and remaining limits are retained in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-17-yield-irr-review/README.md">Section 17.4 QA evidence</a>; comprehensive/external independent acceptance remain open.</p>
 <p><strong>Numeric/input contract:</strong> Finite Python int/float quantities only, excluding bool. Integer/displayed-decimal amounts are preserved through rational periodic discounting, coupon construction and whole-residual subtraction before float reporting. Required nonzero results must stay finite and nonzero or raise ValueError. Bounds use representable float coordinates; exhausted coordinates or iteration budgets raise RuntimeError. Bisection returns bracket, conditional radius bound, midpoint-evaluation count, earlier interval-halving count and termination reason. Callback zeros refer to evaluated arithmetic; continuity and accurate signs are prerequisites for a mathematical interval guarantee. No residual-tolerance or relative-tolerance stopping rule is implemented here.</p>
-<p>Dated inputs must be reusable nonempty lists/tuples of two-element calendar-date/amount records. <code>datetime</code> and generators are rejected explicitly; normalize inputs before calling. Duplicate dates are aggregated exactly, ordering need not be chronological, and dates before the reference date are allowed with negative ACT/365 exponents. All-zero periodic or date-aggregated XIRR streams reject as non-identifiable. Whole-year exponents use rational arithmetic; fractional-day exponents use Decimal log/exp with guard digits increased for rate/amount scales. This is a scoped numerical approximation, not a correctly rounded arbitrary-cancellation proof. All rates are annual effective in this model; actual calendars/quote conventions are outside scope.</p>
+<p>Dated inputs must be reusable nonempty lists/tuples of two-element calendar-date/amount records. <code>datetime</code> and generators are rejected explicitly; normalize inputs before calling. Duplicate dates are aggregated exactly, ordering need not be chronological, and dates before the reference date are allowed with negative ACT/365 exponents. The solver rejects a stream if every periodic cash flow is zero or, for XIRR, if the cash flows sum to zero on every date. In either case the stream cannot identify a unique rate. Whole-year exponents use rational arithmetic; fractional-day exponents use Decimal log/exp with guard digits increased for rate/amount scales. This is a scoped numerical approximation, not a correctly rounded arbitrary-cancellation proof. All rates are annual effective in this model; actual calendars/quote conventions are outside scope.</p>
 <h2 id="19-twelve-step-hands-on-lab">19. Twelve-step hands-on lab</h2>
 <ol type="1">
 <li>Save the Python reference file and record interpreter version.</li>

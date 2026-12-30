@@ -26,7 +26,7 @@
 <p><strong>Cov=0.2(0.3)(1/6)=0.01.</strong></p>
 <p>With w=0.6:</p>
 <p><strong>σₚ²=0.6²(0.04)+0.4²(0.09)+2(0.6)(0.4)(0.01)=0.0336.</strong></p>
-<p>Thus <strong>σₚ≈18.33%</strong>.</p>
+<p>Thus, <strong>σₚ≈18.33%</strong>.</p>
 <h2 id="4-how-correlation-changes-risk">4. How correlation changes risk</h2>
 <p>Consider equal weights and two assets with σ_A=σ_B=0.2:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 16.9 — Two-Asset Portfolios · 4. How correlation changes risk</caption>
@@ -278,7 +278,7 @@ if __name__=="__main__":
 <p>Suggested learner commands:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python two_asset_portfolios.py
 python -m compileall -q two_asset_portfolios.py</code></pre>
-<p><strong>Numeric and model boundary:</strong> Inputs use integer/displayed-decimal rational intermediates and 80-digit Decimal roots before float output. Every required float field must remain finite and preserve nonzero exact values, or <code>ValueError</code> is deliberate. <code>portfolio</code> returns both variance and SD, so an unreportable variance rejects that whole result even when SD alone could be reported. Reported weight pairs must reconcile to one within absolute <code>1e-10</code>; signed exposures too large to retain that budget in displayed floats reject. Short/long-only policy controls must be booleans.</p>
+<p><strong>Numeric and model boundary:</strong> The functions use rational arithmetic for integers and the displayed decimal forms of the inputs. They evaluate square roots with 80-digit Decimal precision before conversion to float. If a required result is nonfinite or a nonzero result rounds to zero, the function raises <code>ValueError</code>. The <code>portfolio</code> function returns both variance and standard deviation. If the variance cannot be represented, the entire call fails even if the standard deviation would fit. The two reported weights must sum to one within an absolute tolerance of <code>1e-10</code>. The function rejects signed exposures if rounding the weights makes that impossible. The settings that control short selling and long-only portfolios must be Booleans.</p>
 <p>For valid two-asset nonnegative volatilities and rho in [-1,1], the covariance model is PSD; no tolerance expands that correlation interval. Minimum-variance and target-return degeneracy use exact denominators/equality under the declared input policy, not fixed absolute floors that erase small distinct models. Both zero volatilities are degenerate for any allowed rho. A tiny positive optimizer denominator remains a valid mathematical problem; exact arithmetic does not remove its economic sensitivity. An allocation returned by an optimizer/target solver may require subsequent reporting/feasibility checks when passed into <code>portfolio</code>.</p>
 <p>Scoped source execution, all lab/answer records and baseline failures: <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-16-two-asset-review/README.md">Section 16.9 review</a>. Input estimation accuracy, actual source timing/FX/NAV alignment, costs/financing and independent acceptance remain outside scope.</p>
 <h2 id="16-hands-on-lab--build-a-two-asset-opportunity-set">16. Hands-on lab — Build a two-asset opportunity set</h2>

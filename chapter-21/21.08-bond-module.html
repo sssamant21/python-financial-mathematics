@@ -48,7 +48,7 @@
 </tr>
 </tbody>
 </table>
-</div><p>The 1,000-period limit matches Section 21.6's maximum 1,001-element schedule including time zero; it is an educational resource bound, not a promise of accuracy or performance. The price uses the exact represented-input annuity formula and discounted redemption, then rounds once. Individual coupon or redemption amounts need not be separately reportable. Rational operand sizes may grow; unreportable final price rejects.</p>
+</div><p>Section 21.6 allows up to 1,001 entries in a schedule, including time zero. That gives a limit of 1,000 periods for this exercise. The limit controls resource use but cannot guarantee accuracy or speed. The calculation evaluates the annuity formula and discounted redemption exactly for the represented inputs, then rounds the total once. Individual coupon and redemption amounts need not fit in a float. The rational operands can grow large, and the function rejects a final price it cannot represent.</p>
 <p>There is no automatic currency or decimal rounding policy. A price formatted to two places is merely displayed that way. Validate financial conventions and ranges independently before adopting any result.</p>
 <h2 id="4-reference-implementation">4. Reference implementation</h2>
 <p>In the Section 21.3 teaching project, first apply the Section 21.5 time-value, 21.6 cash-flow and 21.7 loan updates. Create <code>src/financial_toolkit/bonds.py</code>:</p>
@@ -293,7 +293,7 @@ python -m compileall -q src tests</code></pre>
 <li><strong>Maximum:</strong> What is the maximum number of periods? <strong>Answer:</strong> 1,000.</li>
 <li><strong>Schedule size:</strong> How many elements does a 1,000-period bond require? <strong>Answer:</strong> 1,001 including time zero.</li>
 <li><strong>Overflow:</strong> What if the final price is unreportable? <strong>Answer:</strong> The function raises <code>ValueError</code>; individual coupon/redemption terms need not fit in float.</li>
-<li><strong>Underflow:</strong> Can the final price silently underflow to zero? <strong>Answer:</strong> No; a positive exact price rounded to zero rejects.</li>
+<li><strong>Underflow:</strong> Can the final price silently underflow to zero? <strong>Answer:</strong> No. The function rejects a positive exact price if it rounds to zero.</li>
 <li><strong>Performance:</strong> What limits exact calculation performance? <strong>Answer:</strong> Rational operand sizes grow with periods and input representation.</li>
 <li><strong>Rounding:</strong> Does the function round to cents? <strong>Answer:</strong> No; display formatting is separate.</li>
 <li><strong>Integration:</strong> Is agreement with <code>net_present_value</code> an independent benchmark? <strong>Answer:</strong> No; the bond function uses that same implementation.</li>

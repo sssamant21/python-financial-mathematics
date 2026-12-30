@@ -48,7 +48,7 @@
 </tr>
 </tbody>
 </table>
-</div><p>Exact rational arithmetic avoids losing tiny rates to rounded 1+r and rounds only the final amount; nonzero-to-zero and nonfinite output reject. The supported period count is not a time or memory guarantee. Use independently derived benchmarks, range analysis and tolerances appropriate to the intended use before release. Section 21.4's Decimal example remains a separate policy and is not implicitly applied to these float functions.</p>
+</div><p>Exact rational arithmetic preserves tiny rates that could disappear if 1 + r were rounded too early. The functions round only the final amount. They reject nonfinite results and any nonzero amount that rounds to zero. The limit on the period count provides no guarantee about execution time or memory use. Before release, check the results against independent benchmarks, analyze the numerical range and choose tolerances suited to the intended use. The Decimal example in Section 21.4 follows a separate policy.</p>
 <h2 id="4-reference-module">4. Reference module</h2>
 <p>This is a replacement for the illustrative <code>src/financial_toolkit/time_value.py</code> from Section 21.3. It retains <code>present_value_one_period</code> and adds multi-period <code>present_value</code> and <code>future_value</code>. In the teaching project described there, replace that file with the code below. If the package was installed as a wheel, build and install a new artifact before checking the changed code; an editable installation reads the source tree. The code is included in this manuscript, not published as a separate installed package.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""Educational single-cash-flow time-value-of-money functions."""

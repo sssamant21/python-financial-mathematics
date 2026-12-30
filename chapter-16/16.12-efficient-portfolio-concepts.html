@@ -73,7 +73,7 @@
 <p><strong>w_B,GMV≈0.3077</strong>.</p>
 <p>The minimum variance is:</p>
 <p><strong>(0.04×0.09)/(0.04+0.09)=0.0036/0.13≈0.0276923</strong>.</p>
-<p>Thus <strong>σ_GMV≈16.64%</strong>.</p>
+<p>Thus, <strong>σ_GMV≈16.64%</strong>.</p>
 <p>This is the analytical optimum for this simple two-asset example, not a numerical grid approximation.</p>
 <h2 id="7-minimum-variance-for-a-required-expected-return">7. Minimum variance for a required expected return</h2>
 <p>A common constrained formulation is:</p>
@@ -91,7 +91,7 @@
 <p>Do not assume every point with a high weight in one asset is efficient. Test dominance against the entire feasible set.</p>
 <h2 id="9-variance-versus-volatility-as-the-risk-axis">9. Variance versus volatility as the risk axis</h2>
 <p>Variance and volatility rank portfolios identically because square root is increasing for nonnegative values.</p>
-<p>Thus a portfolio with minimum variance also has minimum volatility. The shape of the frontier changes when the horizontal axis uses σ rather than σ², but the underlying dominance ordering does not.</p>
+<p>Thus, a portfolio with minimum variance also has minimum volatility. The shape of the frontier changes when the horizontal axis uses σ rather than σ², but the underlying dominance ordering does not.</p>
 <p>Suppose the variance of monthly returns expressed as decimals is 0.0009. Taking the square root gives a monthly volatility of 0.03, or 3%. You can compare that directly with a monthly return. Variance uses squared units.</p>
 <h2 id="10-introducing-a-risk-free-asset">10. Introducing a risk-free asset</h2>
 <p>A hypothetical risk-free asset offers a known payoff over a specified horizon and currency. With a risky portfolio and a risk-free asset, combinations can be formed by varying the fraction invested in the risky portfolio.</p>
@@ -369,7 +369,7 @@ if __name__=="__main__":
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="bash"><code>python efficient_portfolio_concepts.py
 python -m compileall -q efficient_portfolio_concepts.py</code></pre>
 <p><strong>Important boundaries:</strong> This is a finite reported-candidate grid search, not continuous quadratic programming or future-performance acceptance. Integer/displayed-decimal rational calculations and 80-digit Decimal roots precede float output. Every required field must remain finite and preserve a nonzero exact value or <code>ValueError</code> is deliberate. Weight budgets accepted within <code>1e-10</code> are explicitly normalized and displayed weights checked for unit reconciliation. <code>evaluate</code> returns variance as well as SD, so an unreportable variance rejects the report even if SD alone would be representable.</p>
-<p>The full covariance screen uses rational Schur complements on covariance plus <code>delta*I</code>, <code>delta=1e-10*max(diagonal)</code>, following Section 16.7. Accepted within-tolerance asymmetric pairs are averaged; negative diagonals/nonzero zero-variance rows reject. Requested negative exact forms reject rather than clip. Numerical screening is not exact PSD/model certification, and exact arithmetic does not cure economic conditioning or uncertain inputs.</p>
+<p>The full covariance screen uses rational Schur complements on covariance plus <code>delta*I</code>, <code>delta=1e-10*max(diagonal)</code>, following Section 16.7. The routine averages asymmetric pairs that agree within tolerance. It rejects negative diagonal entries. A row with zero variance must contain only zeros. Requested negative exact forms reject rather than clip. Numerical screening is not exact PSD/model certification, and exact arithmetic does not cure economic conditioning or uncertain inputs.</p>
 <p>Default dominance and target filtering now use <code>tol=0</code>: exact comparisons of the supplied finite candidate metrics under the displayed-decimal policy. This avoids erasing small tradeoffs or silently accepting a below-target return. Explicit positive <code>tol</code> selects an approximate rule: in <code>dominates</code> the same numerical tolerance applies separately in return and squared-return units; the rule can permit a slight worsening of one criterion and need not be transitive. Such output is a tolerance-filtered set, not a strict Pareto guarantee. Target <code>tol&gt;0</code> explicitly relaxes the return requirement by that amount. Tolerances must be finite and nonnegative. Candidate records are validated for finite mean/nonnegative variance; externally supplied records are not thereby proven feasible in any portfolio universe.</p>
 <p>Scoped source execution and lab evidence: <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-16-efficiency-review/README.md">Section 16.12 review</a>. Actual source timing/FX, estimator suitability, borrowing/costs, platform coverage and independent acceptance remain outside scope.</p>
 <h2 id="19-hands-on-lab--build-a-discrete-efficient-frontier">19. Hands-on lab — Build a discrete efficient frontier</h2>

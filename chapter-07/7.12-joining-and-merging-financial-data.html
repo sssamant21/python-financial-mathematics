@@ -6,7 +6,7 @@
 <strong>Chapter:</strong> Chapter 7 — pandas for Financial Data Analysis</p></details>
 <hr>
 <h2 id="7121-purpose">7.12.1 Purpose</h2>
-<p>Combining financial tables requires more than finding equal asset names. A valid merge needs a defined record grain, complete keys, an expected match relationship and a policy for unmatched records. Otherwise a join can silently remove holdings or multiply their exposures.</p>
+<p>Combining financial tables requires more than finding equal asset names. A valid merge needs a defined record grain, complete keys, an expected match relationship and a policy for unmatched records. Otherwise, a join can silently remove holdings or multiply their exposures.</p>
 <p>This section reconciles holdings and quotes for one synthetic snapshot using explicit composite keys, one-to-one validation and an outer-join audit. A complete key population permits valuation; any unmatched record withholds it. The lab also demonstrates alternative join mechanics without treating them as interchangeable financial policies.</p>
 <h2 id="7122-learning-objectives">7.12.2 Learning Objectives</h2>
 <ol type="1">
@@ -130,7 +130,7 @@
 </tbody>
 </table>
 </div><p>Cardinality validation checks uniqueness, not full coverage. A one-to-one merge can still contain unmatched keys. Combine it with an indicator check and explicit expected-population policy.</p>
-<p>The lab validates duplicate composite keys before merging and also requests one_to_one from pandas. It does not select a first or last duplicate as an unverified winner. For the teaching relationship, duplicates are a source error.</p>
+<p>Before merging, the lab checks for duplicate composite keys. It also asks pandas to enforce the one_to_one relationship. A duplicate indicates a source error in this example. Choosing the first or last record would conceal the conflict.</p>
 <h2 id="7126-how-row-multiplication-happens">7.12.6 How Row Multiplication Happens</h2>
 <p>If two left records share key A and two right records share key A, an ordinary merge produces four pairs. Summing resulting quantities or market values can inflate exposure. With m left occurrences and n right occurrences, that key contributes m×n output records.</p>
 <p>The test demonstrates this four-row result, then verifies that many_to_one rejects the duplicated right reference key. A separate example with two holdings and one quote produces two valid pairs under many_to_one. Those cases have different contracts; the number of rows alone cannot establish correctness.</p>
@@ -306,7 +306,7 @@ python -m compileall -q pandas_lab_712</code></pre>
 Unmatched assets: CASH
 Incomplete valuation: result=None; total=None</code></pre>
 <p>Recorded evidence: all eight test methods, the demonstration and compilation passed on the stated Linux runtime. The missing-quote demonstration intentionally withholds valuation and is not an unresolved test failure. No live source, database or market-data service was exercised.</p>
-<p>The suite checks known values and row/quantity conservation, missing and extra quotes, duplicate and null-key rejection, context/numeric/schema validation, order independence and source preservation, independent scalar valuation and overflow, many-to-many multiplication and cardinality rejection, and index-based join mechanics.</p>
+<p>The tests compare known results and check that joins preserve row counts and quantities. They cover missing and extra quotes, duplicate and null keys, and invalid contexts, numbers and schemas. They also check that row order leaves the result unchanged and that the source data stays intact. Separate checks cover scalar valuation, overflow and joins by index. A many-to-many example shows how rows multiply and why an unexpected join cardinality must cause the operation to fail.</p>
 <h2 id="71214-troubleshooting-and-exercises">7.12.14 Troubleshooting and Exercises</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table><caption>Table 4 — 7.12 — Joining and Merging Financial Data · 7.12.14 Troubleshooting and Exercises</caption>
 <thead>

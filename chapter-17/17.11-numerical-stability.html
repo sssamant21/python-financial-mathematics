@@ -464,7 +464,7 @@ if __name__ == "__main__":
 <p>Suggested commands:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 6" class="bash"><code>python numerical_stability.py
 python -m compileall -q numerical_stability.py</code></pre>
-<p><strong>Numeric/reporting contract:</strong> Public inputs are finite Python int/float quantities (booleans excluded); outputs are finite float reports or supplied residual magnitudes. Integer/displayed-decimal model arithmetic is rational through summation, NPV, ratios and discriminants. Rate/tenor/product scale determines Decimal guard precision for log/exp, annuity cancellation and stable-q quadratic roots. This extends the original binary64-only reference; the printed <code>log1p</code>, <code>expm1</code>, epsilon and <code>fsum</code> examples remain direct binary64 demonstrations. Required nonzero computed reports must remain nonzero or raise ValueError; overflow/nonfinite reports also reject. A rejected finite-report request is not evidence that the mathematical result does not exist.</p>
+<p><strong>Numeric/reporting contract:</strong> Public inputs are finite Python int/float quantities (booleans excluded); outputs are finite float reports or supplied residual magnitudes. Integer/displayed-decimal model arithmetic is rational through summation, NPV, ratios and discriminants. Rate/tenor/product scale determines Decimal guard precision for log/exp, annuity cancellation and stable-q quadratic roots. This extends the original binary64-only reference; the printed <code>log1p</code>, <code>expm1</code>, epsilon and <code>fsum</code> examples remain direct binary64 demonstrations. If a required nonzero result rounds to zero, the function raises ValueError. It also rejects overflow and nonfinite results. A rejected finite-report request is not evidence that the mathematical result does not exist.</p>
 <p>Log-sum-exp subtracts the maximum before exponentiation and combines the shifted terms at 400 decimal digits before converting the result to float. This slower reference implementation preserves small aggregate corrections even when individual exponentials would round to zero in binary64. For example, ten copies of −746 alongside zero give about 1e−323. A nonzero result that rounds to zero, or a multi-term result unresolved at working precision, raises ValueError. This finite precision does not guarantee correct rounding in every case. Iterable sums/log-values/cash flows are consumed once; sum may be empty, but NPV/log-sum-exp require nonempty terms. Residual validates the coordinate/callback but cannot certify root error or callback correctness.</p>
 <p><strong>Scope limits:</strong> Finite float reporting, chosen Decimal precision, callback accuracy, mathematical conditioning and model correctness remain independent limits. No general root finder, matrix regularizer, optimizer, quadrature, forward-rate implementation or tail probability implementation is added here. Scoped exact-source runs and independent expectations are retained in the <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/chapter-17-stability-review/README.md">Section 17.11 QA evidence</a>; comprehensive/external independent acceptance remain open.</p>
 <h2 id="26-twelve-step-hands-on-lab">26. Twelve-step hands-on lab</h2>
@@ -477,7 +477,7 @@ python -m compileall -q numerical_stability.py</code></pre>
 <li>Evaluate <code>exp(x)-1</code> and <code>expm1(x)</code> at x=1e−16.</li>
 <li>Calculate continuous-annuity PV at ordinary and tiny rates.</li>
 <li>Evaluate prices 100→101 and rate 0.01 for 12 periods; distinguish the printed contextual float fragment from guarded reference exports.</li>
-<li>For coefficients(1,−1e8,1), compare naive small root with stable-q roots; additionally test scaled(1,−3,2) and discriminant sign before reporting.</li>
+<li>For the coefficients (1, −1e8, 1), compare the smaller root from the usual quadratic formula with the corresponding root from the stable q method. Also test a scaled version of (1, −3, 2). Check the sign of the discriminant before reporting the roots.</li>
 <li>Evaluate log-sum-exp for large arguments.</li>
 <li>Calculate NPV([-100,110],0.1), with periodic t0/t1 timing and currency residual budget 1e−12; a zero residual alone is not root-error/uniqueness certification.</li>
 <li>Run the reference tests locally and retain results for deferred Book 1 QA.</li>
@@ -569,7 +569,7 @@ python -m compileall -q numerical_stability.py</code></pre>
 <p><strong>Worked solution:</strong> Small perturbations can affect inverse and optimized weights.</p>
 <h3 id="exercise-29--matrix-inverse">Exercise 29 — Matrix inverse</h3>
 <p><strong>Problem:</strong> Solve Ax=b.</p>
-<p><strong>Worked solution:</strong> Prefer a linear solver over forming A inverse.</p>
+<p><strong>Worked solution:</strong> Solve the linear system directly instead of forming the inverse of A.</p>
 <h3 id="exercise-30--yield-curve">Exercise 30 — Yield curve</h3>
 <p><strong>Problem:</strong> D(t)=exp(−z(t)t).</p>
 <p><strong>Worked solution:</strong> Use log-discount representation for stable interpolation.</p>

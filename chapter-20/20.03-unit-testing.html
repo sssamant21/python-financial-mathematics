@@ -160,7 +160,7 @@ class PresentValueTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)</code></pre>
-<p>The validated zero-period, zero-rate and zero-cash-flow identities return the cash flow before discount arithmetic, including for very large integer periods. Oversized integer cash flows/rates consistently raise ValueError rather than leaking a float-conversion OverflowError. These narrow contracts do not make the log/exp calculation a complete-range implementation:scaled extreme discounts, nonzero large-period calculations, underflow and input-resource limits require separate review.</p>
+<p>After validation, the function returns the cash flow directly when the period count, rate or cash flow is zero. This shortcut also works for very large integer period counts. Oversized integer cash flows and rates raise ValueError consistently, including when conversion to float would otherwise raise OverflowError. The log and exponential calculation still has limits. Extreme discounts that require scaling, very large nonzero period counts, underflow and input size limits need separate review.</p>
 <p>The implementation uses binary floats and positional periods. It does not handle dates, day-count conventions, taxes, fees, currencies or every extreme numerical input. Underflow can occur. Explicit type checks intentionally reject booleans even though Python treats <code>bool</code> as a subclass of <code>int</code>.</p>
 <h2 id="10-running-and-interpreting-tests">10. Running and interpreting tests</h2>
 <p>During deferred QA:</p>

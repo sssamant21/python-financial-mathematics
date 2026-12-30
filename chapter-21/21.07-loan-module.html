@@ -45,11 +45,11 @@ A=\frac{Lr}{1-(1+r)^{-n}}.</annotation></semantics></math></span></p>
 </tr>
 <tr class="even">
 <td>Numerical limits</td>
-<td>Final float rounding remains; nonzero-amount underflow rejects. The limits are illustrative and do not guarantee performance.</td>
+<td>The final amount is rounded to float. The function rejects a nonzero amount that rounds to zero. The limits are illustrative and do not guarantee performance.</td>
 </tr>
 </tbody>
 </table>
-</div><p>For positive rates the implementation evaluates the annuity denominator exactly using rational represented-float inputs, avoiding cancellation at tiny rates. The zero-rate case is handled separately. The final positive payment is rounded once; unreportable final amounts reject. Rational operand sizes may grow. The code accepts nonnegative rates only, a deliberately narrower domain than the time-value module's rate greater than −1.</p>
+</div><p>For positive rates the implementation evaluates the annuity denominator exactly using rational represented-float inputs, avoiding cancellation at tiny rates. The zero-rate case is handled separately. The function rounds the positive payment once and rejects a final amount it cannot represent. Rational operand sizes may grow. The code accepts nonnegative rates only, a deliberately narrower domain than the time-value module's rate greater than −1.</p>
 <p>No rounding to currency units occurs. A lender may round each installment and adjust the last payment; that is a separate policy and calculation, not implemented here. Any future schedule must define interest, principal, rounding stage and payoff treatment explicitly.</p>
 <h2 id="4-reference-implementation">4. Reference implementation</h2>
 <p>In the Section 21.3 teaching project, after applying Sections 21.5 and 21.6, create <code>src/financial_toolkit/loans.py</code>:</p>
