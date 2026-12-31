@@ -6,24 +6,24 @@
 <strong>Chapter:</strong> Chapter 3 — Functions and Reusable Financial Models</p></details>
 <hr>
 <h2 id="341-purpose">3.4.1 Purpose</h2>
-<p>Section 3.3 explained how arguments supply inputs to function parameters. This section explains how an ordinary synchronous function supplies an output to its caller.</p>
-<p>A financial calculation becomes reusable when its result can be assigned, compared, tested, or passed into another calculation. Displaying a number is useful for a person; returning a value makes it available to the rest of the program.</p>
-<p>The examples use ordinary functions, not generators or asynchronous functions. Detailed function composition belongs in Section 3.11, pure functions in Section 3.12, and systematic testing in Section 3.13.</p>
+<p>Section 3.3 showed how arguments supply inputs to a function. Now follow a calculated value back to the code that called the function.</p>
+<p>When a function returns a number, the caller can save it, compare it with a target, or use it in another calculation. Printing the number lets a reader see it. What value does the caller receive if the function only prints?</p>
+<p>Run the examples in order in one Python session. Some reuse earlier definitions. Save the lab in Section 3.4.16 as a separate file and run it with assertions enabled.</p><p>This section covers ordinary synchronous functions. Sections 3.11 through 3.13 cover function composition, pure functions, and systematic testing.</p>
 <h2 id="342-learning-objectives">3.4.2 Learning Objectives</h2>
-<p>After this section, you should be able to:</p>
+<p>By the end of this section, you should be able to do the following.</p>
 <ol type="1">
-<li>Return a calculated value and capture it at the call site.</li>
+<li>Return a calculated value and save it in the calling code.</li>
 <li>Explain the difference between returning, printing, and formatting.</li>
 <li>Recognize explicit and implicit <code>None</code> results.</li>
 <li>Explain how an early return changes function execution.</li>
 <li>Preserve meaningful zero values and distinguish them from missing results.</li>
-<li>Describe a financial output's units, valuation time, numerical representation, and failure behavior.</li>
-<li>Run a small verification lab covering successful and unsuccessful calculation paths.</li>
+<li>Describe what a financial result measures, its units and valuation date, how Python represents it, and what happens if the calculation fails.</li>
+<li>Test a calculation with valid inputs, boundary cases, and invalid inputs.</li>
 </ol>
 <h2 id="343-a-first-returned-financial-value">3.4.3 A First Returned Financial Value</h2>
-<p>For a single amount growing at a constant effective rate per period:</p>
+<p>Suppose you invest a single amount at a constant effective rate per period. With no further deposits or withdrawals, its future value is</p>
 <p><span class="math-wrap block" tabindex="0" role="group" aria-label="Formula 1"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>V</mi><mo>=</mo><mi>P</mi><mi>V</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">FV = PV(1+r)^n.</annotation></semantics></math></span></p>
-<p>Here, <code>PV</code> is the amount at period 0, <code>r</code> is the effective rate per modeled period, and <code>n</code> is the number of matching periods. There are no intermediate contributions or withdrawals.</p>
+<p>Here, <code>PV</code> is the amount invested at period 0, <code>r</code> is the effective rate per period, and <code>n</code> counts periods of the same length. In this example, 1,000 earns 5% per period for two periods.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import Decimal
 
 
@@ -42,12 +42,12 @@ result = future_value(
 
 assert result == Decimal("1102.50")
 print(f"Future value: {result:.2f}")</code></pre>
-<p>Expected display:</p>
+<p>The program displays the following line.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="text"><code>Future value: 1102.50</code></pre>
-<p>The expression in the call evaluates to a Decimal result. Assignment binds <code>result</code> to that returned object. The local name <code>amount</code> need not match the caller's name <code>result</code>.</p>
-<p>This introductory function assumes finite, already validated Decimal amounts and rates greater than -1, with a nonnegative integer period count excluding bool and a context suitable for the arithmetic. A zero horizon denotes period 0. A guarded version appears in the lab.</p>
+<p>The statement <code>return amount</code> sends a <code>Decimal</code> object back to the caller. The assignment gives that object the name <code>result</code>. The function and its caller can use different names for the same object.</p>
+<p>This function assumes you have checked the inputs. Use a finite <code>Decimal</code> amount, a finite <code>Decimal</code> rate greater than −1, and a nonnegative integer period count. Exclude Boolean values. Choose a decimal context with enough precision and exponent range for the calculation. The lab adds checks and handles a period count of zero explicitly.</p>
 <h2 id="344-return-an-expression-directly">3.4.4 Return an Expression Directly</h2>
-<p>A temporary variable is optional:</p>
+<p>When a calculation fits in one clear expression, you can return it directly.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>from decimal import Decimal
 
 
@@ -57,10 +57,10 @@ def net_cash_flow(inflow: Decimal, outflow: Decimal) -&gt; Decimal:
 
 net_amount = net_cash_flow(Decimal("1200"), Decimal("950"))
 assert net_amount == Decimal("250")</code></pre>
-<p>Both inputs must represent amounts in the same currency and accounting period. Here outflow is a nonnegative magnitude, subtracted once; do not subtract an already signed negative payment. A negative net cash flow is a valid signed result, not automatically an error.</p>
-<p>Choose a local variable when it helps explain an intermediate calculation. A one-expression return is appropriate when its meaning is already clear.</p>
+<p>Use nonnegative amounts in the same currency and accounting period. Subtract the payment of 950 once from the receipt of 1,200. If your ledger already records the payment as −950, add the signed amounts. When payments exceed receipts, the net cash flow is negative.</p>
+<p>Give an intermediate result a name if that helps the reader understand the calculation.</p>
 <h2 id="345-printing-does-not-supply-the-printed-amount-to-the-caller">3.4.5 Printing Does Not Supply the Printed Amount to the Caller</h2>
-<p>Consider this intentionally incomplete implementation:</p>
+<p>This function displays the net cash flow. Predict what the assignment to <code>captured</code> will store.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>from decimal import Decimal
 
 
@@ -70,9 +70,10 @@ def display_net_cash_flow(inflow: Decimal, outflow: Decimal) -&gt; None:
 
 captured = display_net_cash_flow(Decimal("1200"), Decimal("950"))
 assert captured is None</code></pre>
-<p>The screen shows <code>250</code>, but <code>captured</code> is <code>None</code>. The function reaches its end without returning the calculated amount.</p>
-<p>A calculation and its presentation can be written separately:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>net_amount = net_cash_flow(Decimal("1200"), Decimal("950"))
+<p>The screen shows <code>250</code>. The function reaches its end without a <code>return</code> statement, so Python assigns <code>None</code> to <code>captured</code>.</p>
+<p>To keep the number for later use, call <code>net_cash_flow</code> from Section 3.4.4 and format the returned amount separately.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code># First run Section 3.4.4 to define net_cash_flow and import Decimal.
+net_amount = net_cash_flow(Decimal("1200"), Decimal("950"))
 print(f"Net cash flow: {net_amount:.2f}")</code></pre>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 3.4 — Return Values · 3.4.5 Printing Does Not Supply the Printed Amount to the Caller</caption>
 <thead>
@@ -90,7 +91,7 @@ print(f"Net cash flow: {net_amount:.2f}")</code></pre>
 </tr>
 <tr class="even">
 <td><code>print(amount)</code></td>
-<td>Write a display</td>
+<td>Write text to standard output by default</td>
 <td>The call to <code>print</code> returns <code>None</code></td>
 </tr>
 <tr class="odd">
@@ -105,9 +106,9 @@ print(f"Net cash flow: {net_amount:.2f}")</code></pre>
 </tr>
 </tbody>
 </table>
-</div><p>A function may both print and return, but callers should not need to parse its display to recover its financial result.</p>
+</div><p>A function can both print and return a value. Returning the number directly lets the caller use it without extracting it from a line of text.</p>
 <h2 id="346-explicit-and-implicit-none">3.4.6 Explicit and Implicit None</h2>
-<p>These ordinary functions all return <code>None</code> on their executed paths:</p>
+<p>Compare three ways an ordinary function can return <code>None</code>.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>def no_result_explicit() -&gt; None:
     return None
 
@@ -123,11 +124,11 @@ def no_result_implicit() -&gt; None:
 assert no_result_explicit() is None
 assert no_result_bare() is None
 assert no_result_implicit() is None</code></pre>
-<p>A bare <code>return</code> exits immediately. Falling off the end exits only after the preceding statements finish.</p>
-<p>The preceding assertions inspect Python’s runtime behavior. Strict mypy flags using the result of a function declared to return <code>None</code>, including in an assertion. In ordinary code, call such a function for its effect without assigning its result.</p>
-<p>Use <code>None</code> deliberately when absence is part of the output contract. Do not let it appear accidentally because a branch forgot to return.</p>
+<p>Both <code>return None</code> and a bare <code>return</code> end the call at that statement in these examples. In the third function, <code>pass</code> does nothing and execution reaches the end of the body.</p>
+<p>These assertions demonstrate what Python does at runtime. The <a href="https://github.com/python/mypy/blob/master/docs/source/error_code_list.rst">mypy type checker</a> can flag code that uses the result of a function annotated with <code>-&gt; None</code>. Look for the error code <code>func-returns-value</code>. In application code, call such a function for its effect without assigning the result.</p>
+<p>Use <code>None</code> when the caller needs to recognize a missing result. Check every branch so an omitted <code>return</code> cannot introduce <code>None</code> by accident.</p>
 <h2 id="347-a-missing-return-can-hide-in-a-branch">3.4.7 A Missing Return Can Hide in a Branch</h2>
-<p>This example contains a deliberate defect:</p>
+<p>Suppose you want the change in an investment’s value, including losses. The following function handles only gains. Watch what happens when the amount stays the same or falls.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>from decimal import Decimal
 
 
@@ -141,15 +142,20 @@ def positive_gain_only(
 assert positive_gain_only(Decimal("100"), Decimal("120")) == Decimal("20")
 assert positive_gain_only(Decimal("100"), Decimal("100")) is None
 assert positive_gain_only(Decimal("100"), Decimal("80")) is None</code></pre>
-<p>If the intended operation is signed investment gain, the unconditional implementation is clearer:</p>
+<p>For a signed change, subtract the starting amount from the ending amount in every case.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>from decimal import Decimal
 
 
 def investment_gain(starting_amount: Decimal, ending_amount: Decimal) -&gt; Decimal:
-    return ending_amount - starting_amount</code></pre>
-<p>It returns positive gain, zero gain, or a negative loss under the same output meaning. This amount-based illustration excludes intervening cash flows; it is not a total-return calculation.</p>
+    return ending_amount - starting_amount
+
+
+assert investment_gain(Decimal("100"), Decimal("120")) == Decimal("20")
+assert investment_gain(Decimal("100"), Decimal("100")) == Decimal("0")
+assert investment_gain(Decimal("100"), Decimal("80")) == Decimal("-20")</code></pre>
+<p>The three calls now return 20, 0, and −20. These values measure changes in currency units over a period with no intervening cash flows. A percentage return would also require a reference amount.</p>
 <h2 id="348-return-ends-the-current-invocation">3.4.8 Return Ends the Current Invocation</h2>
-<p>When a <code>return</code> executes, the ordinary function stops executing its normal body and supplies its result to the caller. Statements after it on that path are not reached.</p>
+<p>Once Python reaches <code>return</code>, it skips the remaining statements on that path. In the next example, the comparison itself supplies the Boolean result.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 9" class="python"><code>from decimal import Decimal
 
 
@@ -159,10 +165,10 @@ def target_reached(balance: Decimal, target: Decimal) -&gt; bool:
 
 assert target_reached(Decimal("100"), Decimal("100")) is True
 assert target_reached(Decimal("99"), Decimal("100")) is False</code></pre>
-<p>A return inside a loop exits the whole function, whereas <code>break</code> exits only the loop. A <code>continue</code> advances to the next loop iteration.</p>
-<p>Python also executes applicable <code>finally</code> cleanup before completing a return. Exception handling is developed later; avoid putting return statements in cleanup blocks because they can replace a pending result or suppress an exception.</p>
+<p>Inside a loop, <code>return</code> ends the function call. A <code>break</code> leaves the innermost loop, and <code>continue</code> skips the rest of the current iteration.</p>
+<p>If a <code>finally</code> block applies, Python runs it before completing the return. Avoid putting <code>return</code> inside <code>finally</code> because it can replace a pending result or suppress an exception.</p>
 <h2 id="349-early-returns-and-financial-boundaries">3.4.9 Early Returns and Financial Boundaries</h2>
-<p>An early return can express a meaningful boundary:</p>
+<p>To find the first period when a balance reaches a target, stop as soon as a balance meets or exceeds it.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>from decimal import Decimal
 
 
@@ -180,21 +186,22 @@ assert (
     )
     == 1
 )</code></pre>
-<p>The list begins with the time-0 balance and then contains successive period-end balances at matching intervals. If observations are irregularly spaced, the returned index is not an elapsed period count. The output is the first qualifying period index. <code>None</code> means the target is absent from the supplied observations, not that it can never be reached.</p>
-<p>An empty collection also returns <code>None</code> under this contract. The example assumes finite Decimal balances and a finite Decimal target already validated at the boundary.</p>
+<p>The first entry is the opening balance at period 0. Each subsequent entry is a balance at the end of an equal-length period. The balance first reaches 110 at index 1, so the function returns 1. With irregular observations, the index identifies a position in the list and cannot tell you how much time has elapsed.</p>
+<p>The function returns <code>None</code> if the list is empty or no observed balance reaches the target. A later balance could still reach it. This example assumes that every balance and the target are finite <code>Decimal</code> values.</p>
 <h2 id="3410-zero-is-not-missing">3.4.10 Zero Is Not Missing</h2>
-<p>The target may already be met at period 0:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>period = first_target_period([Decimal("100")], Decimal("100"))
+<p>If the opening balance already meets the target, the correct answer is 0.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code># Run Section 3.4.9 first to define first_target_period.
+period = first_target_period([Decimal("100")], Decimal("100"))
 assert period == 0
 
 if period is None:
     print("Target not reached in supplied observations.")
 else:
     print(f"First target period: {period}")</code></pre>
-<p>Using <code>if not period:</code> here would conflate period 0 with absence. The same problem occurs when zero cash flow, zero return, or zero remaining balance is a valid financial result.</p>
-<p>Use <code>is None</code> when testing this explicit absence marker.</p>
+<p>Python treats both <code>0</code> and <code>None</code> as false in a condition. A test such as <code>if not period:</code> would therefore report that the target was missing even when the opening balance met it.</p>
+<p>Use <code>is None</code> to test for absence. The same rule preserves a valid zero cash flow, zero return, or zero remaining balance.</p>
 <h2 id="3411-return-values-have-financial-meaning">3.4.11 Return Values Have Financial Meaning</h2>
-<p>A numeric output is incomplete without its interpretation.</p>
+<p>Before using a returned amount, check what it represents. The following table describes the future-value example.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table><caption>Table 2 — 3.4 — Return Values · 3.4.11 Return Values Have Financial Meaning</caption>
 <thead>
 <tr class="header">
@@ -225,7 +232,7 @@ else:
 </tr>
 <tr class="even">
 <td>Representation</td>
-<td>Decimal</td>
+<td><code>Decimal</code></td>
 </tr>
 <tr class="odd">
 <td>Numerical policy</td>
@@ -241,22 +248,23 @@ else:
 </tr>
 <tr class="even">
 <td>Failure</td>
-<td>Guarded lab rejects unsupported inputs and unusable results; introductory function assumes valid inputs</td>
+<td>The lab rejects invalid inputs and checks the calculated amount. The introductory function assumes valid inputs.</td>
 </tr>
 </tbody>
 </table>
-</div><p>Two functions may return the same number while representing different valuation dates or currencies. Matching Python types alone cannot establish financial compatibility.</p>
+</div><p>Two amounts can have the same value and Python type yet refer to different dates or currencies. Check both before combining the amounts.</p>
 <h2 id="3412-preserve-numeric-results-for-further-calculation">3.4.12 Preserve Numeric Results for Further Calculation</h2>
-<pre tabindex="0" role="group" aria-label="Code or output 12" class="python"><code>amount = future_value(Decimal("1000"), Decimal("0.05"), 2)
+<pre tabindex="0" role="group" aria-label="Code or output 12" class="python"><code># Run Section 3.4.3 first to define future_value.
+amount = future_value(Decimal("1000"), Decimal("0.05"), 2)
 display_amount = f"{amount:.2f}"
 
 assert isinstance(amount, Decimal)
 assert isinstance(display_amount, str)
 assert amount - Decimal("1000") == Decimal("102.50")</code></pre>
-<p>Formatting creates text. Return the numeric object from the computational function and format it at the reporting boundary.</p>
-<p>Decimal arithmetic has finite precision governed by its context. Returning a Decimal does not make every calculation exact or automatically establish a business rounding policy. If a contract requires cent-level quantization, specify where it occurs and which rounding mode applies.</p>
+<p>The formatted string <code>display_amount</code> is ready to show a reader. The original <code>amount</code> is still a number, so the caller can subtract the principal to find the interest earned.</p>
+<p>The active decimal context controls arithmetic precision. If the model requires rounding to cents, specify when to round and which rule to use. Formatting a number to two decimal places leaves the stored amount unchanged.</p>
 <h2 id="3413-one-returned-object-can-contain-several-results">3.4.13 One Returned Object Can Contain Several Results</h2>
-<p>Python can package related values in a tuple:</p>
+<p>The following function returns the ending amount and the gain together in one tuple. As before, assume there are no intervening cash flows.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 13" class="python"><code>from decimal import Decimal
 
 
@@ -273,8 +281,8 @@ ending_amount, gain = investment_summary(
 )
 assert ending_amount == Decimal("1100")
 assert gain == Decimal("100")</code></pre>
-<p>The function returns one tuple containing two objects. The caller unpacks it into two names. Order is part of this interface.</p>
-<p>A dictionary can name the fields:</p>
+<p>The caller unpacks the tuple in order. If you reverse the names on the left of the assignment, you will label the ending amount as the gain and the gain as the ending amount.</p>
+<p>A dictionary lets callers retrieve each value by name.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>from decimal import Decimal
 
 
@@ -289,7 +297,7 @@ def named_investment_summary(
 
 summary = named_investment_summary(Decimal("1000"), Decimal("1100"))
 assert summary["gain"] == Decimal("100")</code></pre>
-<p>Chapter 4 develops these structures in detail. Keep an output shape stable across successful paths: callers should not unexpectedly receive a number for one success and a display string for another.</p>
+<p>Chapter 4 explores tuples and dictionaries in more detail. Keep the result consistent across successful calls so callers know which fields and types to expect.</p>
 <h2 id="3414-returning-an-object-does-not-automatically-copy-it">3.4.14 Returning an Object Does Not Automatically Copy It</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>from decimal import Decimal
 
@@ -304,20 +312,24 @@ assert returned is original
 
 returned.append(Decimal("300"))
 assert len(original) == 3</code></pre>
-<p>The function returns the same list object. A caller can therefore observe later mutations through either reference. Output ownership and mutation rules matter for shared cash-flow schedules.</p>
-<p>Decimal objects are immutable, but a list containing Decimal objects remains mutable. Copying and pure-function design are developed later.</p>
+<p>The test <code>returned is original</code> confirms that both names refer to the same list. Appending 300 through <code>returned</code> adds a third entry to <code>original</code> too.</p>
+<p>Each <code>Decimal</code> amount is immutable. The list that contains those amounts can still change. Document whether callers may modify a returned schedule or need a separate copy.</p>
 <h2 id="3415-failure-should-not-masquerade-as-a-financial-result">3.4.15 Failure Should Not Masquerade as a Financial Result</h2>
-<p>Returning zero for an invalid calculation can produce a plausible but incorrect valuation. Returning an error string from a normally numeric function also forces callers to handle incompatible output types.</p>
-<p>This section's guarded calculation raises <code>TypeError</code> for unsupported input representations and <code>ValueError</code> for unsupported values. It returns a Decimal when the calculation succeeds. An exception means no normal result is delivered on that path.</p>
-<p>An optional result such as <code>first_target_period</code> uses <code>None</code> for a documented, nonexceptional absence. Choose the contract based on the operation's meaning.</p>
+<p>If a calculation fails, returning zero can make the failure look like a valid valuation. Returning an error message in place of a number can cause a later arithmetic operation to fail.</p>
+<p>The lab’s <code>future_value</code> function raises <code>TypeError</code> for an unsupported type and <code>ValueError</code> for a value outside the permitted range. A successful call returns a <code>Decimal</code>. If the decimal context traps an arithmetic signal, the corresponding decimal exception can also reach the caller.</p>
+<p>The function <code>first_target_period</code> can complete successfully and return <code>None</code>. That result tells the caller that none of the observations met the target.</p>
 <h2 id="3416-hands-on-lab--verify-a-return-contract">3.4.16 Hands-On Lab — Verify a Return Contract</h2>
-<p>Save the following complete program as <code>return_values_lab.py</code>. It uses only the Python standard library.</p>
-<p>The guarded model supports finite, nonnegative Decimal principal; a finite Decimal effective periodic rate greater than -100%; and an integer period count from 0 through 1000. Booleans are rejected as period counts even though Python treats <code>bool</code> as a subclass of <code>int</code>.</p>
-<p>The horizon cap is an instructional operating limit. Arithmetic uses the active Decimal context; its flags and trapped exceptions are not isolated. The guarded lab rejects nonfinite or nonpositive growth factors and nonfinite output, and rejects a positive principal rounded to zero. Untrapped finite rounding, subnormal results and other finite errors remain possible; the guards do not establish numerical accuracy for arbitrary contexts.</p>
-<p>The guarded valuation requires exact <code>Decimal</code> amounts/rates and exact <code>int</code> periods. At zero horizon, after validation, it returns the original amount without arithmetic.</p>
+<p>Save the complete program below as <code>return_values_lab.py</code>. It uses only the Python standard library. Run it separately so its definition of <code>future_value</code> is independent of the earlier examples.</p>
+<p>Use a finite, nonnegative <code>Decimal</code> principal and a finite <code>Decimal</code> rate greater than −1 (−100%) per period. The number of periods must be an integer from 0 through 1,000. The function checks the exact types, so it rejects <code>True</code> and <code>False</code> even though <code>bool</code> is a subclass of <code>int</code>.</p>
+<p>The 1,000-period limit applies to this lab. Arithmetic uses the active decimal context, including its precision, flags, and traps. The function checks that both growth factors are finite and positive. It rejects a nonfinite result and any result that rounds a positive principal down to zero. A finite result can still lose precision.</p>
+<p>With zero periods, the function validates all three inputs and returns the original principal without performing arithmetic. The helper <code>first_target_period</code> assumes the balances and target have already been checked.</p><p>The invalid cases deliberately pass the wrong types. The calls to <a href="https://docs.python.org/3.12/library/typing.html#typing.cast">typing.cast</a> leave those objects unchanged at runtime, so the function still receives each invalid input.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 16" class="python"><code>from collections.abc import Callable
 from typing import cast
 from decimal import Decimal
+
+
+if not __debug__:
+    raise RuntimeError("Run this lab with assertions enabled.")
 
 
 def future_value(
@@ -380,6 +392,8 @@ assert (
 )
 assert first_target_period([Decimal("100")], Decimal("101")) is None
 assert first_target_period([], Decimal("100")) is None
+assert first_target_period([Decimal("99"), Decimal("100")], Decimal("100")) == 1
+assert future_value(Decimal("1"), Decimal("0"), 1000) == Decimal("1")
 
 
 def observe_result(callback: Callable[[Decimal], object], value: Decimal) -&gt; object:
@@ -414,23 +428,23 @@ for principal, rate, periods, expected_error in invalid_cases:
 
 print(f"Computed future value: {amount:.2f}")
 print("PASS: return-value checks")</code></pre>
-<p>Run on Windows:</p>
+<p>On Windows, run the program with the Python launcher.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 17" class="powershell"><code>py return_values_lab.py</code></pre>
-<p>Run on macOS or Linux:</p>
+<p>On macOS or Linux, run the program with Python 3.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 18" class="bash"><code>python3 return_values_lab.py</code></pre>
-<p>Expected output:</p>
+<p>A successful run prints these three lines.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 19" class="text"><code>Displayed amount: 1102.50
 Computed future value: 1102.50
 PASS: return-value checks</code></pre>
-<p>Run normally, without Python's <code>-O</code> option, because optimization removes these instructional assertions. External input rejection uses exceptions and does not depend on assertions.</p>
-<p>The lab checks known values and output semantics; it does not certify the model for production financial decisions.</p>
+<p>Run with assertions enabled. Python’s <a href="https://docs.python.org/3.12/using/cmdline.html#cmdoption-O">optimization option</a> removes <code>assert</code> statements. The lab checks <code>__debug__</code> at startup and stops if assertions are disabled, so it cannot report a pass after skipping those checks. The input checks use exceptions independently of the assertions.</p>
+<p>The lab tests the stated examples and boundary cases. Production use would require further validation of the model and its numerical accuracy.</p>
 <h2 id="3417-exercises-and-applied-problems">3.4.17 Exercises and Applied Problems</h2>
 <ol type="1">
-<li>Replace <code>return</code> in the introductory future-value function with <code>print</code>. Predict the caller's result, then verify it.</li>
+<li>Replace <code>return amount</code> with <code>print(amount)</code> in the introductory function. Predict what the caller receives. Replace the original numeric assertion with <code>assert result is None</code> and remove the line that formats <code>result</code> before running the example.</li>
 <li>Write <code>net_cash_flow(inflow, outflow)</code> and check positive, zero, and negative outcomes.</li>
 <li>Explain why returning <code>"1102.50"</code> changes the contract compared with returning <code>Decimal("1102.50")</code>.</li>
 <li>Change the target-period example so that the target is reached only at the final supplied observation.</li>
-<li>Add a case containing a nonfinite principal and a case containing a nonfinite rate. Verify that each is rejected before arithmetic.</li>
+<li>Extend the lab by testing a principal of <code>Decimal("Infinity")</code> and a rate of <code>Decimal("NaN")</code>. Verify that each raises <code>ValueError</code> even when the period count is zero.</li>
 <li>Explain why a returned list can still share state with the caller.</li>
 <li>State the units, valuation time, supported inputs, numerical policy, and failure behavior for a present-value result.</li>
 </ol>
@@ -446,9 +460,9 @@ PASS: return-value checks</code></pre>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Calculation displays correctly but assignment contains None</td>
-<td>Function prints and falls through</td>
-<td>Return the numeric calculation</td>
+<td>The function displays the amount but the caller receives <code>None</code></td>
+<td>The function prints and reaches the end of its body</td>
+<td>Return the calculated amount</td>
 </tr>
 <tr class="even">
 <td>Only some inputs produce a result</td>
@@ -456,14 +470,14 @@ PASS: return-value checks</code></pre>
 <td>Review every normal exit path</td>
 </tr>
 <tr class="odd">
-<td>Period 0 is reported as absent</td>
-<td>Truthiness used for an optional index</td>
-<td>Check <code>is None</code></td>
+<td>Period 0 appears to be missing</td>
+<td>The condition treats 0 and <code>None</code> alike</td>
+<td>Test <code>period is None</code></td>
 </tr>
 <tr class="even">
-<td>Invalid input becomes a zero valuation</td>
-<td>Error encoded as a valid numeric value</td>
-<td>Use explicit failure behavior</td>
+<td>Invalid input produces a zero valuation</td>
+<td>The function uses zero to signal failure</td>
+<td>Raise an exception for the invalid input</td>
 </tr>
 <tr class="odd">
 <td>Later arithmetic fails on formatted output</td>
@@ -483,8 +497,8 @@ PASS: return-value checks</code></pre>
 </tbody>
 </table>
 </div><h2 id="3419-key-takeaways">3.4.19 Key Takeaways</h2>
-<p>A return value connects a function's computation to its caller. A printed value serves a different purpose. Ordinary functions that finish without an explicit value return None, and every successful path should satisfy the documented output contract.</p>
-<p>Financial outputs need meaning beyond their Python type: quantity, time, units, conventions, numerical policy, and failure behavior. Preserve valid zero values, keep display formatting at the reporting boundary, and verify boundary cases.</p>
+<p>A function’s return value lets the caller use the result. If an ordinary function finishes without returning an explicit value, the caller receives <code>None</code>. Check that every successful path produces the documented result.</p>
+<p>State what a financial result measures, when it applies, and which units and rounding rules it uses. Preserve valid zeros, format numbers for display only when needed, and test what happens at the limits of the model.</p>
 <h2 id="references">References</h2>
 <p>The following Python documentation was checked for relevance in the detailed review on 2026-12-22:</p>
 <ol type="1">
@@ -503,6 +517,6 @@ PASS: return-value checks</code></pre>
 </ul>
 <hr>
 <p><strong>Previous:</strong> <a href="3.03-parameters-and-arguments.html">3.3 — Parameters and Arguments</a><br>
-<strong>Next:</strong> 3.5 — Default and Keyword Arguments</p>
+<strong>Next:</strong> <a href="3.05-default-and-keyword-arguments.html">3.5 — Default and Keyword Arguments</a></p>
 <p><strong>3.4 — Return Values — revised manuscript; see scoped QA evidence.</strong></p>
 <nav class="reading" aria-label="Section navigation"><a href="3.03-parameters-and-arguments.html">Previous · 3.3 — Parameters and Arguments</a><a href="3.05-default-and-keyword-arguments.html">Next · 3.5 — Default and Keyword Arguments</a></nav></main><footer>© 2026 Surendra Samant · Free educational edition. Review labels describe the manuscript’s editorial history. Use Tab and the arrow keys to navigate wide examples.<div class="reader-links"><a href="../index.html#copyright">Copyright and Disclaimer</a><a href="../copyright-and-corrections.html">Copyright Concerns and Corrections</a></div></footer></body></html>
