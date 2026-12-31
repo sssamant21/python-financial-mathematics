@@ -1,0 +1,232 @@
+block,before,after
+2,"if condition_a:
+    if condition_b:
+        ...","balance_due = 250
+days_overdue = 5
+
+if balance_due > 0:
+    if days_overdue > 0:
+        print(""Payment overdue"")"
+3,"for item_a in sequence_a:
+    for item_b in sequence_b:
+        ...","for scenario in [""Base"", ""Low growth""]:
+    for year in range(1, 3):
+        print(scenario, year)"
+5,"if (
+    expected_return >= required_return
+    and risk_score <= maximum_risk
+):
+    print(""Approved"")","expected_return = 0.10
+required_return = 0.08
+risk_score = 3
+maximum_risk = 4
+
+if (
+    expected_return >= required_return
+    and risk_score <= maximum_risk
+):
+    print(""Approved"")"
+12,"from decimal import Decimal
+
+terminal_year_cash_flow = Decimal(""100000.00"")
+growth_rates = [Decimal(""0.02""), Decimal(""0.03""), Decimal(""0.04"")]
+discount_rates = [Decimal(""0.07""), Decimal(""0.08""), Decimal(""0.09"")]
+
+for growth_rate in growth_rates:
+    for discount_rate in discount_rates:
+        if discount_rate > growth_rate:
+            next_period_cash_flow = (
+                terminal_year_cash_flow
+                * (Decimal(""1"") + growth_rate)
+            )
+            terminal_value = (
+                next_period_cash_flow
+                / (discount_rate - growth_rate)
+            )
+            print(
+                f""g={growth_rate:.1%}, r={discount_rate:.1%}, ""
+                f""TV=${terminal_value:,.2f}""
+            )","from decimal import Decimal
+
+terminal_year_cash_flow = Decimal(""100000.00"")
+growth_rates = [Decimal(""0.02""), Decimal(""0.03""), Decimal(""0.07"")]
+discount_rates = [Decimal(""0.06""), Decimal(""0.07""), Decimal(""0.08"")]
+
+for growth_rate in growth_rates:
+    for discount_rate in discount_rates:
+        if discount_rate > growth_rate:
+            next_period_cash_flow = (
+                terminal_year_cash_flow
+                * (Decimal(""1"") + growth_rate)
+            )
+            terminal_value = (
+                next_period_cash_flow
+                / (discount_rate - growth_rate)
+            )
+            print(
+                f""g={growth_rate:.1%}, r={discount_rate:.1%}, ""
+                f""TV=${terminal_value:,.2f}""
+            )
+        else:
+            print(f""g={growth_rate:.1%}, r={discount_rate:.1%}, ""
+                  ""Skipped: discount rate must exceed growth"")"
+13,"from decimal import Decimal
+
+cash_flows = [
+    Decimal(""-1000.00""),
+    Decimal(""300.00""),
+    Decimal(""-200.00""),
+    Decimal(""700.00""),
+]
+
+for cash_flow in cash_flows:
+    if cash_flow > 0:
+        print(""Inflow:"", cash_flow)
+    elif cash_flow < 0:
+        print(""Outflow:"", cash_flow)
+    else:
+        print(""Zero cash flow:"", cash_flow)","from decimal import Decimal
+
+cash_flows = [
+    Decimal(""-1000.00""),
+    Decimal(""300.00""),
+    Decimal(""-200.00""),
+    Decimal(""700.00""),
+    Decimal(""0.00""),
+]
+
+for cash_flow in cash_flows:
+    if cash_flow > 0:
+        print(""Inflow:"", cash_flow)
+    elif cash_flow < 0:
+        print(""Outflow:"", cash_flow)
+    else:
+        print(""Zero cash flow:"", cash_flow)"
+16,"portfolio_total = 0
+
+for portfolio in portfolios:
+    security_total = 0
+
+    for security in portfolio:
+        security_total += security.value
+
+    portfolio_total += security_total","portfolios = [[100, 200], [120, 150, 180]]
+grand_total = 0
+
+for portfolio in portfolios:
+    portfolio_subtotal = 0
+    for security_value in portfolio:
+        portfolio_subtotal += security_value
+    print(""Portfolio subtotal:"", portfolio_subtotal)
+    grand_total += portfolio_subtotal
+
+print(""Grand total:"", grand_total)"
+18,"from decimal import Decimal
+
+initial_investment = Decimal(""50000.00"")
+return_scenarios = [Decimal(""0.04""), Decimal(""0.07""), Decimal(""0.10"")]
+investment_years = 5
+
+for annual_return in return_scenarios:
+    balance = initial_investment
+
+    for year in range(1, investment_years + 1):
+        balance *= Decimal(""1"") + annual_return
+        print(f""Year {year}: ${balance:,.2f}"")","from decimal import Decimal
+
+initial_investment = Decimal(""50000.00"")
+return_scenarios = [Decimal(""0.04""), Decimal(""0.07""), Decimal(""0.10"")]
+investment_years = 5
+
+for annual_return in return_scenarios:
+    print(f""Annual return: {annual_return:.1%}"")
+    balance = initial_investment
+
+    for year in range(1, investment_years + 1):
+        balance *= Decimal(""1"") + annual_return
+        print(f""Year {year}: ${balance:,.2f}"")"
+19,"cash_flows = [
+    [1000, 1200, 1300],
+    [1500, 1600, 1700],
+]
+
+for scenario_cash_flows in cash_flows:
+    for cash_flow in scenario_cash_flows:
+        print(cash_flow)","cash_flows = [
+    [1000, 1200, 1300],
+    [1500, 1600, 1700],
+]
+
+for scenario, amounts in enumerate(cash_flows, start=1):
+    for period, amount in enumerate(amounts, start=1):
+        print(scenario, period, amount)"
+20,"for scenario in range(10):
+    for year in range(20):
+        for month in range(12):
+            ...","updates = 0
+for scenario in range(10):
+    for year in range(20):
+        for month in range(12):
+            updates += 1
+print(updates)"
+21,"if (
+    expected_return >= required_return
+    and risk_score <= maximum_risk
+):
+    print(""Approved"")","expected_return = 0.08
+required_return = 0.08
+risk_score = 4
+maximum_risk = 4
+
+if (
+    expected_return >= required_return
+    and risk_score <= maximum_risk
+):
+    print(""Approved"")"
+22,"from decimal import Decimal
+
+starting_cash = Decimal(""100000.00"")
+monthly_revenue = Decimal(""30000.00"")
+monthly_expenses = Decimal(""24000.00"")
+forecast_years = 3
+months_per_year = 12
+cash_balance = starting_cash
+
+for year in range(1, forecast_years + 1):
+    for month in range(1, months_per_year + 1):
+        net_cash_flow = monthly_revenue - monthly_expenses
+        cash_balance += net_cash_flow
+        print(
+            f""Year {year}, Month {month}, ""
+            f""Cash = ${cash_balance:,.2f}""
+        )","from decimal import Decimal
+
+starting_cash = Decimal(""100000.00"")
+monthly_revenue = Decimal(""30000.00"")
+monthly_expenses = Decimal(""24000.00"")
+forecast_years = 3
+months_per_year = 12
+net_cash_flow = monthly_revenue - monthly_expenses
+cash_balance = starting_cash
+
+for year in range(1, forecast_years + 1):
+    for month in range(1, months_per_year + 1):
+        cash_balance += net_cash_flow
+        print(
+            f""Year {year}, Month {month}, ""
+            f""Cash = ${cash_balance:,.2f}""
+        )"
+25,"decision = ""Reject""
+if meets_return_requirement:
+    if meets_risk_requirement:
+        if has_sufficient_liquidity:
+            decision = ""Approve""","meets_return_requirement = True
+meets_risk_requirement = True
+
+for has_sufficient_liquidity in [True, False]:
+    decision = ""Reject""
+    if meets_return_requirement:
+        if meets_risk_requirement:
+            if has_sufficient_liquidity:
+                decision = ""Approve""
+    print(""Sufficient liquidity:"", has_sufficient_liquidity, decision)"
