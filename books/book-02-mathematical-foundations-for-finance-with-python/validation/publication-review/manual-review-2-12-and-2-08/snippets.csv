@@ -1,0 +1,485 @@
+block,before,after
+1,"from decimal import (
+    Decimal,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+)
+
+initial_investment = Decimal(""25000.00"")
+annual_contribution = Decimal(""5000.00"")
+target_balance = Decimal(""100000.00"")
+
+maximum_years = 20
+maximum_supported_years = 100
+early_target_threshold_years = 10
+
+return_scenarios = [
+    Decimal(""0.03""),
+    Decimal(""0.05""),
+    Decimal(""0.07""),
+    Decimal(""0.09""),
+]
+
+
+# Illustrative resource envelope for this teaching listing.
+def bounded_decimal(value: Decimal) -> bool:
+    parts = value.as_tuple()
+    return (
+        isinstance(parts.exponent, int)
+        and len(parts.digits) <= 100
+        and -100 <= parts.exponent <= 100
+    )
+
+
+# Clear the report even when a notebook rerun fails shared validation.
+results = []
+rejections = []
+
+total_scenarios = 0
+evaluated_scenarios = 0
+rejected_scenarios = 0
+target_reached_scenarios = 0
+target_not_reached_scenarios = 0
+
+errors = []
+
+if type(initial_investment) is not Decimal:
+    errors.append(""Initial investment must be Decimal."")
+elif not initial_investment.is_finite():
+    errors.append(""Initial investment must be finite."")
+elif not bounded_decimal(initial_investment):
+    errors.append(""Initial investment exceeds the teaching Decimal resource envelope."")
+elif initial_investment <= 0:
+    errors.append(""Initial investment must be greater than zero."")
+
+if type(annual_contribution) is not Decimal:
+    errors.append(""Annual contribution must be Decimal."")
+elif not annual_contribution.is_finite():
+    errors.append(""Annual contribution must be finite."")
+elif not bounded_decimal(annual_contribution):
+    errors.append(""Annual contribution exceeds the teaching Decimal resource envelope."")
+elif annual_contribution < 0:
+    errors.append(""Annual contribution cannot be negative."")
+
+if type(target_balance) is not Decimal:
+    errors.append(""Target balance must be Decimal."")
+elif not target_balance.is_finite():
+    errors.append(""Target balance must be finite."")
+elif not bounded_decimal(target_balance):
+    errors.append(""Target balance exceeds the teaching Decimal resource envelope."")
+elif target_balance <= 0:
+    errors.append(""Target balance must be greater than zero."")
+
+if type(maximum_years) is not int:
+    errors.append(""Maximum years must be an integer."")
+elif maximum_years <= 0:
+    errors.append(""Maximum years must be greater than zero."")
+elif maximum_years > maximum_supported_years:
+    errors.append(""Maximum years exceeds the supported model horizon."")
+
+if type(return_scenarios) not in (list, tuple):
+    errors.append(""Return scenarios must be a list or tuple."")
+elif len(return_scenarios) > 1000:
+    errors.append(""Return scenarios exceed the supported count."")
+
+# Fix the teaching arithmetic policy without changing the caller context.
+with localcontext(
+    Context(
+        prec=28,
+        rounding=ROUND_HALF_EVEN,
+        Emin=-999999,
+        Emax=999999,
+        capitals=1,
+        clamp=0,
+        flags=[],
+        traps=[InvalidOperation, DivisionByZero, Overflow],
+    )
+):
+    if errors:
+        print(""Input Validation Errors"")
+        print(""-"" * 60)
+        for error in errors:
+            print(f""- {error}"")
+    else:
+        total_scenarios = len(return_scenarios)
+
+        for scenario_number, annual_return in enumerate(return_scenarios, start=1):
+            if type(annual_return) is not Decimal:
+                rejected_scenarios += 1
+                rejections.append(
+                    {
+                        ""scenario_number"": scenario_number,
+                        ""annual_return"": ""<unsupported representation>"",
+                        ""reason"": ""Return must be Decimal."",
+                    }
+                )
+                continue
+
+            if not annual_return.is_finite():
+                rejected_scenarios += 1
+                rejections.append(
+                    {
+                        ""scenario_number"": scenario_number,
+                        ""annual_return"": (
+                            annual_return
+                            if len(annual_return.as_tuple().digits) <= 100
+                            else ""<non-finite Decimal>""
+                        ),
+                        ""reason"": ""Return must be finite."",
+                    }
+                )
+                continue
+
+            if not bounded_decimal(annual_return):
+                rejected_scenarios += 1
+                rejections.append(
+                    {
+                        ""scenario_number"": scenario_number,
+                        ""annual_return"": ""<outside resource envelope>"",
+                        ""reason"": ""Return exceeds the teaching Decimal resource envelope."",
+                    }
+                )
+                continue
+
+            if annual_return <= Decimal(""-1""):
+                rejected_scenarios += 1
+                rejections.append(
+                    {
+                        ""scenario_number"": scenario_number,
+                        ""annual_return"": annual_return,
+                        ""reason"": ""Return must exceed -100% for this model."",
+                    }
+                )
+                continue
+
+            evaluated_scenarios += 1
+            balance = initial_investment
+            target_year = None
+
+            if balance >= target_balance:
+                target_year = 0
+            else:
+                for year in range(1, maximum_years + 1):
+                    balance *= Decimal(""1"") + annual_return
+                    balance += annual_contribution
+
+                    # Target attainment uses the internal Decimal balance.
+                    if balance >= target_balance:
+                        target_year = year
+                        break
+
+            if target_year is None:
+                target_not_reached_scenarios += 1
+                outcome = ""Target not reached""
+            else:
+                target_reached_scenarios += 1
+
+                if target_year == 0:
+                    outcome = ""Target already reached""
+                elif target_year <= early_target_threshold_years:
+                    outcome = (
+                        ""Target reached within "" f""{early_target_threshold_years} years""
+                    )
+                else:
+                    outcome = (
+                        ""Target reached after "" f""{early_target_threshold_years} years""
+                    )
+
+            results.append(
+                {
+                    ""scenario_number"": scenario_number,
+                    ""annual_return"": annual_return,
+                    ""target_year"": target_year,
+                    ""ending_balance"": balance,
+                    ""outcome"": outcome,
+                }
+            )
+
+        assert evaluated_scenarios + rejected_scenarios == total_scenarios
+        assert (
+            target_reached_scenarios + target_not_reached_scenarios
+            == evaluated_scenarios
+        )
+        assert len(results) == evaluated_scenarios
+        assert len(rejections) == rejected_scenarios
+
+        print()
+        print(""Investment Scenario Results"")
+        print(""-"" * 60)
+
+        for result in results:
+            print(f""Scenario: {result['scenario_number']}"")
+            print(
+                f""Return: {result['annual_return']:.1%} (exact decimal rate: {result['annual_return']})""
+            )
+            print(f""Outcome: {result['outcome']}"")
+
+            if result[""target_year""] is not None:
+                print(f""Target year: {result['target_year']}"")
+
+            print(f""Balance: ${result['ending_balance']:,.2f}"")
+            print()
+
+        if rejections:
+            print(""Rejected Scenarios"")
+            print(""-"" * 60)
+
+            for rejection in rejections:
+                print(f""Scenario: {rejection['scenario_number']}"")
+                print(f""Return: {rejection['annual_return']}"")
+                print(f""Reason: {rejection['reason']}"")
+                print()
+
+        print(""Scenario Summary"")
+        print(""-"" * 60)
+        print(f""Total scenarios: {total_scenarios}"")
+        print(f""Evaluated: {evaluated_scenarios}"")
+        print(f""Rejected: {rejected_scenarios}"")
+        print(f""Target reached: {target_reached_scenarios}"")
+        print(f""Target not reached: {target_not_reached_scenarios}"")","from decimal import (
+    Decimal,
+    Context,
+    localcontext,
+    ROUND_HALF_EVEN,
+    InvalidOperation,
+    DivisionByZero,
+    Overflow,
+)
+
+initial_investment = Decimal(""25000.00"")
+annual_contribution = Decimal(""5000.00"")
+target_balance = Decimal(""100000.00"")
+
+maximum_years = 20
+maximum_supported_years = 100
+early_target_threshold_years = 10
+
+return_scenarios = [
+    Decimal(""0.03""),
+    Decimal(""0.05""),
+    Decimal(""0.07""),
+    Decimal(""0.09""),
+]
+
+
+# Check the number of digits and the stored decimal exponent.
+def bounded_decimal(value: Decimal) -> bool:
+    parts = value.as_tuple()
+    return (
+        isinstance(parts.exponent, int)
+        and len(parts.digits) <= 100
+        and -100 <= parts.exponent <= 100
+    )
+
+
+# Clear the report even when a notebook rerun fails shared validation.
+results = []
+rejections = []
+
+total_scenarios = 0
+evaluated_scenarios = 0
+rejected_scenarios = 0
+target_reached_scenarios = 0
+target_not_reached_scenarios = 0
+
+errors = []
+
+if type(initial_investment) is not Decimal:
+    errors.append(""Initial investment must be a Decimal."")
+elif not initial_investment.is_finite():
+    errors.append(""Initial investment must be finite."")
+elif not bounded_decimal(initial_investment):
+    errors.append(""Initial investment exceeds the digit or exponent limit."")
+elif initial_investment <= 0:
+    errors.append(""Initial investment must be greater than zero."")
+
+if type(annual_contribution) is not Decimal:
+    errors.append(""Annual contribution must be a Decimal."")
+elif not annual_contribution.is_finite():
+    errors.append(""Annual contribution must be finite."")
+elif not bounded_decimal(annual_contribution):
+    errors.append(""Annual contribution exceeds the digit or exponent limit."")
+elif annual_contribution < 0:
+    errors.append(""Annual contribution cannot be negative."")
+
+if type(target_balance) is not Decimal:
+    errors.append(""Target balance must be a Decimal."")
+elif not target_balance.is_finite():
+    errors.append(""Target balance must be finite."")
+elif not bounded_decimal(target_balance):
+    errors.append(""Target balance exceeds the digit or exponent limit."")
+elif target_balance <= 0:
+    errors.append(""Target balance must be greater than zero."")
+
+if type(maximum_years) is not int:
+    errors.append(""The projection period must be an integer number of years."")
+elif maximum_years <= 0:
+    errors.append(""The projection must cover at least one year."")
+elif maximum_years > maximum_supported_years:
+    errors.append(""The projection exceeds the supported time horizon."")
+
+if type(return_scenarios) not in (list, tuple):
+    errors.append(""Return scenarios must be a list or tuple."")
+elif len(return_scenarios) > 1000:
+    errors.append(""Supply at most 1,000 return scenarios."")
+
+# Fix the teaching arithmetic policy without changing the caller context.
+with localcontext(
+    Context(
+        prec=28,
+        rounding=ROUND_HALF_EVEN,
+        Emin=-999999,
+        Emax=999999,
+        capitals=1,
+        clamp=0,
+        flags=[],
+        traps=[InvalidOperation, DivisionByZero, Overflow],
+    )
+):
+    if errors:
+        print(""Input Validation Errors"")
+        print(""-"" * 60)
+        for error in errors:
+            print(f""- {error}"")
+    else:
+        total_scenarios = len(return_scenarios)
+
+        for scenario_number, annual_return in enumerate(return_scenarios, start=1):
+            if type(annual_return) is not Decimal:
+                rejected_scenarios += 1
+                rejections.append(
+                    {
+                        ""scenario_number"": scenario_number,
+                        ""annual_return"": ""<unsupported representation>"",
+                        ""reason"": ""Return must be a Decimal."",
+                    }
+                )
+                continue
+
+            if not annual_return.is_finite():
+                rejected_scenarios += 1
+                rejections.append(
+                    {
+                        ""scenario_number"": scenario_number,
+                        ""annual_return"": (
+                            annual_return
+                            if len(annual_return.as_tuple().digits) <= 100
+                            else ""<non-finite Decimal>""
+                        ),
+                        ""reason"": ""Return must be finite."",
+                    }
+                )
+                continue
+
+            if not bounded_decimal(annual_return):
+                rejected_scenarios += 1
+                rejections.append(
+                    {
+                        ""scenario_number"": scenario_number,
+                        ""annual_return"": ""<outside resource envelope>"",
+                        ""reason"": ""Return exceeds the digit or exponent limit."",
+                    }
+                )
+                continue
+
+            if annual_return <= Decimal(""-1""):
+                rejected_scenarios += 1
+                rejections.append(
+                    {
+                        ""scenario_number"": scenario_number,
+                        ""annual_return"": annual_return,
+                        ""reason"": ""Return must exceed -100% for this model."",
+                    }
+                )
+                continue
+
+            evaluated_scenarios += 1
+            balance = initial_investment
+            target_year = None
+
+            if balance >= target_balance:
+                target_year = 0
+            else:
+                for year in range(1, maximum_years + 1):
+                    balance *= Decimal(""1"") + annual_return
+                    balance += annual_contribution
+
+                    # Target attainment uses the internal Decimal balance.
+                    if balance >= target_balance:
+                        target_year = year
+                        break
+
+            if target_year is None:
+                target_not_reached_scenarios += 1
+                outcome = ""Target not reached""
+            else:
+                target_reached_scenarios += 1
+
+                if target_year == 0:
+                    outcome = ""Target already reached""
+                elif target_year <= early_target_threshold_years:
+                    outcome = (
+                        f""Target reached within {early_target_threshold_years} years""
+                    )
+                else:
+                    outcome = (
+                        f""Target reached after {early_target_threshold_years} years""
+                    )
+
+            results.append(
+                {
+                    ""scenario_number"": scenario_number,
+                    ""annual_return"": annual_return,
+                    ""target_year"": target_year,
+                    ""ending_balance"": balance,
+                    ""outcome"": outcome,
+                }
+            )
+
+        assert evaluated_scenarios + rejected_scenarios == total_scenarios
+        assert (
+            target_reached_scenarios + target_not_reached_scenarios
+            == evaluated_scenarios
+        )
+        assert len(results) == evaluated_scenarios
+        assert len(rejections) == rejected_scenarios
+
+        print()
+        print(""Investment Scenario Results"")
+        print(""-"" * 60)
+
+        for result in results:
+            print(f""Scenario: {result['scenario_number']}"")
+            print(
+                f""Return: {result['annual_return']:.1%} ""
+                f""(exact decimal rate: {result['annual_return']})""
+            )
+            print(f""Outcome: {result['outcome']}"")
+
+            if result[""target_year""] is not None:
+                print(f""Target year: {result['target_year']}"")
+
+            print(f""Balance: ${result['ending_balance']:,.2f}"")
+            print()
+
+        if rejections:
+            print(""Rejected Scenarios"")
+            print(""-"" * 60)
+
+            for rejection in rejections:
+                print(f""Scenario: {rejection['scenario_number']}"")
+                print(f""Return: {rejection['annual_return']}"")
+                print(f""Reason: {rejection['reason']}"")
+                print()
+
+        print(""Scenario Summary"")
+        print(""-"" * 60)
+        print(f""Total scenarios: {total_scenarios}"")
+        print(f""Evaluated: {evaluated_scenarios}"")
+        print(f""Rejected: {rejected_scenarios}"")
+        print(f""Target reached: {target_reached_scenarios}"")
+        print(f""Target not reached: {target_not_reached_scenarios}"")"
