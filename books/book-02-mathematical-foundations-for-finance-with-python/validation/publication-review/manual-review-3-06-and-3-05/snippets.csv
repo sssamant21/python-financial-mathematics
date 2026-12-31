@@ -1,0 +1,337 @@
+page,block,before,after
+chapter-03/3.06-variable-scope.html,3,"account_balance = replace_local_balance(account_balance)
+assert account_balance == Decimal(""0"")","# Continue with the preceding definition and account balance.
+account_balance = replace_local_balance(account_balance)
+assert account_balance == Decimal(""0"")"
+chapter-03/3.06-variable-scope.html,9,"from decimal import Decimal
+
+
+def adjusted_rate(periodic_rate: Decimal, spread: Decimal) -> Decimal:
+    return periodic_rate + spread
+
+
+assert adjusted_rate(Decimal(""0.05""), Decimal(""0.01"")) == Decimal(""0.06"")
+assert scenario_rate == Decimal(""0.05"")","from decimal import Decimal
+
+
+scenario_rate = Decimal(""0.05"")
+
+
+def adjusted_rate(periodic_rate: Decimal, spread: Decimal) -> Decimal:
+    return periodic_rate + spread
+
+
+new_rate = adjusted_rate(scenario_rate, Decimal(""0.01""))
+assert new_rate == Decimal(""0.06"")
+assert scenario_rate == Decimal(""0.05"")"
+chapter-03/3.06-variable-scope.html,11,"from decimal import Decimal
+
+
+def signed_gain(starting_amount: Decimal, ending_amount: Decimal) -> Decimal:
+    gain = ending_amount - starting_amount
+    return gain
+
+
+assert signed_gain(Decimal(""100""), Decimal(""100"")) == Decimal(""0"")
+assert signed_gain(Decimal(""100""), Decimal(""90"")) == Decimal(""-10"")","from decimal import Decimal
+
+
+def signed_gain(starting_amount: Decimal, ending_amount: Decimal) -> Decimal:
+    gain = ending_amount - starting_amount
+    return gain
+
+
+assert signed_gain(Decimal(""100""), Decimal(""110"")) == Decimal(""10"")
+assert signed_gain(Decimal(""100""), Decimal(""100"")) == Decimal(""0"")
+assert signed_gain(Decimal(""100""), Decimal(""90"")) == Decimal(""-10"")"
+chapter-03/3.06-variable-scope.html,15,"from decimal import Decimal
+from collections.abc import Callable
+
+
+def make_running_total() -> Callable[[Decimal], Decimal]:
+    total = Decimal(""0"")
+
+    def add(amount: Decimal) -> Decimal:
+        nonlocal total
+        total += amount
+        return total
+
+    return add
+
+
+add_to_total = make_running_total()
+
+assert add_to_total(Decimal(""100"")) == Decimal(""100"")
+assert add_to_total(Decimal(""-20"")) == Decimal(""80"")","from decimal import Decimal
+from collections.abc import Callable
+
+
+def make_running_total() -> Callable[[Decimal], Decimal]:
+    total = Decimal(""0"")
+
+    def add(amount: Decimal) -> Decimal:
+        nonlocal total
+        total += amount
+        return total
+
+    return add
+
+
+add_to_total = make_running_total()
+
+first_total = add_to_total(Decimal(""100""))
+second_total = add_to_total(Decimal(""-20""))
+
+assert first_total == Decimal(""100"")
+assert second_total == Decimal(""80"")"
+chapter-03/3.06-variable-scope.html,17,"separate = [
+    make_growth_function(Decimal(""0.03"")),
+    make_growth_function(Decimal(""0.07"")),
+]
+
+assert separate[0](Decimal(""1000"")) == Decimal(""1030"")
+assert separate[1](Decimal(""1000"")) == Decimal(""1070"")","# Run Section 3.6.15 first to define make_growth_function.
+separate = [
+    make_growth_function(Decimal(""0.03"")),
+    make_growth_function(Decimal(""0.07"")),
+]
+
+assert separate[0](Decimal(""1000"")) == Decimal(""1030"")
+assert separate[1](Decimal(""1000"")) == Decimal(""1070"")"
+chapter-03/3.06-variable-scope.html,19,"from collections.abc import Callable
+from typing import cast
+from decimal import Decimal
+
+
+def project_balance(
+    principal: Decimal, periodic_rate: Decimal, periods: int
+) -> Decimal:
+    if type(principal) is not Decimal:
+        raise TypeError(""principal must be Decimal"")
+    if type(periodic_rate) is not Decimal:
+        raise TypeError(""periodic_rate must be Decimal"")
+    if type(periods) is not int:
+        raise TypeError(""periods must be an integer excluding bool"")
+    if not principal.is_finite() or principal < 0:
+        raise ValueError(""principal must be finite and nonnegative"")
+    if not periodic_rate.is_finite() or periodic_rate <= Decimal(""-1""):
+        raise ValueError(""periodic_rate must be finite and greater than -1"")
+    if not 0 <= periods <= 1000:
+        raise ValueError(""periods must be between 0 and 1000"")
+
+    if periods == 0:
+        return principal
+    factor = Decimal(""1"") + periodic_rate
+    if not factor.is_finite() or factor <= 0:
+        raise ValueError(""growth factor must be finite and positive"")
+    balance = principal
+    for period in range(periods):
+        balance *= factor
+        if not balance.is_finite() or (principal > 0 and balance == 0):
+            raise ValueError(""unusable projected balance"")
+    return balance
+
+
+def make_projector(periodic_rate: Decimal) -> Callable[[Decimal, int], Decimal]:
+    def project(principal: Decimal, periods: int) -> Decimal:
+        return project_balance(principal, periodic_rate, periods)
+
+    return project
+
+
+principal = Decimal(""1000"")
+rates = [Decimal(""0.03""), Decimal(""0.07"")]
+
+first_results = [project_balance(principal, rate, 2) for rate in rates]
+reverse_results = [project_balance(principal, rate, 2) for rate in reversed(rates)]
+
+assert first_results == [Decimal(""1060.90""), Decimal(""1144.90"")]
+assert reverse_results == list(reversed(first_results))
+assert principal == Decimal(""1000"")
+assert rates == [Decimal(""0.03""), Decimal(""0.07"")]
+
+low_projector = make_projector(rates[0])
+high_projector = make_projector(rates[1])
+assert low_projector(principal, 2) == first_results[0]
+assert high_projector(principal, 2) == first_results[1]
+
+assert project_balance(principal, Decimal(""0""), 2) == principal
+assert project_balance(principal, Decimal(""0.05""), 0) == principal
+assert project_balance(principal, Decimal(""-0.10""), 1) == Decimal(""900"")
+assert project_balance(Decimal(""0""), Decimal(""0.05""), 2) == Decimal(""0"")
+
+module_rate = Decimal(""0.05"")
+
+
+def broken_adjustment() -> Decimal:
+    module_rate += Decimal(""0.01"")
+    return module_rate
+
+
+try:
+    broken_adjustment()
+except UnboundLocalError:
+    pass
+else:
+    raise AssertionError(""Expected UnboundLocalError"")
+
+assert module_rate == Decimal(""0.05"")
+
+invalid_cases = [
+    (1000, Decimal(""0.05""), 2, TypeError),
+    (principal, 0.05, 2, TypeError),
+    (principal, Decimal(""0.05""), True, TypeError),
+    (principal, Decimal(""0.05""), 1.5, TypeError),
+    (Decimal(""-1""), Decimal(""0.05""), 2, ValueError),
+    (Decimal(""NaN""), Decimal(""0.05""), 2, ValueError),
+    (principal, Decimal(""Infinity""), 2, ValueError),
+    (principal, Decimal(""-1""), 2, ValueError),
+    (principal, Decimal(""0.05""), -1, ValueError),
+    (principal, Decimal(""0.05""), 1001, ValueError),
+]
+
+for amount, rate, periods, expected_error in invalid_cases:
+    try:
+        # Deliberately malformed inputs exercise runtime checks.
+        project_balance(cast(Decimal, amount), cast(Decimal, rate), cast(int, periods))
+    except expected_error:
+        pass
+    else:
+        raise AssertionError(""Expected input rejection"")
+
+print(f""3% scenario: {first_results[0]:.2f}"")
+print(f""7% scenario: {first_results[1]:.2f}"")
+print(f""Original principal: {principal:.2f}"")
+print(""PASS: variable scope and scenario isolation checks"")","from collections.abc import Callable
+from typing import cast
+from decimal import Decimal
+
+
+if not __debug__:
+    raise RuntimeError(""Run this lab with assertions enabled."")
+
+
+def project_balance(
+    principal: Decimal, periodic_rate: Decimal, periods: int
+) -> Decimal:
+    if type(principal) is not Decimal:
+        raise TypeError(""principal must be Decimal"")
+    if type(periodic_rate) is not Decimal:
+        raise TypeError(""periodic_rate must be Decimal"")
+    if type(periods) is not int:
+        raise TypeError(""periods must be an integer excluding bool"")
+    if not principal.is_finite() or principal < 0:
+        raise ValueError(""principal must be finite and nonnegative"")
+    if not periodic_rate.is_finite() or periodic_rate <= Decimal(""-1""):
+        raise ValueError(""periodic_rate must be finite and greater than -1"")
+    if not 0 <= periods <= 1000:
+        raise ValueError(""periods must be between 0 and 1000"")
+
+    if periods == 0:
+        return principal
+    factor = Decimal(""1"") + periodic_rate
+    if not factor.is_finite() or factor <= 0:
+        raise ValueError(""growth factor must be finite and positive"")
+    balance = principal
+    for _ in range(periods):
+        balance *= factor
+        if not balance.is_finite() or (principal > 0 and balance == 0):
+            raise ValueError(""unusable projected balance"")
+    return balance
+
+
+def make_projector(periodic_rate: Decimal) -> Callable[[Decimal, int], Decimal]:
+    def project(principal: Decimal, periods: int) -> Decimal:
+        return project_balance(principal, periodic_rate, periods)
+
+    return project
+
+
+principal = Decimal(""1000"")
+rates = [Decimal(""0.03""), Decimal(""0.07"")]
+
+first_results = [project_balance(principal, rate, 2) for rate in rates]
+reverse_results = [project_balance(principal, rate, 2) for rate in reversed(rates)]
+
+assert first_results == [Decimal(""1060.90""), Decimal(""1144.90"")]
+assert reverse_results == list(reversed(first_results))
+assert principal == Decimal(""1000"")
+assert rates == [Decimal(""0.03""), Decimal(""0.07"")]
+
+low_projector = make_projector(rates[0])
+high_projector = make_projector(rates[1])
+assert low_projector(principal, 2) == first_results[0]
+assert high_projector(principal, 2) == first_results[1]
+
+assert project_balance(principal, Decimal(""0""), 2) == principal
+assert project_balance(principal, Decimal(""0.05""), 0) == principal
+assert project_balance(principal, Decimal(""-0.10""), 1) == Decimal(""900"")
+assert project_balance(Decimal(""0""), Decimal(""0.05""), 2) == Decimal(""0"")
+
+assert project_balance(principal, Decimal(""0""), 1000) == principal
+
+# Deliberate scope error for the exception check below.
+module_rate = Decimal(""0.05"")
+
+
+def broken_adjustment() -> Decimal:
+    module_rate += Decimal(""0.01"")
+    return module_rate
+
+
+try:
+    broken_adjustment()
+except UnboundLocalError:
+    pass
+else:
+    raise AssertionError(""Expected UnboundLocalError"")
+
+assert module_rate == Decimal(""0.05"")
+
+invalid_cases = [
+    (1000, Decimal(""0.05""), 2, TypeError),
+    (principal, 0.05, 2, TypeError),
+    (principal, Decimal(""0.05""), True, TypeError),
+    (principal, Decimal(""0.05""), 1.5, TypeError),
+    (Decimal(""-1""), Decimal(""0.05""), 2, ValueError),
+    (Decimal(""NaN""), Decimal(""0.05""), 2, ValueError),
+    (principal, Decimal(""Infinity""), 2, ValueError),
+    (principal, Decimal(""-1""), 2, ValueError),
+    (principal, Decimal(""-1.01""), 0, ValueError),
+    (principal, Decimal(""0.05""), -1, ValueError),
+    (principal, Decimal(""0.05""), 1001, ValueError),
+]
+
+for amount, rate, periods, expected_error in invalid_cases:
+    try:
+        # Deliberately malformed inputs exercise runtime checks.
+        project_balance(cast(Decimal, amount), cast(Decimal, rate), cast(int, periods))
+    except expected_error:
+        pass
+    else:
+        raise AssertionError(""Expected input rejection"")
+
+print(f""3% scenario: {first_results[0]:.2f}"")
+print(f""7% scenario: {first_results[1]:.2f}"")
+print(f""Original principal: {principal:.2f}"")
+print(""PASS: variable scope and scenario isolation checks"")"
+book-2/chapter-03/3.05-piecewise-functions-and-thresholds.html,1,"from fractions import Fraction
+from section_3_05 import marginal_tier_fee, volume_revenue, step_profit
+
+assert marginal_tier_fee(""100.01"") == Fraction(5001, 5000)
+assert volume_revenue(9) == 108
+assert volume_revenue(10) == 100
+assert step_profit(10) == 30
+assert step_profit(11) == 7","from fractions import Fraction
+from section_3_05 import (
+    flat_tier_fee, marginal_tier_fee, volume_revenue, step_profit,
+)
+
+amounts = (""99.99"", ""100"", ""100.01"")
+assert [flat_tier_fee(a) for a in amounts] == [2, 2, 5]
+assert [marginal_tier_fee(a) for a in amounts] == [
+    Fraction(9999, 10000), Fraction(1), Fraction(5001, 5000)
+]
+
+assert [volume_revenue(q) for q in (9, 10, 11)] == [108, 100, 110]
+assert [step_profit(q) for q in (10, 11, 12)] == [30, 7, 14]"
