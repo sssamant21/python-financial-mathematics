@@ -1,0 +1,248 @@
+page,block,before,after
+chapter-03/3.04-return-values.html,4,"net_amount = net_cash_flow(Decimal(""1200""), Decimal(""950""))
+print(f""Net cash flow: {net_amount:.2f}"")","# First run Section 3.4.4 to define net_cash_flow and import Decimal.
+net_amount = net_cash_flow(Decimal(""1200""), Decimal(""950""))
+print(f""Net cash flow: {net_amount:.2f}"")"
+chapter-03/3.04-return-values.html,7,"from decimal import Decimal
+
+
+def investment_gain(starting_amount: Decimal, ending_amount: Decimal) -> Decimal:
+    return ending_amount - starting_amount","from decimal import Decimal
+
+
+def investment_gain(starting_amount: Decimal, ending_amount: Decimal) -> Decimal:
+    return ending_amount - starting_amount
+
+
+assert investment_gain(Decimal(""100""), Decimal(""120"")) == Decimal(""20"")
+assert investment_gain(Decimal(""100""), Decimal(""100"")) == Decimal(""0"")
+assert investment_gain(Decimal(""100""), Decimal(""80"")) == Decimal(""-20"")"
+chapter-03/3.04-return-values.html,10,"period = first_target_period([Decimal(""100"")], Decimal(""100""))
+assert period == 0
+
+if period is None:
+    print(""Target not reached in supplied observations."")
+else:
+    print(f""First target period: {period}"")","# Run Section 3.4.9 first to define first_target_period.
+period = first_target_period([Decimal(""100"")], Decimal(""100""))
+assert period == 0
+
+if period is None:
+    print(""Target not reached in supplied observations."")
+else:
+    print(f""First target period: {period}"")"
+chapter-03/3.04-return-values.html,11,"amount = future_value(Decimal(""1000""), Decimal(""0.05""), 2)
+display_amount = f""{amount:.2f}""
+
+assert isinstance(amount, Decimal)
+assert isinstance(display_amount, str)
+assert amount - Decimal(""1000"") == Decimal(""102.50"")","# Run Section 3.4.3 first to define future_value.
+amount = future_value(Decimal(""1000""), Decimal(""0.05""), 2)
+display_amount = f""{amount:.2f}""
+
+assert isinstance(amount, Decimal)
+assert isinstance(display_amount, str)
+assert amount - Decimal(""1000"") == Decimal(""102.50"")"
+chapter-03/3.04-return-values.html,15,"from collections.abc import Callable
+from typing import cast
+from decimal import Decimal
+
+
+def future_value(
+    present_value: Decimal, periodic_rate: Decimal, periods: int
+) -> Decimal:
+    if type(present_value) is not Decimal:
+        raise TypeError(""present_value must be Decimal"")
+    if type(periodic_rate) is not Decimal:
+        raise TypeError(""periodic_rate must be Decimal"")
+    if type(periods) is not int:
+        raise TypeError(""periods must be an integer, excluding bool"")
+
+    if not present_value.is_finite() or present_value < 0:
+        raise ValueError(""present_value must be finite and nonnegative"")
+    if not periodic_rate.is_finite() or periodic_rate <= Decimal(""-1""):
+        raise ValueError(""periodic_rate must be finite and greater than -1"")
+    if not 0 <= periods <= 1000:
+        raise ValueError(""periods must be between 0 and 1000"")
+
+    if periods == 0:
+        return present_value
+    factor = Decimal(""1"") + periodic_rate
+    if not factor.is_finite() or factor <= 0:
+        raise ValueError(""growth factor must be finite and positive"")
+    growth = factor**periods
+    if not growth.is_finite() or growth <= 0:
+        raise ValueError(""accumulated growth factor must be finite and positive"")
+    amount = present_value * growth
+    if not amount.is_finite() or (present_value > 0 and amount == 0):
+        raise ValueError(""unusable accumulated amount"")
+    return amount
+
+
+def first_target_period(balances: list[Decimal], target: Decimal) -> int | None:
+    for period, balance in enumerate(balances):
+        if balance >= target:
+            return period
+    return None
+
+
+def printed_amount(amount: Decimal) -> None:
+    print(f""Displayed amount: {amount:.2f}"")
+
+
+amount = future_value(Decimal(""1000""), Decimal(""0.05""), 2)
+assert isinstance(amount, Decimal)
+assert amount == Decimal(""1102.50"")
+
+assert future_value(Decimal(""1000""), Decimal(""0""), 10) == Decimal(""1000"")
+assert future_value(Decimal(""1000""), Decimal(""0.05""), 0) == Decimal(""1000"")
+assert future_value(Decimal(""0""), Decimal(""0.05""), 10) == Decimal(""0"")
+assert future_value(Decimal(""1000""), Decimal(""-0.10""), 1) == Decimal(""900"")
+
+assert first_target_period([Decimal(""100"")], Decimal(""100"")) == 0
+assert (
+    first_target_period(
+        [Decimal(""100""), Decimal(""110""), Decimal(""121"")], Decimal(""110"")
+    )
+    == 1
+)
+assert first_target_period([Decimal(""100"")], Decimal(""101"")) is None
+assert first_target_period([], Decimal(""100"")) is None
+
+
+def observe_result(callback: Callable[[Decimal], object], value: Decimal) -> object:
+    return callback(value)
+
+
+captured = observe_result(printed_amount, amount)
+assert captured is None
+
+invalid_cases = [
+    (1000, Decimal(""0.05""), 2, TypeError),
+    (Decimal(""1000""), 0.05, 2, TypeError),
+    (Decimal(""1000""), Decimal(""0.05""), True, TypeError),
+    (Decimal(""1000""), Decimal(""0.05""), 2.5, TypeError),
+    (Decimal(""-1""), Decimal(""0.05""), 2, ValueError),
+    (Decimal(""NaN""), Decimal(""0.05""), 2, ValueError),
+    (Decimal(""1000""), Decimal(""Infinity""), 2, ValueError),
+    (Decimal(""1000""), Decimal(""-1""), 2, ValueError),
+    (Decimal(""1000""), Decimal(""-1.01""), 2, ValueError),
+    (Decimal(""1000""), Decimal(""0.05""), -1, ValueError),
+    (Decimal(""1000""), Decimal(""0.05""), 1001, ValueError),
+]
+
+for principal, rate, periods, expected_error in invalid_cases:
+    try:
+        # Deliberately malformed inputs exercise runtime checks.
+        future_value(cast(Decimal, principal), cast(Decimal, rate), cast(int, periods))
+    except expected_error:
+        pass
+    else:
+        raise AssertionError(""Expected input rejection"")
+
+print(f""Computed future value: {amount:.2f}"")
+print(""PASS: return-value checks"")","from collections.abc import Callable
+from typing import cast
+from decimal import Decimal
+
+
+if not __debug__:
+    raise RuntimeError(""Run this lab with assertions enabled."")
+
+
+def future_value(
+    present_value: Decimal, periodic_rate: Decimal, periods: int
+) -> Decimal:
+    if type(present_value) is not Decimal:
+        raise TypeError(""present_value must be Decimal"")
+    if type(periodic_rate) is not Decimal:
+        raise TypeError(""periodic_rate must be Decimal"")
+    if type(periods) is not int:
+        raise TypeError(""periods must be an integer, excluding bool"")
+
+    if not present_value.is_finite() or present_value < 0:
+        raise ValueError(""present_value must be finite and nonnegative"")
+    if not periodic_rate.is_finite() or periodic_rate <= Decimal(""-1""):
+        raise ValueError(""periodic_rate must be finite and greater than -1"")
+    if not 0 <= periods <= 1000:
+        raise ValueError(""periods must be between 0 and 1000"")
+
+    if periods == 0:
+        return present_value
+    factor = Decimal(""1"") + periodic_rate
+    if not factor.is_finite() or factor <= 0:
+        raise ValueError(""growth factor must be finite and positive"")
+    growth = factor**periods
+    if not growth.is_finite() or growth <= 0:
+        raise ValueError(""accumulated growth factor must be finite and positive"")
+    amount = present_value * growth
+    if not amount.is_finite() or (present_value > 0 and amount == 0):
+        raise ValueError(""unusable accumulated amount"")
+    return amount
+
+
+def first_target_period(balances: list[Decimal], target: Decimal) -> int | None:
+    for period, balance in enumerate(balances):
+        if balance >= target:
+            return period
+    return None
+
+
+def printed_amount(amount: Decimal) -> None:
+    print(f""Displayed amount: {amount:.2f}"")
+
+
+amount = future_value(Decimal(""1000""), Decimal(""0.05""), 2)
+assert isinstance(amount, Decimal)
+assert amount == Decimal(""1102.50"")
+
+assert future_value(Decimal(""1000""), Decimal(""0""), 10) == Decimal(""1000"")
+assert future_value(Decimal(""1000""), Decimal(""0.05""), 0) == Decimal(""1000"")
+assert future_value(Decimal(""0""), Decimal(""0.05""), 10) == Decimal(""0"")
+assert future_value(Decimal(""1000""), Decimal(""-0.10""), 1) == Decimal(""900"")
+
+assert first_target_period([Decimal(""100"")], Decimal(""100"")) == 0
+assert (
+    first_target_period(
+        [Decimal(""100""), Decimal(""110""), Decimal(""121"")], Decimal(""110"")
+    )
+    == 1
+)
+assert first_target_period([Decimal(""100"")], Decimal(""101"")) is None
+assert first_target_period([], Decimal(""100"")) is None
+assert first_target_period([Decimal(""99""), Decimal(""100"")], Decimal(""100"")) == 1
+assert future_value(Decimal(""1""), Decimal(""0""), 1000) == Decimal(""1"")
+
+
+def observe_result(callback: Callable[[Decimal], object], value: Decimal) -> object:
+    return callback(value)
+
+
+captured = observe_result(printed_amount, amount)
+assert captured is None
+
+invalid_cases = [
+    (1000, Decimal(""0.05""), 2, TypeError),
+    (Decimal(""1000""), 0.05, 2, TypeError),
+    (Decimal(""1000""), Decimal(""0.05""), True, TypeError),
+    (Decimal(""1000""), Decimal(""0.05""), 2.5, TypeError),
+    (Decimal(""-1""), Decimal(""0.05""), 2, ValueError),
+    (Decimal(""NaN""), Decimal(""0.05""), 2, ValueError),
+    (Decimal(""1000""), Decimal(""Infinity""), 2, ValueError),
+    (Decimal(""1000""), Decimal(""-1""), 2, ValueError),
+    (Decimal(""1000""), Decimal(""-1.01""), 2, ValueError),
+    (Decimal(""1000""), Decimal(""0.05""), -1, ValueError),
+    (Decimal(""1000""), Decimal(""0.05""), 1001, ValueError),
+]
+
+for principal, rate, periods, expected_error in invalid_cases:
+    try:
+        # Deliberately malformed inputs exercise runtime checks.
+        future_value(cast(Decimal, principal), cast(Decimal, rate), cast(int, periods))
+    except expected_error:
+        pass
+    else:
+        raise AssertionError(""Expected input rejection"")
+
+print(f""Computed future value: {amount:.2f}"")
+print(""PASS: return-value checks"")"
