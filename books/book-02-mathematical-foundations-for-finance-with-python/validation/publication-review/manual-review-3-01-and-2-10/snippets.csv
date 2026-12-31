@@ -1,0 +1,62 @@
+page,block,before,after
+chapter-03/3.01-why-functions-matter-in-financial-computing.html,1,"from decimal import Decimal
+
+
+def future_value(present_value: Decimal, rate: Decimal, periods: int) -> Decimal:
+    return present_value * (Decimal(""1"") + rate) ** periods
+
+
+value = future_value(Decimal(""10000""), Decimal(""0.05""), 10)","from decimal import Decimal
+
+
+def future_value(present_value: Decimal, rate: Decimal, periods: int) -> Decimal:
+    """"""Compound a lump sum at a fixed effective rate per period.""""""
+    return present_value * (Decimal(""1"") + rate) ** periods
+
+
+value = future_value(Decimal(""10000""), Decimal(""0.05""), 10)
+print(f""Future value: ${value:,.2f}"")"
+chapter-03/3.01-why-functions-matter-in-financial-computing.html,2,"future_value(Decimal(""10000""), Decimal(""0.05""), 10)","# Run the opening example first to define future_value.
+for annual_rate in [Decimal(""0.03""), Decimal(""0.05""), Decimal(""0.07"")]:
+    amount = future_value(Decimal(""10000""), annual_rate, 10)
+    print(f""{annual_rate:.0%} per year: ${amount:,.2f}"")"
+chapter-03/3.01-why-functions-matter-in-financial-computing.html,3,"from decimal import Decimal
+
+
+def next_balance(balance: Decimal, rate: Decimal, contribution: Decimal) -> Decimal:
+    return balance * (Decimal(""1"") + rate) + contribution","from decimal import Decimal
+
+
+def next_balance(balance: Decimal, rate: Decimal, contribution: Decimal) -> Decimal:
+    """"""Apply one period of growth, then add the closing deposit.""""""
+    return balance * (Decimal(""1"") + rate) + contribution
+
+
+closing = next_balance(Decimal(""1000""), Decimal(""0.05""), Decimal(""100""))
+print(f""Closing balance: ${closing:,.2f}"")"
+chapter-03/3.01-why-functions-matter-in-financial-computing.html,4,"assert future_value(Decimal(""1000""), Decimal(""0""), 10) == Decimal(""1000"")
+assert future_value(Decimal(""1000""), Decimal(""0.05""), 0) == Decimal(""1000"")","# Run the opening example first to define future_value.
+assert future_value(Decimal(""1000""), Decimal(""0""), 10) == Decimal(""1000"")
+assert future_value(Decimal(""1000""), Decimal(""0.05""), 0) == Decimal(""1000"")
+assert future_value(Decimal(""1000""), Decimal(""0.05""), 2) == Decimal(""1102.50"")"
+chapter-03/3.01-why-functions-matter-in-financial-computing.html,5,"from decimal import Decimal
+
+
+def discount_factor(rate: Decimal, period: int) -> Decimal:
+    return Decimal(""1"") / (Decimal(""1"") + rate) ** period
+
+
+def present_value(cash_flow: Decimal, rate: Decimal, period: int) -> Decimal:
+    return cash_flow * discount_factor(rate, period)","from decimal import Decimal
+
+
+def discount_factor(rate: Decimal, period: int) -> Decimal:
+    return Decimal(""1"") / (Decimal(""1"") + rate) ** period
+
+
+def present_value(cash_flow: Decimal, rate: Decimal, period: int) -> Decimal:
+    return cash_flow * discount_factor(rate, period)
+
+
+today = present_value(Decimal(""110""), Decimal(""0.10""), 1)
+print(f""Present value: ${today:,.2f}"")"
