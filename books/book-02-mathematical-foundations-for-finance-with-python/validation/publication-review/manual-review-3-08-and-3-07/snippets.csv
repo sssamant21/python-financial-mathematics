@@ -1,0 +1,387 @@
+page,block,before,after
+chapter-03/3.08-docstrings-and-financial-assumptions.html,2,"import inspect
+
+documentation = inspect.getdoc(signed_difference)
+assert documentation is not None
+assert documentation.startswith(""Return ending amount"")","# Run Section 3.8.3 first to define signed_difference.
+import inspect
+
+documentation = inspect.getdoc(signed_difference)
+assert documentation is not None
+assert documentation.startswith(""Return ending amount"")"
+chapter-03/3.08-docstrings-and-financial-assumptions.html,3,"def net_cash_flow(inflow: Decimal, outflow: Decimal) -> Decimal:
+    """"""Return inflow minus outflow for one currency and period.
+
+    Inputs are assumed to be validated finite Decimal amounts.
+    Outflow is a nonnegative magnitude, subtracted once.
+    Negative net cash flow is a supported result.
+
+    >>> net_cash_flow(Decimal(""100""), Decimal(""120""))
+    Decimal('-20')
+    """"""
+    return inflow - outflow","from decimal import Decimal
+
+
+def net_cash_flow(inflow: Decimal, outflow: Decimal) -> Decimal:
+    """"""Return inflow minus outflow for one currency and period.
+
+    Supply finite, nonnegative Decimal amounts in the same currency
+    for the same period. The caller validates both amounts.
+    If payments exceed receipts, the result is negative.
+
+    >>> net_cash_flow(Decimal(""100""), Decimal(""120""))
+    Decimal('-20')
+    """"""
+    return inflow - outflow"
+chapter-03/3.08-docstrings-and-financial-assumptions.html,4,"""""""Demonstrate a documented compound-accumulation contract.""""""
+
+from decimal import Decimal
+import doctest
+import inspect
+
+
+def future_value(
+    principal: Decimal,
+    periodic_rate: Decimal,
+    periods: int,
+) -> Decimal:
+    """"""Return a principal's accumulated amount after matching periods.
+
+    Parameters
+    ----------
+    principal:
+        Finite, nonnegative exact Decimal amount at period 0.
+    periodic_rate:
+        Finite exact Decimal effective rate per modeled period, greater than -1.
+        Supply 5% as Decimal(""0.05""), not Decimal(""5"").
+    periods:
+        Exact int number of matching periods from 0 through 1000.
+        Boolean values and other int subclasses are not supported.
+
+    Returns
+    -------
+    Decimal
+        Amount at the end of the specified periods, in the principal's
+        currency. Zero periods returns the principal after validation.
+
+    Assumptions
+    -----------
+    One constant effective rate applies to every modeled period.
+    No intermediate contributions, withdrawals, fees, taxes, inflation
+    adjustment, currency conversion, or rate conversion is performed.
+    The caller is responsible for currency and period compatibility.
+
+    Numerical policy
+    ----------------
+    Arithmetic follows the active Decimal context. No explicit currency
+    quantization is applied. The caller controls display formatting.
+    Trapped Decimal exceptions propagate; arithmetic may set context flags.
+    The guards reject non-finite or nonpositive growth factors, non-finite
+    output, and positive principal rounded to zero. Finite rounding and
+    subnormal results can still occur.
+
+    Raises
+    ------
+    TypeError
+        An amount or rate is not an exact Decimal, or periods is not
+        an exact int (excluding bool and other subclasses).
+    ValueError
+        A Decimal input is non-finite, principal is negative, rate is
+        at or below -1, periods is outside the supported range,
+        or arithmetic produces an unusable growth factor or amount.
+
+    State
+    -----
+    Does not mutate inputs or read a market rate, clock, or file.
+    The active Decimal arithmetic context remains a numerical dependency;
+    its status flags are not isolated.
+
+    Examples
+    --------
+    >>> future_value(Decimal(""1000""), Decimal(""0.05""), 2) == Decimal(""1102.50"")
+    True
+    >>> future_value(Decimal(""1000""), Decimal(""0.05""), 0) == Decimal(""1000"")
+    True
+    >>> future_value(Decimal(""1000""), Decimal(""0""), 10) == Decimal(""1000"")
+    True
+    >>> format(future_value(Decimal(""1000""), Decimal(""-0.10""), 1), "".2f"")
+    '900.00'
+    >>> future_value(Decimal(""1000""), Decimal(""-1""), 2)
+    Traceback (most recent call last):
+        ...
+    ValueError: periodic_rate must be finite and greater than -1
+    """"""
+    if type(principal) is not Decimal:
+        raise TypeError(""principal must be Decimal"")
+    if type(periodic_rate) is not Decimal:
+        raise TypeError(""periodic_rate must be Decimal"")
+    if type(periods) is not int:
+        raise TypeError(""periods must be an integer excluding bool"")
+    if not principal.is_finite() or principal < 0:
+        raise ValueError(""principal must be finite and nonnegative"")
+    if not periodic_rate.is_finite() or periodic_rate <= Decimal(""-1""):
+        raise ValueError(""periodic_rate must be finite and greater than -1"")
+    if not 0 <= periods <= 1000:
+        raise ValueError(""periods must be between 0 and 1000"")
+
+    if periods == 0:
+        return principal
+    factor = Decimal(""1"") + periodic_rate
+    if not factor.is_finite() or factor <= 0:
+        raise ValueError(""growth factor must be finite and positive"")
+    growth = factor ** periods
+    if not growth.is_finite() or growth <= 0:
+        raise ValueError(""accumulated growth factor must be finite and positive"")
+    amount = principal * growth
+    if not amount.is_finite() or (principal > 0 and amount == 0):
+        raise ValueError(""unusable accumulated amount"")
+    return amount
+
+
+def run_contract_checks() -> None:
+    """"""Verify selected documented boundary and failure behavior.""""""
+    documentation = inspect.getdoc(future_value)
+    assert documentation is not None
+    assert ""effective rate per modeled period"" in documentation
+    assert ""No explicit currency"" in documentation
+    assert ""Does not mutate inputs"" in documentation
+
+    principal = Decimal(""1000"")
+    rate = Decimal(""0.05"")
+    amount = future_value(principal, rate, 2)
+    assert amount == Decimal(""1102.50"")
+    assert isinstance(amount, Decimal)
+    assert principal == Decimal(""1000"")
+    assert rate == Decimal(""0.05"")
+    assert future_value(Decimal(""0""), rate, 2) == Decimal(""0"")
+
+    # A negative period is an integer but violates the documented domain.
+    try:
+        future_value(principal, rate, -1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(""Expected negative-period rejection"")
+
+    # bool requires a runtime exclusion beyond an int annotation.
+    try:
+        future_value(principal, rate, True)
+    except TypeError:
+        pass
+    else:
+        raise AssertionError(""Expected bool rejection"")
+
+    # Even a zero-period call validates the non-finite rate first.
+    try:
+        future_value(principal, Decimal(""NaN""), 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(""Expected non-finite-rate rejection"")
+
+
+if __name__ == ""__main__"":
+    results = doctest.testmod()
+    if results.failed:
+        raise SystemExit(1)
+    run_contract_checks()
+    print(f""PASS: {results.attempted} docstring examples"")
+    print(""PASS: financial contract boundary checks"")","""""""Demonstrate a documented compound-accumulation contract.""""""
+
+from decimal import Decimal
+import doctest
+import inspect
+
+
+def future_value(
+    principal: Decimal,
+    periodic_rate: Decimal,
+    periods: int,
+) -> Decimal:
+    """"""Return the accumulated principal at the end of the term.
+
+    Parameters
+    ----------
+    principal:
+        Finite, nonnegative Decimal amount at period 0.
+    periodic_rate:
+        Finite Decimal effective rate per modeled period, greater than -1.
+        Supply 5% as Decimal(""0.05""), not Decimal(""5"").
+    periods:
+        Integer from 0 through 1000. Count periods in the same unit as the rate.
+        Boolean values and other int subclasses are not supported.
+
+    Returns
+    -------
+    Decimal
+        Amount at the end of the specified periods, in the principal's
+        currency and scale. For zero periods, return the original principal
+        after validating all inputs.
+
+    Assumptions
+    -----------
+    One constant effective rate applies to every modeled period.
+    The model excludes contributions, withdrawals, fees, and taxes.
+    It makes no adjustment for inflation and converts neither rates nor currencies.
+    The caller is responsible for currency and period compatibility.
+
+    Numerical policy
+    ----------------
+    Arithmetic follows the active Decimal context. No explicit currency
+    quantization is applied. The caller controls display formatting.
+    The guards reject non-finite or nonpositive growth factors, non-finite
+    output, and positive principal rounded to zero. Finite rounding and
+    subnormal results can still occur.
+
+    Raises
+    ------
+    TypeError
+        The principal or rate has a type other than Decimal, or the period
+        count has a type other than int. Subclasses are excluded.
+    ValueError
+        A Decimal input is non-finite, principal is negative, rate is
+        at or below -1, periods is outside the supported range,
+        or arithmetic produces an unusable growth factor or amount.
+
+    decimal.DecimalException
+        A trapped signal such as Overflow propagates to the caller.
+
+    State
+    -----
+    Does not mutate inputs or read a market rate, clock, or file.
+    The function uses the caller's decimal context and can set its flags.
+
+    Examples
+    --------
+    >>> future_value(Decimal(""1000""), Decimal(""0.05""), 2) == Decimal(""1102.50"")
+    True
+    >>> future_value(Decimal(""1000""), Decimal(""0.05""), 0) == Decimal(""1000"")
+    True
+    >>> future_value(Decimal(""1000""), Decimal(""0""), 10) == Decimal(""1000"")
+    True
+    >>> format(future_value(Decimal(""1000""), Decimal(""-0.10""), 1), "".2f"")
+    '900.00'
+    >>> future_value(Decimal(""1000""), Decimal(""-1""), 2)
+    Traceback (most recent call last):
+        ...
+    ValueError: periodic_rate must be finite and greater than -1
+    """"""
+    if type(principal) is not Decimal:
+        raise TypeError(""principal must be Decimal"")
+    if type(periodic_rate) is not Decimal:
+        raise TypeError(""periodic_rate must be Decimal"")
+    if type(periods) is not int:
+        raise TypeError(""periods must be an integer excluding bool"")
+    if not principal.is_finite() or principal < 0:
+        raise ValueError(""principal must be finite and nonnegative"")
+    if not periodic_rate.is_finite() or periodic_rate <= Decimal(""-1""):
+        raise ValueError(""periodic_rate must be finite and greater than -1"")
+    if not 0 <= periods <= 1000:
+        raise ValueError(""periods must be between 0 and 1000"")
+
+    if periods == 0:
+        return principal
+    factor = Decimal(""1"") + periodic_rate
+    if not factor.is_finite() or factor <= 0:
+        raise ValueError(""growth factor must be finite and positive"")
+    growth = factor ** periods
+    if not growth.is_finite() or growth <= 0:
+        raise ValueError(""accumulated growth factor must be finite and positive"")
+    amount = principal * growth
+    if not amount.is_finite() or (principal > 0 and amount == 0):
+        raise ValueError(""unusable accumulated amount"")
+    return amount
+
+
+def run_contract_checks() -> None:
+    """"""Verify selected documented boundary and failure behavior.""""""
+    if not __debug__:
+        raise RuntimeError(""Run without -O or -OO to enable checks."")
+    documentation = inspect.getdoc(future_value)
+    assert documentation is not None
+    assert ""effective rate per modeled period"" in documentation
+    assert ""No explicit currency"" in documentation
+    assert ""Does not mutate inputs"" in documentation
+
+    principal = Decimal(""1000"")
+    rate = Decimal(""0.05"")
+    amount = future_value(principal, rate, 2)
+    assert amount == Decimal(""1102.50"")
+    assert isinstance(amount, Decimal)
+    assert principal == Decimal(""1000"")
+    assert rate == Decimal(""0.05"")
+    assert future_value(Decimal(""0""), rate, 2) == Decimal(""0"")
+
+    assert future_value(principal, rate, 0) is principal
+    assert future_value(principal, Decimal(""0""), 1000) == principal
+    assert future_value(principal, Decimal(""-0.10""), 1) == Decimal(""900"")
+
+    try:
+        future_value(principal, rate, 1001)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(""Expected rejection above 1000 periods"")
+
+    # A negative period is an integer but violates the documented domain.
+    try:
+        future_value(principal, rate, -1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(""Expected negative-period rejection"")
+
+    # bool requires a runtime exclusion beyond an int annotation.
+    try:
+        future_value(principal, rate, True)
+    except TypeError:
+        pass
+    else:
+        raise AssertionError(""Expected bool rejection"")
+
+    # Even a zero-period call validates the non-finite rate first.
+    try:
+        future_value(principal, Decimal(""NaN""), 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(""Expected non-finite-rate rejection"")
+
+
+if __name__ == ""__main__"":
+    if not __debug__:
+        raise SystemExit(""Run without -O or -OO to enable checks."")
+    results = doctest.testmod()
+    if results.attempted == 0:
+        raise SystemExit(""No docstring examples found."")
+    if results.failed:
+        raise SystemExit(1)
+    run_contract_checks()
+    print(f""PASS: {results.attempted} docstring examples"")
+    print(""PASS: financial contract boundary checks"")"
+book-2/chapter-03/3.07-convexity-and-concavity-intuition.html,1,"from section_3_07 import chord_gap, discrete_shape, profit, best_integer_profit
+
+assert chord_gap(0, 2, ""1/2"", 1, 0, 0) == 1
+assert discrete_shape([0, 1, 4, 9])[""strictly_convex_on_grid""]
+assert discrete_shape([0, 4, 16], inputs=[0, 2, 4])[""second_differences""] == (8,)
+assert (profit(4) + profit(6)) / 2 == 8
+assert best_integer_profit(12) == {""maximum"": 10, ""quantities"": (5,)}","from section_3_07 import (
+    best_integer_profit, chord_gap, discrete_shape, profit, total_cost,
+)
+
+assert chord_gap(0, 2, ""1/2"", 1, 0, 0) == 1
+assert chord_gap(0, 2, ""1/2"", -1, 0, 0) == -1
+assert discrete_shape([0, 1, 4, 9])[""strictly_convex_on_grid""]
+assert discrete_shape([0, 4, 16], inputs=[0, 2, 4])[""second_differences""] == (8,)
+
+costs = [total_cost(q) for q in range(4)]
+profits = [profit(q) for q in range(4)]
+assert discrete_shape(costs)[""second_differences""] == (4, 4)
+assert discrete_shape(profits)[""second_differences""] == (-4, -4)
+
+mean_cost = (total_cost(4) + total_cost(6)) / 2
+mean_profit = (profit(4) + profit(6)) / 2
+assert mean_cost - total_cost(5) == 2
+assert profit(5) - mean_profit == 2
+assert best_integer_profit(4) == {""maximum"": 8, ""quantities"": (4,)}
+assert best_integer_profit(12) == {""maximum"": 10, ""quantities"": (5,)}"
