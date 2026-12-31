@@ -1,0 +1,462 @@
+page,block,before,after
+chapter-03/3.07-type-hints-for-financial-functions.html,2,"def identity_amount(amount: Decimal) -> Decimal:
+    return amount
+
+
+incorrect_result = identity_amount(""1000"")
+assert incorrect_result == ""1000""","from decimal import Decimal
+
+
+def identity_amount(amount: Decimal) -> Decimal:
+    return amount
+
+
+incorrect_result = identity_amount(""1000"")
+assert incorrect_result == ""1000"""
+chapter-03/3.07-type-hints-for-financial-functions.html,3,"principal = Decimal(""1000"")
+rate = Decimal(""0.05"")
+
+assert isinstance(future_value(principal, rate, 2), Decimal)","# Run Section 3.7.3 first to define future_value and import Decimal.
+principal = Decimal(""1000"")
+rate = Decimal(""0.05"")
+
+assert isinstance(future_value(principal, rate, 2), Decimal)"
+chapter-03/3.07-type-hints-for-financial-functions.html,4,"from collections.abc import Callable
+from decimal import Decimal
+
+
+def print_amount(amount: Decimal) -> None:
+    print(f""Amount: {amount:.2f}"")
+
+
+def observe_result(callback: Callable[[Decimal], object], value: Decimal) -> object:
+    return callback(value)
+
+
+assert observe_result(print_amount, Decimal(""100"")) is None","from collections.abc import Callable
+from decimal import Decimal
+
+
+def print_amount(amount: Decimal) -> None:
+    print(f""Amount: {amount:.2f}"")
+
+
+def observe_result(callback: Callable[[Decimal], object], value: Decimal) -> object:
+    return callback(value)
+
+
+observed = observe_result(print_amount, Decimal(""100""))
+assert observed is None"
+chapter-03/3.07-type-hints-for-financial-functions.html,5,"from collections.abc import Sequence
+
+
+def first_target_period(
+    balances: Sequence[Decimal],
+    target: Decimal,
+) -> int | None:
+    for period, balance in enumerate(balances):
+        if balance >= target:
+            return period
+    return None
+
+
+period = first_target_period([Decimal(""100"")], Decimal(""100""))
+
+if period is None:
+    message = ""Target absent from observations""
+else:
+    following_period: int = period + 1
+    message = f""Following period: {following_period}""
+
+assert message == ""Following period: 1""","from collections.abc import Sequence
+from decimal import Decimal
+
+
+def first_target_period(
+    balances: Sequence[Decimal],
+    target: Decimal,
+) -> int | None:
+    for period, balance in enumerate(balances):
+        if balance >= target:
+            return period
+    return None
+
+
+period = first_target_period([Decimal(""100"")], Decimal(""100""))
+
+if period is None:
+    message = ""Target absent from observations""
+else:
+    following_period: int = period + 1
+    message = f""Following period: {following_period}""
+
+assert message == ""Following period: 1""
+assert first_target_period([], Decimal(""100"")) is None
+assert first_target_period([Decimal(""99"")], Decimal(""100"")) is None"
+chapter-03/3.07-type-hints-for-financial-functions.html,6,"def total_cash_flows(cash_flows: Sequence[Decimal]) -> Decimal:
+    total = Decimal(""0"")
+    for cash_flow in cash_flows:
+        total += cash_flow
+    return total
+
+
+assert total_cash_flows([Decimal(""100""), Decimal(""-20"")]) == Decimal(""80"")
+assert total_cash_flows((Decimal(""100""), Decimal(""-20""))) == Decimal(""80"")
+assert total_cash_flows([]) == Decimal(""0"")","from collections.abc import Sequence
+from decimal import Decimal
+
+
+def total_cash_flows(cash_flows: Sequence[Decimal]) -> Decimal:
+    total = Decimal(""0"")
+    for cash_flow in cash_flows:
+        total += cash_flow
+    return total
+
+
+assert total_cash_flows([Decimal(""100""), Decimal(""-20"")]) == Decimal(""80"")
+assert total_cash_flows((Decimal(""100""), Decimal(""-20""))) == Decimal(""80"")
+assert total_cash_flows([]) == Decimal(""0"")"
+chapter-03/3.07-type-hints-for-financial-functions.html,7,"def investment_summary(
+    starting_amount: Decimal,
+    ending_amount: Decimal,
+) -> tuple[Decimal, Decimal]:
+    return ending_amount, ending_amount - starting_amount
+
+
+ending, gain = investment_summary(Decimal(""1000""), Decimal(""1100""))
+assert ending == Decimal(""1100"")
+assert gain == Decimal(""100"")","from decimal import Decimal
+
+
+def investment_summary(
+    starting_amount: Decimal,
+    ending_amount: Decimal,
+) -> tuple[Decimal, Decimal]:
+    return ending_amount, ending_amount - starting_amount
+
+
+ending, gain = investment_summary(Decimal(""1000""), Decimal(""1100""))
+assert ending == Decimal(""1100"")
+assert gain == Decimal(""100"")"
+chapter-03/3.07-type-hints-for-financial-functions.html,8,"from typing import Literal
+
+
+def next_balance(
+    balance: Decimal,
+    periodic_rate: Decimal,
+    *,
+    contribution: Decimal = Decimal(""0""),
+    timing: Literal[""end"", ""beginning""] = ""end"",
+) -> Decimal:
+    if type(timing) is not str:
+        raise TypeError(""timing must be a string"")
+    if timing not in (""end"", ""beginning""):
+        raise ValueError(""Unsupported timing"")
+    factor = Decimal(""1"") + periodic_rate
+    if timing == ""beginning"":
+        return (balance + contribution) * factor
+    return balance * factor + contribution
+
+
+assert next_balance(
+    Decimal(""1000""),
+    Decimal(""0.05""),
+    contribution=Decimal(""100""),
+    timing=""beginning"",
+) == Decimal(""1155"")","from decimal import Decimal
+from typing import Literal
+
+
+def next_balance(
+    balance: Decimal,
+    periodic_rate: Decimal,
+    *,
+    contribution: Decimal = Decimal(""0""),
+    timing: Literal[""end"", ""beginning""] = ""end"",
+) -> Decimal:
+    if type(timing) is not str:
+        raise TypeError(""timing must be a string"")
+    if timing not in (""end"", ""beginning""):
+        raise ValueError(""Unsupported timing"")
+    factor = Decimal(""1"") + periodic_rate
+    if timing == ""beginning"":
+        return (balance + contribution) * factor
+    return balance * factor + contribution
+
+
+assert next_balance(
+    Decimal(""1000""),
+    Decimal(""0.05""),
+    contribution=Decimal(""100""),
+    timing=""beginning"",
+) == Decimal(""1155"")
+assert next_balance(
+    Decimal(""1000""), Decimal(""0.05""), contribution=Decimal(""100"")
+) == Decimal(""1150"")"
+chapter-03/3.07-type-hints-for-financial-functions.html,9,"from typing import TypeAlias
+
+Amount: TypeAlias = Decimal
+PeriodicRate: TypeAlias = Decimal
+
+
+def one_period_amount(
+    principal: Amount,
+    rate: PeriodicRate,
+) -> Amount:
+    return principal * (Decimal(""1"") + rate)
+
+
+assert one_period_amount(Decimal(""1000""), Decimal(""0.05"")) == Decimal(""1050"")","from decimal import Decimal
+from typing import TypeAlias
+
+Amount: TypeAlias = Decimal
+PeriodicRate: TypeAlias = Decimal
+
+
+def one_period_amount(
+    principal: Amount,
+    rate: PeriodicRate,
+) -> Amount:
+    return principal * (Decimal(""1"") + rate)
+
+
+assert one_period_amount(Decimal(""1000""), Decimal(""0.05"")) == Decimal(""1050"")"
+chapter-03/3.07-type-hints-for-financial-functions.html,10,"from collections.abc import Sequence
+from decimal import Decimal
+
+
+def future_value(
+    principal: Decimal,
+    periodic_rate: Decimal,
+    periods: int,
+) -> Decimal:
+    if type(principal) is not Decimal:
+        raise TypeError(""principal must be Decimal"")
+    if type(periodic_rate) is not Decimal:
+        raise TypeError(""periodic_rate must be Decimal"")
+    if type(periods) is not int:
+        raise TypeError(""periods must be an integer excluding bool"")
+    if not principal.is_finite() or principal < 0:
+        raise ValueError(""principal must be finite and nonnegative"")
+    if not periodic_rate.is_finite() or periodic_rate <= Decimal(""-1""):
+        raise ValueError(""periodic_rate must be finite and greater than -1"")
+    if not 0 <= periods <= 1000:
+        raise ValueError(""periods must be between 0 and 1000"")
+    if periods == 0:
+        return principal
+    factor = Decimal(""1"") + periodic_rate
+    if not factor.is_finite() or factor <= 0:
+        raise ValueError(""growth factor must be finite and positive"")
+    growth = factor ** periods
+    if not growth.is_finite() or growth <= 0:
+        raise ValueError(""accumulated growth factor must be finite and positive"")
+    amount = principal * growth
+    if not amount.is_finite() or (principal > 0 and amount == 0):
+        raise ValueError(""unusable accumulated amount"")
+    return amount
+
+
+def first_target_period(
+    balances: Sequence[Decimal],
+    target: Decimal,
+) -> int | None:
+    if type(target) is not Decimal:
+        raise TypeError(""target must be Decimal"")
+    if not target.is_finite():
+        raise ValueError(""target must be finite"")
+
+    if not isinstance(balances, Sequence) or isinstance(balances, (str, bytes, bytearray)):
+        raise TypeError(""balances must be a non-text sequence"")
+    balances = tuple(balances)
+
+    # Validate every supplied observation before searching.
+    for balance in balances:
+        if type(balance) is not Decimal:
+            raise TypeError(""each balance must be Decimal"")
+        if not balance.is_finite():
+            raise ValueError(""each balance must be finite"")
+
+    for period, balance in enumerate(balances):
+        if balance >= target:
+            return period
+    return None
+
+
+amount: Decimal = future_value(Decimal(""1000""), Decimal(""0.05""), 2)
+assert amount == Decimal(""1102.50"")
+assert future_value(Decimal(""1000""), Decimal(""0""), 2) == Decimal(""1000"")
+assert future_value(Decimal(""1000""), Decimal(""0.05""), 0) == Decimal(""1000"")
+assert future_value(Decimal(""0""), Decimal(""0.05""), 2) == Decimal(""0"")
+assert future_value(Decimal(""1000""), Decimal(""-0.10""), 1) == Decimal(""900"")
+
+observations = [Decimal(""100""), Decimal(""110""), Decimal(""121"")]
+period: int | None = first_target_period(observations, Decimal(""110""))
+assert period == 1
+assert first_target_period(observations, Decimal(""100"")) == 0
+assert first_target_period(observations, Decimal(""122"")) is None
+assert first_target_period([], Decimal(""100"")) is None
+
+# These calls satisfy the basic representation annotations,
+# but violate a financial value rule or an additional runtime policy.
+try:
+    future_value(Decimal(""1000""), Decimal(""-1""), 2)
+except ValueError:
+    pass
+else:
+    raise AssertionError(""Expected invalid rate rejection"")
+
+try:
+    future_value(Decimal(""1000""), Decimal(""0.05""), True)
+except TypeError:
+    pass
+else:
+    raise AssertionError(""Expected bool period rejection"")
+
+try:
+    first_target_period(
+        [Decimal(""100""), Decimal(""NaN"")],
+        Decimal(""50""),
+    )
+except ValueError:
+    pass
+else:
+    raise AssertionError(""Expected full sequence validation"")
+
+print(f""Future value: {amount:.2f}"")
+print(f""First target period: {period}"")
+print(""PASS: typed financial function runtime checks"")","from collections.abc import Sequence
+from decimal import Decimal
+
+
+def future_value(
+    principal: Decimal,
+    periodic_rate: Decimal,
+    periods: int,
+) -> Decimal:
+    if type(principal) is not Decimal:
+        raise TypeError(""principal must be Decimal"")
+    if type(periodic_rate) is not Decimal:
+        raise TypeError(""periodic_rate must be Decimal"")
+    if type(periods) is not int:
+        raise TypeError(""periods must be an integer excluding bool"")
+    if not principal.is_finite() or principal < 0:
+        raise ValueError(""principal must be finite and nonnegative"")
+    if not periodic_rate.is_finite() or periodic_rate <= Decimal(""-1""):
+        raise ValueError(""periodic_rate must be finite and greater than -1"")
+    if not 0 <= periods <= 1000:
+        raise ValueError(""periods must be between 0 and 1000"")
+    if periods == 0:
+        return principal
+    factor = Decimal(""1"") + periodic_rate
+    if not factor.is_finite() or factor <= 0:
+        raise ValueError(""growth factor must be finite and positive"")
+    growth = factor ** periods
+    if not growth.is_finite() or growth <= 0:
+        raise ValueError(""accumulated growth factor must be finite and positive"")
+    amount = principal * growth
+    if not amount.is_finite() or (principal > 0 and amount == 0):
+        raise ValueError(""unusable accumulated amount"")
+    return amount
+
+
+def first_target_period(
+    balances: Sequence[Decimal],
+    target: Decimal,
+) -> int | None:
+    if type(target) is not Decimal:
+        raise TypeError(""target must be Decimal"")
+    if not target.is_finite():
+        raise ValueError(""target must be finite"")
+
+    if not isinstance(balances, Sequence) or isinstance(balances, (str, bytes, bytearray)):
+        raise TypeError(""balances must be a non-text sequence"")
+    balances = tuple(balances)
+
+    # Validate every supplied observation before searching.
+    for balance in balances:
+        if type(balance) is not Decimal:
+            raise TypeError(""each balance must be Decimal"")
+        if not balance.is_finite():
+            raise ValueError(""each balance must be finite"")
+
+    for period, balance in enumerate(balances):
+        if balance >= target:
+            return period
+    return None
+
+
+if not __debug__:
+    raise RuntimeError(""Run this lab with assertions enabled."")
+
+amount: Decimal = future_value(Decimal(""1000""), Decimal(""0.05""), 2)
+assert amount == Decimal(""1102.50"")
+assert future_value(Decimal(""1000""), Decimal(""0""), 2) == Decimal(""1000"")
+assert future_value(Decimal(""1000""), Decimal(""0.05""), 0) == Decimal(""1000"")
+assert future_value(Decimal(""0""), Decimal(""0.05""), 2) == Decimal(""0"")
+assert future_value(Decimal(""1000""), Decimal(""-0.10""), 1) == Decimal(""900"")
+
+assert future_value(Decimal(""1""), Decimal(""0""), 1000) == Decimal(""1"")
+
+observations = [Decimal(""100""), Decimal(""110""), Decimal(""121"")]
+period: int | None = first_target_period(observations, Decimal(""110""))
+assert period == 1
+assert first_target_period(observations, Decimal(""100"")) == 0
+assert first_target_period(observations, Decimal(""122"")) is None
+assert first_target_period([], Decimal(""100"")) is None
+
+# These calls satisfy the basic representation annotations,
+# but violate a financial value rule or an additional runtime policy.
+try:
+    future_value(Decimal(""1000""), Decimal(""-1""), 2)
+except ValueError:
+    pass
+else:
+    raise AssertionError(""Expected invalid rate rejection"")
+
+try:
+    future_value(Decimal(""1000""), Decimal(""0.05""), True)
+except TypeError:
+    pass
+else:
+    raise AssertionError(""Expected bool period rejection"")
+
+try:
+    first_target_period(
+        [Decimal(""100""), Decimal(""NaN"")],
+        Decimal(""50""),
+    )
+except ValueError:
+    pass
+else:
+    raise AssertionError(""Expected full sequence validation"")
+
+print(f""Future value: {amount:.2f}"")
+print(f""First target period: {period}"")
+print(""PASS: typed financial function runtime checks"")"
+book-2/chapter-03/3.06-monotonicity-and-bounds.html,1,"from section_3_06 import bounded_profit, all_units_revenue, analyze
+
+summary = bounded_profit(20, 12, 40, 6)
+assert summary[""minimum""] == -40
+assert summary[""maximum""] == 8
+assert summary[""strictly_increasing""]
+
+values = [all_units_revenue(q) for q in range(12)]
+assert not analyze(values)[""nondecreasing""]","from section_3_06 import bounded_profit, all_units_revenue, analyze
+
+summary = bounded_profit(20, 12, 40, 6)
+assert summary[""minimum""] == -40
+assert summary[""maximum""] == 8
+assert summary[""strictly_increasing""]
+
+assert summary[""argmin""] == (0,)
+assert summary[""argmax""] == (6,)
+
+constant = bounded_profit(8, 8, 40, 2)
+assert constant[""argmin""] == constant[""argmax""] == (0, 1, 2)
+assert constant[""nondecreasing""] and constant[""nonincreasing""]
+assert not constant[""strictly_increasing""]
+
+values = [all_units_revenue(q) for q in range(12)]
+discount = analyze(values)
+assert discount[""differences""][9] == -8
+assert not discount[""nondecreasing""]"
