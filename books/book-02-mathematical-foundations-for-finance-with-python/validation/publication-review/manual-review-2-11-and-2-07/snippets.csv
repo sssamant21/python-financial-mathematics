@@ -1,0 +1,377 @@
+block,before,after
+1,"from decimal import Decimal
+
+principal = Decimal(""-10000.00"")
+years = -5","from decimal import Decimal
+
+principal = Decimal(""-10000.00"")
+years = -5
+print(""Principal:"", principal, ""Years:"", years)"
+2,"discount_rate = Decimal(""-2.50"")","from decimal import Decimal
+
+discount_rate = Decimal(""-2.50"")
+print(f""Discount rate: {discount_rate:.0%}"")"
+3,"future_value = principal * (Decimal(""1"") + annual_rate) ** years","from decimal import Decimal
+
+principal = Decimal(""10000.00"")
+annual_rate = Decimal(""0.05"")
+years = 2
+
+if type(principal) is not Decimal or not principal.is_finite() or principal <= 0:
+    print(""Principal must be a positive, finite Decimal."")
+elif type(annual_rate) is not Decimal or not annual_rate.is_finite():
+    print(""Annual rate must be a finite Decimal."")
+elif annual_rate <= -1:
+    print(""Annual rate must exceed -100%."")
+elif type(years) is not int or not 1 <= years <= 100:
+    print(""Years must be an integer from 1 to 100."")
+else:
+    future_value = principal * (Decimal(""1"") + annual_rate) ** years
+    print(f""Future value: ${future_value:,.2f}"")"
+4,"if annual_rate is None:
+    print(""Annual rate is required."")","annual_rate = None
+if annual_rate is None:
+    print(""Annual rate is required."")"
+5,"Decimal(""NaN"")
+Decimal(""sNaN"")
+Decimal(""Infinity"")
+Decimal(""-Infinity"")","from decimal import Decimal
+
+for text in [""NaN"", ""sNaN"", ""Infinity"", ""-Infinity"", ""0.00""]:
+    value = Decimal(text)
+    print(text, ""finite:"", value.is_finite())"
+6,"if not annual_rate.is_finite():
+    print(""Annual rate must be finite."")","from decimal import Decimal
+
+annual_rate = Decimal(""NaN"")
+if not annual_rate.is_finite():
+    print(""Annual rate must be finite."")"
+7,"if annual_contribution < 0:
+    print(""Annual contribution cannot be negative."")","from decimal import Decimal
+
+annual_contribution = Decimal(""-50"")
+if annual_contribution < 0:
+    print(""Annual contribution cannot be negative."")"
+8,"if annual_return <= Decimal(""-1""):
+    print(""Annual return must exceed -100% for this model."")","from decimal import Decimal
+
+annual_return = Decimal(""-1"")
+if annual_return <= Decimal(""-1""):
+    print(""Annual return must exceed -100% for this model."")"
+9,"if not isinstance(years, int) or isinstance(years, bool):
+    print(""Years must be an integer."")","years = True
+if not isinstance(years, int) or isinstance(years, bool):
+    print(""Enter an integer number of years. Boolean values are invalid."")"
+10,"maximum_projection_years = 100
+
+if years > maximum_projection_years:
+    print(""Projection exceeds the supported model horizon."")","years = 101
+maximum_projection_years = 100
+
+if years > maximum_projection_years:
+    print(""Projection exceeds the supported model horizon."")"
+11,"if discount_rate <= growth_rate:
+    print(""Discount rate must exceed growth rate for this model."")","from decimal import Decimal
+
+discount_rate = Decimal(""0.03"")
+growth_rate = Decimal(""0.03"")
+if discount_rate <= growth_rate:
+    print(""Discount rate must exceed growth rate for this model."")"
+12,"cash_flows = [Decimal(""1000.00""), None, Decimal(""1200.00"")]
+
+for cash_flow in cash_flows:
+    if cash_flow is None:
+        print(""Missing cash flow."")
+        continue
+    # process accepted cash flow","from decimal import Decimal
+
+cash_flows = [Decimal(""1000.00""), None, Decimal(""1200.00"")]
+
+for period, cash_flow in enumerate(cash_flows):
+    if cash_flow is None:
+        print(f""Missing cash flow in period {period}."")
+        continue
+    print(f""Period {period}: ${cash_flow:,.2f}"")"
+13,"if annual_contribution is None:
+    annual_contribution = Decimal(""0"")","from decimal import Decimal
+
+annual_contribution = None
+if annual_contribution is None:
+    annual_contribution = Decimal(""0"")
+    print(""Applied the default contribution of zero."")"
+14,"from decimal import Decimal
+
+initial_investment = Decimal(""50000.00"")
+annual_return = Decimal(""0.07"")
+years = 20
+maximum_projection_years = 100
+errors = []
+balance = None
+
+if type(initial_investment) is not Decimal:
+    errors.append(""Initial investment must be Decimal."")
+elif not initial_investment.is_finite():
+    errors.append(""Initial investment must be finite."")
+elif initial_investment <= 0:
+    errors.append(""Initial investment must be greater than zero."")
+
+years_valid = True
+if type(years) is not int:
+    errors.append(""Years must be an integer."")
+    years_valid = False
+
+if years_valid:
+    if years <= 0:
+        errors.append(""Years must be greater than zero."")
+    elif years > maximum_projection_years:
+        errors.append(""Years exceeds the supported model horizon."")
+
+if type(annual_return) is not Decimal:
+    errors.append(""Annual return must be Decimal."")
+elif not annual_return.is_finite():
+    errors.append(""Annual return must be finite."")
+elif annual_return <= Decimal(""-1""):
+    errors.append(""Annual return must exceed -100% for this model."")
+
+if errors:
+    for error in errors:
+        print(error)
+else:
+    balance = initial_investment
+    for year in range(1, years + 1):
+        balance *= Decimal(""1"") + annual_return
+    print(f""Projected balance: ${balance:,.2f}"")","from decimal import Decimal
+
+initial_investment = Decimal(""50000.00"")
+annual_return = Decimal(""0.07"")
+years = 20
+maximum_projection_years = 100
+errors = []
+balance = None
+
+if type(initial_investment) is not Decimal:
+    errors.append(""Initial investment must be a Decimal."")
+elif not initial_investment.is_finite():
+    errors.append(""Initial investment must be finite."")
+elif initial_investment <= 0:
+    errors.append(""Initial investment must be greater than zero."")
+
+if type(years) is not int:
+    errors.append(""Years must be an integer."")
+elif years <= 0:
+    errors.append(""Years must be greater than zero."")
+elif years > maximum_projection_years:
+    errors.append(""The projection exceeds the supported time horizon."")
+
+if type(annual_return) is not Decimal:
+    errors.append(""Annual return must be a Decimal."")
+elif not annual_return.is_finite():
+    errors.append(""Annual return must be finite."")
+elif annual_return <= Decimal(""-1""):
+    errors.append(""Annual return must exceed -100% for this model."")
+
+if errors:
+    for error in errors:
+        print(error)
+else:
+    balance = initial_investment
+    for year in range(1, years + 1):
+        balance *= Decimal(""1"") + annual_return
+    print(f""Projected balance: ${balance:,.2f}"")"
+15,"from decimal import Decimal
+
+terminal_year_cash_flow = Decimal(""100000.00"")
+growth_rate = Decimal(""0.03"")
+discount_rate = Decimal(""0.08"")
+errors = []
+terminal_value = None
+next_period_cash_flow = None
+
+for name, value in (
+    (""Terminal-year cash flow"", terminal_year_cash_flow),
+    (""Growth rate"", growth_rate),
+    (""Discount rate"", discount_rate),
+):
+    if type(value) is not Decimal:
+        errors.append(f""{name} must be Decimal."")
+    elif not value.is_finite():
+        errors.append(f""{name} must be finite."")
+
+cash_flow_valid = (
+    type(terminal_year_cash_flow) is Decimal
+    and terminal_year_cash_flow.is_finite()
+)
+rates_valid = (
+    type(growth_rate) is Decimal and growth_rate.is_finite()
+    and type(discount_rate) is Decimal and discount_rate.is_finite()
+)
+
+if cash_flow_valid and terminal_year_cash_flow <= 0:
+    errors.append(""Terminal-year cash flow must be positive for this example."")
+if rates_valid:
+    if growth_rate <= Decimal(""-1""):
+        errors.append(""Growth rate must exceed -100% for this example."")
+    if discount_rate <= growth_rate:
+        errors.append(""Discount rate must exceed growth rate."")
+
+if errors:
+    for error in errors:
+        print(error)
+else:
+    next_period_cash_flow = terminal_year_cash_flow * (Decimal(""1"") + growth_rate)
+    terminal_value = next_period_cash_flow / (discount_rate - growth_rate)
+    print(f""Terminal value: ${terminal_value:,.2f}"")","from decimal import Decimal
+
+terminal_year_cash_flow = Decimal(""100000.00"")
+growth_rate = Decimal(""0.03"")
+discount_rate = Decimal(""0.08"")
+errors = []
+terminal_value = None
+next_period_cash_flow = None
+
+for name, value in (
+    (""Terminal-year cash flow"", terminal_year_cash_flow),
+    (""Growth rate"", growth_rate),
+    (""Discount rate"", discount_rate),
+):
+    if type(value) is not Decimal:
+        errors.append(f""{name} must be a Decimal."")
+    elif not value.is_finite():
+        errors.append(f""{name} must be finite."")
+
+cash_flow_valid = (
+    type(terminal_year_cash_flow) is Decimal
+    and terminal_year_cash_flow.is_finite()
+)
+growth_valid = type(growth_rate) is Decimal and growth_rate.is_finite()
+discount_valid = type(discount_rate) is Decimal and discount_rate.is_finite()
+
+if cash_flow_valid and terminal_year_cash_flow <= 0:
+    errors.append(""Terminal-year cash flow must be positive for this example."")
+if growth_valid and growth_rate <= -1:
+    errors.append(""Growth rate must exceed -100% for this example."")
+if discount_valid and discount_rate <= -1:
+    errors.append(""Discount rate must exceed -100% for this example."")
+if growth_valid and discount_valid and growth_rate > -1 and discount_rate > -1:
+    if discount_rate <= growth_rate:
+        errors.append(""Discount rate must exceed growth rate."")
+
+if errors:
+    for error in errors:
+        print(error)
+else:
+    next_period_cash_flow = terminal_year_cash_flow * (Decimal(""1"") + growth_rate)
+    terminal_value = next_period_cash_flow / (discount_rate - growth_rate)
+    print(f""Terminal value: ${terminal_value:,.2f}"")"
+16,"from decimal import Decimal
+
+cash_flows = [
+    Decimal(""-10000.00""),
+    Decimal(""2500.00""),
+    None,
+    Decimal(""3000.00""),
+    Decimal(""3500.00""),
+]
+
+processed = 0
+missing = 0
+non_finite = 0
+wrong_representation = 0
+
+if type(cash_flows) not in (list, tuple):
+    print(""Cash flows must be a list or tuple."")
+else:
+    for period, cash_flow in enumerate(cash_flows):
+        if cash_flow is None:
+            missing += 1
+            print(f""Missing cash flow at period {period}."")
+            continue
+
+        if type(cash_flow) is not Decimal:
+            wrong_representation += 1
+            print(f""Unsupported cash flow representation at period {period}."")
+            continue
+
+        if not cash_flow.is_finite():
+            non_finite += 1
+            print(f""Non-finite cash flow at period {period}."")
+            continue
+
+        processed += 1
+
+    assert (
+        processed + missing + non_finite + wrong_representation
+        == len(cash_flows)
+    )","from decimal import Decimal
+
+cash_flows = [
+    Decimal(""-10000.00""),
+    Decimal(""2500.00""),
+    None,
+    Decimal(""3000.00""),
+    Decimal(""3500.00""),
+]
+
+processed = 0
+missing = 0
+non_finite = 0
+wrong_representation = 0
+
+if type(cash_flows) not in (list, tuple):
+    print(""Cash flows must be a list or tuple."")
+else:
+    for period, cash_flow in enumerate(cash_flows):
+        if cash_flow is None:
+            missing += 1
+            print(f""Missing cash flow at period {period}."")
+            continue
+
+        if type(cash_flow) is not Decimal:
+            wrong_representation += 1
+            print(f""Unsupported cash flow representation at period {period}."")
+            continue
+
+        if not cash_flow.is_finite():
+            non_finite += 1
+            print(f""Non-finite cash flow at period {period}."")
+            continue
+
+        processed += 1
+
+    assert (
+        processed + missing + non_finite + wrong_representation
+        == len(cash_flows)
+    )
+    print(f""Processed: {processed}, missing: {missing}, ""
+          f""non-finite: {non_finite}, wrong type: {wrong_representation}"")"
+17,"from decimal import Decimal
+
+raw_rate = "" 0.075 ""
+normalized_rate = raw_rate.strip()
+annual_rate = Decimal(normalized_rate)
+
+if not annual_rate.is_finite():
+    print(""Annual rate must be finite."")
+elif annual_rate <= Decimal(""-1""):
+    print(""Rate is outside the permitted domain for this model."")
+else:
+    print(f""Accepted annual rate: {annual_rate:.2%}"")","from decimal import Decimal, InvalidOperation
+
+raw_rate = "" 0.075 ""
+annual_rate = None
+
+if not isinstance(raw_rate, str) or not raw_rate.strip():
+    print(""Enter the annual rate as nonempty text."")
+else:
+    try:
+        candidate = Decimal(raw_rate.strip())
+    except InvalidOperation:
+        print(""Enter a decimal rate such as 0.075."")
+    else:
+        if not candidate.is_finite():
+            print(""Annual rate must be finite."")
+        elif candidate <= -1:
+            print(""Annual rate must exceed -100% for this model."")
+        else:
+            annual_rate = candidate
+            print(f""Accepted annual rate: {annual_rate:.2%}"")"

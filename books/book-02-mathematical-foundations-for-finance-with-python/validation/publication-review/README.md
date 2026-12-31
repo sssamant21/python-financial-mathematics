@@ -1,5 +1,7 @@
 # Book 2 publication review
 
+[Manual editorial review of Book 1 Section 2.11 and Book 2 Section 2.7](manual-review-2-11-and-2-07/README.md)
+
 [Manual editorial review of Book 1 Section 2.10 and Book 2 Section 2.6](manual-review-2-10-and-2-06/README.md)
 
 [Manual editorial review of Book 1 Section 2.9 and Book 2 Section 2.5](manual-review-2-09-and-2-05/README.md)
