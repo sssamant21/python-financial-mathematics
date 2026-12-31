@@ -1,0 +1,462 @@
+page,block,before,after
+chapter-03/3.05-default-and-keyword-arguments.html,2,"from decimal import Decimal
+
+
+def future_value_one_period(
+    present_value: Decimal,
+    periodic_rate: Decimal,
+    periods: int = 1,
+) -> Decimal:
+    return present_value * (Decimal(""1"") + periodic_rate) ** periods
+
+
+assert future_value_one_period(Decimal(""1000""), Decimal(""0.05"")) == Decimal(""1050"")
+
+assert future_value_one_period(Decimal(""1000""), Decimal(""0.05""), periods=2) == Decimal(
+    ""1102.50""
+)","from decimal import Decimal
+
+
+def future_value_one_period(
+    present_value: Decimal,
+    periodic_rate: Decimal,
+    periods: int = 1,
+) -> Decimal:
+    return present_value * (Decimal(""1"") + periodic_rate) ** periods
+
+
+assert future_value_one_period(Decimal(""1000""), Decimal(""0.05"")) == Decimal(""1050"")
+
+assert future_value_one_period(Decimal(""1000""), Decimal(""0.05""), periods=2) == Decimal(
+    ""1102.50""
+)
+assert future_value_one_period(Decimal(""1000""), Decimal(""0.05""), periods=0) == Decimal(""1000"")"
+chapter-03/3.05-default-and-keyword-arguments.html,4,"positional = future_value(Decimal(""1000""), Decimal(""0.05""), 2)
+
+named = future_value(
+    periods=2,
+    periodic_rate=Decimal(""0.05""),
+    present_value=Decimal(""1000""),
+)
+
+mixed = future_value(
+    Decimal(""1000""),
+    periodic_rate=Decimal(""0.05""),
+    periods=2,
+)
+
+assert positional == named == mixed","# Run Section 3.5.3 first.
+positional = future_value(Decimal(""1000""), Decimal(""0.05""), 2)
+
+named = future_value(
+    periods=2,
+    periodic_rate=Decimal(""0.05""),
+    present_value=Decimal(""1000""),
+)
+
+mixed = future_value(
+    Decimal(""1000""),
+    periodic_rate=Decimal(""0.05""),
+    periods=2,
+)
+
+assert positional == named == mixed"
+chapter-03/3.05-default-and-keyword-arguments.html,5,"from collections.abc import Callable
+
+invalid_calls: list[Callable[[], Decimal]] = [
+    lambda: future_value(
+        Decimal(""1000""),
+        present_value=Decimal(""2000""),
+        periodic_rate=Decimal(""0.05""),
+        periods=2,
+    ),
+    lambda: future_value(
+        present_value=Decimal(""1000""), periodic_rate=Decimal(""0.05""), years=2
+    ),
+    lambda: future_value(Decimal(""1000""), Decimal(""0.05"")),
+]
+
+for invalid_call in invalid_calls:
+    try:
+        invalid_call()
+    except TypeError:
+        pass
+    else:
+        raise AssertionError(""Expected argument-binding failure"")","# Run Section 3.5.3 first to define future_value.
+from collections.abc import Callable
+
+invalid_calls: list[Callable[[], Decimal]] = [
+    lambda: future_value(
+        Decimal(""1000""),
+        present_value=Decimal(""2000""),
+        periodic_rate=Decimal(""0.05""),
+        periods=2,
+    ),
+    lambda: future_value(
+        present_value=Decimal(""1000""), periodic_rate=Decimal(""0.05""), years=2
+    ),
+    lambda: future_value(Decimal(""1000""), Decimal(""0.05"")),
+]
+
+for invalid_call in invalid_calls:
+    try:
+        invalid_call()
+    except TypeError:
+        pass
+    else:
+        raise AssertionError(""Expected argument-binding failure"")"
+chapter-03/3.05-default-and-keyword-arguments.html,8,"from decimal import Decimal
+
+
+def balance_with_default_timing(
+    balance: Decimal,
+    periodic_rate: Decimal,
+    contribution: Decimal = Decimal(""0""),
+    *,
+    contribution_timing: str = ""end"",
+) -> Decimal:
+    return next_balance(
+        balance,
+        periodic_rate,
+        contribution,
+        contribution_timing=contribution_timing,
+    )
+
+
+assert balance_with_default_timing(
+    Decimal(""1000""), Decimal(""0.05""), Decimal(""100"")
+) == Decimal(""1150"")","# Run Section 3.5.10 first to define next_balance.
+from decimal import Decimal
+
+
+def balance_with_default_timing(
+    balance: Decimal,
+    periodic_rate: Decimal,
+    contribution: Decimal = Decimal(""0""),
+    *,
+    contribution_timing: str = ""end"",
+) -> Decimal:
+    return next_balance(
+        balance,
+        periodic_rate,
+        contribution,
+        contribution_timing=contribution_timing,
+    )
+
+
+assert balance_with_default_timing(
+    Decimal(""1000""), Decimal(""0.05""), Decimal(""100"")
+) == Decimal(""1150"")"
+chapter-03/3.05-default-and-keyword-arguments.html,13,"from decimal import Decimal
+
+provided: list[Decimal] = []
+returned = append_cash_flow(Decimal(""300""), provided)
+
+assert returned is provided
+assert provided == [Decimal(""300"")]","# Continue with append_cash_flow from the preceding example.
+from decimal import Decimal
+
+provided: list[Decimal] = []
+returned = append_cash_flow(Decimal(""300""), provided)
+
+assert returned is provided
+assert provided == [Decimal(""300"")]"
+chapter-03/3.05-default-and-keyword-arguments.html,14,"from collections.abc import Callable
+from decimal import Decimal
+
+
+def advance_balance(
+    balance: Decimal,
+    periodic_rate: Decimal,
+    *,
+    contribution: Decimal = Decimal(""0""),
+    contribution_timing: str = ""end"",
+) -> Decimal:
+    values = [
+        (""balance"", balance),
+        (""periodic_rate"", periodic_rate),
+        (""contribution"", contribution),
+    ]
+    for name, value in values:
+        if type(value) is not Decimal:
+            raise TypeError(f""{name} must be Decimal"")
+        if not value.is_finite():
+            raise ValueError(f""{name} must be finite"")
+
+    if balance < 0 or contribution < 0:
+        raise ValueError(""balance and contribution must be nonnegative"")
+    if periodic_rate <= Decimal(""-1""):
+        raise ValueError(""periodic_rate must be greater than -1"")
+    if type(contribution_timing) is not str:
+        raise TypeError(""contribution_timing must be a string"")
+    if contribution_timing not in (""end"", ""beginning""):
+        raise ValueError(""Unsupported contribution timing"")
+
+    factor = Decimal(""1"") + periodic_rate
+    if not factor.is_finite() or factor <= 0:
+        raise ValueError(""growth factor must be finite and positive"")
+    if contribution_timing == ""beginning"":
+        ending_balance = (balance + contribution) * factor
+    else:
+        ending_balance = balance * factor + contribution
+    if not ending_balance.is_finite() or (
+        (balance > 0 or contribution > 0) and ending_balance == 0
+    ):
+        raise ValueError(""unusable ending balance"")
+    return ending_balance
+
+
+def append_cash_flow(
+    cash_flow: Decimal, cash_flows: list[Decimal] | None = None
+) -> list[Decimal]:
+    if cash_flows is None:
+        cash_flows = []
+    cash_flows.append(cash_flow)
+    return cash_flows
+
+
+principal = Decimal(""1000"")
+rate = Decimal(""0.05"")
+
+default_result = advance_balance(principal, rate)
+assert default_result == Decimal(""1050"")
+
+explicit_result = advance_balance(
+    balance=principal,
+    periodic_rate=rate,
+    contribution=Decimal(""0""),
+    contribution_timing=""end"",
+)
+assert default_result == explicit_result
+
+end_result = advance_balance(principal, rate, contribution=Decimal(""100""))
+beginning_result = advance_balance(
+    principal,
+    rate,
+    contribution=Decimal(""100""),
+    contribution_timing=""beginning"",
+)
+
+assert end_result == Decimal(""1150"")
+assert beginning_result == Decimal(""1155"")
+assert beginning_result - end_result == Decimal(""5"")
+assert advance_balance(principal, Decimal(""0""), contribution=Decimal(""100"")) == Decimal(
+    ""1100""
+)
+assert advance_balance(principal, Decimal(""-0.10"")) == Decimal(""900"")
+assert advance_balance(Decimal(""0""), rate) == Decimal(""0"")
+
+first = append_cash_flow(Decimal(""100""))
+second = append_cash_flow(Decimal(""200""))
+assert first == [Decimal(""100"")]
+assert second == [Decimal(""200"")]
+assert first is not second
+
+supplied: list[Decimal] = []
+assert append_cash_flow(Decimal(""300""), supplied) is supplied
+assert supplied == [Decimal(""300"")]
+
+
+# Exercise Python argument binding with intentionally invalid calls.
+def check_rejections(candidate: Callable[..., Decimal]) -> None:
+    binding_failures: list[Callable[[], Decimal]] = [
+        lambda: candidate(principal, rate, Decimal(""100"")),
+        lambda: candidate(principal, rate, annual_rate=rate),
+        lambda: candidate(principal, rate, balance=principal),
+        lambda: candidate(principal),
+    ]
+    for call in binding_failures:
+        try:
+            call()
+        except TypeError:
+            pass
+        else:
+            raise AssertionError(""Expected binding failure"")
+
+    invalid_values: list[tuple[dict[str, object], type[Exception]]] = [
+        ({""contribution"": None}, TypeError),
+        ({""contribution"": 100}, TypeError),
+        ({""contribution"": Decimal(""-1"")}, ValueError),
+        ({""contribution"": Decimal(""NaN"")}, ValueError),
+        ({""contribution_timing"": None}, TypeError),
+        ({""contribution_timing"": ""monthly""}, ValueError),
+    ]
+    for options, expected_error in invalid_values:
+        try:
+            candidate(principal, rate, **options)
+        except expected_error:
+            pass
+        else:
+            raise AssertionError(""Expected invalid-value rejection"")
+
+
+check_rejections(advance_balance)
+
+print(f""No contribution: {default_result:.2f}"")
+print(f""End contribution: {end_result:.2f}"")
+print(f""Beginning contribution: {beginning_result:.2f}"")
+print(""PASS: default and keyword argument checks"")","from collections.abc import Callable
+from decimal import Decimal
+
+
+if not __debug__:
+    raise RuntimeError(""Run this lab with assertions enabled."")
+
+
+def advance_balance(
+    balance: Decimal,
+    periodic_rate: Decimal,
+    *,
+    contribution: Decimal = Decimal(""0""),
+    contribution_timing: str = ""end"",
+) -> Decimal:
+    values = [
+        (""balance"", balance),
+        (""periodic_rate"", periodic_rate),
+        (""contribution"", contribution),
+    ]
+    for name, value in values:
+        if type(value) is not Decimal:
+            raise TypeError(f""{name} must be Decimal"")
+        if not value.is_finite():
+            raise ValueError(f""{name} must be finite"")
+
+    if balance < 0 or contribution < 0:
+        raise ValueError(""balance and contribution must be nonnegative"")
+    if periodic_rate <= Decimal(""-1""):
+        raise ValueError(""periodic_rate must be greater than -1"")
+    if type(contribution_timing) is not str:
+        raise TypeError(""contribution_timing must be a string"")
+    if contribution_timing not in (""end"", ""beginning""):
+        raise ValueError(""Unsupported contribution timing"")
+
+    factor = Decimal(""1"") + periodic_rate
+    if not factor.is_finite() or factor <= 0:
+        raise ValueError(""growth factor must be finite and positive"")
+    if contribution_timing == ""beginning"":
+        ending_balance = (balance + contribution) * factor
+    else:
+        ending_balance = balance * factor + contribution
+    if not ending_balance.is_finite() or (
+        (balance > 0 or contribution > 0) and ending_balance == 0
+    ):
+        raise ValueError(""unusable ending balance"")
+    return ending_balance
+
+
+def append_cash_flow(
+    cash_flow: Decimal, cash_flows: list[Decimal] | None = None
+) -> list[Decimal]:
+    if cash_flows is None:
+        cash_flows = []
+    cash_flows.append(cash_flow)
+    return cash_flows
+
+
+principal = Decimal(""1000"")
+rate = Decimal(""0.05"")
+
+default_result = advance_balance(principal, rate)
+assert default_result == Decimal(""1050"")
+
+explicit_result = advance_balance(
+    balance=principal,
+    periodic_rate=rate,
+    contribution=Decimal(""0""),
+    contribution_timing=""end"",
+)
+assert default_result == explicit_result
+
+end_result = advance_balance(principal, rate, contribution=Decimal(""100""))
+beginning_result = advance_balance(
+    principal,
+    rate,
+    contribution=Decimal(""100""),
+    contribution_timing=""beginning"",
+)
+
+assert end_result == Decimal(""1150"")
+assert beginning_result == Decimal(""1155"")
+assert beginning_result - end_result == Decimal(""5"")
+assert advance_balance(principal, Decimal(""0""), contribution=Decimal(""100"")) == Decimal(
+    ""1100""
+)
+assert advance_balance(principal, Decimal(""-0.10"")) == Decimal(""900"")
+assert advance_balance(Decimal(""0""), rate) == Decimal(""0"")
+for timing, expected in [(""beginning"", ""990""), (""end"", ""1000"")]:
+    assert advance_balance(
+        principal, Decimal(""-0.10""), contribution=Decimal(""100""),
+        contribution_timing=timing,
+    ) == Decimal(expected)
+
+first = append_cash_flow(Decimal(""100""))
+second = append_cash_flow(Decimal(""200""))
+assert first == [Decimal(""100"")]
+assert second == [Decimal(""200"")]
+assert first is not second
+
+supplied: list[Decimal] = []
+returned = append_cash_flow(Decimal(""300""), supplied)
+assert returned is supplied
+assert supplied == [Decimal(""300"")]
+
+
+# Exercise Python argument binding with intentionally invalid calls.
+def check_rejections(candidate: Callable[..., Decimal]) -> None:
+    binding_failures: list[Callable[[], Decimal]] = [
+        lambda: candidate(principal, rate, Decimal(""100"")),
+        lambda: candidate(principal, rate, annual_rate=rate),
+        lambda: candidate(principal, rate, balance=principal),
+        lambda: candidate(principal),
+    ]
+    for call in binding_failures:
+        try:
+            call()
+        except TypeError:
+            pass
+        else:
+            raise AssertionError(""Expected binding failure"")
+
+    invalid_values: list[tuple[dict[str, object], type[Exception]]] = [
+        ({""contribution"": None}, TypeError),
+        ({""contribution"": 100}, TypeError),
+        ({""contribution"": Decimal(""-1"")}, ValueError),
+        ({""contribution"": Decimal(""NaN"")}, ValueError),
+        ({""contribution_timing"": None}, TypeError),
+        ({""contribution_timing"": ""monthly""}, ValueError),
+    ]
+    for options, expected_error in invalid_values:
+        try:
+            candidate(principal, rate, **options)
+        except expected_error:
+            pass
+        else:
+            raise AssertionError(""Expected invalid-value rejection"")
+
+
+check_rejections(advance_balance)
+
+print(f""No contribution: {default_result:.2f}"")
+print(f""End contribution: {end_result:.2f}"")
+print(f""Beginning contribution: {beginning_result:.2f}"")
+print(""PASS: default and keyword argument checks"")"
+book-2/chapter-03/3.04-inverse-functions.html,1,"from fractions import Fraction
+from section_3_04 import quantity_from_profit, rate_from_present_value
+
+assert quantity_from_profit(
+    80, price=20, unit_cost=10, fixed_cost=100
+)[""quantity""] == 18
+
+assert rate_from_present_value(110, 100) == Fraction(1, 10)","from fractions import Fraction
+from section_3_04 import quantity_from_profit, rate_from_present_value
+
+model = {""price"": 20, ""unit_cost"": 10, ""fixed_cost"": 100}
+exact = quantity_from_profit(80, **model)
+assert exact == {""kind"": ""unique"", ""quantity"": 18}
+
+whole = quantity_from_profit(85, **model)
+assert whole == {""kind"": ""not_in_range"", ""algebraic_quantity"": Fraction(37, 2)}
+
+fractional = quantity_from_profit(85, whole_units=False, **model)
+assert fractional == {""kind"": ""unique"", ""quantity"": Fraction(37, 2)}
+assert rate_from_present_value(110, 100) == Fraction(1, 10)"
