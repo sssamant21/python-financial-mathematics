@@ -6,55 +6,56 @@
 <strong>Chapter:</strong> Chapter 2 — Python Control Flow for Financial Models</p></details>
 <hr>
 <h2 id="281-why-financial-models-need-period-sequences">2.8.1 Why Financial Models Need Period Sequences</h2>
-<p>Many financial models are organized around discrete periods: years, months, quarters, payment numbers, coupon periods, or scenario steps. Python's built-in <code>range()</code> type provides a compact way to generate integer sequences that can represent those period labels.</p>
-<p>For example:</p>
+<p>A five-year investment has five annual growth periods. A schedule that also shows the opening balance needs six rows. Python’s <code>range()</code> lets you specify which points on that timeline to include.</p>
+<p>Start by printing the numbers of the five completed years.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>for year in range(1, 6):
     print(year)</code></pre>
-<p>produces the period labels:</p>
+<p>The loop prints one year number per line.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="text"><code>1
 2
 3
 4
 5</code></pre>
-<p>The important distinction is that <code>range()</code> creates integer values. The financial meaning of those integers—years, months, payment numbers, or another period convention—comes from the model.</p>
+<p>The integers have meaning because we defined each step as one year. The same numbers could label five monthly payments in a different model.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 3" class="text"><code>integer sequence from range()
             ↓
 model-defined interpretation
             ↓
 financial time periods</code></pre>
 <h2 id="282-the-basic-form-of-range">2.8.2 The Basic Form of <code>range()</code></h2>
-<p>Python supports these common forms:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>range(stop)
-range(start, stop)
-range(start, stop, step)</code></pre>
-<p>The <code>stop</code> value is excluded. The arguments must be integers or objects supporting the integer-index protocol; the step must be nonzero. Financial period counts can have stricter requirements: a Boolean is accepted by Python as an integer but is not a valid horizon in the illustrative financial model below.</p>
-<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>list(range(5))</code></pre>
-<p>produces:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>[0, 1, 2, 3, 4]</code></pre>
-<p>while:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>list(range(1, 6))</code></pre>
-<p>produces:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>[1, 2, 3, 4, 5]</code></pre>
-<p>This half-open interval behavior is fundamental when mapping Python ranges to financial timelines.</p>
+<p>You can supply one, two, or three arguments. Run these examples to compare the labels each form produces.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>start, stop, step = 1, 6, 2
+print(list(range(stop)))
+print(list(range(start, stop)))
+print(list(range(start, stop, step)))</code></pre>
+<p>The default start is 0 and the default step is 1. The stop value is always excluded. Python accepts integers and objects that implement <code>__index__()</code>. A step of zero raises <code>ValueError</code>. Section 2.8.17 adds a financial check because Python also accepts Boolean values as integers.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>print(list(range(5)))</code></pre>
+<p>With one argument, the first label is 0.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 6" class="text"><code>[0, 1, 2, 3, 4]</code></pre>
+<p>To start at 1 and keep five labels, increase the stop value to 6.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>print(list(range(1, 6)))</code></pre>
+<p>The last label is now 5.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 8" class="text"><code>[1, 2, 3, 4, 5]</code></pre>
+<p>Both ranges have five entries. Check the first and last labels as well as the count.</p>
 <h2 id="283-zero-based-and-one-based-financial-timelines">2.8.3 Zero-Based and One-Based Financial Timelines</h2>
-<p>Financial mathematics commonly distinguishes time <code>0</code> from future periods.</p>
-<p>A timeline may be written as:</p>
+<p>Use time <code>0</code> for the valuation date and positive integers for the ends of subsequent periods.</p>
+<p>A three-year timeline has four points when you include today.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 9" class="text"><code>t = 0    t = 1    t = 2    t = 3
   |--------|--------|--------|
  today    year 1   year 2   year 3</code></pre>
-<p>If the model includes the valuation date, a useful Python range is:</p>
+<p>Include the opening value by starting at 0.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 10" class="python"><code>for period in range(0, 4):
     print(period)</code></pre>
-<p>If the calculation applies only to future periods 1 through 3:</p>
+<p>To process only the three year-end receipts, start at 1.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>for period in range(1, 4):
     print(period)</code></pre>
-<p>Choosing between zero-based and one-based periods is therefore not merely a programming preference. It must match the timing convention of the financial model.</p>
+<p>Both loops stop before 4. The first visits four valuation dates. The second visits three payment dates.</p>
 <h2 id="284-modeling-annual-periods">2.8.4 Modeling Annual Periods</h2>
-<p>Suppose an investment compounds annually for five years. The future compounding periods can be represented as:</p>
+<p>Suppose an investment compounds once at the end of each year for five years. Label the five growth periods as follows.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 12" class="python"><code>for year in range(1, 6):
     print(f"Year {year}")</code></pre>
-<p>The loop executes five times because the upper bound <code>6</code> is excluded.</p>
-<p>A simple balance evolution can then be modeled as:</p>
+<p>The loop prints Year 1 through Year 5. The stop value <code>6</code> never appears.</p>
+<p>Now start with 10,000 and apply an effective annual return of 5% at each year-end. Assume there are no deposits, withdrawals, fees, or taxes.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 13" class="python"><code>from decimal import Decimal
 
 balance = Decimal("10000.00")
@@ -63,11 +64,11 @@ annual_rate = Decimal("0.05")
 for year in range(1, 6):
     balance *= Decimal("1") + annual_rate
     print(year, balance)</code></pre>
-<p>Here <code>range()</code> controls the sequence of annual periods. The compounding equation determines the financial state transition.</p>
+<p>The balance grows to 10,500 after one year and 12,762.815625 after five. Each update applies 5% to the previous year’s closing balance.</p>
 <h2 id="285-period-numbers-and-compound-growth">2.8.5 Period Numbers and Compound Growth</h2>
-<p>For a principal <code>P</code>, periodic rate <code>r</code>, and period number <code>t</code>, compound growth can be expressed as:</p>
+<p>You can also calculate each balance directly from the principal <code>P</code>, the effective rate per period <code>r</code>, and the number of completed periods <code>t</code>.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 14" class="text"><code>FV_t = P(1 + r)^t</code></pre>
-<p>A period sequence can be used to evaluate the balance at multiple points:</p>
+<p>This example starts with 5,000 and earns 4% per period. Include the starting value and the next five balances.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>from decimal import Decimal
 
 principal = Decimal("5000.00")
@@ -76,67 +77,69 @@ rate = Decimal("0.04")
 for period in range(0, 6):
     future_value = principal * (Decimal("1") + rate) ** period
     print(period, future_value)</code></pre>
-<p>In these finite-input examples the rate is an effective rate per modeled period with positive growth factor (rate greater than -100%); Decimal calculations use sufficient working precision. Including period <code>0</code> is meaningful because:</p>
+<p>The exponent counts completed periods. At the start, no growth has occurred. Because the rate exceeds −100%, the growth factor is positive and its zeroth power is 1.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 16" class="text"><code>FV_0 = P(1 + r)^0 = P</code></pre>
-<p>The initial principal is therefore naturally represented at time zero.</p>
+<p>The first row shows 5,000 at period 0. The last shows 6,083.264512 at period 5. The six rows span five growth periods.</p>
 <h2 id="286-modeling-monthly-periods">2.8.6 Modeling Monthly Periods</h2>
-<p>A one-year monthly model contains 12 monthly intervals. If months are numbered 1 through 12:</p>
+<p>To label the ends of all twelve months in a year, start at 1 and stop before 13.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 17" class="python"><code>for month in range(1, 13):
     print(month)</code></pre>
-<p>For a multi-year monthly model:</p>
+<p>For three years, calculate the number of months first.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 18" class="python"><code>years = 3
 months = years * 12
 
 for month in range(1, months + 1):
     print(month)</code></pre>
-<p>The expression <code>months + 1</code> compensates for the exclusive upper bound so that the final intended month is included.</p>
-<p>This pattern is common:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 19" class="python"><code>range(1, number_of_periods + 1)</code></pre>
-<p>when financial periods are labeled starting at 1.</p>
+<p>The loop visits months 1 through 36. Using <code>months</code> alone as the stop value would omit month 36.</p>
+<p>Use the same pattern for any positive number of periods labeled from 1.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 19" class="python"><code>number_of_periods = 5
+print(list(range(1, number_of_periods + 1)))</code></pre>
+<p>Here the first label is 1 and the last is the number of periods.</p>
 <h2 id="287-modeling-quarterly-and-other-periodic-frequencies">2.8.7 Modeling Quarterly and Other Periodic Frequencies</h2>
-<p>The same approach works for other discrete frequencies.</p>
-<p>For eight quarterly periods:</p>
+<p>Decide what each step represents before choosing the bounds.</p>
+<p>Two years contain eight quarters. Print their labels in order.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 20" class="python"><code>for quarter in range(1, 9):
     print(quarter)</code></pre>
-<p>For 24 semi-monthly payment periods:</p>
+<p>A semimonthly schedule has two payments per month, or 24 in one year.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 21" class="python"><code>for payment_number in range(1, 25):
     print(payment_number)</code></pre>
-<p>The integer sequence itself does not encode calendar semantics. A model must explicitly define what one increment means.</p>
+<p>Each loop advances by one label. The first counts quarters and the second counts payments. Neither loop determines the actual dates.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 22" class="text"><code>step of 1
    ↓
 one year? one month? one quarter? one payment?
    ↓
 defined by the financial model</code></pre>
 <h2 id="288-using-the-step-argument">2.8.8 Using the <code>step</code> Argument</h2>
-<p>The third argument to <code>range()</code> controls the integer increment:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 23" class="python"><code>range(start, stop, step)</code></pre>
-<p>For example:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 24" class="python"><code>list(range(0, 13, 3))</code></pre>
-<p>produces:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 25" class="python"><code>[0, 3, 6, 9, 12]</code></pre>
-<p>If the integers represent months, these values could be interpreted as quarterly checkpoints across one year.</p>
+<p>The third argument, <code>step</code>, specifies the change between consecutive labels. A step of 3 advances three labels at a time.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 23" class="python"><code>start, stop, step = 0, 13, 3
+print(list(range(start, stop, step)))</code></pre>
+<p>To inspect every third month from month 0 through month 12, convert the range to a list.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 24" class="python"><code>print(list(range(0, 13, 3)))</code></pre>
+<p>The list includes the starting date and four quarter-end checkpoints.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 25" class="text"><code>[0, 3, 6, 9, 12]</code></pre>
+<p>Month 0 marks the opening balance. Months 3, 6, 9, and 12 mark the ends of the four quarters.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 26" class="python"><code>for month in range(0, 13, 3):
     print(f"Checkpoint at month {month}")</code></pre>
-<p>The step size describes spacing in the integer sequence. Its financial interpretation still belongs to the model.</p>
+<p>The loop visits five checkpoints across four intervals. If you need only the quarter ends, use <code>range(3, 13, 3)</code>.</p>
 <h2 id="289-countdown-periods">2.8.9 Countdown Periods</h2>
-<p>A negative step allows a range to move backward:</p>
+<p>Use a negative step to count down from five remaining payments.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 27" class="python"><code>for periods_remaining in range(5, 0, -1):
     print(periods_remaining)</code></pre>
-<p>This produces:</p>
+<p>The loop prints the number remaining just before each payment.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 28" class="text"><code>5
 4
 3
 2
 1</code></pre>
-<p>Such a sequence can be useful when expressing remaining payment periods, years to maturity, or backward-oriented scenario logic.</p>
-<p>The stop value remains excluded, even when the step is negative.</p>
+<p>The first label means that five payments remain. The last means that one payment remains.</p>
+<p>The stop value 0 is excluded even with a negative step. To include 0, use <code>range(5, -1, -1)</code>.</p>
 <h2 id="2810-payment-schedules">2.8.10 Payment Schedules</h2>
-<p>Suppose a loan has 12 scheduled payments. Payment numbers can be generated as:</p>
+<p>Suppose a loan requires twelve payments. Generate the payment numbers before adding the balance calculation.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 29" class="python"><code>number_of_payments = 12
 
 for payment_number in range(1, number_of_payments + 1):
     print(f"Payment {payment_number}")</code></pre>
-<p>A simplified balance model might be:</p>
+<p>Start with a balance of 12,000. Subtract 1,000 at each payment date and print the remaining balance.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 30" class="python"><code>from decimal import Decimal
 
 balance = Decimal("12000.00")
@@ -145,12 +148,12 @@ payment = Decimal("1000.00")
 for payment_number in range(1, 13):
     balance -= payment
     print(payment_number, balance)</code></pre>
-<p>This example intentionally omits interest so that the role of period generation remains clear. A production loan model would need to define interest accrual, payment timing, rounding, fees, and other contractual rules.</p>
+<p>After payment 1 the balance is 11,000. After payment 12 it is zero. This example assumes no interest or fees. For an actual loan, check the agreement for accrual, payment timing, and rounding rules.</p>
 <h2 id="2811-discounting-across-periods">2.8.11 Discounting Across Periods</h2>
-<p>Period numbers are especially useful in present-value calculations.</p>
-<p>For a cash flow <code>CF_t</code> received at period <code>t</code>, a basic discrete discounting relationship is:</p>
+<p>The timing of a receipt determines how many periods you discount it back to today.</p>
+<p>Let <code>CF_t</code> be the amount received at the end of period <code>t</code>. Let <code>r</code> be the effective discount rate per period and <code>PV_t</code> the value today of that single receipt.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 31" class="text"><code>PV_t = CF_t / (1 + r)^t</code></pre>
-<p>A sequence of future periods can be paired with cash flows:</p>
+<p>Suppose you receive 200, 300, and 500 at the ends of periods 1, 2, and 3. Discount each amount at 5% per period and add the present values.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 32" class="python"><code>from decimal import Decimal
 
 cash_flows = [
@@ -166,77 +169,85 @@ for period, cash_flow in zip(range(1, len(cash_flows) + 1), cash_flows):
     present_value += cash_flow / (Decimal("1") + rate) ** period
 
 print(present_value)</code></pre>
-<p>The <code>range()</code> sequence supplies period numbers <code>1</code>, <code>2</code>, and <code>3</code>, while the cash-flow list supplies the corresponding amounts.</p>
-<p>The discount rate is effective per modeled period, greater than -100% in this example, and all cash flows are finite and financially compatible. The list length drives both sequences; for independently supplied sequences, validate lengths or use strict zip rather than silently dropping unmatched values. This requires an explicit timing assumption: the first cash flow is treated as occurring at period 1, not at period 0.</p>
+<p>The loop pairs 200 with period 1, 300 with period 2, and 500 with period 3. The total is approximately 894.50 when displayed to two decimal places.</p>
+<p>The range uses the length of the cash-flow list, so the two sequences have equal lengths. When the sequences come from separate sources, check their lengths or use <code>zip(..., strict=True)</code> in Python 3.10 or later. Ordinary <code>zip</code> stops when the shorter input ends. Also check that the amounts use the same currency and the rate applies to the stated period.</p>
 <h2 id="2812-range-versus-iterating-directly-over-financial-data">2.8.12 <code>range()</code> Versus Iterating Directly Over Financial Data</h2>
-<p>If a calculation only needs each cash-flow value, direct iteration is usually clearer:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 33" class="python"><code>for cash_flow in cash_flows:
-    ...</code></pre>
-<p>If both the period number and value are needed, Python's <code>enumerate()</code> is often appropriate:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 34" class="python"><code>for period, cash_flow in enumerate(cash_flows, start=1):
-    ...</code></pre>
-<p>A <code>range()</code> is most natural when the period sequence itself drives the model:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 35" class="python"><code>for period in range(1, number_of_periods + 1):
-    ...</code></pre>
-<p>The choice should reflect what the loop conceptually represents rather than forcing every financial sequence into an index-based pattern.</p>
+<p>If you need only the amounts, loop over them directly.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 33" class="python"><code>cash_flows = [200, 300, 500]
+for cash_flow in cash_flows:
+    print(cash_flow)</code></pre>
+<p>Use <code>enumerate</code> when you need both an amount and its position. Here the first receipt occurs at the end of period 1.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 34" class="python"><code>cash_flows = [200, 300, 500]
+for period, cash_flow in enumerate(cash_flows, start=1):
+    print(period, cash_flow)</code></pre>
+<p>Use <code>range</code> when the schedule determines the number of steps and you have no list of amounts to traverse.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 35" class="python"><code>number_of_periods = 3
+for period in range(1, number_of_periods + 1):
+    print(period)</code></pre>
+<p>The first loop prints amounts, the second prints period–amount pairs, and the third prints period labels. Choose the form that supplies the information the calculation needs.</p>
 <h2 id="2813-off-by-one-errors-in-financial-models">2.8.13 Off-by-One Errors in Financial Models</h2>
-<p>One of the most important risks when using <code>range()</code> is an off-by-one error.</p>
-<p>Consider:</p>
+<p>An off-by-one error occurs when a loop includes one period too many or too few.</p>
+<p>Predict which year the following loop prints last.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 36" class="python"><code>for year in range(1, 5):
     print(year)</code></pre>
-<p>This processes only years 1 through 4—not year 5.</p>
-<p>For five one-based periods, use:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 37" class="python"><code>range(1, 6)</code></pre>
-<p>or:</p>
+<p>The loop ends at year 4. Year 5 is the excluded stop value.</p>
+<p>To include year 5, set the stop value to 6.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 37" class="python"><code>print(list(range(1, 6)))</code></pre>
+<p>If the horizon can change, calculate the stop value from the period count.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 38" class="python"><code>number_of_periods = 5
-range(1, number_of_periods + 1)</code></pre>
-<p>An off-by-one error can materially change a financial result by adding or omitting a compounding, discounting, contribution, payment, or fee period.</p>
-<p>Before implementing a loop, write the intended timeline explicitly:</p>
+print(list(range(1, number_of_periods + 1)))</code></pre>
+<p>For the investment in Section 2.8.4, stopping after four years gives 12,155.0625. The omitted fifth year would have added 607.753125.</p>
+<p>Write the intended labels beside the range and compare their endpoints.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 39" class="text"><code>intended periods: 1, 2, 3, 4, 5
 Python range:      range(1, 6)</code></pre>
 <h2 id="2814-timing-conventions-must-be-explicit">2.8.14 Timing Conventions Must Be Explicit</h2>
-<p>Two models with identical cash-flow amounts can produce different results if their timing assumptions differ.</p>
-<p>For example:</p>
+<p>The same three receipts can have different present values depending on when the first one arrives.</p>
+<p>Compare two schedules with the same gap between receipts.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 40" class="text"><code>Model A: first cash flow occurs at t = 0
 Model B: first cash flow occurs at t = 1</code></pre>
-<p>The corresponding period sequences might be:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 41" class="python"><code>range(0, len(cash_flows))</code></pre>
-<p>and:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 42" class="python"><code>range(1, len(cash_flows) + 1)</code></pre>
-<p>Neither is universally correct. Correctness depends on the financial contract, valuation convention, and model specification.</p>
-<p>This is why period indexing should be treated as part of financial model design, not merely loop syntax.</p>
+<p>Model A includes an immediate receipt. Its labels are 0, 1, and 2.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 41" class="python"><code>cash_flows = [200, 300, 500]
+print(list(range(0, len(cash_flows))))</code></pre>
+<p>Model B starts one period later. Its labels are 1, 2, and 3.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 42" class="python"><code>cash_flows = [200, 300, 500]
+print(list(range(1, len(cash_flows) + 1)))</code></pre>
+<p>In Model A, the first amount is already worth 200 today. In Model B, its present value at 5% is 200/1.05, or about 190.48.</p>
+<p>Choose the starting label from the payment dates. The worked check at the end compares the full schedules.</p>
 <h2 id="2815-range-is-not-a-calendar">2.8.15 <code>range()</code> Is Not a Calendar</h2>
-<p>A <code>range()</code> represents integers, not dates.</p>
-<pre tabindex="0" role="group" aria-label="Code or output 43" class="python"><code>range(1, 13)</code></pre>
-<p>can represent twelve monthly periods conceptually, but it does not know:</p>
+<p>This range supplies twelve monthly labels.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 43" class="python"><code>print(list(range(1, 13)))</code></pre>
+<p>To convert the labels into payment dates, the model needs additional information.</p>
 <ul>
-<li>which calendar months are involved,</li>
-<li>month lengths,</li>
-<li>leap years,</li>
-<li>weekends or holidays,</li>
-<li>business-day conventions,</li>
-<li>settlement calendars,</li>
-<li>actual payment dates, or</li>
-<li>day-count conventions.</li>
+<li>Which months and years does the schedule cover?</li>
+<li>How many days are in each month?</li>
+<li>Does the schedule include a leap day?</li>
+<li>Which days are weekends or holidays?</li>
+<li>How should a payment on a nonbusiness day move?</li>
+<li>Which settlement calendar applies?</li>
+<li>What are the agreed payment dates?</li>
+<li>Which day-count convention determines accrued interest?</li>
 </ul>
-<p>When a financial calculation depends on actual dates rather than abstract period numbers, date-aware tools and explicit financial calendar rules are required.</p>
-<p>This distinction prevents a common modeling mistake:</p>
+<p>For example, if a payment falls on a holiday, the agreement may move it to a different business day. You need a calendar and the applicable adjustment rule to determine the date.</p>
+<p>Keep the distinction clear when generating a schedule.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 44" class="text"><code>period number ≠ calendar date</code></pre>
 <h2 id="2816-range-objects-are-reusable-integer-sequences">2.8.16 <code>range()</code> Objects Are Reusable Integer Sequences</h2>
-<p>A <code>range</code> object can be stored and reused:</p>
+<p>Store a <code>range</code> once and use it in two loops. The second loop starts again at 1.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 45" class="python"><code>periods = range(1, 6)
 
 for period in periods:
-    print(period)</code></pre>
-<p>It can also be converted to a list when the concrete values are useful for inspection:</p>
+    print(period)
+
+for period in periods:
+    print("Year", period)</code></pre>
+<p>Convert the range to a list if you want to inspect all the labels together.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 46" class="python"><code>periods = list(range(1, 6))
 print(periods)</code></pre>
-<p>producing:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 47" class="python"><code>[1, 2, 3, 4, 5]</code></pre>
-<p>For ordinary iteration, conversion to a list is usually unnecessary. Keeping the <code>range</code> object preserves the direct expression of the intended integer progression.</p>
+<p>The list contains the same five labels.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 47" class="text"><code>[1, 2, 3, 4, 5]</code></pre>
+<p>A <code>range</code> stores the information needed to generate the sequence. You can iterate over it repeatedly without allocating a list of every label.</p>
 <h2 id="2817-validation-of-period-inputs">2.8.17 Validation of Period Inputs</h2>
-<p>Financial models should validate period counts before constructing loops.</p>
-<p>For example:</p>
+<p>Decide which period counts the model accepts before you construct the range.</p>
+<p>This example requires a whole number from 1 through 100 and rejects Boolean values.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 48" class="python"><code>number_of_periods = 12
 
 if isinstance(number_of_periods, bool) or not isinstance(number_of_periods, int):
@@ -246,10 +257,10 @@ if not 1 &lt;= number_of_periods &lt;= 100:
 
 for period in range(1, number_of_periods + 1):
     print(period)</code></pre>
-<p>This illustrative model supports 1–100 periods, with an explicit integer type check before comparisons. The value 100 is an instructional horizon limit, not a universal financial rule. A valuation-only model may instead deliberately permit zero future periods.</p>
-<p>A loop that executes successfully is not evidence that the financial input was valid.</p>
+<p>The upper limit of 100 belongs to this example. A model that reports only the opening balance might also allow zero future periods. Test the type before comparing the value with either limit.</p>
+<p>Try <code>True</code>, <code>0</code>, <code>1</code>, <code>100</code>, and <code>101</code>. Only <code>1</code> and <code>100</code> should pass these checks.</p>
 <h2 id="2818-production-modeling-guidance">2.8.18 Production Modeling Guidance</h2>
-<p>When using <code>range()</code> in financial code:</p>
+<p>Before using a period sequence in a financial model, follow these steps.</p>
 <ol type="1">
 <li>Define whether the timeline begins at period <code>0</code> or period <code>1</code>.</li>
 <li>Remember that the stop bound is excluded.</li>
@@ -264,27 +275,31 @@ for period in range(1, number_of_periods + 1):
 </ol>
 <h2 id="2819-common-failure-patterns">2.8.19 Common Failure Patterns</h2>
 <h3 id="failure-pattern-1--missing-the-final-period">Failure Pattern 1 — Missing the Final Period</h3>
-<pre tabindex="0" role="group" aria-label="Code or output 49" class="python"><code>range(1, 12)</code></pre>
-<p>does not include <code>12</code>.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 49" class="python"><code>print(list(range(1, 12)))</code></pre>
+<p>The final label is <code>11</code>. To include payment 12, use <code>range(1, 13)</code>.</p>
 <h3 id="failure-pattern-2--accidental-extra-period">Failure Pattern 2 — Accidental Extra Period</h3>
-<p>A model intended for periods <code>0</code> through <code>11</code> should not use:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 50" class="python"><code>range(0, 13)</code></pre>
-<p>because it includes period <code>12</code>.</p>
+<p>Suppose the model needs twelve labels from 0 through 11. Inspect this range.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 50" class="python"><code>print(list(range(0, 13)))</code></pre>
+<p>It includes <code>12</code>, giving thirteen labels. Use <code>range(0, 12)</code> for the intended twelve.</p>
 <h3 id="failure-pattern-3--wrong-timing-origin">Failure Pattern 3 — Wrong Timing Origin</h3>
-<p>Using period <code>0</code> when the first cash flow occurs at period <code>1</code> changes discounting exponents and therefore valuation.</p>
+<p>Labeling a receipt due at period <code>1</code> as period <code>0</code> removes one period of discounting. At a positive discount rate, that overstates its present value.</p>
 <h3 id="failure-pattern-4--treating-period-numbers-as-dates">Failure Pattern 4 — Treating Period Numbers as Dates</h3>
-<p>An integer sequence cannot implement real calendar conventions by itself.</p>
+<p>Month 2 is a label. It cannot tell you whether February has 28 or 29 days in the year you are modeling.</p>
 <h3 id="failure-pattern-5--using-indexing-when-direct-iteration-is-clearer">Failure Pattern 5 — Using Indexing When Direct Iteration Is Clearer</h3>
-<pre tabindex="0" role="group" aria-label="Code or output 51" class="python"><code>for i in range(len(cash_flows)):
-    cash_flow = cash_flows[i]</code></pre>
-<p>may be less expressive than:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 52" class="python"><code>for cash_flow in cash_flows:
-    ...</code></pre>
-<p>or:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 53" class="python"><code>for period, cash_flow in enumerate(cash_flows, start=1):
-    ...</code></pre>
+<pre tabindex="0" role="group" aria-label="Code or output 51" class="python"><code>cash_flows = [200, 300, 500]
+for i in range(len(cash_flows)):
+    cash_flow = cash_flows[i]
+    print(cash_flow)</code></pre>
+<p>The index above serves only to retrieve the amount. The following loop prints the same amounts directly.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 52" class="python"><code>cash_flows = [200, 300, 500]
+for cash_flow in cash_flows:
+    print(cash_flow)</code></pre>
+<p>If the output must include the period, pair each amount with its label.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 53" class="python"><code>cash_flows = [200, 300, 500]
+for period, cash_flow in enumerate(cash_flows, start=1):
+    print(period, cash_flow)</code></pre>
 <h2 id="2820-worked-example--investment-growth-schedule">2.8.20 Worked Example — Investment Growth Schedule</h2>
-<p>Consider an investment of <code>$10,000</code> earning a constant annual rate of <code>5%</code> for five periods.</p>
+<p>Invest <code>$10,000</code> for five years at an effective annual rate of <code>5%</code>. Assume no intermediate cash flows. Print the opening value and each year-end balance to two decimal places.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 54" class="python"><code>from decimal import Decimal
 
 principal = Decimal("10000.00")
@@ -294,15 +309,15 @@ number_of_periods = 5
 for period in range(0, number_of_periods + 1):
     balance = principal * (Decimal("1") + rate) ** period
     print(f"Period {period}: {balance:.2f}")</code></pre>
-<p>Conceptually:</p>
+<p>Check what the exponent means in each row.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 55" class="text"><code>Period 0 → initial value
 Period 1 → one compounding period
 Period 2 → two compounding periods
 ...
 Period 5 → five compounding periods</code></pre>
-<p>The use of <code>range(0, number_of_periods + 1)</code> is deliberate because the schedule displays both the initial valuation point and all five future periods.</p>
+<p>The schedule has six rows, from period 0 through period 5. The final row displays 12,762.82. Formatting rounds the displayed amount while the formula continues to use the original principal.</p>
 <h2 id="2821-worked-example--contribution-schedule">2.8.21 Worked Example — Contribution Schedule</h2>
-<p>Suppose an investor contributes <code>$500</code> at the end of each month for 12 months. The payment labels can be generated as:</p>
+<p>Suppose an investor contributes <code>$500</code> at the end of each month for one year. Track the cumulative contributions after each deposit.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 56" class="python"><code>from decimal import Decimal
 
 monthly_contribution = Decimal("500.00")
@@ -312,9 +327,9 @@ cumulative_contributions = Decimal("0")
 for month in range(1, number_of_months + 1):
     cumulative_contributions += monthly_contribution
     print(month, cumulative_contributions)</code></pre>
-<p>This example tracks contributions only; it does not model investment returns. Its purpose is to show how a one-based monthly sequence aligns with twelve end-of-month contributions.</p>
+<p>The first row shows 500 after month 1 and the final row shows 6,000 after month 12. These are cumulative deposits. The calculation excludes investment returns.</p>
 <h2 id="2822-worked-example--periodic-discount-factors">2.8.22 Worked Example — Periodic Discount Factors</h2>
-<p>Discount factors can be generated across a sequence of periods:</p>
+<p>Calculate the value today of one unit received at each of the next five period ends. Use a discount rate of 6% per period.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 57" class="python"><code>from decimal import Decimal
 
 rate = Decimal("0.06")
@@ -323,15 +338,15 @@ number_of_periods = 5
 for period in range(1, number_of_periods + 1):
     discount_factor = Decimal("1") / (Decimal("1") + rate) ** period
     print(period, discount_factor)</code></pre>
-<p>The period number directly controls the exponent. An indexing mistake therefore becomes a valuation mistake.</p>
-<p>This relationship reinforces the key principle of the section:</p>
+<p>The first factor is approximately 0.943396 and the fifth is approximately 0.747258. Starting at period 0 would give a first factor of 1 and omit the fifth factor if you still printed only five rows.</p>
+<p>Check the period labels before interpreting the factors.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 58" class="text"><code>correct period sequence
         ↓
 correct exponent / timing
         ↓
 correct financial interpretation</code></pre>
 <h2 id="2823-section-checklist">2.8.23 Section Checklist</h2>
-<p>Before using <code>range()</code> for financial periods, verify:</p>
+<p>Ask these questions before using <code>range</code> to build a schedule.</p>
 <ul>
 <li>What does each integer represent?</li>
 <li>Does the timeline begin at <code>0</code> or <code>1</code>?</li>
@@ -356,7 +371,7 @@ correct financial interpretation</code></pre>
 <li>Direct iteration and <code>enumerate()</code> are often clearer when the financial data itself drives the loop.</li>
 </ul>
 <h2 id="worked-check">Worked check</h2>
-<p>With 200, 300 and 500 paid at the ends of the first three periods, the present value is 200/1.05 + 300/1.05² + 500/1.05³. Starting the same sequence at zero would multiply the entire value by 1.05 because each payment moves one period closer.</p>
+<p>At 5% per period, the three end-of-period receipts have a present value of 200/1.05 + 300/1.05² + 500/1.05³ ≈ 894.50. Moving every receipt one period earlier gives 200 + 300/1.05 + 500/1.05² ≈ 939.23. Each term has one fewer factor of 1.05 in the denominator, so the second total is exactly 1.05 times the first before rounding.</p>
 <h2 id="references">References</h2>
 <p>The historical internal workflow label below does not establish external review, copyright/redistribution clearance, supported-platform validation or final publication approval.</p>
 <p>Primary implementation references: <a href="https://docs.python.org/3.12/tutorial/controlflow.html">Python tutorial: control flow</a> and <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>.</p>
