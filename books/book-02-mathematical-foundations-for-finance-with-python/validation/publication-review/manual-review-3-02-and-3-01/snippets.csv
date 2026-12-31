@@ -1,0 +1,57 @@
+page,block,before,after
+chapter-03/3.02-defining-and-calling-functions.html,9,"from decimal import Decimal
+
+
+def future_value(present_value: Decimal, rate: Decimal, periods: int) -> Decimal:
+    return present_value * (Decimal(""1"") + rate) ** periods
+
+
+future_value(Decimal(""10000""), Decimal(""0.05""), 10)","from decimal import Decimal
+
+
+def future_value(present_value: Decimal, rate: Decimal, periods: int) -> Decimal:
+    return present_value * (Decimal(""1"") + rate) ** periods
+
+
+amount = future_value(Decimal(""10000""), Decimal(""0.05""), 10)
+print(f""{amount:,.2f}"")"
+chapter-03/3.02-defining-and-calling-functions.html,17,"from decimal import Decimal
+
+
+def target_reached(balance: Decimal, target: Decimal) -> bool:
+    return balance >= target
+
+
+if target_reached(current_balance, target_balance):
+    print(""Target reached."")","from decimal import Decimal
+
+
+def target_reached(balance: Decimal, target: Decimal) -> bool:
+    return balance >= target
+
+
+current_balance = Decimal(""12500"")
+target_balance = Decimal(""12000"")
+if target_reached(current_balance, target_balance):
+    print(""Target reached."")"
+chapter-03/3.02-defining-and-calling-functions.html,18,"from decimal import Decimal
+
+
+def discount_factor(rate: Decimal, period: int) -> Decimal:
+    return Decimal(""1"") / (Decimal(""1"") + rate) ** period
+
+
+def present_value(cash_flow: Decimal, rate: Decimal, period: int) -> Decimal:
+    return cash_flow * discount_factor(rate, period)","from decimal import Decimal
+
+
+def discount_factor(rate: Decimal, period: int) -> Decimal:
+    return Decimal(""1"") / (Decimal(""1"") + rate) ** period
+
+
+def present_value(cash_flow: Decimal, rate: Decimal, period: int) -> Decimal:
+    return cash_flow * discount_factor(rate, period)
+
+
+today = present_value(Decimal(""110""), Decimal(""0.10""), 1)
+print(f""{today:,.2f}"")"
