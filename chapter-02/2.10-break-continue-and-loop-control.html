@@ -6,13 +6,17 @@
 <strong>Chapter:</strong> Chapter 2 — Python Control Flow for Financial Models</p></details>
 <hr>
 <h2 id="2101-why-financial-loops-sometimes-need-early-control">2.10.1 Why Financial Loops Sometimes Need Early Control</h2>
-<p>A loop normally continues until its iterable is exhausted or, for a <code>while</code> loop, until its condition becomes false. Financial models often need explicit early control because a target has been reached, a loan is repaid, a constraint is breached, an observation should be skipped, a scenario is invalid, a search has found its result, or a simulation has reached a stopping condition.</p>
-<p>The financial examples assume finite, compatible, validated values and meaningful nonnegative integer horizons; the examples are deliberately simplified. Python provides two important statements:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>break
-continue</code></pre>
-<p><code>break</code> terminates the nearest enclosing loop. <code>continue</code> leaves that loop active. A for loop requests another item. A while loop tests its condition again. In either case, Python skips any later statements in the loop body for this pass.</p>
+<p>A <code>for</code> loop normally ends when it runs out of items. A <code>while</code> loop normally ends when its condition becomes false. Sometimes a model needs to stop early, as when a borrower repays a loan. At other times, the model should skip one observation and keep going.</p>
+<p>The examples assume that you have checked the inputs, that numeric values are finite and use compatible units, and that each time horizon is a nonnegative integer. In the first example, print positive amounts until the first negative amount appears. Skip zeros.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>for amount in [25, 0, 40, -5, 10]:
+    if amount &lt; 0:
+        break
+    if amount == 0:
+        continue
+    print(amount)</code></pre>
+<p>The loop prints 25 and 40. At zero, <code>continue</code> skips the rest of that iteration. At −5, <code>break</code> ends the nearest enclosing loop, so the loop never examines 10. After <code>continue</code>, a <code>for</code> loop requests the next item and a <code>while</code> loop tests its condition again.</p>
 <blockquote>
-<p><strong>Loop control should reflect an explicit financial stopping, skipping, or completion rule.</strong></p>
+<p><strong>Decide which event should end the loop and which should skip just one observation.</strong></p>
 </blockquote>
 <h2 id="2102-normal-loop-completion">2.10.2 Normal Loop Completion</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>from decimal import Decimal
@@ -23,13 +27,13 @@ annual_return = Decimal("0.06")
 for year in range(1, 6):
     balance *= Decimal("1") + annual_return
     print(f"Year {year}: ${balance:,.2f}")</code></pre>
-<p>No special loop control is needed because every period is expected to be processed.</p>
+<p>The model applies the return in all five years. The loop ends after it prints the fifth year’s balance.</p>
 <h2 id="2103-the-break-statement">2.10.3 The <code>break</code> Statement</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>for period in range(1, 101):
     if period == 10:
         break
     print(period)</code></pre>
-<p>The loop prints periods 1 through 9; it examines the condition at period 10 before exiting. When <code>period == 10</code>, <code>break</code> terminates the nearest enclosing loop and execution continues after that loop.</p>
+<p>The loop prints 1 through 9. When <code>period</code> reaches 10, Python executes <code>break</code> before it reaches <code>print(period)</code>.</p>
 <h2 id="2104-stop-when-an-investment-target-is-reached">2.10.4 Stop When an Investment Target Is Reached</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>from decimal import Decimal
 
@@ -52,17 +56,20 @@ if target_year is None:
     print("Target not reached within model horizon.")
 else:
     print(f"Target reached in Year {target_year}: ${balance:,.2f}")</code></pre>
-<p>Period 0 is tested before applying returns; future periods are checked after each return. The financial target can stop processing early, while <code>maximum_years</code> provides a finite model horizon. If not reached, the example explicitly reports failure.</p>
+<p>The model checks the opening balance at year 0 and then checks each year-end balance. At 8% annual growth, the balance first reaches the target in year 10, when it is $107,946.25. If the balance stays below the target through the final year, <code>target_year</code> remains <code>None</code>.</p>
 <h2 id="2105-the-position-of-the-stopping-condition-matters">2.10.5 The Position of the Stopping Condition Matters</h2>
-<p>In the preceding example, once initial attainment has been ruled out, the return is applied before each future-period target test. The model therefore asks whether the target has been reached after the current year's return. Checking before applying the return answers a different financial question and can create an off-by-one-period result.</p>
+<p>The timing of the comparison determines which balance you test. At the start of year 10, the balance is still below $100,000. By the end of that year, it exceeds the target. If you check only at the start of each year, you first observe the higher balance in year 11.</p>
 <blockquote>
-<p><strong>A program being able to stop does not establish that it is stopping at the financially correct point.</strong></p>
+<p><strong>Label each balance with the date it represents before you decide when to stop.</strong></p>
 </blockquote>
 <h2 id="2106-financial-stopping-conditions-should-be-explicit">2.10.6 Financial Stopping Conditions Should Be Explicit</h2>
-<p>Prefer descriptive rules such as:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>if balance &gt;= target_balance:
-    break</code></pre>
-<p>A reviewer should be able to determine why processing stopped, when it stopped, and what financial state triggered termination.</p>
+<p>In this example, the first year-end balance at or above the target ends the search.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>target_balance = 100000
+for year, balance in enumerate([92000, 100000, 108000], start=1):
+    if balance &gt;= target_balance:
+        print(f"Target reached in year {year} at ${balance:,.2f}")
+        break</code></pre>
+<p>The message gives both the year and the balance that triggered the stop. Equality counts, so the search ends in year 2.</p>
 <h2 id="2107-loan-amortization-and-early-termination">2.10.7 Loan Amortization and Early Termination</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>from decimal import Decimal
 
@@ -78,6 +85,7 @@ if loan_balance &gt; 0:
         amount_due = loan_balance + interest
         payment = min(monthly_payment, amount_due)
         loan_balance = amount_due - payment
+        print(f"Month {month}: paid ${payment:,.2f}, owe ${loan_balance:,.2f}")
         if loan_balance &lt;= 0:
             loan_balance = Decimal("0.00")
             break
@@ -86,7 +94,7 @@ if loan_balance == 0:
     print(f"Loan repaid in Month {month}")
 else:
     print("Loan not repaid within model horizon.")</code></pre>
-<p>This simplified example assumes a nonnegative opening debt, positive payment and nonnegative monthly rate. Month 0 denotes an already repaid balance. Exhausting the horizon with an outstanding balance is reported separately. It assumes monthly interest is applied to the opening balance before the payment for that period. Real loan calculations can involve contractual accrual timing, payment timing, day-count conventions, compounding, fees, irregular payments, rounding, grace periods, delinquency, and prepayment rules.</p>
+<p>Assume a nonnegative opening balance, a positive scheduled payment and a nonnegative monthly interest rate. Each month, the model adds interest to the opening balance, then pays the smaller of the scheduled payment and the amount due. Month 0 means the loan was already paid off. If any debt remains after 24 months, the program reports it. An actual loan agreement may specify different accrual dates, rounding rules, fees or payment schedules.</p>
 <h2 id="2108-break-in-a-while-loop">2.10.8 <code>break</code> in a <code>while</code> Loop</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>from decimal import Decimal
 
@@ -94,16 +102,20 @@ balance = Decimal("50000.00")
 target_balance = Decimal("100000.00")
 annual_return = Decimal("0.08")
 year = 0
+maximum_years = 50
 
 while True:
-    year += 1
-    balance *= Decimal("1") + annual_return
-
     if balance &gt;= target_balance:
-        break</code></pre>
-<p>Run this intentionally unbounded illustration only with the shown positive starting balance and growth rate, reachable target and sufficient arithmetic precision; it assumes the target was initially unmet. Do not substitute an arbitrary rate or starting balance. <code>while True</code> depends on another control path to terminate. It should be used carefully because an unreachable stopping condition can create an infinite loop.</p>
+        print(f"Target reached in year {year}.")
+        break
+    if year &gt;= maximum_years:
+        print("Target not reached within model horizon.")
+        break
+    year += 1
+    balance *= Decimal("1") + annual_return</code></pre>
+<p>The loop checks the balance before it credits another year of growth. It stops as soon as the target is met or the time limit is reached. Checking the target first gives credit for reaching it in the final year. Without the time limit, a zero return could leave this <code>while True</code> loop running indefinitely.</p>
 <h2 id="2109-use-defensive-boundaries">2.10.9 Use Defensive Boundaries</h2>
-<p>A safer financial model often combines a completion condition with a finite horizon.</p>
+<p>Here the <code>while</code> condition tests the balance and <code>break</code> enforces the time limit. With a 0% return, the balance stays at $50,000 and the loop stops after 100 years.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>from decimal import Decimal
 
 balance = Decimal("50000.00")
@@ -123,7 +135,7 @@ while balance &lt; target_balance:
 if balance &gt;= target_balance:
     print(f"Target reached in Year {year}.")</code></pre>
 <blockquote>
-<p><strong>Financial iteration should have either a mathematically defensible finite boundary or a clearly reachable stopping rule—and often both.</strong></p>
+<p><strong>Set a finite time limit and report whether the model reached its target.</strong></p>
 </blockquote>
 <h2 id="21010-the-continue-statement">2.10.10 The <code>continue</code> Statement</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 9" class="python"><code>cash_flows = [350, 0, -80, 125, 0, -40]
@@ -144,20 +156,24 @@ for period_return in returns:
         continue
     print(f"Observed return: {period_return:.2%}")</code></pre>
 <blockquote>
-<p><strong><code>continue</code> controls program flow; it does not determine whether excluding financial data is methodologically correct.</strong></p>
+<p><strong>Before you skip a missing return, decide what the remaining observations can tell you.</strong></p>
 </blockquote>
-<p>Missing data may instead require rejection, imputation, warning, explicit exclusion, repair, termination, or investigation.</p>
+<p>This loop displays four observed returns. It cannot tell you the return over all six periods without additional information or an explicit assumption about the two missing returns.</p>
 <h2 id="21012-do-not-hide-data-problems-with-continue">2.10.12 Do Not Hide Data Problems with <code>continue</code></h2>
-<p>Silent exclusion can alter averages, return series, volatility, counts, cash-flow totals, risk metrics, and reconciliation results. Track exclusions when they are operationally significant.</p>
-<pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>skipped_observations = 0
+<p>Skipping observations can change an average or hide a gap in a return series. Count missing values so that readers can see how much data the report omits.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 11" class="python"><code>financial_data = [0.02, None, -0.01, 0.03, None, 0.01]
+skipped_observations = 0
 
 for value in financial_data:
     if value is None:
         skipped_observations += 1
         continue
-    # process valid observation</code></pre>
+    print(f"Observed return: {value:.2%}")
+
+print("Missing observations:", skipped_observations)</code></pre>
 <h2 id="21013-track-why-observations-are-skipped">2.10.13 Track Why Observations Are Skipped</h2>
-<pre tabindex="0" role="group" aria-label="Code or output 12" class="python"><code>missing_count = 0
+<pre tabindex="0" role="group" aria-label="Code or output 12" class="python"><code>transactions = [350, None, 0, -80, 125, 0]
+missing_count = 0
 zero_count = 0
 processed_count = 0
 
@@ -170,8 +186,13 @@ for amount in transactions:
         zero_count += 1
         continue
 
-    processed_count += 1</code></pre>
-<p>This example explicitly excludes missing and zero observations from processing; zero is present data and its exclusion is a separate policy decision, not data validation. For the shown mutually exclusive dispositions, the three counts must sum to the input count. A useful reconciliation principle is:</p>
+    processed_count += 1
+
+print("Processed:", processed_count)
+print("Missing:", missing_count)
+print("Zero:", zero_count)
+assert processed_count + missing_count + zero_count == len(transactions)</code></pre>
+<p>The six records include three nonzero amounts, one missing value and two recorded zeros. This report excludes zeros by choice. A recorded zero still tells us that no money moved. For the counts to reconcile, assign each record to exactly one category. Here the missing and zero amounts count as exclusions, and no records are rejected.</p>
 <p><code>input records = processed records + excluded records + rejected records</code></p>
 <h2 id="21014-skipping-invalid-scenario-combinations">2.10.14 Skipping Invalid Scenario Combinations</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 13" class="python"><code>from decimal import Decimal
@@ -182,56 +203,68 @@ discount_rates = [Decimal("0.06"), Decimal("0.08"), Decimal("0.10")]
 for growth_rate in growth_rates:
     for discount_rate in discount_rates:
         if discount_rate &lt;= growth_rate:
+            print(f"Skip: g={growth_rate:.1%}, r={discount_rate:.1%}")
             continue
 
         print(f"Evaluate: g={growth_rate:.1%}, r={discount_rate:.1%}")</code></pre>
-<p>For the simplified constant-growth perpetuity formulation introduced earlier, <code>r &gt; g</code> is necessary for the calculation shown, but does not by itself make a perpetual-growth assumption economically credible.</p>
+<p>Seven pairs satisfy <code>r &gt; g</code>. The loop skips two pairs, one with a discount rate below the growth rate and one with equal rates. The test checks whether the constant-growth perpetuity formula applies. You still need to justify the assumed growth rate.</p>
 <h2 id="21015-guard-style-loop-processing">2.10.15 Guard-Style Loop Processing</h2>
-<pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>for transaction in transactions:
+<pre tabindex="0" role="group" aria-label="Code or output 14" class="python"><code>transactions = [350, None, 0, -80, 125, 0]
+net_cash_flow = 0
+for transaction in transactions:
     if transaction is None:
         continue
     if transaction == 0:
         continue
-    # main processing</code></pre>
-<p>Handling disqualifying conditions first can reduce nesting, but each skipped condition should have a defined financial or data-quality meaning.</p>
+    net_cash_flow += transaction
+
+print("Net cash flow:", net_cash_flow)</code></pre>
+<p>Each early check is a guard that skips a record before the main calculation. The three nonzero transactions sum to 395. Skipping zeros leaves that sum unchanged but would affect the count used in an average.</p>
 <h2 id="21016-break-versus-continue">2.10.16 <code>break</code> Versus <code>continue</code></h2>
-<p><code>break</code> stops the nearest enclosing loop. <code>continue</code> lets the loop move past one item without processing it further.</p>
-<pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>for value in values:
-    if stop_condition(value):
-        break
-    if skip_condition(value):
+<p>A missing balance in period 2 causes <code>continue</code> to skip the comparison. The first observed balance below the minimum occurs in period 4. At that point, <code>break</code> ends the search, leaving period 5 unexamined.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 15" class="python"><code>minimum_cash = 50000
+for period, balance in enumerate([60000, None, 55000, 49000, 52000], start=1):
+    if balance is None:
+        print("Missing balance in period", period)
         continue
-    process(value)</code></pre>
+    if balance &lt; minimum_cash:
+        print("First observed breach in period", period)
+        break
+    print("At or above minimum in period", period)</code></pre>
 <h2 id="21017-the-nearest-enclosing-loop">2.10.17 The Nearest Enclosing Loop</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 16" class="python"><code>for scenario in range(1, 4):
     for year in range(1, 6):
         if year == 3:
             break
         print(scenario, year)</code></pre>
-<p>The <code>break</code> terminates the inner <code>year</code> loop. The outer scenario loop continues.</p>
+<p>In each scenario, the loop prints years 1 and 2. At year 3, <code>break</code> ends only the inner loop. The outer loop then moves to the next scenario.</p>
 <h2 id="21018-continue-and-the-nearest-enclosing-loop">2.10.18 <code>continue</code> and the Nearest Enclosing Loop</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 17" class="python"><code>for scenario in range(1, 4):
     for year in range(1, 6):
         if year == 3:
             continue
         print(scenario, year)</code></pre>
-<p>Year 3 is skipped for each scenario. The outer loop is not advanced by the inner <code>continue</code>.</p>
+<p>Each scenario now prints years 1, 2, 4 and 5. The inner <code>continue</code> skips year 3 and resumes with year 4 in the same scenario.</p>
 <h2 id="21019-exiting-multiple-nested-loops">2.10.19 Exiting Multiple Nested Loops</h2>
-<p>Ordinary <code>break</code> does not directly terminate several enclosing loops. One explicit technique is state propagation:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 18" class="python"><code>target_found = False
-periods = tuple(periods)
+<p>To end both loops, set a flag when the inner search succeeds. Check that flag in the outer loop and use a second <code>break</code> there.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 18" class="python"><code>scenarios = [[70000, 85000], [95000, 100000], [110000, 120000]]
+target_balance = 100000
+target_found = False
 
-for scenario in scenarios:
-    for period in periods:
-        if meets_target(scenario, period):
+for scenario, balances in enumerate(scenarios, start=1):
+    for period, balance in enumerate(balances, start=1):
+        if balance &gt;= target_balance:
+            print(f"Scenario {scenario}, period {period}")
             target_found = True
             break
-
     if target_found:
-        break</code></pre>
-<p>This schematic search assumes a supplied predicate meets_target and a finite bounded set of periods. Materializing periods once lets every scenario revisit the same values even when the original input was a one-shot iterator. A flag is only one technique. Later, reorganizing the search or using a function and returning a result may provide a clearer design.</p>
+        break
+
+if not target_found:
+    print("No scenario reached the target.")</code></pre>
+<p>The search stops at scenario 2, period 2. Scenario 3 reaches the target in period 1, but the search visits scenarios in order and stops at the first match. To find the earliest period across all scenarios, compare their first qualifying periods.</p>
 <h2 id="21020-loop-else">2.10.20 Loop <code>else</code></h2>
-<p>Python <code>for</code> and <code>while</code> loops can have an <code>else</code> clause. The loop's <code>else</code> suite executes when the loop reaches its completion condition without executing <code>break</code>. For a <code>for</code> loop this normally means iterable exhaustion; for a <code>while</code> loop it normally means its condition becomes false. If <code>break</code> terminates the loop, the <code>else</code> suite is skipped. An unhandled exception or another control transfer that leaves the loop does not cause the loop's <code>else</code> suite to execute merely because <code>break</code> was absent.</p>
+<p>Both <code>for</code> and <code>while</code> loops can have an <code>else</code> clause. It runs when a <code>for</code> loop runs out of items or a <code>while</code> condition becomes false, even if the body never ran. A <code>break</code>, a <code>return</code> from the enclosing function or an exception that escapes the loop bypasses the loop’s <code>else</code> clause.</p>
 <h2 id="21021-financial-search-with-for--else">2.10.21 Financial Search with <code>for</code> / <code>else</code></h2>
 <pre tabindex="0" role="group" aria-label="Code or output 19" class="python"><code>from decimal import Decimal
 
@@ -249,34 +282,48 @@ for period, balance in enumerate(projected_balances, start=1):
         break
 else:
     print("Target was not reached within the projection.")</code></pre>
-<p>Because the iterable is exhausted without <code>break</code>, the <code>else</code> suite executes.</p>
+<p>All four balances are below $100,000. The loop runs out of balances, so the <code>else</code> clause reports that the target was never reached.</p>
 <h2 id="21022-loop-else-versus-a-flag">2.10.22 Loop <code>else</code> Versus a Flag</h2>
-<pre tabindex="0" role="group" aria-label="Code or output 20" class="python"><code>for balance in projected_balances:
-    if balance &gt;= target_balance:
-        break
-else:
-    print("Target not found")</code></pre>
-<p>Loop <code>else</code> can directly express exhaustive search without finding a reason to break. Use it when that structure is clear to the intended reader.</p>
-<h2 id="21023-while--else">2.10.23 <code>while</code> / <code>else</code></h2>
-<pre tabindex="0" role="group" aria-label="Code or output 21" class="python"><code>attempt = 0
-maximum_attempts = 3
-success = False
+<pre tabindex="0" role="group" aria-label="Code or output 20" class="python"><code>from decimal import Decimal
 
-while attempt &lt; maximum_attempts:
+projected_balances = [
+    Decimal("60000.00"),
+    Decimal("72000.00"),
+    Decimal("85000.00"),
+    Decimal("97000.00"),
+]
+target_balance = Decimal("100000.00")
+
+target_found = False
+for balance in projected_balances:
+    if balance &gt;= target_balance:
+        target_found = True
+        break
+
+if not target_found:
+    print("Target was not reached within the projection.")</code></pre>
+<p>The flag records whether the search succeeded. The previous version uses the loop’s <code>else</code> clause to report the same unsuccessful search without storing a flag. A flag is useful if later calculations also need the result.</p>
+<h2 id="21023-while--else">2.10.23 <code>while</code> / <code>else</code></h2>
+<pre tabindex="0" role="group" aria-label="Code or output 21" class="python"><code>outcomes = [False, False, False]
+attempt = 0
+
+while attempt &lt; len(outcomes):
+    success = outcomes[attempt]
     attempt += 1
     if success:
+        print("Succeeded on attempt", attempt)
         break
 else:
     print("Maximum attempts completed without success.")</code></pre>
-<p>The <code>else</code> suite runs if the condition becomes false without <code>break</code>. The fixed false success flag is a demonstration of exhaustion only; in an actual retry loop each attempt must update the success state.</p>
+<p>The loop reads one outcome per attempt. After three failures, the condition becomes false and the <code>else</code> clause runs. Change the last outcome to <code>True</code> to see how a success on the final attempt triggers <code>break</code> and bypasses <code>else</code>.</p>
 <h2 id="21024-loop-control-and-financial-state">2.10.24 Loop Control and Financial State</h2>
-<p>A <code>break</code> may represent loan repaid, result found, target reached, or terminal boundary reached. A <code>continue</code> may represent an excluded observation, invalid scenario, out-of-scope transaction, or intentionally skipped period. The financial meaning should be visible in names and surrounding logic.</p>
+<p>Use names that explain the decision. For example, <code>target_found</code> records why a search stopped, while <code>missing_count</code> records how many observations the model skipped because data was unavailable.</p>
 <h2 id="21025-avoid-unreachable-code">2.10.25 Avoid Unreachable Code</h2>
-<p>Statements after an unconditional <code>break</code> or <code>continue</code> on the same execution path are not reached. Required calculations, logging, or audit records must occur before the control-transfer statement when needed.</p>
+<p>Python skips the remaining statements in the loop body after <code>break</code> or <code>continue</code> on that path. Record any required payment, counter update or audit entry before leaving the iteration.</p>
 <h2 id="21026-avoid-overusing-break-and-continue">2.10.26 Avoid Overusing <code>break</code> and <code>continue</code></h2>
-<p>Too many exit paths can make financial processing difficult to reason about. When loop control becomes complex, simplify business rules, separate validation from processing, use descriptive Boolean expressions, decompose logic into functions, or restructure the workflow.</p>
+<p>If several paths lead out of a loop, check whether they represent distinct financial outcomes. Give each condition a descriptive name and separate input validation from the calculation.</p>
 <h2 id="21027-choosing-between-a-loop-condition-and-break">2.10.27 Choosing Between a Loop Condition and <code>break</code></h2>
-<p><code>while balance &lt; target_balance:</code> often communicates the continuation rule more directly than <code>while True</code> plus a later <code>break</code>. The latter may be useful when several stopping conditions exist or the condition is naturally evaluated after work in the iteration. Prefer the structure that makes the financial termination rule easiest to understand and test.</p>
+<p>Use <code>while balance &lt; target_balance:</code> when the balance alone determines whether to keep going. A <code>while True</code> loop with explicit exits can be clearer when several events can end the loop or when you must calculate a value before testing it.</p>
 <h2 id="21028-multiple-stopping-conditions">2.10.28 Multiple Stopping Conditions</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 22" class="python"><code>from decimal import Decimal
 
@@ -286,22 +333,23 @@ target_balance = Decimal("100000.00")
 minimum_balance = Decimal("10000.00")
 maximum_years = 50
 
+year = 0
 if balance &gt;= target_balance:
-    print("Target reached.")
+    print(f"Target reached in year {year}.")
 elif balance &lt;= minimum_balance:
-    print("At or below minimum balance.")
+    print(f"At or below minimum balance in year {year}.")
 else:
     for year in range(1, maximum_years + 1):
         balance *= Decimal("1") + annual_return
         if balance &gt;= target_balance:
-            print("Target reached.")
+            print(f"Target reached in year {year}.")
             break
         if balance &lt;= minimum_balance:
-            print("At or below minimum balance.")
+            print(f"At or below minimum balance in year {year}.")
             break
     else:
-        print("Model horizon reached without another terminal state.")</code></pre>
-<p>The model assumes minimum_balance &lt; target_balance, checks both thresholds at period 0 and after each future update, and treats equality at the minimum as a terminal state. This differs from a strict breach below the minimum. A production model should normally record which terminal state occurred and the corresponding period.</p>
+        print(f"Neither threshold reached by year {year}.")</code></pre>
+<p>Assume <code>minimum_balance &lt; target_balance</code>. The model tests both thresholds at year 0 and after each annual update. A balance exactly equal to the minimum stops the loop. If the rule requires a balance strictly below the minimum, change both lower-bound comparisons from <code>&lt;=</code> to <code>&lt;</code>.</p>
 <h2 id="21029-practical-example--investment-target-analyzer">2.10.29 Practical Example — Investment Target Analyzer</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 23" class="python"><code>from decimal import Decimal
 
@@ -326,7 +374,7 @@ else:
 if target_year is not None:
     print(f"Target reached in Year {target_year}.")
     print(f"Balance: ${balance:,.2f}")</code></pre>
-<p>This combines initial-state testing, bounded iteration, state evolution, period timing, target detection, <code>break</code>, and loop <code>else</code>. The horizon includes the final permitted year; a zero horizon permits only the initial-state test.</p>
+<p>At 7% annual growth, the investment first reaches the target in year 11 with a balance of $105,242.60. The loop includes the final permitted year. If <code>maximum_years</code> is zero, only the opening balance can qualify.</p>
 <h2 id="21030-practical-example--auditable-scenario-filtering">2.10.30 Practical Example — Auditable Scenario Filtering</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 24" class="python"><code>from decimal import Decimal
 
@@ -339,14 +387,16 @@ for growth_rate in growth_rates:
     for discount_rate in discount_rates:
         if discount_rate &lt;= growth_rate:
             skipped += 1
+            print(f"Skip g={growth_rate:.1%}, r={discount_rate:.1%} (r &lt;= g)")
             continue
 
         evaluated += 1
         print(f"Evaluate g={growth_rate:.1%}, r={discount_rate:.1%}")
 
 total_combinations = len(growth_rates) * len(discount_rates)
-assert evaluated + skipped == total_combinations</code></pre>
-<p>Counting both evaluated and skipped combinations preserves reconciliation.</p>
+assert evaluated + skipped == total_combinations
+print(f"Evaluated: {evaluated}, skipped: {skipped}, total: {total_combinations}")</code></pre>
+<p>Eight pairs qualify and one is skipped because 5% is below 6%. The assertion checks that the two counts add up to all nine combinations.</p>
 <h2 id="21031-practical-example--first-threshold-crossing">2.10.31 Practical Example — First Threshold Crossing</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 25" class="python"><code>from decimal import Decimal
 
@@ -365,7 +415,7 @@ for period, balance in enumerate(cash_balances, start=1):
         break
 else:
     print("Minimum cash was not breached.")</code></pre>
-<p>The loop stops at the first breach because the question asks for the first threshold crossing. If every breach were required, <code>break</code> would be inappropriate.</p>
+<p>The first balance below $50,000 is $48,000 in period 4. A balance of exactly $50,000 would pass this test. To report every breach, initialize a counter to zero before the loop, increment it in place of <code>break</code> and replace the loop’s <code>else</code> clause with a check for a zero count.</p>
 <blockquote>
 <p><strong>Loop control must match the exact financial question being asked.</strong></p>
 </blockquote>
@@ -385,7 +435,7 @@ else:
 <li>Assuming exclusion is harmless.</li>
 </ol>
 <h2 id="21033-testing-loop-control-logic">2.10.33 Testing Loop-Control Logic</h2>
-<p>Test <code>break</code> when its condition is true on the first, middle, and final iteration and when it is never true. Test <code>continue</code> with no, first, middle, last, and all observations skipped. Test loop <code>else</code> when <code>break</code> executes, when it does not, and with an empty iterable. For bounded financial loops, test targets reached before and exactly at the horizon, targets never reached, and targets unreachable under assumptions. For nested loops, test inner <code>break</code>, inner <code>continue</code>, continued outer iteration, and multi-level state propagation. Reconciliation tests should verify that input counts equal processed plus excluded plus rejected counts where those categories are exhaustive.</p>
+<p>Test a match on the first, middle and last iterations, then test a search with no match. Try skipping the first, middle or last observation, all observations and none. Check the loop’s <code>else</code> clause with an empty input and with a match on the final iteration. Test the opening balance, the last permitted year and an unreachable target. In nested loops, check which loop resumes after each exit. Finally, reconcile the record counts.</p>
 <h2 id="21034-production-loop-control-checklist">2.10.34 Production Loop-Control Checklist</h2>
 <p>Identify the financial event and decide whether to skip one observation or stop processing. Check which loop the statement affects and when the test runs. Can the loop reach its stopping condition? Does it need a safety limit? Record the terminal state and count or log exclusions as required. Use a loop <code>else</code> only if it makes the outcome clearer. Reconcile processed and excluded observations with the input. Test boundary cases and nested loops.</p>
 <h2 id="21035-key-takeaways">2.10.35 Key Takeaways</h2>
@@ -396,18 +446,18 @@ else:
 <li>Skipping financial data is a modeling decision, not merely a programming decision.</li>
 <li>Excluded observations should be measurable when they affect auditability or reconciliation.</li>
 <li>Nested loops require careful attention to the nearest-loop rule.</li>
-<li>A loop's <code>else</code> suite is associated with reaching its completion condition without <code>break</code>.</li>
+<li>A loop’s <code>else</code> clause runs on normal completion, including when the loop body runs zero times.</li>
 <li>Potentially unbounded loops need reachable stopping conditions and appropriate defensive boundaries.</li>
 <li>Stopping-condition placement can change financial period timing.</li>
-<li>Programmatically valid scenarios are not automatically financially valid scenarios.</li>
+<li>Check whether the assumptions behind each scenario make financial sense.</li>
 <li>Loop-control decisions should remain reconcilable with model inputs and outputs.</li>
 </ul>
 <blockquote>
 <p><strong>Loop control should reflect an explicit financial stopping, skipping, or completion rule.</strong></p>
 </blockquote>
-<p>When <code>break</code>, <code>continue</code>, loop conditions, and loop <code>else</code> correspond directly to financial meaning, the model becomes easier to understand, validate, test, reconcile, audit, and maintain.</p>
+<p>To check the result, ask which records the model processed, which it skipped and exactly when it stopped.</p>
 <h2 id="worked-check">Worked check</h2>
-<p>The loan example accrues interest before each payment. In month 1, interest is 100, so paying 900 reduces principal by 800. In the last month, capping the payment at the amount due prevents a fictitious credit balance. The model carries fractional cents between payments.</p>
+<p>In month 1, the loan accrues $100 of interest. The $900 payment reduces the principal by $800, leaving $9,200. The model carries fractional cents between payments and rounds only for display. In month 12, the remaining amount due rounds to $754.00. Capping the payment at that amount clears the debt without creating a credit balance.</p>
 <h2 id="references">References</h2>
 <p>The historical internal workflow label below does not establish external review, copyright/redistribution clearance, supported-platform validation or final publication approval.</p>
 <p>Primary implementation references: <a href="https://docs.python.org/3.12/tutorial/controlflow.html">Python tutorial: control flow</a> and <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>.</p>
