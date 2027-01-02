@@ -1,0 +1,316 @@
+page,block,before,after
+chapter-04/4.05-sets.html,2,"missing = expected - received
+unexpected = received - expected
+matched = expected & received
+all_ids = expected | received
+different = expected ^ received
+
+assert missing == {""P002"", ""P003""}
+assert unexpected == {""P004""}
+assert matched == {""P001""}
+assert all_ids == {""P001"", ""P002"", ""P003"", ""P004""}
+assert different == {""P002"", ""P003"", ""P004""}","missing = expected - received
+unexpected = received - expected
+matched = expected & received
+all_ids = expected | received
+different = expected ^ received
+
+assert missing == {""P002"", ""P003""}
+assert unexpected == {""P004""}
+assert matched == {""P001""}
+assert all_ids == {""P001"", ""P002"", ""P003"", ""P004""}
+assert different == {""P002"", ""P003"", ""P004""}
+assert not expected <= received
+assert not received <= expected
+assert not expected.isdisjoint(received)"
+chapter-04/4.05-sets.html,3,"reviewed = set()
+reviewed.add(""P001"")
+reviewed.update([""P002"", ""P003""])
+reviewed.discard(""P999"")
+reviewed.remove(""P003"")
+
+assert reviewed == {""P001"", ""P002""}","reviewed: set[str] = set()
+reviewed.add(""P001"")
+reviewed.update([""P002"", ""P003""])
+reviewed.discard(""P999"")
+reviewed.remove(""P003"")
+
+assert reviewed == {""P001"", ""P002""}
+
+frozen = frozenset(reviewed)
+reviewed.add(""P005"")
+assert ""P005"" not in frozen
+assert frozen in {frozenset({""P001"", ""P002""})}"
+chapter-04/4.05-sets.html,4,"""""""Reconcile identifier membership without hiding duplicate evidence.""""""
+
+import unittest
+from collections.abc import Iterator
+
+
+def _validated_ids(values: object, name: str) -> list[str]:
+    """"""Return validated IDs in supplied order without normalization.""""""
+    if type(values) is not list:
+        raise TypeError(f""{name} must be a built-in list"")
+    validated: list[str] = []
+    for identifier in values:
+        if type(identifier) is not str:
+            raise TypeError(""each identifier must be text"")
+        if not identifier.strip():
+            raise ValueError(""each identifier must be nonblank"")
+        validated.append(identifier)
+    return validated
+
+
+def reconcile_ids(
+    expected: object,
+    received: object,
+) -> dict[str, set[str]]:
+    """"""Return missing, unexpected, matched, and duplicate_received ID sets.
+
+    Require exact list inputs of exact nonblank case-sensitive strings. Expected IDs
+    must be unique. Preserve evidence of repeated received IDs separately
+    before performing membership comparisons. Do not normalize, mutate
+    inputs, reconcile amounts, or count excess occurrences.
+    Raise TypeError for representations; ValueError for invalid values
+    or duplicate expected IDs. Return fresh sets without an order promise.
+    """"""
+    expected_ids = _validated_ids(expected, ""expected"")
+    received_ids = _validated_ids(received, ""received"")
+    expected_set = set(expected_ids)
+    if len(expected_set) != len(expected_ids):
+        raise ValueError(""expected identifiers must be unique"")
+
+    seen: set[str] = set()
+    duplicates: set[str] = set()
+    for identifier in received_ids:
+        if identifier in seen:
+            duplicates.add(identifier)
+        seen.add(identifier)
+
+    return {
+        ""missing"": expected_set - seen,
+        ""unexpected"": seen - expected_set,
+        ""matched"": expected_set & seen,
+        ""duplicate_received"": duplicates,
+    }
+
+
+class TestIdentifierSets(unittest.TestCase):
+    """"""Verify membership, duplicate evidence, and validation.""""""
+
+    def test_reconciliation(self) -> None:
+        result = reconcile_ids(
+            [""P001"", ""P002"", ""P003""],
+            [""P001"", ""P001"", ""P004""],
+        )
+        self.assertEqual(result[""missing""], {""P002"", ""P003""})
+        self.assertEqual(result[""unexpected""], {""P004""})
+        self.assertEqual(result[""matched""], {""P001""})
+        self.assertEqual(result[""duplicate_received""], {""P001""})
+
+    def test_membership_match_still_reports_duplicate(self) -> None:
+        result = reconcile_ids([""P001""], [""P001"", ""P001"", ""P001""])
+        self.assertEqual(result[""missing""], set())
+        self.assertEqual(result[""unexpected""], set())
+        self.assertEqual(result[""duplicate_received""], {""P001""})
+        unexpected = reconcile_ids([""P001""], [""P002"", ""P002""])
+        self.assertEqual(unexpected[""unexpected""], {""P002""})
+        self.assertEqual(unexpected[""duplicate_received""], {""P002""})
+
+    def test_empty_inputs(self) -> None:
+        result = reconcile_ids([], [])
+        self.assertTrue(all(not group for group in result.values()))
+        self.assertEqual(reconcile_ids([""P001""], [])[""missing""], {""P001""})
+        self.assertEqual(reconcile_ids([], [""P002""])[""unexpected""], {""P002""})
+
+    def test_duplicate_expected_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            reconcile_ids([""P001"", ""P001""], [])
+
+    def test_invalid_inputs(self) -> None:
+        class HiddenIds(list[object]):
+            def __iter__(self) -> Iterator[object]:
+                return iter([""P001""])
+
+        for invalid in (""P001"", None, {""P001""}, HiddenIds([1])):
+            with self.subTest(value=invalid):
+                with self.assertRaises(TypeError):
+                    reconcile_ids(invalid, [])
+                with self.assertRaises(TypeError):
+                    reconcile_ids([], invalid)
+        with self.assertRaises(TypeError):
+            reconcile_ids([], [""P001"", 1])
+        with self.assertRaises(ValueError):
+            reconcile_ids(["" ""], [])
+        with self.assertRaises(ValueError):
+            reconcile_ids([], [""P001"", """"])
+
+    def test_ownership_and_case_policy(self) -> None:
+        expected = [""P001""]
+        received = [""p001""]
+        result = reconcile_ids(expected, received)
+        self.assertEqual(result[""missing""], {""P001""})
+        self.assertEqual(result[""unexpected""], {""p001""})
+        result[""missing""].add(""P999"")
+        self.assertEqual(expected, [""P001""])
+        self.assertEqual(received, [""p001""])
+        self.assertNotIn(""P999"", result[""unexpected""])
+        self.assertEqual(
+            reconcile_ids([""P001"", "" P001""], [""P001""])[""missing""],
+            {"" P001""},
+        )
+
+
+if __name__ == ""__main__"":
+    unittest.main()","""""""Reconcile identifier membership without hiding duplicate evidence.""""""
+
+import unittest
+from collections.abc import Iterator
+
+
+def _validated_ids(values: object, name: str) -> list[str]:
+    """"""Return validated IDs in supplied order without normalization.""""""
+    if type(values) is not list:
+        raise TypeError(f""{name} must be a built-in list"")
+    validated: list[str] = []
+    for identifier in values:
+        if type(identifier) is not str:
+            raise TypeError(""each identifier must be text"")
+        if not identifier.strip():
+            raise ValueError(""each identifier must be nonblank"")
+        validated.append(identifier)
+    return validated
+
+
+def reconcile_ids(
+    expected: object,
+    received: object,
+) -> dict[str, set[str]]:
+    """"""Return missing, unexpected, matched, and duplicate_received ID sets.
+
+    Require built-in lists of nonblank strings. Reject subclasses.
+    Compare IDs exactly and require unique expected IDs. Report each
+    repeated received ID once. Leave both input lists unchanged.
+    Raise TypeError for unsupported types and ValueError for blank IDs
+    or repeated expected IDs. Each result set is new and unordered.
+    """"""
+    expected_ids = _validated_ids(expected, ""expected"")
+    received_ids = _validated_ids(received, ""received"")
+    expected_set = set(expected_ids)
+    if len(expected_set) != len(expected_ids):
+        raise ValueError(""expected identifiers must be unique"")
+
+    seen: set[str] = set()
+    duplicates: set[str] = set()
+    for identifier in received_ids:
+        if identifier in seen:
+            duplicates.add(identifier)
+        seen.add(identifier)
+
+    return {
+        ""missing"": expected_set - seen,
+        ""unexpected"": seen - expected_set,
+        ""matched"": expected_set & seen,
+        ""duplicate_received"": duplicates,
+    }
+
+
+class TestIdentifierSets(unittest.TestCase):
+    """"""Verify membership, duplicate evidence, and validation.""""""
+
+    def test_reconciliation(self) -> None:
+        result = reconcile_ids(
+            [""P001"", ""P002"", ""P003""],
+            [""P001"", ""P001"", ""P004""],
+        )
+        self.assertEqual(result[""missing""], {""P002"", ""P003""})
+        self.assertEqual(result[""unexpected""], {""P004""})
+        self.assertEqual(result[""matched""], {""P001""})
+        self.assertEqual(result[""duplicate_received""], {""P001""})
+
+    def test_membership_match_still_reports_duplicate(self) -> None:
+        result = reconcile_ids([""P001""], [""P001"", ""P001"", ""P001""])
+        self.assertEqual(result[""missing""], set())
+        self.assertEqual(result[""unexpected""], set())
+        self.assertEqual(result[""duplicate_received""], {""P001""})
+        unexpected = reconcile_ids([""P001""], [""P002"", ""P002""])
+        self.assertEqual(unexpected[""unexpected""], {""P002""})
+        self.assertEqual(unexpected[""duplicate_received""], {""P002""})
+
+    def test_empty_inputs(self) -> None:
+        result = reconcile_ids([], [])
+        self.assertTrue(all(not group for group in result.values()))
+        self.assertEqual(reconcile_ids([""P001""], [])[""missing""], {""P001""})
+        self.assertEqual(reconcile_ids([], [""P002""])[""unexpected""], {""P002""})
+
+    def test_duplicate_expected_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            reconcile_ids([""P001"", ""P001""], [])
+
+    def test_invalid_inputs(self) -> None:
+        class HiddenIds(list[object]):
+            def __iter__(self) -> Iterator[object]:
+                return iter([""P001""])
+
+        class CustomId(str):
+            pass
+
+        for invalid in (""P001"", None, {""P001""}, HiddenIds([1])):
+            with self.subTest(value=invalid):
+                with self.assertRaises(TypeError):
+                    reconcile_ids(invalid, [])
+                with self.assertRaises(TypeError):
+                    reconcile_ids([], invalid)
+        for bad_id in (1, True, CustomId(""P001"")):
+            with self.subTest(identifier=bad_id):
+                with self.assertRaises(TypeError):
+                    reconcile_ids([], [""P001"", bad_id])
+                with self.assertRaises(TypeError):
+                    reconcile_ids([bad_id], [])
+        with self.assertRaises(ValueError):
+            reconcile_ids(["" ""], [])
+        with self.assertRaises(ValueError):
+            reconcile_ids([], [""P001"", """"])
+
+    def test_ownership_and_case_policy(self) -> None:
+        expected = [""P001""]
+        received = [""p001""]
+        result = reconcile_ids(expected, received)
+        self.assertEqual(result[""missing""], {""P001""})
+        self.assertEqual(result[""unexpected""], {""p001""})
+        result[""missing""].add(""P999"")
+        self.assertEqual(expected, [""P001""])
+        self.assertEqual(received, [""p001""])
+        self.assertNotIn(""P999"", result[""unexpected""])
+        self.assertEqual(
+            reconcile_ids([""P001"", "" P001""], [""P001""])[""missing""],
+            {"" P001""},
+        )
+
+
+if __name__ == ""__main__"":
+    unittest.main()"
+chapter-04/4.05-sets.html,5,"from sets_lab import reconcile_ids
+
+report = reconcile_ids(
+    [""P001"", ""P002"", ""P003""],
+    [""P001"", ""P001"", ""P004""],
+)
+display_missing = sorted(report[""missing""])
+assert display_missing == [""P002"", ""P003""]","from sets_lab import reconcile_ids
+
+report = reconcile_ids(
+    [""P001"", ""P002"", ""P003""],
+    [""P001"", ""P001"", ""P004""],
+)
+display = {name: sorted(ids) for name, ids in report.items()}
+assert display == {
+    ""missing"": [""P002"", ""P003""],
+    ""unexpected"": [""P004""],
+    ""matched"": [""P001""],
+    ""duplicate_received"": [""P001""],
+}
+for name, ids in display.items():
+    print(name, ids)"
+book-2/chapter-04/4.09-growth-and-rate-conversion-explorer.html,bash 5,python check_section_4_09.py,"python check_section_4_09.py
+python check_growth_recovery_boundaries.py"
