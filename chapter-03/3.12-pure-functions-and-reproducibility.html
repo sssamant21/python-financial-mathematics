@@ -6,23 +6,23 @@
 <strong>Chapter:</strong> Chapter 3 — Functions and Reusable Financial Models</p></details>
 <hr>
 <h2 id="3121-purpose">3.12.1 Purpose</h2>
-<p>A calculation is easier to reason about when its output depends on declared inputs and it leaves caller-visible state unchanged.</p>
-<p>Earlier functions used explicit rates but still depended on the active Decimal context. This section makes that dependency concrete and develops a calculation with its own fully specified numerical context.</p>
-<p>Purity is a design property, not a decorator that certifies a Python function. Reproducibility is broader: it also requires recorded inputs, conventions, code, and execution environment.</p>
+<p>Two analysts discount the same payment using the same rate and period count. Their Python functions are identical, yet the last few digits differ. Where should they look first?</p>
+<p>The earlier examples used the active <code>Decimal</code> context. That context controls precision, rounding, and the handling of arithmetic signals. Here you’ll see how it changes a result, then write a function that runs with its own settings.</p>
+<p><strong>Purity</strong> concerns what a function reads and changes. <strong>Reproducibility</strong> asks whether someone else can reconstruct the calculation and obtain a result that meets a stated test.</p>
 <h2 id="3122-learning-objectives">3.12.2 Learning Objectives</h2>
-<p>You should be able to:</p>
+<p>By the end of this section, you should be able to do the following.</p>
 <ol type="1">
 <li>Identify hidden dependencies and observable side effects.</li>
 <li>Distinguish determinism, purity, and reproducibility.</li>
-<li>Explain why explicit rate inputs do not fully control Decimal arithmetic.</li>
-<li>Isolate a complete arithmetic policy without changing the caller's context.</li>
-<li>Verify repeatability, scenario independence, and context preservation.</li>
-<li>Describe evidence needed to reproduce a financial calculation.</li>
+<li>Explain how the active <code>Decimal</code> context can affect a valuation even when all financial inputs are explicit.</li>
+<li>Set the arithmetic rules for one calculation while preserving the caller’s context.</li>
+<li>Check whether repeated calls, changes in scenario order, or different caller settings affect the result.</li>
+<li>Identify the records you need to reproduce a valuation.</li>
 </ol>
 <h2 id="3123-purity-and-determinism">3.12.3 Purity and Determinism</h2>
-<p>For this section, a pure financial calculation returns an output determined by its inputs and documented fixed implementation policy, without changing caller-visible state.</p>
-<p>A deterministic function gives the same outcome for the same complete inputs and policy. It can still have side effects, such as appending the same audit message every time.</p>
-<p>A function can also avoid writes while reading a changing market rate. That absence of mutation does not make its result independent of external state.</p>
+<p>In this section, a <strong>pure function</strong> determines its result from its arguments and fixed, documented rules. It leaves state visible to the caller unchanged.</p>
+<p>A <strong>deterministic</strong> calculation produces the same outcome whenever the complete inputs and rules are the same. It can still have side effects. For example, it might append a line to an audit log each time it runs.</p>
+<p>A function can also read a live market rate without writing anything. If the rate changes between calls, the same arguments can produce different results. The market rate is a hidden input.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 3.12 — Pure Functions and Reproducibility · 3.12.3 Purity and Determinism</caption>
 <thead>
 <tr class="header">
@@ -33,15 +33,15 @@
 <tbody>
 <tr class="odd">
 <td>Determinism</td>
-<td>Does the same complete input and policy produce the same outcome?</td>
+<td>Do the same inputs and rules produce the same outcome?</td>
 </tr>
 <tr class="even">
 <td>Absence of side effects</td>
-<td>Does execution leave caller-visible state unchanged?</td>
+<td>Does the function leave the caller’s data and environment unchanged?</td>
 </tr>
 <tr class="odd">
 <td>Reproducibility</td>
-<td>Can someone reconstruct the inputs, policy, code, and environment?</td>
+<td>Can someone reconstruct the calculation and check the result against a stated criterion?</td>
 </tr>
 <tr class="even">
 <td>Financial correctness</td>
@@ -49,24 +49,24 @@
 </tr>
 </tbody>
 </table>
-</div><p>Repeatedly obtaining the same wrong number does not establish correctness.</p>
+</div><p>A valuation can pass the first three tests and still fail the fourth. For example, a program could consistently discount a monthly payment using an annual rate.</p>
 <h2 id="3124-hidden-financial-inputs">3.12.4 Hidden Financial Inputs</h2>
-<p>A calculation can depend on module-global rates, mutable configuration, today's date, a file, a network response, a random generator, or arithmetic context.</p>
-<p>Prefer resolving changing external facts at an application boundary and passing the selected values into the computational function.</p>
-<p>Logging, saving results, and displaying output are useful application operations. Keep those effects outside the calculation when their separation improves review and testing.</p>
+<p>Hidden inputs include a rate stored in a global variable, a configuration dictionary, the current date, a file, a network response, the state of a random number generator, and the active arithmetic context.</p>
+<p>Read the market rate and select the valuation date before calling the calculation. Pass both values as arguments when the formula needs them.</p>
+<p>Let the calculation return the value. The calling code can then log, save, or display it. This separation lets you test the formula without writing a file or contacting a service.</p>
 <h2 id="3125-local-assignment-is-not-automatically-a-side-effect">3.12.5 Local Assignment Is Not Automatically a Side Effect</h2>
-<p>Rebinding a local numeric variable does not change the caller's binding. Creating a fresh local list and returning it does not inherently mutate caller-owned data.</p>
-<p>Appending to a supplied list, modifying a configuration dictionary, printing, or writing a file is observable outside the calculation.</p>
-<p>A shallow copy may still share nested mutable objects. Scope and local variable names alone cannot establish isolation.</p>
+<p>Assigning a new number to a local variable leaves the caller’s variable unchanged. A function can also build a new list and return it without changing an existing list.</p>
+<p>Appending to a list supplied by the caller changes that list. Updating a shared configuration dictionary, printing a message, and writing a file also have observable effects.</p>
+<p>A shallow copy creates a new outer container but can share objects inside it. If <code>rows</code> is a list of lists, <code>copy = rows.copy()</code> still leaves <code>copy[0]</code> and <code>rows[0]</code> pointing to the same inner list.</p>
 <h2 id="3126-demonstrate-the-decimal-context-dependency">3.12.6 Demonstrate the Decimal Context Dependency</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import (
-    Context, Decimal, DivisionByZero, InvalidOperation, Overflow,
+    Context, Decimal, DivisionByZero, Inexact, InvalidOperation, Overflow, Rounded,
     ROUND_HALF_EVEN, localcontext,
 )
 
 
 def ambient_present_value(amount: Decimal) -&gt; Decimal:
-    """Illustrate a calculation that uses ambient arithmetic precision."""
+    """Discount by a factor of three using the active decimal context."""
     return amount / Decimal("3")
 
 
@@ -79,20 +79,23 @@ baseline = Context(
 with localcontext(baseline) as context:
     context.prec = 6
     low_precision = ambient_present_value(Decimal("100"))
+    assert context.flags[Inexact] and context.flags[Rounded]
 
 with localcontext(baseline) as context:
     context.prec = 28
     high_precision = ambient_present_value(Decimal("100"))
+    assert context.flags[Inexact] and context.flags[Rounded]
 
 assert low_precision != high_precision
-assert low_precision == Decimal("33.3333")</code></pre>
-<p>The explicit amount did not change. Only the precision of the controlled surrounding contexts changed. The function itself still uses ambient arithmetic; specifying the experiment's starting policy prevents unrelated caller traps, exponent limits or rounding settings from invalidating the demonstration. Both context managers restore the caller.</p>
-<p>Decimal operations can also set context signal flags or raise exceptions depending on trap settings. Consequently, a function using ambient arithmetic can affect or depend on state even when it does not change precision explicitly.</p>
+assert low_precision == Decimal("33.3333")
+assert high_precision == Decimal("33.33333333333333333333333333")</code></pre>
+<p>Both calls divide 100 by 3. At six significant digits, the result is <code>33.3333</code>. At 28 significant digits, it is <code>33.33333333333333333333333333</code>. The function reads the precision from the active context even though it takes only one argument.</p>
+<p>Both blocks start from copies of the same baseline. Division sets the <code>Inexact</code> and <code>Rounded</code> flags in each copy because the decimal expansion never ends. An enabled trap for <code>Inexact</code> would raise an exception. Leaving each block restores the caller’s context.</p>
 <h2 id="3127-localcontext-alone-is-not-a-complete-fixed-policy">3.12.7 localcontext Alone Is Not a Complete Fixed Policy</h2>
-<p>Using localcontext() without an explicit context copies the current context. Setting only its precision still leaves inherited rounding, exponent limits, and traps.</p>
-<p>For a fixed-policy calculation, construct a Context with the chosen precision, rounding, exponent limits, clamp behavior, flags, and traps, then use a local copy of that context.</p>
-<p>The lab fixes all of these policy fields rather than relying on DefaultContext or whatever the caller previously configured.</p>
-<p>This creates an intentional new interface for the reproducibility exercise. Earlier canonical examples retain their documented ambient-context policies.</p>
+<p>Calling <code>localcontext()</code> without an argument copies the active context. If you set only <code>prec</code>, the copy still inherits the caller’s rounding mode, exponent limits, flags, and traps.</p>
+<p>For example, at two significant digits, rounding 1.25 toward zero gives 1.2, while rounding away from zero gives 1.3. Setting the precision alone leaves that choice to the caller.</p>
+<p>To fix the policy, construct a <code>Context</code> with explicit settings and pass it to <code>localcontext</code>. Python uses a local copy for the calculation and restores the previous context when the block exits.</p>
+<p>The new valuation function uses this policy on every call that requires arithmetic. The functions in earlier sections continue to use the caller’s context.</p>
 <h2 id="3128-fixed-numerical-policy-for-this-lab">3.12.8 Fixed Numerical Policy for This Lab</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table><caption>Table 2 — 3.12 — Pure Functions and Reproducibility · 3.12.8 Fixed Numerical Policy for This Lab</caption>
 <thead>
@@ -108,19 +111,19 @@ assert low_precision == Decimal("33.3333")</code></pre>
 </tr>
 <tr class="even">
 <td>Rounding</td>
-<td>ROUND_HALF_EVEN</td>
+<td><code>ROUND_HALF_EVEN</code> selects the even last digit in a tie</td>
 </tr>
 <tr class="odd">
-<td>Emin / Emax</td>
-<td>-999999 / 999999</td>
+<td><code>Emin</code> and <code>Emax</code></td>
+<td>−999999 and 999999</td>
 </tr>
 <tr class="even">
-<td>clamp</td>
+<td><code>clamp</code></td>
 <td>0</td>
 </tr>
 <tr class="odd">
-<td>capitals</td>
-<td>1</td>
+<td><code>capitals</code></td>
+<td>1, which selects an uppercase E in scientific notation</td>
 </tr>
 <tr class="even">
 <td>Initial flags</td>
@@ -128,7 +131,7 @@ assert low_precision == Decimal("33.3333")</code></pre>
 </tr>
 <tr class="odd">
 <td>Trapped signals</td>
-<td>InvalidOperation, DivisionByZero, Overflow</td>
+<td><code>InvalidOperation</code>, <code>DivisionByZero</code>, and <code>Overflow</code></td>
 </tr>
 <tr class="even">
 <td>Currency quantization</td>
@@ -140,17 +143,17 @@ assert low_precision == Decimal("33.3333")</code></pre>
 </tr>
 </tbody>
 </table>
-</div><p>These settings are a versioned teaching policy, not a universal financial standard. Forty digits do not guarantee adequate accuracy for every supported finite input.</p>
-<p>Inexact and Rounded signals are not trapped. An extreme positive monetary result may round to finite zero and be returned. A computed nonpositive growth factor is rejected; an overflow trapped by the fixed policy propagates. Factor and result guards reject selected unusable outcomes but do not prove complete numerical accuracy.</p>
+</div><p>These choices define the lab’s arithmetic. Forty significant digits can still be insufficient for some inputs. A requirement to settle a payment in cents would need a separate rounding rule.</p>
+<p>The lab leaves the <code>Inexact</code> and <code>Rounded</code> traps disabled. A tiny positive amount can therefore round to zero and pass the final finiteness check. The function rejects a zero or negative growth factor because the factor must be positive for discounting. An overflow raises <code>Overflow</code> and reaches the caller.</p>
 <h2 id="3129-financial-contract">3.12.9 Financial Contract</h2>
-<p>The lab discounts one nonnegative amount at a constant effective periodic rate to period 0:</p>
+<p>The lab discounts one payment to period 0 using a constant effective rate per period.</p>
 <p>PV = future_amount / (1 + periodic_rate)^periods.</p>
-<p>The monetary input and result have the same currency and scale. The rate is a dimensionless fractional rate per period, and the horizon is an integer count of matching periods. There are no intermediate cash flows, fees, taxes, currency conversion, or inflation adjustment.</p>
-<p>Supported inputs are exact finite nonnegative Decimal amount, exact finite Decimal rate greater than -1, and exact int periods from 0 through 1000, excluding bool and int subclasses.</p>
-<p>The function validates all inputs, including at zero horizon. It preserves input objects and the caller's context settings and flags. Its internal context is temporary.</p>
+<p>Here <code>^</code> means exponentiation. Python uses <code>**</code>. The result uses the same currency and units as the payment. For a monthly rate, count months. The model assumes no intervening payments, fees, taxes, currency conversion, or inflation adjustments.</p>
+<p>Supply a finite, nonnegative <code>Decimal</code> amount and a finite <code>Decimal</code> rate greater than −1. Use an <code>int</code> from 0 through 1000 for <code>periods</code>. The function requires these exact types and rejects subclasses, including <code>bool</code>.</p>
+<p>The function checks all inputs even when the payment is due today. At zero periods it returns the original amount without arithmetic. For a positive period count it uses a temporary context and leaves the caller’s inputs, settings, and flags unchanged.</p>
 <h2 id="31210-hands-on-lab--isolate-the-numerical-policy">3.12.10 Hands-On Lab — Isolate the Numerical Policy</h2>
-<p>Save the complete module as reproducibility_lab.py. It requires Python 3.10 or later and only the standard library.</p>
-<p>The guarded valuation requires exact <code>Decimal</code> amounts/rates and exact <code>int</code> periods. At zero horizon the original amount is returned after validation without arithmetic; positive horizons use the fixed Decimal policy.</p>
+<p>Save the following module as <code>reproducibility_lab.py</code>. It uses only the standard library and requires Python 3.10 or later.</p>
+<p>Follow the two contexts in <code>run_checks</code>. The outer context belongs to the caller and traps inexact results. The valuation uses a fresh context that allows rounding. Check what happens to the caller’s flags when the valuation returns or raises an exception.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>"""Repeatable single-amount valuation with a fixed local Decimal policy."""
 
 from decimal import (
@@ -176,23 +179,24 @@ def fixed_present_value(
 ) -&gt; Decimal:
     """Discount one amount under the fixed 40-digit policy below.
 
-    Require finite nonnegative Decimal amount, finite Decimal rate &gt; -1,
-    and integer periods 0..1000 excluding bool. Interpret the rate as
-    effective per matching period and return a period-0 Decimal amount
-    in the same currency, without sign reversal or quantization.
+    Supply a finite, nonnegative Decimal amount and a finite Decimal
+    rate greater than -1 per period. Use an int from 0 through 1000
+    for the count of matching periods. Subclasses are excluded.
+    Return a Decimal in the original currency without quantization.
 
     Assume a constant rate and no intermediate cash flows, taxes, fees,
     inflation adjustment, or currency/rate conversion. Validate all
-    inputs even at zero horizon.
+    inputs even at zero periods, then return the original amount
+    unchanged if the period count is zero.
 
     Use a fresh fully specified context with precision 40, half-even
     rounding, exponent limits +/-999999, clamp 0, capitals 1, clear
     flags, and traps for InvalidOperation, DivisionByZero, and Overflow.
-    Do not alter the caller's context or mutate inputs. Other rounding
-    and finite underflow remain possible.
+    Leave the caller's context and inputs unchanged. A tiny positive
+    result can round to zero and is accepted.
 
     Raise TypeError or ValueError for unsupported inputs. Propagate
-    trapped Decimal exceptions; raise ArithmeticError for a nonpositive
+    trapped Decimal exceptions. Raise ArithmeticError for a nonpositive
     or non-finite growth factor or a non-finite result.
 
     &gt;&gt;&gt; fixed_present_value(Decimal("125"), periodic_rate=Decimal("0.25"), periods=1) == Decimal("100")
@@ -236,8 +240,19 @@ def fixed_present_value(
         return result
 
 
+def context_state(context: Context) -&gt; tuple[object, ...]:
+    """Copy the settings, flags, and traps for later comparison."""
+    return (
+        context.prec, context.rounding, context.Emin, context.Emax,
+        context.capitals, context.clamp,
+        dict(context.flags), dict(context.traps),
+    )
+
+
 def run_checks() -&gt; None:
     """Verify repeatability and preservation under different caller contexts."""
+    if not __debug__:
+        raise RuntimeError("Run without -O or -OO to enable assertions.")
     amount = Decimal("1000")
     rate = Decimal("0.037")
 
@@ -252,23 +267,25 @@ def run_checks() -&gt; None:
         outer.Emin = -9
         outer.Emax = 9
         outer.traps[Inexact] = True
-        outer.flags[Inexact] = True
-        flags_before = dict(outer.flags)
-        traps_before = dict(outer.traps)
-        settings_before = (
-            outer.prec, outer.rounding, outer.Emin, outer.Emax,
-            outer.capitals, outer.clamp,
-        )
-
+        outer.clear_flags()
+        outer.flags[DivisionByZero] = True
+        before = context_state(outer)
         actual = fixed_present_value(amount, periodic_rate=rate, periods=17)
         assert actual == expected
-        assert dict(outer.flags) == flags_before
-        assert dict(outer.traps) == traps_before
-        assert (
-            outer.prec, outer.rounding, outer.Emin, outer.Emax,
-            outer.capitals, outer.clamp,
-        ) == settings_before
-        assert getcontext() is outer
+        assert getcontext() is outer and context_state(outer) == before
+
+        try:
+            fixed_present_value(amount, periodic_rate=Decimal("-1"), periods=0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Expected invalid rate rejection")
+        assert getcontext() is outer and context_state(outer) == before
+
+    # At zero periods, even a long coefficient must survive unchanged.
+    due_now = Decimal("12345678901234567890123456789012345678901")
+    assert fixed_present_value(due_now, periodic_rate=rate, periods=0) is due_now
+    assert fixed_present_value(amount, periodic_rate=Decimal("0"), periods=1000) == amount
 
     rates = [Decimal("0.03"), Decimal("0.07")]
     forward = [
@@ -298,7 +315,10 @@ def run_checks() -&gt; None:
 
     # Preserve context flags even when a valid input causes overflow.
     with localcontext() as outer:
-        flags_before = dict(outer.flags)
+        outer.clear_flags()
+        outer.flags[DivisionByZero] = True
+        outer.traps[Overflow] = False
+        before = context_state(outer)
         try:
             fixed_present_value(
                 amount, periodic_rate=Decimal("1e999999"), periods=2
@@ -307,7 +327,7 @@ def run_checks() -&gt; None:
             pass
         else:
             raise AssertionError("Expected internal overflow")
-        assert dict(outer.flags) == flags_before
+        assert context_state(outer) == before
         assert getcontext() is outer
 
     try:
@@ -326,7 +346,11 @@ def run_checks() -&gt; None:
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run without -O or -OO to enable checks.")
     results = doctest.testmod()
+    if results.attempted == 0:
+        raise SystemExit("No doctests found.")
     if results.failed:
         raise SystemExit(1)
     run_checks()
@@ -335,27 +359,27 @@ if __name__ == "__main__":
     )
     print(f"Present value: {value:.2f}")
     print(f"PASS: {results.attempted} doctests and reproducibility checks")</code></pre>
-<p>Run on Windows:</p>
+<p>On Windows, run the following commands.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 3" class="powershell"><code>py reproducibility_lab.py
 py -m doctest -v reproducibility_lab.py</code></pre>
-<p>Run on macOS or Linux:</p>
+<p>On macOS or Linux, run the following commands.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 4" class="bash"><code>python3 reproducibility_lab.py
 python3 -m doctest -v reproducibility_lab.py</code></pre>
-<p>Expected direct-script output:</p>
+<p>The first command prints the following output. The second lists each doctest.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 5" class="text"><code>Present value: 100.00
 PASS: 2 doctests and reproducibility checks</code></pre>
-<p>Run without -O so the instructional assertions execute. Input validation uses exceptions. Importing the module does not run its demonstrations.</p>
+<p>Run both commands without <code>-O</code> or <code>-OO</code>. Both options disable assertions, and <code>-OO</code> also removes docstrings. The lab script stops in either mode. Importing the module skips the demonstration. Input validation still uses explicit exceptions.</p>
 <h2 id="31211-what-the-lab-demonstrates">3.12.11 What the Lab Demonstrates</h2>
-<p>The fixed-policy function gives the same selected result under materially different ambient settings. It leaves the caller's flags and settings unchanged during successful arithmetic and a trapped overflow.</p>
-<p>The rate scenarios are independent of evaluation order, and input values remain unchanged.</p>
-<p>This supports a pure computational interface under the documented implementation policy. It is not a formal proof over every Python implementation, every possible input, concurrency behavior, or future code revision.</p>
-<p>The caller-context test covers the same thread of execution. No cross-thread context-sharing mechanism is introduced.</p>
+<p>Discounting 1000 at 3.7% per period for 17 periods gives approximately 539.214. The lab compares the full results before formatting them. They agree even when the caller uses six significant digits, rounds toward zero, and traps inexact results.</p>
+<p>The lab also runs the 3% and 7% scenarios in both orders. After matching the results by rate, it finds the same value for each rate. The original amount and rate list remain unchanged.</p>
+<p>The checks compare the caller’s context before and after a successful calculation, a validation error, and a trapped overflow. A pre-existing flag must remain set, and internal arithmetic must leave no new flags behind.</p>
+<p>These tests cover selected calls in one thread. They do not establish how concurrent callers, other Python implementations, or future revisions will behave.</p>
 <h2 id="31212-why-a-fresh-context-matters">3.12.12 Why a Fresh Context Matters</h2>
-<p>A module-global Context object can itself be mutated. Accepting a caller-owned Context without a clear ownership policy can introduce similar problems.</p>
-<p>The lab constructs its policy within each invocation and enters a local context copy. That keeps mutable policy state from being shared between calls.</p>
-<p>A larger system may prefer an explicit immutable policy object or a small set of named policies. Document their settings and version changes, and avoid silently changing precision or rounding for existing callers.</p>
+<p>A <code>Context</code> is mutable. If several calls share a global context object, changing its precision for one scenario can affect the next. The same problem arises if a function changes a context supplied by its caller.</p>
+<p>The lab builds a fresh policy for each valuation that requires arithmetic. The calculation sets flags only in a local copy. The caller’s context becomes active again when the block ends, even if an exception occurs.</p>
+<p>A larger application might store the settings in an immutable record and construct a fresh context from it. Give each policy a version so that a later change to precision or rounding can be traced to the affected calculations.</p>
 <h2 id="31213-reproducibility-beyond-one-function">3.12.13 Reproducibility Beyond One Function</h2>
-<p>For a rerunnable financial result, retain enough evidence to reconstruct:</p>
+<p>Keep a record that lets another person reconstruct the valuation and check the result.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table><caption>Table 3 — 3.12 — Pure Functions and Reproducibility · 3.12.13 Reproducibility Beyond One Function</caption>
 <thead>
 <tr class="header">
@@ -365,24 +389,24 @@ PASS: 2 doctests and reproducibility checks</code></pre>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Exact input strings</td>
-<td>Avoid reconstructing Decimal values through binary floats</td>
+<td>Original input strings</td>
+<td>Recreate the intended <code>Decimal</code> values without passing through binary floats</td>
 </tr>
 <tr class="even">
 <td>Rate convention and period units</td>
-<td>Preserve financial meaning</td>
+<td>Establish which rate applies to each period</td>
 </tr>
 <tr class="odd">
-<td>Valuation date and dataset identity</td>
-<td>Identify the information used</td>
+<td>Valuation date and dataset version</td>
+<td>Identify the information available on that date</td>
 </tr>
 <tr class="even">
 <td>Code revision</td>
 <td>Reproduce the implementation</td>
 </tr>
 <tr class="odd">
-<td>Numerical policy</td>
-<td>Reproduce precision, rounding, limits, and traps</td>
+<td>Arithmetic policy</td>
+<td>Restore precision, rounding, exponent limits, initial flags, and traps</td>
 </tr>
 <tr class="even">
 <td>Runtime and dependency versions</td>
@@ -394,34 +418,34 @@ PASS: 2 doctests and reproducibility checks</code></pre>
 </tr>
 <tr class="even">
 <td>Expected result and tolerance</td>
-<td>Define what successful reproduction means</td>
+<td>Decide whether a rerun agrees closely enough</td>
 </tr>
 </tbody>
 </table>
-</div><p>Do not store secrets or sensitive raw records merely because a reproduction record is useful. Retain the necessary authorized evidence according to the surrounding application's data policy.</p>
-<p>The lab contains fixed educational inputs and needs no external dataset.</p>
+</div><p>Retain only the evidence permitted by the application’s data policy. Where possible, use an authorized dataset identifier instead of copying sensitive records. Keep credentials out of the record.</p>
+<p>For this lab, the inputs appear in the script. To reproduce the 17-period example, record the amount <code>"1000"</code>, the effective rate <code>"0.037"</code> per period, the count <code>17</code>, the policy in Section 3.12.8, and the code and Python versions. Save the full 40-digit result before formatting it for display.</p>
 <h2 id="31214-randomness-time-and-external-data">3.12.14 Randomness, Time, and External Data</h2>
-<p>A simulation should receive an explicitly managed random generator or a documented random-state policy. A fixed seed alone does not preserve changing datasets, code, algorithm choice, sequence of calls, generator state after earlier draws, or all library behavior across versions.</p>
-<p>A valuation dependent on today's date should receive a selected valuation date rather than reading the clock deep inside arithmetic.</p>
-<p>Read source data once at a documented boundary, identify its version, validate it, then pass the required values into calculation functions.</p>
-<p>Later chapters develop simulation and data engineering in more detail. These principles establish the boundary without adding those systems to this lab.</p>
+<p>For a simulation, record the generator, algorithm, library version, seed, and order of draws. If you resume a simulation partway through, save the generator state at that point. A seed by itself cannot tell you how many values earlier calls consumed.</p>
+<p>Pass the valuation date explicitly. A calculation that reads the clock can give a different answer tomorrow even if the payment and rate are unchanged.</p>
+<p>Read and validate a specific version of the source data before calling the valuation function. Pass the values it needs and retain the version identifier with the result.</p>
+<p>The same approach applies to simulations and data processing in later chapters.</p>
 <h2 id="31215-reproducibility-is-not-financial-validity">3.12.15 Reproducibility Is Not Financial Validity</h2>
-<p>A fixed 40-digit result can still use the wrong rate or timeline. A reproducible implementation can preserve an incorrect formula.</p>
-<p>Combine reproducibility checks with independent known values, domain tests, numerical analysis, and financial review. The one-period 25% example supplies a simple independently calculable check; scenario order alone cannot establish correctness.</p>
-<p>Avoid caching results solely by amount and rate when the horizon, conventions, or numerical policy also affect the result. A cache must account for the complete relevant contract.</p>
+<p>A fixed precision of 40 digits cannot correct a mismatch between a monthly rate and a period count measured in years.</p>
+<p>Check the answer independently. A payment of 125 due in one period at 25% has a present value of 125 / 1.25 = 100. Reversing the order of scenarios tests for shared state, while this calculation tests the discounting formula.</p>
+<p>If you cache valuations, include every input that can change the result in the cache key. A payment due in one period and an identical payment due in two periods usually have different present values even when the rate is the same.</p>
 <h2 id="31216-exercises-and-applied-problems">3.12.16 Exercises and Applied Problems</h2>
 <ol type="1">
-<li>Add a global market rate to an ambient calculation and demonstrate how identical explicit arguments can give different results.</li>
-<li>Compare a function that prints a deterministic result with one that only returns it.</li>
-<li>Add a test preserving a different caller rounding mode and pre-existing flags.</li>
-<li>Verify that the caller context is unchanged after a validation failure.</li>
-<li>Change the fixed policy's precision deliberately and describe the revision evidence needed.</li>
-<li>Explain why copying only precision from a caller-owned context is incomplete.</li>
+<li>Write a function that reads a global rate. Call it twice with the same payment and period count, changing the global rate between calls. Explain why the results differ.</li>
+<li>Write two functions that return the same value. Have one also print it. Which behavior is visible to the caller beyond the return value?</li>
+<li>Repeat the caller-context test with <code>ROUND_UP</code> and a different flag already set. Check the settings and flags after the call.</li>
+<li>Pass a negative payment and verify that the caller’s flags and traps remain unchanged after <code>ValueError</code>.</li>
+<li>In a copy of the lab, change the precision from 40 to 20. Compare the 17-period results and list what you would record to distinguish the two versions.</li>
+<li>Use two different rounding modes at the same precision to show why setting <code>prec</code> alone can give different answers.</li>
 <li>Identify the evidence required to rerun a valuation from an external dataset.</li>
-<li>Demonstrate why local parameter names do not prevent mutation of a supplied list.</li>
-<li>Explain why fixed seed, fixed precision, and repeatable output are each insufficient on their own to establish financial correctness.</li>
+<li>Pass a list of lists to a function, make a shallow copy, and append a value to the first inner list. Which change can the caller see?</li>
+<li>Explain why a simulation with a fixed seed, fixed precision, and repeatable output could still use an incorrect financial model.</li>
 </ol>
-<p>Chapter-wide exercises and companion solutions remain scheduled for Section 3.15.</p>
+<p>See <a href="3.15-exercises-and-applied-problems.html">Section 3.15</a> for chapter exercises and companion solutions.</p>
 <h2 id="31217-troubleshooting-guide">3.12.17 Troubleshooting Guide</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 4"><table><caption>Table 4 — 3.12 — Pure Functions and Reproducibility · 3.12.17 Troubleshooting Guide</caption>
 <thead>
@@ -438,9 +462,9 @@ PASS: 2 doctests and reproducibility checks</code></pre>
 <td>Specify and isolate the numerical policy</td>
 </tr>
 <tr class="even">
-<td>Unexpected Inexact exception</td>
-<td>Caller trap inherited</td>
-<td>Set the intended trap policy explicitly</td>
+<td>Unexpected <code>Inexact</code> exception</td>
+<td>The calculation inherited the caller’s trap</td>
+<td>Specify which signals should raise exceptions</td>
 </tr>
 <tr class="odd">
 <td>Later calculation observes new flags</td>
@@ -458,9 +482,9 @@ PASS: 2 doctests and reproducibility checks</code></pre>
 <td>Record versions and review numerical compatibility</td>
 </tr>
 <tr class="even">
-<td>Localcontext still gives different behavior</td>
-<td>Only selected settings overridden</td>
-<td>Define all relevant settings</td>
+<td><code>localcontext()</code> still gives different answers</td>
+<td>The local copy inherited some settings</td>
+<td>Supply a fully specified <code>Context</code></td>
 </tr>
 <tr class="odd">
 <td>Repeated results remain wrong</td>
@@ -475,10 +499,10 @@ PASS: 2 doctests and reproducibility checks</code></pre>
 </tbody>
 </table>
 </div><h2 id="31218-key-takeaways">3.12.18 Key Takeaways</h2>
-<p>Pure computational interfaces make dependencies explicit and avoid changing caller-visible state. For Decimal arithmetic, the numerical context is part of that design.</p>
-<p>Reproducibility also requires inputs, conventions, code, and environment evidence. Preserve those deliberately, and verify financial correctness separately.</p>
+<p>A pure calculation makes its dependencies clear and leaves the caller’s state unchanged. For <code>Decimal</code> arithmetic, that includes the settings, traps, and flags of the active context.</p>
+<p>To reproduce a valuation, retain the inputs, conventions, code, arithmetic policy, and environment. To check its financial meaning, compare it with a result you can derive independently.</p>
 <h2 id="references">References</h2>
-<p>Official sources checked for relevance on 2026-10-22:</p>
+<p>The following Python references cover the techniques used in this section.</p>
 <ol type="1">
 <li><p>Python Software Foundation. <a href="https://docs.python.org/3.12/howto/functional.html">Functional Programming HOWTO</a>. Supports the distinction between returned outputs and observable side effects.</p></li>
 <li><p>Python Software Foundation. <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>. Supports Context construction, localcontext, flags, traps, rounding, and exponent limits.</p></li>
@@ -497,6 +521,6 @@ PASS: 2 doctests and reproducibility checks</code></pre>
 <p><strong>Earlier scoped evidence (2026-12-22):</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch03-11-12/README.md">Composition and reproducibility review</a>. Exact-source runtime passed in the recorded environment. Platform and independent acceptance remain pending.</p>
 <hr>
 <p><strong>Previous:</strong> <a href="3.11-function-composition.html">3.11 — Function Composition</a><br>
-<strong>Next:</strong> 3.13 — Testing Financial Functions</p>
+<strong>Next:</strong> <a href="3.13-testing-financial-functions.html">3.13 — Testing Financial Functions</a></p>
 <p><strong>3.12 — Pure Functions and Reproducibility → DETAILED SCOPED REVIEW RECORDED.</strong></p>
 <nav class="reading" aria-label="Section navigation"><a href="3.11-function-composition.html">Previous · 3.11 — Function Composition</a><a href="3.13-testing-financial-functions.html">Next · 3.13 — Testing Financial Functions</a></nav></main><footer>© 2026 Surendra Samant · Free educational edition. Review labels describe the manuscript’s editorial history. Use Tab and the arrow keys to navigate wide examples.<div class="reader-links"><a href="../index.html#copyright">Copyright and Disclaimer</a><a href="../copyright-and-corrections.html">Copyright Concerns and Corrections</a></div></footer></body></html>
