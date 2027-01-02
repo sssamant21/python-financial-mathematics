@@ -10,7 +10,7 @@ from section_3_05 import marginal_tier_fee
 from section_3_06 import analyze, all_units_revenue
 from section_3_07 import quadratic, discrete_shape
 from section_3_08 import present_value
-from section_3_09 import explore, number
+from section_3_09 import explore, number, whole_nonnegative
 
 P = ParamSpec("P")
 
@@ -30,6 +30,12 @@ def fee(amount: object) -> F:
     if a < 0:
         raise ValueError("negative transaction")
     return a/100 if a <= 100 else 1 + 3*(a-100)/100
+
+
+def fixed_cost(quantity: object) -> F:
+    """Exercise 12 charges 90 starting with item six."""
+    q = whole_nonnegative(quantity, "quantity")
+    return F(50 if q <= 5 else 90)
 
 
 def run() -> None:
@@ -72,7 +78,10 @@ def run() -> None:
     assert present_value(110, "1/10") == 100
     assert present_value(110, "1/10") * F(11, 10) == 110
     assert tuple(step["rows"][n][2] for n in (0, 4, 5, 6)) == tuple(map(F, (50, 50, 50, 90)))
+    for q in (0, 4, 5, 6):
+        assert fixed_cost(q) == step["rows"][q][2]
     for bad in (-1, F(1, 2)):
+        rejects(ValueError, fixed_cost, bad)
         rejects(ValueError, explore, price=10, unit_cost=0, fixed_cost=50,
                 capacity=bad, expansion_after=5, expansion_cost=40)
     series = [3, 6, 11, 18, 27]
