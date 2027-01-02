@@ -1,0 +1,464 @@
+page,block,before,after
+chapter-03/3.09-designing-present-and-future-value-functions.html,1,"""""""Single-amount valuation with explicit periodic-rate contracts.""""""
+
+from decimal import Decimal, localcontext
+import doctest
+
+
+def _validate_amount(amount: Decimal) -> None:
+    """"""Require a finite, nonnegative Decimal monetary amount.""""""
+    if type(amount) is not Decimal:
+        raise TypeError(""amount must be Decimal"")
+    if not amount.is_finite() or amount < 0:
+        raise ValueError(""amount must be finite and nonnegative"")
+
+
+def _growth_factor(periodic_rate: Decimal, periods: int) -> Decimal:
+    """"""Validate rate and periods; return a finite positive factor.""""""
+    if type(periodic_rate) is not Decimal:
+        raise TypeError(""periodic_rate must be Decimal"")
+    if type(periods) is not int:
+        raise TypeError(""periods must be an integer excluding bool"")
+    if not periodic_rate.is_finite() or periodic_rate <= Decimal(""-1""):
+        raise ValueError(""periodic_rate must be finite and greater than -1"")
+    if not 0 <= periods <= 1000:
+        raise ValueError(""periods must be between 0 and 1000"")
+
+    if periods == 0:
+        return Decimal(""1"")
+    factor = (Decimal(""1"") + periodic_rate) ** periods
+    if not factor.is_finite() or factor <= 0:
+        raise ArithmeticError(""growth factor must be finite and positive"")
+    return factor
+
+
+def future_value(
+    principal: Decimal,
+    *,
+    periodic_rate: Decimal,
+    periods: int,
+) -> Decimal:
+    """"""Return a period-0 principal's amount at the end of periods.
+
+    principal must be a finite nonnegative Decimal. periodic_rate must
+    be a finite Decimal effective rate per matching period, greater
+    than -1. periods must be an integer from 0 through 1000, not bool.
+
+    Compute principal * (1 + periodic_rate) ** periods. Assume one
+    constant rate and no intermediate cash flows, taxes, fees, inflation
+    adjustment, currency conversion, or rate conversion. Return a
+    Decimal in the principal's currency; do not reverse its sign.
+
+    Use the active Decimal context with no explicit quantization.
+    Validate all arguments even for zero periods or zero principal.
+    Do not mutate inputs or change context settings; arithmetic may
+    set context signal flags.
+
+    Raise TypeError for unsupported representations and ValueError for
+    unsupported values. Decimal arithmetic exceptions may propagate.
+    Raise ArithmeticError for an unusable factor or non-finite result.
+    Finite underflow and other accuracy loss remain context-dependent.
+
+    >>> future_value(Decimal(""1000""), periodic_rate=Decimal(""0.05""), periods=2) == Decimal(""1102.50"")
+    True
+    >>> future_value(Decimal(""1000""), periodic_rate=Decimal(""0""), periods=2) == Decimal(""1000"")
+    True
+    """"""
+    _validate_amount(principal)
+    factor = _growth_factor(periodic_rate, periods)
+    if periods == 0:
+        return principal
+    result = principal * factor
+    if not result.is_finite():
+        raise ArithmeticError(""future value must be finite"")
+    return result
+
+
+def present_value(
+    future_amount: Decimal,
+    *,
+    periodic_rate: Decimal,
+    periods: int,
+) -> Decimal:
+    """"""Return a future amount's discounted equivalent at period 0.
+
+    future_amount must be a finite nonnegative Decimal observed at the
+    end of periods. Rate and period domains match future_value.
+
+    Compute future_amount / (1 + periodic_rate) ** periods using a
+    constant effective periodic rate and matching period count.
+    Return a Decimal in the original currency without sign reversal.
+    No intermediate cash flows, taxes, fees, currency conversion,
+    inflation adjustment, or rate conversion are modeled.
+
+    Use the active Decimal context with no explicit quantization.
+    Validate all inputs even for zero periods or zero amount.
+    Do not mutate inputs or change context settings; arithmetic may
+    set context signal flags.
+
+    Raise TypeError for unsupported representations and ValueError for
+    unsupported values. Decimal arithmetic exceptions may propagate.
+    Raise ArithmeticError for an unusable factor or non-finite result.
+    Finite underflow and other accuracy loss remain context-dependent.
+
+    >>> present_value(Decimal(""1102.50""), periodic_rate=Decimal(""0.05""), periods=2) == Decimal(""1000"")
+    True
+    >>> present_value(Decimal(""900""), periodic_rate=Decimal(""-0.10""), periods=1) == Decimal(""1000"")
+    True
+    """"""
+    _validate_amount(future_amount)
+    factor = _growth_factor(periodic_rate, periods)
+    if periods == 0:
+        return future_amount
+    result = future_amount / factor
+    if not result.is_finite():
+        raise ArithmeticError(""present value must be finite"")
+    return result
+
+
+def run_checks() -> None:
+    """"""Verify known values, boundaries, inverse behavior, and rejection.""""""
+    principal = Decimal(""1000"")
+    rate = Decimal(""0.05"")
+
+    fv = future_value(principal, periodic_rate=rate, periods=2)
+    assert fv == Decimal(""1102.50"")
+    assert present_value(fv, periodic_rate=rate, periods=2) == principal
+
+    for valuation in (future_value, present_value):
+        assert valuation(principal, periodic_rate=rate, periods=0) == principal
+        assert valuation(principal, periodic_rate=Decimal(""0""), periods=2) == principal
+        assert valuation(Decimal(""0""), periodic_rate=rate, periods=2) == Decimal(""0"")
+
+    assert future_value(
+        principal, periodic_rate=Decimal(""-0.10""), periods=1
+    ) == Decimal(""900"")
+    assert present_value(
+        Decimal(""900""), periodic_rate=Decimal(""-0.10""), periods=1
+    ) == principal
+
+    # Nonterminating decimal division uses a documented local tolerance.
+    with localcontext() as context:
+        context.prec = 40
+        source = Decimal(""1234.56"")
+        future = future_value(
+            source, periodic_rate=Decimal(""0.037""), periods=17
+        )
+        recovered = present_value(
+            future, periodic_rate=Decimal(""0.037""), periods=17
+        )
+        assert abs(recovered - source) <= Decimal(""1e-30"")
+
+    # Wrong representations are rejected at runtime, even with type hints.
+    for valuation in (future_value, present_value):
+        try:
+            valuation(principal, periodic_rate=rate, periods=True)
+        except TypeError:
+            pass
+        else:
+            raise AssertionError(""Expected bool rejection"")
+
+        try:
+            valuation(principal, periodic_rate=Decimal(""NaN""), periods=0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(""Expected non-finite-rate rejection"")
+
+        try:
+            valuation(Decimal(""-1""), periodic_rate=rate, periods=2)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(""Expected negative-amount rejection"")
+
+        try:
+            valuation(principal, periodic_rate=Decimal(""-1""), periods=2)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(""Expected invalid-rate rejection"")
+
+        try:
+            valuation(principal, periodic_rate=rate, periods=1001)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(""Expected horizon rejection"")
+
+    # Verify broad directional behavior for a fixed positive amount.
+    assert future_value(
+        principal, periodic_rate=Decimal(""0.06""), periods=2
+    ) > future_value(principal, periodic_rate=rate, periods=2)
+    assert present_value(
+        principal, periodic_rate=Decimal(""0.06""), periods=2
+    ) < present_value(principal, periodic_rate=rate, periods=2)
+
+
+if __name__ == ""__main__"":
+    results = doctest.testmod()
+    if results.failed:
+        raise SystemExit(1)
+    run_checks()
+    fv = future_value(
+        Decimal(""1000""), periodic_rate=Decimal(""0.05""), periods=2
+    )
+    pv = present_value(
+        fv, periodic_rate=Decimal(""0.05""), periods=2
+    )
+    print(f""Future value: {fv:.2f}"")
+    print(f""Recovered present value: {pv:.2f}"")
+    print(f""PASS: {results.attempted} doctests and valuation checks"")","""""""Single-amount valuation with explicit periodic-rate contracts.""""""
+
+from decimal import Decimal, localcontext
+import doctest
+
+
+def _validate_amount(amount: Decimal) -> None:
+    """"""Require a finite, nonnegative Decimal monetary amount.""""""
+    if type(amount) is not Decimal:
+        raise TypeError(""amount must be Decimal"")
+    if not amount.is_finite() or amount < 0:
+        raise ValueError(""amount must be finite and nonnegative"")
+
+
+def _growth_factor(periodic_rate: Decimal, periods: int) -> Decimal:
+    """"""Validate the rate and period count and return a positive finite factor.""""""
+    if type(periodic_rate) is not Decimal:
+        raise TypeError(""periodic_rate must be Decimal"")
+    if type(periods) is not int:
+        raise TypeError(""periods must be an integer excluding bool"")
+    if not periodic_rate.is_finite() or periodic_rate <= Decimal(""-1""):
+        raise ValueError(""periodic_rate must be finite and greater than -1"")
+    if not 0 <= periods <= 1000:
+        raise ValueError(""periods must be between 0 and 1000"")
+
+    if periods == 0:
+        return Decimal(""1"")
+    factor = (Decimal(""1"") + periodic_rate) ** periods
+    if not factor.is_finite() or factor <= 0:
+        raise ArithmeticError(""growth factor must be finite and positive"")
+    return factor
+
+
+def future_value(
+    principal: Decimal,
+    *,
+    periodic_rate: Decimal,
+    periods: int,
+) -> Decimal:
+    """"""Return the future value of a principal invested at period 0.
+
+    Supply a finite, nonnegative Decimal principal and a finite Decimal
+    effective rate greater than -1 per period. Supply an int from 0
+    through 1000 for periods. Subclasses, including bool, are excluded.
+
+    Compute principal * (1 + periodic_rate) ** periods. Assume one
+    constant rate and no intermediate cash flows, taxes, fees, inflation
+    adjustment, currency conversion, or rate conversion. Return a
+    Decimal in the principal's currency without reversing its sign.
+
+    Use the active Decimal context with no explicit quantization.
+    Validate all arguments even for zero periods or zero principal.
+    Do not mutate inputs or change context settings. Arithmetic may
+    set signal flags in the active context.
+
+    Raise TypeError for unsupported representations and ValueError for
+    unsupported values. Decimal arithmetic exceptions may propagate.
+    Raise ArithmeticError for an unusable factor or non-finite result.
+    A tiny positive result may round to zero and is accepted.
+
+    >>> future_value(Decimal(""1000""), periodic_rate=Decimal(""0.05""), periods=2) == Decimal(""1102.50"")
+    True
+    >>> future_value(Decimal(""1000""), periodic_rate=Decimal(""0""), periods=2) == Decimal(""1000"")
+    True
+    """"""
+    _validate_amount(principal)
+    factor = _growth_factor(periodic_rate, periods)
+    if periods == 0:
+        return principal
+    result = principal * factor
+    if not result.is_finite():
+        raise ArithmeticError(""future value must be finite"")
+    return result
+
+
+def present_value(
+    future_amount: Decimal,
+    *,
+    periodic_rate: Decimal,
+    periods: int,
+) -> Decimal:
+    """"""Return a future amount's discounted equivalent at period 0.
+
+    Supply the amount due at the end of the term as a finite, nonnegative
+    Decimal. The effective rate per period must be a finite Decimal
+    greater than -1. Supply an int from 0 through 1000 for periods.
+    Subclasses, including bool, are excluded.
+
+    Compute future_amount / (1 + periodic_rate) ** periods using a
+    constant effective periodic rate and matching period count.
+    Return a Decimal in the original currency without sign reversal.
+    No intermediate cash flows, taxes, fees, currency conversion,
+    inflation adjustment, or rate conversion are modeled.
+
+    Use the active Decimal context with no explicit quantization.
+    Validate all inputs even for zero periods or zero amount.
+    Do not mutate inputs or change context settings. Arithmetic may
+    set signal flags in the active context.
+
+    Raise TypeError for unsupported representations and ValueError for
+    unsupported values. Decimal arithmetic exceptions may propagate.
+    Raise ArithmeticError for an unusable factor or non-finite result.
+    A tiny positive result may round to zero and is accepted.
+
+    >>> present_value(Decimal(""1102.50""), periodic_rate=Decimal(""0.05""), periods=2) == Decimal(""1000"")
+    True
+    >>> present_value(Decimal(""900""), periodic_rate=Decimal(""-0.10""), periods=1) == Decimal(""1000"")
+    True
+    """"""
+    _validate_amount(future_amount)
+    factor = _growth_factor(periodic_rate, periods)
+    if periods == 0:
+        return future_amount
+    result = future_amount / factor
+    if not result.is_finite():
+        raise ArithmeticError(""present value must be finite"")
+    return result
+
+
+def run_checks() -> None:
+    """"""Verify known values, boundaries, inverse behavior, and rejection.""""""
+    if not __debug__:
+        raise RuntimeError('Run without -O or -OO to enable assertions.')
+    principal = Decimal(""1000"")
+    rate = Decimal(""0.05"")
+
+    fv = future_value(principal, periodic_rate=rate, periods=2)
+    assert fv == Decimal(""1102.50"")
+    assert present_value(fv, periodic_rate=rate, periods=2) == principal
+
+    for valuation in (future_value, present_value):
+        assert valuation(principal, periodic_rate=rate, periods=0) is principal
+        assert valuation(principal, periodic_rate=Decimal('0'), periods=1000) == principal
+        assert valuation(principal, periodic_rate=Decimal(""0""), periods=2) == principal
+        assert valuation(Decimal(""0""), periodic_rate=rate, periods=2) == Decimal(""0"")
+
+    assert future_value(
+        principal, periodic_rate=Decimal(""-0.10""), periods=1
+    ) == Decimal(""900"")
+    assert present_value(
+        Decimal(""900""), periodic_rate=Decimal(""-0.10""), periods=1
+    ) == principal
+
+    # Rounding can affect both the growth factor and the final amounts.
+    with localcontext() as context:
+        context.prec = 40
+        source = Decimal(""1234.56"")
+        future = future_value(
+            source, periodic_rate=Decimal(""0.037""), periods=17
+        )
+        recovered = present_value(
+            future, periodic_rate=Decimal(""0.037""), periods=17
+        )
+        assert abs(recovered - source) <= Decimal(""1e-30"")
+
+    # Wrong representations are rejected at runtime, even with type hints.
+    for valuation in (future_value, present_value):
+        try:
+            valuation(principal, periodic_rate=rate, periods=True)
+        except TypeError:
+            pass
+        else:
+            raise AssertionError(""Expected bool rejection"")
+
+        try:
+            valuation(principal, periodic_rate=Decimal(""NaN""), periods=0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(""Expected non-finite-rate rejection"")
+
+        try:
+            valuation(Decimal(""-1""), periodic_rate=rate, periods=2)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(""Expected negative-amount rejection"")
+
+        try:
+            valuation(principal, periodic_rate=Decimal(""-1""), periods=2)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(""Expected invalid-rate rejection"")
+
+        try:
+            valuation(principal, periodic_rate=rate, periods=1001)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(""Expected horizon rejection"")
+
+    # Verify broad directional behavior for a fixed positive amount.
+    assert future_value(
+        principal, periodic_rate=Decimal(""0.06""), periods=2
+    ) > future_value(principal, periodic_rate=rate, periods=2)
+    assert present_value(
+        principal, periodic_rate=Decimal(""0.06""), periods=2
+    ) < present_value(principal, periodic_rate=rate, periods=2)
+
+
+if __name__ == ""__main__"":
+    if not __debug__:
+        raise SystemExit(""Run without -O or -OO to enable the checks."")
+    results = doctest.testmod()
+    if results.attempted == 0:
+        raise SystemExit(""No doctests found."")
+    if results.failed:
+        raise SystemExit(1)
+    run_checks()
+    fv = future_value(
+        Decimal(""1000""), periodic_rate=Decimal(""0.05""), periods=2
+    )
+    pv = present_value(
+        fv, periodic_rate=Decimal(""0.05""), periods=2
+    )
+    print(f""Future value: {fv:.2f}"")
+    print(f""Recovered present value: {pv:.2f}"")
+    print(f""PASS: {results.attempted} doctests and valuation checks"")"
+book-2/chapter-03/3.08-function-specifications-and-validation.html,1,"from fractions import Fraction
+from section_3_08 import present_value, profit
+
+pv = present_value(110, ""0.10"")
+assert isinstance(pv, Fraction) and pv == 100
+assert present_value(110, 10) == 10
+assert present_value(0, ""-1/2"") == 0
+assert profit(3, price=25, variable_cost=15, fixed_cost=40) == 25*3 - (15*3 + 40)","from fractions import Fraction
+from section_3_08 import present_value, profit
+
+pv = present_value(110, ""0.10"")
+assert isinstance(pv, Fraction) and pv == 100
+assert present_value(110, 10) == 10
+assert present_value(0, ""-1/2"") == 0
+assert pv * (1 + Fraction(1, 10)) == 110
+assert present_value(100, ""-1/2"") == 200
+
+terms = dict(price=25, variable_cost=15, fixed_cost=40)
+assert profit(3, **terms) == 25 * 3 - (15 * 3 + 40) == -10
+assert profit(0, **terms) == -40
+assert profit(""4.0"", **terms) == 0
+
+try:
+    profit(""1/2"", **terms)
+except ValueError:
+    pass
+else:
+    raise AssertionError(""Expected rejection of a fractional item count"")
+
+try:
+    present_value(110, 0.1)
+except TypeError:
+    pass
+else:
+    raise AssertionError(""Expected rejection of a float rate"")"
