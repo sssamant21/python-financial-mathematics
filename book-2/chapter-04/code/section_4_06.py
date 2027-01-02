@@ -26,12 +26,29 @@ def period_log_return(simple_return: object) -> float:
     return math.log1p(_return(simple_return))
 
 
+def _unit_product(rates: list[float]) -> bool:
+    """Test whether the supplied binary growth factors multiply to one.
+
+    Each exact factor has a power of two as its denominator. An odd
+    divisor greater than one in any numerator can never cancel. If all
+    numerators are powers of two, only the net exponent matters.
+    """
+    exponent = 0
+    for rate in rates:
+        num, den = rate.as_integer_ratio()
+        numerator = den + num  # Exact numerator of 1 + rate, always positive.
+        if numerator & (numerator - 1):
+            return False
+        exponent += numerator.bit_length() - den.bit_length()
+    return exponent == 0
+
+
 def cumulative_log_return(simple_returns: Iterable[object]) -> float:
     rates = [_return(r) for r in _series(simple_returns)]
     changes = [math.log1p(r) for r in rates]
     total = math.fsum(changes)
     magnitude = math.fsum(map(abs, changes))
-    if magnitude and abs(total) < 1e-4 * magnitude:
+    if magnitude and (total == 0 or abs(total) < 1e-4 * magnitude):
         # fsum cannot recover digits already lost in the individual logs.
         # Recompute the factors from the actual binary64 inputs.
         with localcontext(Context(prec=400)):
@@ -39,7 +56,8 @@ def cumulative_log_return(simple_returns: Iterable[object]) -> float:
             for r in rates:
                 factor *= 1 + Decimal.from_float(r)
             total = float(factor.ln())
-            if total == 0 and factor != 1:
+            # Even 400 digits can round a nonunit product to one.
+            if total == 0 and not _unit_product(rates):
                 raise OverflowError("log change underflow")
     return total
 
