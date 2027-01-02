@@ -1,0 +1,446 @@
+page,block,before,after
+chapter-03/3.13-testing-financial-functions.html,1,"""""""Contract tests for the Section 3.12 fixed-policy present value.""""""
+
+from decimal import (
+    Context, Decimal, DivisionByZero, Inexact, InvalidOperation,
+    Overflow, ROUND_DOWN, ROUND_HALF_EVEN,
+    getcontext,
+    localcontext,
+)
+import unittest
+
+from reproducibility_lab import fixed_present_value
+
+
+class TestPresentValue(unittest.TestCase):
+    """"""Check the public financial and numerical contract.""""""
+
+    def test_known_values(self) -> None:
+        cases = [
+            (""125"", ""0.25"", 1, ""100""),
+            (""121"", ""0.10"", 2, ""100""),
+            (""900"", ""-0.10"", 1, ""1000""),
+        ]
+        for amount, rate, periods, expected in cases:
+            with self.subTest(amount=amount, rate=rate, periods=periods):
+                actual = fixed_present_value(
+                    Decimal(amount),
+                    periodic_rate=Decimal(rate),
+                    periods=periods,
+                )
+                self.assertEqual(actual, Decimal(expected))
+                self.assertIsInstance(actual, Decimal)
+
+    def test_zero_boundaries(self) -> None:
+        self.assertEqual(
+            fixed_present_value(
+                Decimal(""100""), periodic_rate=Decimal(""0.05""), periods=0
+            ),
+            Decimal(""100""),
+        )
+        self.assertEqual(
+            fixed_present_value(
+                Decimal(""100""), periodic_rate=Decimal(""0""), periods=10
+            ),
+            Decimal(""100""),
+        )
+        self.assertEqual(
+            fixed_present_value(
+                Decimal(""0""), periodic_rate=Decimal(""0.05""), periods=10
+            ),
+            Decimal(""0""),
+        )
+
+    def test_horizon_upper_boundary(self) -> None:
+        self.assertEqual(
+            fixed_present_value(
+                Decimal(""100""), periodic_rate=Decimal(""0""), periods=1000
+            ),
+            Decimal(""100""),
+        )
+        with self.assertRaises(ValueError):
+            fixed_present_value(
+                Decimal(""100""), periodic_rate=Decimal(""0""), periods=1001
+            )
+
+    def test_wrong_representations(self) -> None:
+        # Objects deliberately violate the static signature. The targeted
+        # ignores document the runtime-boundary purpose of these calls.
+        with self.assertRaises(TypeError):
+            fixed_present_value(
+                ""100"", periodic_rate=Decimal(""0.05""), periods=2  # type: ignore[arg-type]
+            )
+        with self.assertRaises(TypeError):
+            fixed_present_value(
+                Decimal(""100""), periodic_rate=0.05, periods=2  # type: ignore[arg-type]
+            )
+        with self.assertRaises(TypeError):
+            fixed_present_value(
+                Decimal(""100""), periodic_rate=Decimal(""0.05""), periods=1.5  # type: ignore[arg-type]
+            )
+        with self.assertRaises(TypeError):
+            fixed_present_value(
+                Decimal(""100""), periodic_rate=Decimal(""0.05""), periods=True
+            )
+
+    def test_invalid_amounts(self) -> None:
+        for amount in (""-1"", ""NaN"", ""Infinity"", ""-Infinity""):
+            with self.subTest(amount=amount):
+                with self.assertRaises(ValueError):
+                    fixed_present_value(
+                        Decimal(amount),
+                        periodic_rate=Decimal(""0.05""),
+                        periods=2,
+                    )
+
+    def test_invalid_rates_even_at_zero_horizon(self) -> None:
+        for rate in (""-1"", ""-1.01"", ""NaN"", ""Infinity"", ""-Infinity""):
+            with self.subTest(rate=rate):
+                with self.assertRaises(ValueError):
+                    fixed_present_value(
+                        Decimal(""100""),
+                        periodic_rate=Decimal(rate),
+                        periods=0,
+                    )
+
+    def test_negative_horizon(self) -> None:
+        with self.assertRaises(ValueError):
+            fixed_present_value(
+                Decimal(""100""), periodic_rate=Decimal(""0.05""), periods=-1
+            )
+
+    def test_discount_direction(self) -> None:
+        low_rate = fixed_present_value(
+            Decimal(""100""), periodic_rate=Decimal(""0.03""), periods=2
+        )
+        high_rate = fixed_present_value(
+            Decimal(""100""), periodic_rate=Decimal(""0.07""), periods=2
+        )
+        longer = fixed_present_value(
+            Decimal(""100""), periodic_rate=Decimal(""0.03""), periods=3
+        )
+        self.assertLess(high_rate, low_rate)
+        self.assertLess(longer, low_rate)
+
+    def test_nonterminating_reference(self) -> None:
+        reference_policy = Context(
+            prec=60, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999,
+            capitals=1, clamp=0, flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+        with localcontext(reference_policy):
+            expected = Decimal(""100"") / Decimal(""3"")
+            actual = fixed_present_value(
+                Decimal(""100""), periodic_rate=Decimal(""2""), periods=1
+            )
+            self.assertLessEqual(abs(actual - expected), Decimal(""1e-36""))
+
+    def test_repetition_and_order_independence(self) -> None:
+        rates = [Decimal(""0.03""), Decimal(""0.07"")]
+        first = [
+            fixed_present_value(
+                Decimal(""1000""), periodic_rate=r, periods=2
+            )
+            for r in rates
+        ]
+        second = [
+            fixed_present_value(
+                Decimal(""1000""), periodic_rate=r, periods=2
+            )
+            for r in reversed(rates)
+        ]
+        self.assertEqual(first, list(reversed(second)))
+        self.assertEqual(
+            first[0],
+            fixed_present_value(
+                Decimal(""1000""), periodic_rate=rates[0], periods=2
+            ),
+        )
+
+    def test_caller_context_preserved_on_success(self) -> None:
+        reference = fixed_present_value(
+            Decimal(""1000""), periodic_rate=Decimal(""0.037""), periods=17
+        )
+        with localcontext() as outer:
+            outer.prec = 6
+            outer.rounding = ROUND_DOWN
+            outer.Emin = -9
+            outer.Emax = 9
+            outer.traps[Inexact] = True
+            outer.flags[Inexact] = True
+            flags_before = dict(outer.flags)
+            traps_before = dict(outer.traps)
+            settings_before = (
+                outer.prec, outer.rounding, outer.Emin, outer.Emax,
+                outer.capitals, outer.clamp,
+            )
+            actual = fixed_present_value(
+                Decimal(""1000""), periodic_rate=Decimal(""0.037""), periods=17
+            )
+            self.assertEqual(actual, reference)
+            self.assertIs(getcontext(), outer)
+            self.assertEqual(dict(outer.flags), flags_before)
+            self.assertEqual(dict(outer.traps), traps_before)
+            self.assertEqual(
+                (
+                    outer.prec, outer.rounding, outer.Emin, outer.Emax,
+                    outer.capitals, outer.clamp,
+                ),
+                settings_before,
+            )
+
+    def test_context_restored_after_arithmetic_failure(self) -> None:
+        with localcontext() as outer:
+            flags_before = dict(outer.flags)
+            traps_before = dict(outer.traps)
+            with self.assertRaises(Overflow):
+                fixed_present_value(
+                    Decimal(""1000""),
+                    periodic_rate=Decimal(""1e999999""),
+                    periods=2,
+                )
+            self.assertIs(getcontext(), outer)
+            self.assertEqual(dict(outer.flags), flags_before)
+            self.assertEqual(dict(outer.traps), traps_before)
+
+
+if __name__ == ""__main__"":
+    unittest.main()","""""""Contract tests for the Section 3.12 fixed-policy present value.""""""
+
+from decimal import (
+    Context, Decimal, DivisionByZero, Inexact, InvalidOperation,
+    Overflow, ROUND_DOWN, ROUND_HALF_EVEN,
+    getcontext,
+    localcontext,
+)
+import unittest
+
+from reproducibility_lab import fixed_present_value
+
+
+class TestPresentValue(unittest.TestCase):
+    """"""Check the public financial and numerical contract.""""""
+
+    @staticmethod
+    def context_state(ctx: Context) -> tuple[object, ...]:
+        """"""Copy the caller's settings and signal state before a valuation.""""""
+        return (ctx.prec, ctx.rounding, ctx.Emin, ctx.Emax, ctx.capitals,
+                ctx.clamp, dict(ctx.flags), dict(ctx.traps))
+
+    def test_known_values(self) -> None:
+        cases = [
+            (""125"", ""0.25"", 1, ""100""),
+            (""121"", ""0.10"", 2, ""100""),
+            (""900"", ""-0.10"", 1, ""1000""),
+        ]
+        for amount, rate, periods, expected in cases:
+            with self.subTest(amount=amount, rate=rate, periods=periods):
+                actual = fixed_present_value(
+                    Decimal(amount),
+                    periodic_rate=Decimal(rate),
+                    periods=periods,
+                )
+                self.assertEqual(actual, Decimal(expected))
+                self.assertIsInstance(actual, Decimal)
+
+    def test_zero_boundaries(self) -> None:
+        due_now = Decimal(""12345678901234567890123456789012345678901"")
+        self.assertIs(
+            fixed_present_value(
+                due_now, periodic_rate=Decimal(""0.05""), periods=0
+            ),
+            due_now,
+        )
+        self.assertEqual(
+            fixed_present_value(
+                Decimal(""100""), periodic_rate=Decimal(""0""), periods=10
+            ),
+            Decimal(""100""),
+        )
+        self.assertEqual(
+            fixed_present_value(
+                Decimal(""0""), periodic_rate=Decimal(""0.05""), periods=10
+            ),
+            Decimal(""0""),
+        )
+
+    def test_horizon_upper_boundary(self) -> None:
+        self.assertEqual(
+            fixed_present_value(
+                Decimal(""100""), periodic_rate=Decimal(""0""), periods=1000
+            ),
+            Decimal(""100""),
+        )
+        with self.assertRaises(ValueError):
+            fixed_present_value(
+                Decimal(""100""), periodic_rate=Decimal(""0""), periods=1001
+            )
+
+    def test_wrong_representations(self) -> None:
+        # Objects deliberately violate the static signature. The targeted
+        # ignores document the runtime-boundary purpose of these calls.
+        with self.assertRaises(TypeError):
+            fixed_present_value(
+                ""100"", periodic_rate=Decimal(""0.05""), periods=2  # type: ignore[arg-type]
+            )
+        with self.assertRaises(TypeError):
+            fixed_present_value(
+                Decimal(""100""), periodic_rate=0.05, periods=2  # type: ignore[arg-type]
+            )
+        with self.assertRaises(TypeError):
+            fixed_present_value(
+                Decimal(""100""), periodic_rate=Decimal(""0.05""), periods=1.5  # type: ignore[arg-type]
+            )
+        with self.assertRaises(TypeError):
+            fixed_present_value(
+                Decimal(""100""), periodic_rate=Decimal(""0.05""), periods=True
+            )
+
+    def test_invalid_amounts(self) -> None:
+        for amount in (""-1"", ""NaN"", ""sNaN"", ""Infinity"", ""-Infinity""):
+            with self.subTest(amount=amount), localcontext() as outer:
+                outer.clear_flags()
+                outer.flags[DivisionByZero] = True
+                before = self.context_state(outer)
+                with self.assertRaises(ValueError):
+                    fixed_present_value(
+                        Decimal(amount),
+                        periodic_rate=Decimal(""0.05""),
+                        periods=2,
+                    )
+                self.assertIs(getcontext(), outer)
+                self.assertEqual(self.context_state(outer), before)
+
+    def test_invalid_rates_even_at_zero_horizon(self) -> None:
+        for rate in (""-1"", ""-1.01"", ""NaN"", ""Infinity"", ""-Infinity""):
+            with self.subTest(rate=rate):
+                with self.assertRaises(ValueError):
+                    fixed_present_value(
+                        Decimal(""100""),
+                        periodic_rate=Decimal(rate),
+                        periods=0,
+                    )
+
+    def test_negative_horizon(self) -> None:
+        with self.assertRaises(ValueError):
+            fixed_present_value(
+                Decimal(""100""), periodic_rate=Decimal(""0.05""), periods=-1
+            )
+
+    def test_discount_direction(self) -> None:
+        low_rate = fixed_present_value(
+            Decimal(""100""), periodic_rate=Decimal(""0.03""), periods=2
+        )
+        high_rate = fixed_present_value(
+            Decimal(""100""), periodic_rate=Decimal(""0.07""), periods=2
+        )
+        longer = fixed_present_value(
+            Decimal(""100""), periodic_rate=Decimal(""0.03""), periods=3
+        )
+        self.assertLess(high_rate, low_rate)
+        self.assertLess(longer, low_rate)
+
+    def test_nonterminating_reference(self) -> None:
+        reference_policy = Context(
+            prec=60, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999,
+            capitals=1, clamp=0, flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+        with localcontext(reference_policy):
+            expected = Decimal(""100"") / Decimal(""3"")
+            actual = fixed_present_value(
+                Decimal(""100""), periodic_rate=Decimal(""2""), periods=1
+            )
+            self.assertLessEqual(abs(actual - expected), Decimal(""1e-36""))
+
+    def test_repetition_and_order_independence(self) -> None:
+        rates = [Decimal(""0.03""), Decimal(""0.07"")]
+        first = [
+            fixed_present_value(
+                Decimal(""1000""), periodic_rate=r, periods=2
+            )
+            for r in rates
+        ]
+        second = [
+            fixed_present_value(
+                Decimal(""1000""), periodic_rate=r, periods=2
+            )
+            for r in reversed(rates)
+        ]
+        self.assertEqual(first, list(reversed(second)))
+        self.assertEqual(
+            first[0],
+            fixed_present_value(
+                Decimal(""1000""), periodic_rate=rates[0], periods=2
+            ),
+        )
+
+    def test_caller_context_preserved_on_success(self) -> None:
+        reference = fixed_present_value(
+            Decimal(""1000""), periodic_rate=Decimal(""0.037""), periods=17
+        )
+        with localcontext() as outer:
+            outer.prec = 6
+            outer.rounding = ROUND_DOWN
+            outer.Emin = -9
+            outer.Emax = 9
+            outer.traps[Inexact] = True
+            outer.clear_flags()
+            outer.flags[DivisionByZero] = True
+            before = self.context_state(outer)
+            actual = fixed_present_value(
+                Decimal(""1000""), periodic_rate=Decimal(""0.037""), periods=17
+            )
+            self.assertEqual(actual, reference)
+            self.assertIs(getcontext(), outer)
+            self.assertEqual(self.context_state(outer), before)
+
+    def test_context_restored_after_arithmetic_failure(self) -> None:
+        with localcontext() as outer:
+            # The function must use its own overflow trap.
+            outer.traps[Overflow] = False
+            outer.clear_flags()
+            outer.flags[DivisionByZero] = True
+            before = self.context_state(outer)
+            with self.assertRaises(Overflow):
+                fixed_present_value(
+                    Decimal(""1000""),
+                    periodic_rate=Decimal(""1e999999""),
+                    periods=2,
+                )
+            self.assertIs(getcontext(), outer)
+            self.assertEqual(self.context_state(outer), before)
+
+
+if __name__ == ""__main__"":
+    unittest.main()"
+book-2/chapter-04/4.02-natural-exponential-and-logarithm.html,1,"import math
+from section_4_02 import continuous_rate, continuous_present_value, effective_rate
+
+rate = continuous_rate(100, 200, 10)
+assert math.isclose(rate, math.log(2) / 10, rel_tol=1e-12)
+assert math.isclose(continuous_present_value(500, 0.03, 4),
+                    443.46021835857874, rel_tol=1e-12)
+assert math.isclose(effective_rate(math.log(1.05)), 0.05, rel_tol=1e-12)","import math
+from section_4_02 import (
+    continuous_present_value, continuous_rate, continuous_rate_from_effective,
+    continuous_value, effective_rate, time_to_target,
+)
+
+rate = continuous_rate(100, 200, 10)
+assert math.isclose(rate, math.log(2) / 10, rel_tol=1e-12)
+assert math.isclose(continuous_value(100, rate, 10), 200, rel_tol=1e-12)
+assert math.isclose(time_to_target(100, 200, 0.06), 11.552453009332421,
+                    rel_tol=1e-12)
+assert math.isclose(continuous_present_value(500, 0.03, 4),
+                    443.46021835857874, rel_tol=1e-12)
+
+equivalent = continuous_rate_from_effective(0.10)
+assert math.isclose(continuous_value(100, equivalent, 2), 121, rel_tol=1e-12)
+assert math.isclose(effective_rate(math.log(1.05)), 0.05, rel_tol=1e-12)
+
+# In binary64, adding this tiny rate to one loses the increment.
+tiny = 1e-20
+assert 1.0 + tiny == 1.0
+assert math.isclose(continuous_rate_from_effective(tiny), tiny, rel_tol=1e-12)
+assert math.isclose(effective_rate(tiny), tiny, rel_tol=1e-12)"
