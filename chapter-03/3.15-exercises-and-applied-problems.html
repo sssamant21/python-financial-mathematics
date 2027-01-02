@@ -6,64 +6,64 @@
 <strong>Chapter:</strong> Chapter 3 — Functions and Reusable Financial Models</p></details>
 <hr>
 <h2 id="3151-purpose-and-prerequisites">3.15.1 Purpose and Prerequisites</h2>
-<p>These 20 exercises consolidate Sections 3.1–3.14. They assess function interfaces, financial meaning, numerical policy, and verification.</p>
-<p>Save the three project files from Section 3.14 before attempting the applied work. Use Python 3.10 or later and Decimal values constructed from strings. Preserve the project's fixed 40-digit policy rather than changing it silently.</p>
+<p>These 20 exercises draw on Sections 3.1–3.14. You will design function interfaces, explain what the results mean, and test how the functions handle rounding and invalid inputs.</p>
+<p>Save the three files from Section 3.14 in one directory. Use Python 3.10 or later. Construct each <code>Decimal</code> from a string and keep the project's precision at 40 significant digits.</p>
 <p>The <a href="solutions/3.15-solutions-and-reference-implementations.html">companion solutions</a> provide a numbered answer for every exercise and an executable verification module.</p>
-<p>For Exercise 18, record the failing assertion from the temporary copy and the passing result after restoration. Keep both separate from the unchanged project file.</p>
+<p>For Exercise 18, record the failed assertion and the result after you restore the code. Work in a temporary copy so the original project stays intact.</p>
 <h2 id="3152-submission-requirements">3.15.2 Submission Requirements</h2>
-<p>For explanatory questions, state the behavior and the reason. For calculations, show the financial timeline and an independently reasoned expected result before calling the library.</p>
-<p>Submit implementations, selected tests, actual output, Python version, and numerical assumptions. A displayed amount alone is insufficient evidence.</p>
+<p>For each explanation, describe what the function does and why. For each calculation, draw a timeline and derive the expected result before calling the library.</p>
+<p>Submit your code, tests, actual output, Python version, and numerical assumptions. Include enough detail for someone else to reproduce your results.</p>
 <h2 id="3153-exercises-15--function-inputs-and-outputs">3.15.3 Exercises 1–5 — Function Inputs and Outputs</h2>
 <h3 id="exercise-1--parameters-and-arguments">Exercise 1 — Parameters and Arguments</h3>
-<p>Suppose you call future_value with a principal of 1,000, a rate of 0.05 per period and two periods. Identify the parameter names, the arguments supplied and the value returned. State when the balance is measured and which currency it uses.</p>
+<p>Call <code>future_value</code> with a principal of 1,000 and an effective rate of 5% per period for two periods. Match each argument to its parameter. What value does the function return? Give the valuation date relative to the start and explain how to interpret the currency.</p>
 <h3 id="exercise-2--printing-versus-returning">Exercise 2 — Printing Versus Returning</h3>
-<p>Explain why a function that only prints a calculated amount produces None when its call is assigned to a variable. Propose a calculation/reporting separation.</p>
+<p>A function prints an amount and reaches the end of its body. Why does assigning the result of the call to a variable give that variable the value <code>None</code>? Show how to separate calculation from reporting.</p>
 <h3 id="exercise-3--keyword-only-interface">Exercise 3 — Keyword-Only Interface</h3>
-<p>Write the Section 3.14 future_value call for 1000 at 5% for two periods. Explain why supplying the rate and horizon positionally fails.</p>
+<p>Write the Section 3.14 <code>future_value</code> call for 1,000 at 5% per period for two periods. Why does passing the rate and period count positionally fail?</p>
 <h3 id="exercise-4--missing-result">Exercise 4 — Missing Result</h3>
-<p>A function returns a positive gain only when ending_amount exceeds starting_amount and otherwise reaches its end. Explain the zero-gain and loss outcomes. Propose a signed-gain expression for the no-intermediate-cash-flow case.</p>
+<p>A function returns a gain only if <code>ending_amount</code> exceeds <code>starting_amount</code>. Otherwise, it reaches the end of its body. What does it return for a zero gain or a loss? Write one expression that handles all three cases when there are no intermediate cash flows.</p>
 <h3 id="exercise-5--default-and-explicit-none">Exercise 5 — Default and Explicit None</h3>
-<p>Given a parameter periods=1, compare omission, periods=0, and periods=None. Does a default validate an integer count? Explain.</p>
+<p>For a parameter defined as <code>periods=1</code>, compare omitting the argument with passing <code>periods=0</code> or <code>periods=None</code>. Does the default ensure that the caller supplies a valid integer count? Explain.</p>
 <h2 id="3154-exercises-610--scope-types-and-contracts">3.15.4 Exercises 6–10 — Scope, Types, and Contracts</h2>
 <h3 id="exercise-6--mutable-default">Exercise 6 — Mutable Default</h3>
-<p>Explain why def append_flow(amount, flows=[]) can mix observations across calls. Give a corrected implementation that creates a fresh list for omitted input. State what happens to an explicitly supplied list.</p>
+<p>Why can <code>def append_flow(amount, flows=[]):</code> mix cash flows from separate calls? Write a version that creates a fresh list when the caller omits <code>flows</code>. Explain what happens if the caller supplies a list.</p>
 <h3 id="exercise-7--scope-failure">Exercise 7 — Scope Failure</h3>
-<p>Explain why assigning rate = rate + spread inside a function can raise UnboundLocalError even when a module-global rate exists. Propose an explicit-input alternative.</p>
+<p>Why can <code>rate = rate + spread</code> inside a function raise <code>UnboundLocalError</code> even when the module defines <code>rate</code>? Rewrite the calculation using explicit parameters.</p>
 <h3 id="exercise-8--type-hint-limits">Exercise 8 — Type-Hint Limits</h3>
-<p>For periodic_rate: Decimal and periods: int, identify four facts that the annotations do not enforce. Include finite values and Boolean period counts.</p>
+<p>Identify four conditions that the annotations <code>periodic_rate: Decimal</code> and <code>periods: int</code> leave unchecked at runtime. Include rate finiteness and the treatment of Boolean period counts.</p>
 <h3 id="exercise-9--financial-docstring">Exercise 9 — Financial Docstring</h3>
-<p>Draft the contract for present_value, including valuation time, same-currency output, sign convention, periodic rate meaning, supported horizon, zero-horizon validation, numerical policy, exclusions, and failure behavior.</p>
+<p>Write a docstring for <code>present_value</code>. Specify when the cash flow is due, when you value it, and how the function handles currency and signs. Define the rate, allowed horizons, and checks at zero periods. Include the numerical policy, exclusions, and exceptions.</p>
 <h3 id="exercise-10--local-state-and-mutation">Exercise 10 — Local State and Mutation</h3>
-<p>Explain why rebinding a local Decimal parameter does not change the caller's variable, while appending to a list supplied as a parameter changes the caller-visible list.</p>
+<p>Why does reassigning a local <code>Decimal</code> parameter leave the caller's variable unchanged? Why can the caller see an item appended to a list passed to the same function?</p>
 <h2 id="3155-exercises-1115--financial-calculations">3.15.5 Exercises 11–15 — Financial Calculations</h2>
 <h3 id="exercise-11--accumulation">Exercise 11 — Accumulation</h3>
-<p>Compute FV of 2000 at an effective 4% annual rate for three annual periods. Verify using the project function. Show the multiplication independently.</p>
+<p>Find the future value of 2,000 after three years at an effective annual rate of 4%. Show the three multiplications, then verify your result with the project function.</p>
 <h3 id="exercise-12--discounting">Exercise 12 — Discounting</h3>
-<p>Discount 144 due after two periods at an effective rate of 20% per period. Explain why 144 multiplied by 1.2 squared answers a different question.</p>
+<p>A payment of 144 is due in two periods. Find its present value at an effective rate of 20% per period. What question would multiplying 144 by 1.2² answer?</p>
 <h3 id="exercise-13--nominal-conversion">Exercise 13 — Nominal Conversion</h3>
 <p>Convert a nominal annual rate of 8% compounded quarterly to a quarterly effective rate. Then calculate the effective annual rate. Show both relationships and verify both values.</p>
 <h3 id="exercise-14--composition">Exercise 14 — Composition</h3>
-<p>Use present_value_from_nominal to discount 104.04 due after two quarters at the Exercise 13 nominal quotation. Write both a staged calculation and a wrapper call, and compare the results with a justified tolerance.</p>
+<p>A payment of 104.04 is due in two quarters. Use the nominal annual rate and compounding frequency from Exercise 13. Calculate the quarterly rate and discount factor separately, then compare your present value with the result of <code>present_value_from_nominal</code>. Justify your tolerance.</p>
 <h3 id="exercise-15--supported-negative-rate">Exercise 15 — Supported Negative Rate</h3>
-<p>Find FV of 1000 for one period at -10%, then discount the result using the same rate. Explain why the associated discount factor exceeds one.</p>
+<p>Find the future value of 1,000 after one period at −10%. Discount the result at the same rate. Why does the discount factor exceed one?</p>
 <h2 id="3156-exercises-1620--reliability-and-applied-review">3.15.6 Exercises 16–20 — Reliability and Applied Review</h2>
 <h3 id="exercise-16--validation-matrix">Exercise 16 — Validation Matrix</h3>
-<p>For the project present_value function, test a string amount, NaN rate at zero horizon, Boolean horizon, and horizon 1001. State the expected exception classes.</p>
+<p>Test <code>present_value</code> with four invalid inputs in separate calls. Try a string amount, a <code>Decimal("NaN")</code> rate at zero periods, a Boolean period count, and a count of 1,001. Predict the exception class before each call.</p>
 <h3 id="exercise-17--context-preservation">Exercise 17 — Context Preservation</h3>
-<p>Run a project valuation with low caller precision, ROUND_DOWN, and an enabled Inexact trap. Verify the returned result agrees with a reference call and the caller's settings, flags, and traps remain unchanged.</p>
+<p>Run a reference valuation. Repeat it with low precision, <code>ROUND_DOWN</code>, and the <code>Inexact</code> trap enabled in the caller's decimal context. Verify that the results agree and that the call preserves the caller's context, settings, flags, and traps.</p>
 <h3 id="exercise-18--detect-a-defect">Exercise 18 — Detect a Defect</h3>
-<p>In a temporary copy, replace present-value division by multiplication. State an independent known-value test that detects the defect. Restore the correct code afterward.</p>
+<p>In a temporary copy of <code>present_value</code>, replace division by the growth factor with multiplication. Derive a known present value by hand and use it to detect the error. Restore the division and rerun the test.</p>
 <h3 id="exercise-19--reproduction-record">Exercise 19 — Reproduction Record</h3>
 <p>List the information needed to reproduce a financial result beyond just its amount and rate. Explain why matching output does not establish financial correctness.</p>
 <h3 id="exercise-20--final-integration-case">Exercise 20 — Final Integration Case</h3>
-<p>Use the Chapter 3 project to calculate the following educational scenario:</p>
+<p>Use the Chapter 3 library to calculate the ending balance and recover the initial principal under these assumptions.</p>
 <ul>
-<li>Period-0 principal: 1000.</li>
-<li>Nominal annual quotation: 12%, compounded monthly.</li>
-<li>Horizon: 12 monthly periods.</li>
-<li>No intervening cash flows, fees, taxes, or currency conversion.</li>
+<li>Initial principal at period 0 is 1,000.</li>
+<li>The nominal annual rate is 12%, compounded monthly.</li>
+<li>The investment lasts 12 months.</li>
+<li>There are no intermediate cash flows, fees, taxes, or currency conversions.</li>
 </ul>
-<p>Report the effective monthly rate, effective annual rate, future value, and recovered present value. Keep computation numeric and format only the final report. Add a test for a zero horizon and an invalid frequency.</p>
+<p>Report the effective monthly rate, effective annual rate, future value, and recovered present value. Discount the full future value before formatting the report. Test both a zero horizon and an invalid compounding frequency.</p>
 <h2 id="3157-assessment-rubric">3.15.7 Assessment Rubric</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 3.15 — Exercises and Applied Problems · 3.15.7 Assessment Rubric</caption>
 <thead>
@@ -106,12 +106,12 @@
 </tr>
 </tbody>
 </table>
-</div><p>Suggested learning threshold: 80/100 with all safety-critical contract checks corrected. For this educational assessment, those checks are rejection of invalid inputs, rate-period compatibility, explicit sign/timing meaning, and documented numerical policy. This is a self-assessment rubric, not a professional certification.</p>
+</div><p>Aim for at least 80 points out of 100. Whatever your score, correct any failure to reject invalid inputs, match rates to periods, explain signs and timing, or document the numerical policy. Use this rubric for self-assessment only.</p>
 <h2 id="3158-working-method">3.15.8 Working Method</h2>
 <p>Attempt the reasoning before opening the solutions. Do not change expected values to match a failed implementation without rechecking the derivation.</p>
 <p>Run applied tests from a clean working directory. Keep deliberate defects in temporary copies, preserve the canonical project, and record why each failure occurs.</p>
-<p>The companion module verifies selected solution behavior, not every possible answer or input. Equivalent solutions can be accepted when their contracts are explicit and their evidence is sound.</p>
-<p>Exercise check. With unittest.TestCase.assertRaises, specify the exception required by the function contract and call the function inside the context manager.</p>
+<p>The companion module tests selected cases. Other solutions are acceptable if you state their assumptions and support them with evidence.</p>
+<p>To check an expected failure, pass the exception class to <code>unittest.TestCase.assertRaises</code> and put the function call inside the <code>with</code> block.</p>
 <h2 id="references">References</h2>
 <p>Official sources rechecked for relevance on 2026-12-22 (Python 3.12):</p>
 <ul>
@@ -131,6 +131,6 @@
 <hr>
 <p><strong>Previous:</strong> <a href="3.14-chapter-project-financial-mathematics-function-library.html">3.14 — Chapter Project — Financial Mathematics Function Library</a><br>
 <strong>Solutions:</strong> <a href="solutions/3.15-solutions-and-reference-implementations.html">3.15 — Solutions and Reference Implementations</a><br>
-<strong>Next:</strong> Chapter 4, Section 4.1 — Financial Data as Structured Information</p>
+<strong>Next:</strong> <a href="../chapter-04/4.01-financial-data-as-structured-information.html">4.1 — Financial Data as Structured Information</a></p>
 <p><strong>3.15 — Exercises and Applied Problems → Revised manuscript; scoped review recorded.</strong></p>
 <nav class="reading" aria-label="Section navigation"><a href="3.14-chapter-project-financial-mathematics-function-library.html">Previous · 3.14 — Chapter Project — Financial Mathematics Function Library</a><a href="../chapter-04/4.01-financial-data-as-structured-information.html">Next · 4.1 — Financial Data as Structured Information</a></nav></main><footer>© 2026 Surendra Samant · Free educational edition. Review labels describe the manuscript’s editorial history. Use Tab and the arrow keys to navigate wide examples.<div class="reader-links"><a href="../index.html#copyright">Copyright and Disclaimer</a><a href="../copyright-and-corrections.html">Copyright Concerns and Corrections</a></div></footer></body></html>
