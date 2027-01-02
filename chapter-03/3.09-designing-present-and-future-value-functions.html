@@ -6,32 +6,32 @@
 <strong>Chapter:</strong> Chapter 3 — Functions and Reusable Financial Models</p></details>
 <hr>
 <h2 id="391-purpose">3.9.1 Purpose</h2>
-<p>This section combines parameters, return values, keyword arguments, scope, annotations, and financial docstrings into a pair of reusable valuation functions.</p>
-<p>The goal is a clear interface for a single amount moving between period 0 and a specified future period. Annuities, multiple cash flows, term structures, and rate conversion require additional models and are developed later.</p>
+<p>If you invest 1000 today, how much will you have in two years? If you need 1000 in two years, how much should you set aside today? The first question asks for <strong>future value (FV)</strong>. The second asks for <strong>present value (PV)</strong>.</p>
+<p>You’ll write two functions that move a single amount between today and a future date. Both use the same effective rate in every period. Later models address multiple payments, rates that change over time, and conversions between rate conventions.</p>
 <h2 id="392-learning-objectives">3.9.2 Learning Objectives</h2>
-<p>You should be able to:</p>
+<p>By the end of this section, you should be able to do the following.</p>
 <ol type="1">
 <li>Derive accumulation and discounting under a constant effective periodic rate.</li>
-<li>Specify consistent present- and future-value interfaces.</li>
-<li>Validate representations separately from financial domains.</li>
-<li>Preserve valuation meaning and numerical policy.</li>
+<li>Design consistent interfaces for both valuation functions.</li>
+<li>Check each argument’s Python type and then check whether its value is allowed.</li>
+<li>Specify the valuation date, currency, precision, and rounding policy.</li>
 <li>Verify known values, boundaries, inverse relationships, and rejected inputs.</li>
-<li>Explain why round-trip checks alone cannot prove correctness.</li>
+<li>Explain how two incorrect functions can pass a round-trip test.</li>
 </ol>
 <h2 id="393-start-with-the-timeline">3.9.3 Start with the Timeline</h2>
-<p>Let P be an amount at period 0, F its equivalent amount at period n, r a constant effective rate per period, and n a nonnegative integer.</p>
-<p>One period of accumulation gives P(1+r). Applying the same factor repeatedly gives:</p>
-<p>FV = P × (1+r)^n.</p>
-<p>For r &gt; -1, the mathematical factor is positive. Solving for P gives:</p>
-<p>PV = F / (1+r)^n.</p>
-<p>The returned PV is valued at period 0. The returned FV is valued at period n. Both use the input amount's currency.</p>
-<p>The two amounts are equivalents under the stated rate model. This does not establish that the chosen rate is appropriate for a particular security, risk, or investment decision.</p>
+<p>Let P be the amount today (period 0) and F its equivalent at the end of period n. The number of periods n is a nonnegative integer. The effective rate r applies to one period and stays constant.</p>
+<p>After one period, the balance is P + Pr = P(1 + r). Each additional period multiplies the balance by the same factor. After n periods, the balance is</p>
+<p>FV = F = P × (1 + r)^n.</p>
+<p>When r &gt; −1, the growth factor is positive. Divide both sides by (1 + r)^n to find today’s equivalent amount.</p>
+<p>PV = P = F / (1 + r)^n.</p>
+<p>In these formulas, <code>^</code> denotes exponentiation. In Python, use <code>**</code> for powers. For example, write the accumulation formula as <code>principal * (1 + periodic_rate) ** periods</code>.</p>
+<p>Both results use the input currency. The formulas tell you which amounts are equivalent at the assumed rate. Choosing a rate that reflects an investment’s risk is a separate question.</p>
 <h2 id="394-worked-example">3.9.4 Worked Example</h2>
-<p>A period-0 amount of 1000 growing at an effective annual rate of 5% for two annual periods becomes:</p>
+<p>Suppose you invest 1000 for two years at an effective annual rate of 5%. The balance grows to 1050 after one year and 1102.50 after two years.</p>
 <p>1000 × 1.05 × 1.05 = 1102.50.</p>
-<p>Discounting that amount with the same rate and timeline gives:</p>
+<p>To recover the starting amount, discount the final balance for two years at the same rate.</p>
 <p>1102.50 / 1.05^2 = 1000.</p>
-<p>A future receipt of 1000 in two periods has a present value of approximately 907.03 at the same rate. It is a different question from accumulating 1000 today.</p>
+<p>Now suppose you want to receive 1000 in two years. Divide 1000 by 1.05² to get approximately 907.03 today. In the first calculation, 1000 was the starting balance. Here it is the target.</p>
 <h2 id="395-define-the-interface-before-coding">3.9.5 Define the Interface Before Coding</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 3.9 — Designing Present- and Future-Value Functions · 3.9.5 Define the Interface Before Coding</caption>
 <thead>
@@ -43,45 +43,45 @@
 </thead>
 <tbody>
 <tr class="odd">
-<td>future_value</td>
-<td>principal at period 0</td>
-<td>Accumulated amount at period n</td>
+<td><code>future_value</code></td>
+<td><code>principal</code> at period 0</td>
+<td>Amount at the end of period n</td>
 </tr>
 <tr class="even">
-<td>present_value</td>
-<td>future_amount at period n</td>
-<td>Discounted equivalent at period 0</td>
+<td><code>present_value</code></td>
+<td><code>future_amount</code> at the end of period n</td>
+<td>Equivalent amount at period 0</td>
 </tr>
 </tbody>
 </table>
-</div><p>Both functions use required keyword-only periodic_rate and periods parameters. This extends the earlier examples with an explicit interface choice: callers must name the rate and horizon.</p>
-<p>Use periodic_rate rather than an ambiguous rate when no annual convention is built in. The functions perform no nominal-to-effective or annual-to-monthly conversion.</p>
-<p>The present-value function takes a nonnegative amount and returns a nonnegative equivalent when arithmetic succeeds. It does not automatically negate the result as some spreadsheet or cash-flow-sign APIs do.</p>
+</div><p>Both functions require you to name <code>periodic_rate</code> and <code>periods</code> when you call them. In each definition, the <code>*</code> before these parameters makes them keyword-only.</p>
+<p>Match the rate to the period count. Use an effective monthly rate for a count of months. Neither function converts annual rates to monthly rates or nominal rates to effective rates.</p>
+<p>Both functions treat amounts as nonnegative magnitudes. If a spreadsheet shows today’s deposit as a negative cash flow and the future receipt as positive, compare the sign conventions before comparing the numbers.</p>
 <h2 id="396-choose-a-supported-domain">3.9.6 Choose a Supported Domain</h2>
-<p>For these teaching functions:</p>
+<p>Both functions apply the following rules.</p>
 <ul>
-<li>Monetary inputs are finite, nonnegative exact Decimal values.</li>
-<li>The rate is a finite exact Decimal strictly greater than -1.</li>
-<li>Periods is an exact int from 0 through 1000, excluding bool and int subclasses.</li>
-<li>No intermediate cash flows, fees, taxes, currency conversion, or inflation adjustment are modeled.</li>
-<li>Fractional periods and calendar dates are not accepted.</li>
-<li>All inputs are validated even for zero periods or zero amounts.</li>
+<li>Supply a finite, nonnegative <code>Decimal</code> amount.</li>
+<li>Supply a finite <code>Decimal</code> rate greater than −1. For 5% per period, use <code>Decimal("0.05")</code>.</li>
+<li>Supply an <code>int</code> from 0 through 1000 for <code>periods</code>. The functions require the exact types shown and reject subclasses, including <code>bool</code>.</li>
+<li>The model excludes intermediate cash flows, fees, taxes, currency conversion, and inflation adjustments.</li>
+<li>The functions accept whole periods only. Convert dates to a period count before calling them.</li>
+<li>The same validation rules apply when the amount or period count is zero.</li>
 </ul>
-<p>Nonnegative amount inputs preserve the principal policy established earlier. Signed cash-flow valuation is a useful later extension, but it should be introduced deliberately rather than silently changing this contract.</p>
-<p>The horizon cap is an operating policy, not a mathematical restriction on compound interest.</p>
+<p>A signed cash flow also conveys direction. To support signed amounts, first specify whose receipts and payments the signs represent.</p>
+<p>The 1000-period limit is a choice for this lab. The compound interest formula itself imposes no such upper bound.</p>
 <h2 id="397-negative-and-zero-rates">3.9.7 Negative and Zero Rates</h2>
-<p>Mathematically, zero rate leaves an amount unchanged. At a positive horizon the active Decimal context can still round the calculation. Zero periods preserves the input amount exactly after validation.</p>
-<p>In exact arithmetic, for a positive amount and positive horizon, a supported negative rate decreases FV relative to its period-0 amount and increases PV relative to the future amount. At finite precision, nearby rates may round to the same result. At a rate of -10%, one-period FV of 1000 is 900, and one-period PV of 900 is 1000.</p>
-<p>The rate -1 is excluded because discounting divides by a zero growth factor for positive periods. Rates below -1 are outside this model's positive-factor domain.</p>
-<p>The rule also rejects -1 at zero periods, making validation independent of whether the arithmetic could bypass a problematic value in a special case.</p>
+<p>A zero rate leaves the amount unchanged in exact arithmetic. For a positive number of periods, <code>Decimal</code> arithmetic can still round the result. When <code>periods=0</code>, both functions validate the arguments and return the original amount without rounding.</p>
+<p>For a rate between −1 and 0, the one-period factor lies between 0 and 1. Multiplication reduces a positive amount, while division increases it. At −10%, 1000 falls to 900 in one period. Discounting 900 at that rate gives 1000. At finite precision, small changes in the rate can leave the computed result unchanged.</p>
+<p>At r = −1, the factor is zero for any positive number of periods, so discounting would require division by zero. For r &lt; −1, the one-period factor is negative, which violates the model’s assumptions.</p>
+<p>The functions reject these rates even at period 0. Changing the period count never changes which rates are valid.</p>
 <h2 id="398-numerical-design">3.9.8 Numerical Design</h2>
-<p>The reference implementation uses the active Decimal context. It does not set global precision, quantize each operation to cents, or return formatted text.</p>
-<p>Finite inputs alone do not guarantee a usable intermediate factor in finite-precision arithmetic. An extreme exponent can overflow; a very small positive mathematical factor can underflow to zero. The implementation checks that the computed factor is finite and positive before using it.</p>
-<p>If a context trap raises a Decimal arithmetic exception, it propagates. If traps are disabled and a nonfinite factor or result is produced, an explicit ArithmeticError prevents it from being returned silently.</p>
-<p>An extreme final result may underflow to finite zero under the active context. Unlike the stricter guarded teaching examples in Sections 3.4–3.8, this lab deliberately permits a finite zero final result even for a positive input; it still rejects an unusable intermediate factor. A caller requiring strictly positive valuation results must enforce a stricter contract. A finiteness check cannot detect every loss of accuracy. Applications needing stricter guarantees must control context precision, exponent limits, traps, and acceptance tolerances.</p>
+<p>Both functions use the active <code>Decimal</code> context, which controls precision, rounding, exponent limits, and traps. They return a number in the original currency and leave rounding to cents and display formatting to the caller.</p>
+<p>A finite input can still produce an unusable growth factor. A large power may overflow, and a very small positive factor may round to zero. Both functions check that the computed factor is finite and positive before multiplying or dividing.</p>
+<p>If the context traps an arithmetic signal, the exception reaches the caller. If arithmetic instead returns a nonfinite result or an unusable factor, the lab raises <code>ArithmeticError</code>.</p>
+<p><strong>A zero factor and a zero result have different consequences.</strong> The lab rejects a zero growth factor because discounting would divide by zero. It accepts a finite final amount of zero, even if a tiny positive value rounded to zero. Section 3.8 rejects that loss of a positive amount.</p><p>If your application requires a strictly positive result for a positive input, check that condition explicitly. A finite result can still be inaccurate. Choose precision, exponent limits, traps, and tolerances to suit the calculation.</p>
 <h2 id="399-hands-on-lab--a-paired-valuation-interface">3.9.9 Hands-On Lab — A Paired Valuation Interface</h2>
-<p>Save this complete module as pv_fv_lab.py. It requires Python 3.10 or later and only the standard library.</p>
-<p>The guarded valuations require exact <code>Decimal</code> amounts/rates and exact <code>int</code> periods. At zero horizon they return the original amount without arithmetic after validation. Positive-horizon calculations, even at zero rate, remain subject to the active Decimal context.</p>
+<p>Save the following module as <code>pv_fv_lab.py</code>. It uses only the standard library and requires Python 3.10 or later.</p>
+<p>Follow the calculation from <code>_validate_amount</code> to <code>_growth_factor</code>. Both public functions use these helpers. The final step multiplies by the growth factor for future value and divides by it for present value.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""Single-amount valuation with explicit periodic-rate contracts."""
 
 from decimal import Decimal, localcontext
@@ -97,7 +97,7 @@ def _validate_amount(amount: Decimal) -&gt; None:
 
 
 def _growth_factor(periodic_rate: Decimal, periods: int) -&gt; Decimal:
-    """Validate rate and periods; return a finite positive factor."""
+    """Validate the rate and period count and return a positive finite factor."""
     if type(periodic_rate) is not Decimal:
         raise TypeError("periodic_rate must be Decimal")
     if type(periods) is not int:
@@ -121,26 +121,26 @@ def future_value(
     periodic_rate: Decimal,
     periods: int,
 ) -&gt; Decimal:
-    """Return a period-0 principal's amount at the end of periods.
+    """Return the future value of a principal invested at period 0.
 
-    principal must be a finite nonnegative Decimal. periodic_rate must
-    be a finite Decimal effective rate per matching period, greater
-    than -1. periods must be an integer from 0 through 1000, not bool.
+    Supply a finite, nonnegative Decimal principal and a finite Decimal
+    effective rate greater than -1 per period. Supply an int from 0
+    through 1000 for periods. Subclasses, including bool, are excluded.
 
     Compute principal * (1 + periodic_rate) ** periods. Assume one
     constant rate and no intermediate cash flows, taxes, fees, inflation
     adjustment, currency conversion, or rate conversion. Return a
-    Decimal in the principal's currency; do not reverse its sign.
+    Decimal in the principal's currency without reversing its sign.
 
     Use the active Decimal context with no explicit quantization.
     Validate all arguments even for zero periods or zero principal.
-    Do not mutate inputs or change context settings; arithmetic may
-    set context signal flags.
+    Do not mutate inputs or change context settings. Arithmetic may
+    set signal flags in the active context.
 
     Raise TypeError for unsupported representations and ValueError for
     unsupported values. Decimal arithmetic exceptions may propagate.
     Raise ArithmeticError for an unusable factor or non-finite result.
-    Finite underflow and other accuracy loss remain context-dependent.
+    A tiny positive result may round to zero and is accepted.
 
     &gt;&gt;&gt; future_value(Decimal("1000"), periodic_rate=Decimal("0.05"), periods=2) == Decimal("1102.50")
     True
@@ -165,8 +165,10 @@ def present_value(
 ) -&gt; Decimal:
     """Return a future amount's discounted equivalent at period 0.
 
-    future_amount must be a finite nonnegative Decimal observed at the
-    end of periods. Rate and period domains match future_value.
+    Supply the amount due at the end of the term as a finite, nonnegative
+    Decimal. The effective rate per period must be a finite Decimal
+    greater than -1. Supply an int from 0 through 1000 for periods.
+    Subclasses, including bool, are excluded.
 
     Compute future_amount / (1 + periodic_rate) ** periods using a
     constant effective periodic rate and matching period count.
@@ -176,13 +178,13 @@ def present_value(
 
     Use the active Decimal context with no explicit quantization.
     Validate all inputs even for zero periods or zero amount.
-    Do not mutate inputs or change context settings; arithmetic may
-    set context signal flags.
+    Do not mutate inputs or change context settings. Arithmetic may
+    set signal flags in the active context.
 
     Raise TypeError for unsupported representations and ValueError for
     unsupported values. Decimal arithmetic exceptions may propagate.
     Raise ArithmeticError for an unusable factor or non-finite result.
-    Finite underflow and other accuracy loss remain context-dependent.
+    A tiny positive result may round to zero and is accepted.
 
     &gt;&gt;&gt; present_value(Decimal("1102.50"), periodic_rate=Decimal("0.05"), periods=2) == Decimal("1000")
     True
@@ -201,6 +203,8 @@ def present_value(
 
 def run_checks() -&gt; None:
     """Verify known values, boundaries, inverse behavior, and rejection."""
+    if not __debug__:
+        raise RuntimeError('Run without -O or -OO to enable assertions.')
     principal = Decimal("1000")
     rate = Decimal("0.05")
 
@@ -209,7 +213,8 @@ def run_checks() -&gt; None:
     assert present_value(fv, periodic_rate=rate, periods=2) == principal
 
     for valuation in (future_value, present_value):
-        assert valuation(principal, periodic_rate=rate, periods=0) == principal
+        assert valuation(principal, periodic_rate=rate, periods=0) is principal
+        assert valuation(principal, periodic_rate=Decimal('0'), periods=1000) == principal
         assert valuation(principal, periodic_rate=Decimal("0"), periods=2) == principal
         assert valuation(Decimal("0"), periodic_rate=rate, periods=2) == Decimal("0")
 
@@ -220,7 +225,7 @@ def run_checks() -&gt; None:
         Decimal("900"), periodic_rate=Decimal("-0.10"), periods=1
     ) == principal
 
-    # Nonterminating decimal division uses a documented local tolerance.
+    # Rounding can affect both the growth factor and the final amounts.
     with localcontext() as context:
         context.prec = 40
         source = Decimal("1234.56")
@@ -279,7 +284,11 @@ def run_checks() -&gt; None:
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run without -O or -OO to enable the checks.")
     results = doctest.testmod()
+    if results.attempted == 0:
+        raise SystemExit("No doctests found.")
     if results.failed:
         raise SystemExit(1)
     run_checks()
@@ -292,24 +301,24 @@ if __name__ == "__main__":
     print(f"Future value: {fv:.2f}")
     print(f"Recovered present value: {pv:.2f}")
     print(f"PASS: {results.attempted} doctests and valuation checks")</code></pre>
-<p>Run on Windows:</p>
+<p>On Windows, run the following commands.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="powershell"><code>py pv_fv_lab.py
 py -m doctest -v pv_fv_lab.py</code></pre>
-<p>Run on macOS or Linux:</p>
+<p>On macOS or Linux, run the following commands.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python3 pv_fv_lab.py
 python3 -m doctest -v pv_fv_lab.py</code></pre>
-<p>Expected direct-script output:</p>
+<p>The first command prints the following output. The second lists the individual doctests.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 4" class="text"><code>Future value: 1102.50
 Recovered present value: 1000.00
 PASS: 4 doctests and valuation checks</code></pre>
-<p>Run without -O so the instructional assertions execute. Validation uses exceptions. The entry-point guard keeps imports from running demonstrations.</p>
+<p>Run the lab without <code>-O</code> or <code>-OO</code>. Both options disable assertions, and <code>-OO</code> also removes docstrings. The script stops in either mode. Input validation uses explicit exceptions and remains active when you import the functions.</p>
 <h2 id="3910-why-share-validation">3.9.10 Why Share Validation?</h2>
-<p>Both public functions require the same rate and horizon contract. A small internal helper keeps those rules aligned.</p>
-<p>The leading underscore marks an internal-use convention. It does not prevent someone from calling the helper.</p>
-<p>The helper here also computes a factor to keep this lab self-contained. Section 3.10 develops reusable rate and discounting functions more explicitly.</p>
-<p>Keep validation ownership clear. If a future change permits signed amounts in one function, revise its own contract and tests rather than weakening shared checks without review.</p>
+<p>Both functions accept the same amounts, rates, and period counts. Sharing the checks keeps those rules consistent.</p>
+<p>A leading underscore tells readers that a helper is intended for internal use. Python still allows callers to access it.</p>
+<p>The <code>_growth_factor</code> helper checks the rate and period count before calculating the factor. Section 3.10 develops reusable functions for rates and discounting.</p>
+<p>If only one function needs to accept signed amounts, give it a separate amount check and update its documentation and tests. Keep the other function’s restrictions intact.</p>
 <h2 id="3911-what-the-verification-establishes">3.9.11 What the Verification Establishes</h2>
-<p>The lab combines several forms of evidence:</p>
+<p>Each check answers a different question.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table><caption>Table 2 — 3.9 — Designing Present- and Future-Value Functions · 3.9.11 What the Verification Establishes</caption>
 <thead>
 <tr class="header">
@@ -320,74 +329,74 @@ PASS: 4 doctests and valuation checks</code></pre>
 <tbody>
 <tr class="odd">
 <td>FV of 1000 at 5% for two periods</td>
-<td>Independently calculable known value</td>
+<td>Does the result equal 1102.50?</td>
 </tr>
 <tr class="even">
-<td>PV of 1102.50 under the same timeline</td>
-<td>Known discounted value</td>
+<td>PV of 1102.50 at 5% for two periods</td>
+<td>Does discounting give 1000?</td>
 </tr>
 <tr class="odd">
-<td>Zero amount, rate, and horizon</td>
-<td>Boundary behavior</td>
+<td>Zero amount, zero rate, and period counts of 0 and 1000</td>
+<td>Do both functions handle the boundaries?</td>
 </tr>
 <tr class="even">
-<td>Supported negative rate</td>
-<td>Positive-factor domain behavior</td>
+<td>Rate of −10% for one period</td>
+<td>Does 1000 become 900 and discount back to 1000?</td>
 </tr>
 <tr class="odd">
-<td>Round trip at controlled precision</td>
-<td>Selected inverse consistency</td>
+<td>Round trip at 40-digit precision</td>
+<td>Is the recovered amount within the stated tolerance?</td>
 </tr>
 <tr class="even">
-<td>Invalid inputs</td>
-<td>Failure contract</td>
+<td>Invalid arguments</td>
+<td>Does the function raise the documented exception?</td>
 </tr>
 <tr class="odd">
-<td>Rate-direction checks</td>
-<td>Selected qualitative financial behavior</td>
+<td>Rate increases from 5% to 6%</td>
+<td>Does FV rise and PV fall for the same positive input and two periods?</td>
 </tr>
 <tr class="even">
 <td>Doctests</td>
-<td>Executable documentation</td>
+<td>Do the examples in the docstrings give the stated results?</td>
 </tr>
 </tbody>
 </table>
-</div><p>An approximate round trip within a justified tolerance is useful evidence for selected representable cases. Finite rounding or underflow may defeat it even with correct formulas; it is insufficient by itself. Two functions containing the same mistaken factor can reverse each other while both compute the wrong valuation.</p>
-<p>Known values and independently reasoned assumptions therefore remain essential.</p>
+</div><p>Suppose both functions mistakenly use the simple interest factor <code>1 + periodic_rate * periods</code>. At 5% for two periods, one function turns 1000 into 1100 and the other recovers 1000. The round trip succeeds, yet the compound value should be 1102.50.</p>
+<p>Check at least one result independently. Rounding or underflow can also prevent a correct pair of formulas from recovering the starting value exactly.</p>
 <h2 id="3912-tolerances-and-rounding">3.9.12 Tolerances and Rounding</h2>
-<p>The exact two-period example permits exact equality at the ordinary context. More general decimal division can require a tolerance.</p>
-<p>The lab's absolute tolerance of 1e-30 is chosen for a small example at 40-digit precision with the ordinary exponent range, rounding and trap settings. The local context changes precision and inherits the other settings. It is not a universal currency tolerance. Choose tolerances based on quantity scale, operation, context, and the use of the result.</p>
-<p>Do not round both sides to cents merely to hide a numerical discrepancy. Separate arithmetic accuracy from business quantization and display requirements.</p>
-<p>The localcontext block restores the surrounding context after the numerical experiment; it does not globally change the reader's arithmetic policy.</p>
+<p>The two-year example gives exact results at the default precision. Other calculations, such as dividing 1000 by 1.05², produce repeating decimals.</p>
+<p>For the 17-period round trip, the lab uses 40 significant digits and accepts an absolute difference of at most <code>1e-30</code> in the original currency units. The local context inherits the surrounding exponent limits, rounding mode, and traps. Choose a tolerance for the scale of the amount, the operations involved, and the intended use.</p>
+<p>Compare the unrounded results first. Rounding both sides to cents can hide a discrepancy. Apply any required transaction rounding separately, then format the number for display.</p>
+<p>Leaving the <code>localcontext()</code> block restores the surrounding context, even if the calculation raises an exception.</p>
 <h2 id="3913-interface-compatibility-with-earlier-examples">3.9.13 Interface Compatibility with Earlier Examples</h2>
-<p>Earlier sections allowed positional rate and period arguments to teach ordinary calls. This section deliberately requires those two inputs by keyword.</p>
-<p>A caller migrating earlier code must replace a call such as future_value(principal, rate, periods) with named rate and period arguments.</p>
-<p>Changing parameter kinds in a public library is a compatibility change. In this educational sequence, the new self-contained lab demonstrates the design explicitly; it does not silently modify earlier canonical examples.</p>
+<p>Earlier examples allowed positional arguments for the rate and period count. The new interface requires keywords for both.</p>
+<p>Replace <code>future_value(principal, rate, periods)</code> with <code>future_value(principal, periodic_rate=rate, periods=periods)</code>.</p>
+<p>Existing positional calls will raise <code>TypeError</code> if you switch to the new interface without updating them. The earlier lab files retain their original signatures.</p>
 <h2 id="3914-extending-the-model-deliberately">3.9.14 Extending the Model Deliberately</h2>
-<p>Before adding additional capabilities, define their contracts:</p>
+<p>Before extending the model, specify the rules for each new feature.</p>
 <ul>
 <li>Multiple dated cash flows need timing for every amount.</li>
 <li>Nominal annual rates need an explicit compounding frequency.</li>
 <li>Fractional periods need a convention for how accrual works.</li>
 <li>Signed cash flows need an explicit investor or borrower perspective.</li>
-<li>Transaction rounding needs a documented boundary and mode.</li>
+<li>For transaction rounding, specify when to round, the increment, and the rounding mode.</li>
 <li>Currency conversion needs a conversion rate, direction, and valuation convention.</li>
 <li>Term structures need period-specific discount factors.</li>
 </ul>
-<p>Adding a parameter without settling these questions can make a larger function less reliable.</p>
+<p>Record these decisions in the docstring and add tests before expanding the interface.</p>
 <h2 id="3915-exercises-and-applied-problems">3.9.15 Exercises and Applied Problems</h2>
 <ol type="1">
-<li>Compute FV of 2000 at 4% for three periods by hand and verify the function.</li>
+<li>Calculate the future value of 2000 at 4% per period for three periods by hand. Compare it with <code>future_value</code>.</li>
 <li>Discount that independently calculated amount back to period 0.</li>
-<li>Check that PV of a fixed positive future amount rises as a supported negative rate becomes more negative.</li>
-<li>Verify rejection of a fractional period and a string amount in a separate runtime test.</li>
+<li>Hold the future receipt and the positive period count fixed. Compare present values at −5% and −10% per period. Explain which is larger for a positive receipt.</li>
+<li>In separate calls, pass a fractional period count and a string amount. Check which exception each call raises.</li>
 <li>Document a proposed signed-amount extension without changing the canonical lab's current contract.</li>
-<li>Show why one annual effective rate cannot be used directly as a monthly effective rate.</li>
-<li>Construct a pair of mutually inverse but financially incorrect functions to explain the limits of round-trip testing.</li>
-<li>Use a deliberately restrictive Decimal context to investigate arithmetic signals. Restore the context afterward.</li>
-<li>Explain why formatting a returned value to two decimals is different from quantizing a value before a later calculation.</li>
+<li>Compare the one-year growth factors for 5% per year and 5% per month. Explain the difference.</li>
+<li>Construct two functions that undo each other but use the wrong compounding rule. Give a test that exposes the mistake.</li>
+<li>Use <code>localcontext()</code> to reduce the exponent limit. Trigger an overflow and check that the original settings return when you leave the block.</li>
+<li>Show how rounding to cents before a second calculation can change the answer. Compare that with formatting only the final result.</li>
 </ol>
-<p>Chapter-wide exercises and companion solutions remain scheduled for Section 3.15.</p>
+<p>See <a href="3.15-exercises-and-applied-problems.html">Section 3.15</a> for chapter exercises and companion solutions.</p>
 <h2 id="3916-troubleshooting-guide">3.9.16 Troubleshooting Guide</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 3"><table><caption>Table 3 — 3.9 — Designing Present- and Future-Value Functions · 3.9.16 Troubleshooting Guide</caption>
 <thead>
@@ -405,8 +414,8 @@ PASS: 4 doctests and valuation checks</code></pre>
 </tr>
 <tr class="even">
 <td>FV is far too large</td>
-<td>Percent entered as 5 rather than 0.05</td>
-<td>Enforce input convention at conversion boundary</td>
+<td>The caller supplied <code>Decimal("5")</code> for 5%</td>
+<td>Pass <code>Decimal("0.05")</code> for 5% per period</td>
 </tr>
 <tr class="odd">
 <td>Annual and monthly results disagree</td>
@@ -424,9 +433,9 @@ PASS: 4 doctests and valuation checks</code></pre>
 <td>Use independently derived known values</td>
 </tr>
 <tr class="even">
-<td>Decimal exception occurs</td>
-<td>Context limits or trapped signals</td>
-<td>Inspect numerical policy and input scale</td>
+<td>A decimal arithmetic exception occurs</td>
+<td>The context traps a signal</td>
+<td>Check the exception, exponent limits, precision, and input scale</td>
 </tr>
 <tr class="odd">
 <td>Negative spreadsheet value differs from this API</td>
@@ -441,8 +450,8 @@ PASS: 4 doctests and valuation checks</code></pre>
 </tbody>
 </table>
 </div><h2 id="3917-key-takeaways">3.9.17 Key Takeaways</h2>
-<p>Present- and future-value functions need more than correct algebra. Their interfaces should expose rate conventions, matching periods, valuation time, signs, and supported inputs.</p>
-<p>Use independent known values alongside inverse and boundary checks. Keep numerical precision, currency quantization, and display formatting separate.</p>
+<p>Specify when each amount is valued, how signs are interpreted, and which inputs are allowed. Match the effective rate to the unit used to count periods.</p>
+<p>Test known values, boundary cases, and round trips together. Distinguish the precision of the calculation from transaction rounding and display formatting.</p>
 <h2 id="references-and-derivation">References and Derivation</h2>
 <ol type="1">
 <li><p>Python Software Foundation. <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>, rechecked on 2026-12-22. Supports arithmetic contexts, localcontext, finiteness checks, and signal behavior.</p></li>
@@ -450,7 +459,7 @@ PASS: 4 doctests and valuation checks</code></pre>
 <li><p>Python Software Foundation. <a href="https://docs.python.org/3.12/reference/compound_stmts.html#function-definitions">Function definitions</a>. Supports keyword-only interfaces developed in Section 3.5.</p></li>
 <li><p>OpenStax, <em>Principles of Finance</em>, <a href="https://openstax.org/books/principles-finance/pages/7-2-time-value-of-money-tvm-basics">7.2 Time Value of Money Basics</a> and <a href="https://openstax.org/books/principles-finance/pages/7-3-methods-for-solving-time-value-of-money-problems">7.3 Methods for Solving Time Value of Money Problems</a>, checked 2026-12-22. Supports single-amount compounding and discounting; calculator transaction-sign conventions differ from this same-sign interface.</p></li>
 </ol>
-<p>The accumulation formula is derived here by repeated application of the stated one-period factor. Discounting is obtained by algebraically solving that relationship for the period-0 amount. This is a single-amount constant-rate teaching model; no external valuation data or specialized pricing model is used.</p>
+<p>Repeated multiplication by the one-period factor gives the accumulation formula. Dividing by the resulting factor gives the discounting formula. The example uses a constant rate and a single amount, with no external valuation data.</p>
 <p>The manuscript records an independently developed explanation and implementation; no external code, datasets, figures or quoted passages are intentionally included. The scoped source and expression checks below do not establish authorship, originality or rights clearance.</p>
 <h2 id="historical-editorial-and-validation-record">Historical Editorial and Validation Record</h2>
 <ul>
@@ -463,6 +472,6 @@ PASS: 4 doctests and valuation checks</code></pre>
 <p><strong>Earlier scoped evidence (2026-12-22):</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch03-09-10/README.md">Valuation, rate and exercise review</a>. Exact-source runtime passed in the recorded environment. Platform and independent acceptance remain pending.</p>
 <hr>
 <p><strong>Previous:</strong> <a href="3.08-docstrings-and-financial-assumptions.html">3.8 — Docstrings and Financial Assumptions</a><br>
-<strong>Next:</strong> 3.10 — Reusable Rate and Discounting Functions</p>
+<strong>Next:</strong> <a href="3.10-reusable-rate-and-discounting-functions.html">3.10 — Reusable Rate and Discounting Functions</a></p>
 <p><strong>3.9 — Designing Present- and Future-Value Functions → DETAILED SCOPED REVIEW RECORDED.</strong></p>
 <nav class="reading" aria-label="Section navigation"><a href="3.08-docstrings-and-financial-assumptions.html">Previous · 3.8 — Docstrings and Financial Assumptions</a><a href="3.10-reusable-rate-and-discounting-functions.html">Next · 3.10 — Reusable Rate and Discounting Functions</a></nav></main><footer>© 2026 Surendra Samant · Free educational edition. Review labels describe the manuscript’s editorial history. Use Tab and the arrow keys to navigate wide examples.<div class="reader-links"><a href="../index.html#copyright">Copyright and Disclaimer</a><a href="../copyright-and-corrections.html">Copyright Concerns and Corrections</a></div></footer></body></html>
