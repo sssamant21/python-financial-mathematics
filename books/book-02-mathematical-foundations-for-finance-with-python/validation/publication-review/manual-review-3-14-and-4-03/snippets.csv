@@ -1,0 +1,962 @@
+page,block,before,after
+chapter-03/3.14-chapter-project-financial-mathematics-function-library.html,1,"""""""Single-amount financial helpers with a fixed Decimal policy.
+
+Amounts are finite nonnegative Decimal values in one currency.
+Effective periodic rates are finite Decimal values greater than -1.
+Horizons are integer 0..1000; frequencies integer 1..366; bool is excluded.
+No rate/currency conversion occurs except in explicitly named helpers.
+No intermediate cash flows, taxes, fees, or inflation are modeled.
+
+Arithmetic in public calculations uses a fresh precision-40, half-even context
+with exponent limits +/-999999, clamp 0, capitals 1, clear flags, and
+traps for InvalidOperation, DivisionByZero, and Overflow. No explicit
+currency quantization is applied. Inputs and caller context are preserved.
+
+TypeError denotes unsupported representations; ValueError denotes
+unsupported input values. Decimal exceptions may propagate; explicit
+ArithmeticError guards reject unusable computed factors/rates/results.
+Reject a lost nonzero rate, positive amount rounded to zero, or growth
+rounded to one for nonzero rates over positive horizons. Other finite
+rounding, cancellation, and underflow remain possible.
+""""""
+
+from decimal import (
+    Context, Decimal, DivisionByZero, InvalidOperation, Overflow,
+    ROUND_HALF_EVEN, localcontext,
+)
+
+
+def _policy() -> Context:
+    """"""Create the module's complete arithmetic policy without shared state.""""""
+    return Context(
+        prec=40, rounding=ROUND_HALF_EVEN,
+        Emin=-999999, Emax=999999, capitals=1, clamp=0,
+        flags=[], traps=[InvalidOperation, DivisionByZero, Overflow],
+    )
+
+
+def _finite_decimal(value: Decimal, name: str) -> None:
+    """"""Reject an unsupported representation or a non-finite value.""""""
+    if type(value) is not Decimal:
+        raise TypeError(f""{name} must be Decimal"")
+    if not value.is_finite():
+        raise ValueError(f""{name} must be finite"")
+
+
+def _amount(value: Decimal) -> None:
+    """"""Require a finite nonnegative Decimal amount.""""""
+    _finite_decimal(value, ""amount"")
+    if value < 0:
+        raise ValueError(""amount must be nonnegative"")
+
+
+def _count(value: int, name: str, lower: int, upper: int) -> None:
+    """"""Require an integer in the specified inclusive range, excluding bool.""""""
+    if type(value) is not int:
+        raise TypeError(f""{name} must be an integer excluding bool"")
+    if not lower <= value <= upper:
+        raise ValueError(f""{name} must be between {lower} and {upper}"")
+
+
+def _positive(value: Decimal, name: str) -> Decimal:
+    """"""Reject a computed factor that is non-finite or nonpositive.""""""
+    if not value.is_finite() or value <= 0:
+        raise ArithmeticError(f""{name} must be finite and positive"")
+    return value
+
+
+def _growth(periodic_rate: Decimal, periods: int) -> Decimal:
+    """"""Validate and calculate growth within an already active policy.""""""
+    _finite_decimal(periodic_rate, ""periodic_rate"")
+    if periodic_rate <= Decimal(""-1""):
+        raise ValueError(""periodic_rate must be greater than -1"")
+    _count(periods, ""periods"", 0, 1000)
+    if periods == 0:
+        return Decimal(""1"")
+    growth = _positive(
+        (Decimal(""1"") + periodic_rate) ** periods,
+        ""growth factor"",
+    )
+    if periodic_rate != 0 and growth == 1:
+        raise ArithmeticError(""growth lost the nonzero periodic rate"")
+    return growth
+
+
+def accumulation_factor(periodic_rate: Decimal, *, periods: int) -> Decimal:
+    """"""Return (1+r)**n from period 0 to n under the module policy.
+
+    r is an effective rate per matching period. Validate even at n=0.
+    Return a dimensionless positive factor; inherit module failure rules.
+    """"""
+    with localcontext(_policy()):
+        return _growth(periodic_rate, periods)
+
+
+def discount_factor(periodic_rate: Decimal, *, periods: int) -> Decimal:
+    """"""Return 1/(1+r)**n from period n to 0 under the module policy.
+
+    Rate and horizon domains match accumulation_factor. Return a positive
+    dimensionless factor; inherit module failure rules.
+    """"""
+    with localcontext(_policy()):
+        return _positive(
+            Decimal(""1"") / _growth(periodic_rate, periods),
+            ""discount factor"",
+        )
+
+
+def future_value(
+    principal: Decimal, *, periodic_rate: Decimal, periods: int,
+) -> Decimal:
+    """"""Return a period-0 principal's amount at period n.
+
+    Require the module's amount, effective-rate, and horizon domains.
+    Return the same currency without sign reversal or quantization.
+    Validate all inputs, including for zero amount or horizon.
+    Inherit module assumptions, numerical policy, and failure rules.
+    """"""
+    _amount(principal)
+    with localcontext(_policy()):
+        growth = _growth(periodic_rate, periods)
+        if periods == 0:
+            return principal
+        result = principal * growth
+        if not result.is_finite() or (principal > 0 and result == 0):
+            raise ArithmeticError(""future value is unusable"")
+        return result
+
+
+def present_value(
+    future_amount: Decimal, *, periodic_rate: Decimal, periods: int,
+) -> Decimal:
+    """"""Return a period-n amount's discounted equivalent at period 0.
+
+    Require the module's amount, effective-rate, and horizon domains.
+    Divide directly by the growth factor. Return the original currency
+    without sign reversal or quantization. Validate even at zero horizon.
+    Inherit module assumptions, numerical policy, and failure rules.
+    """"""
+    _amount(future_amount)
+    with localcontext(_policy()):
+        growth = _growth(periodic_rate, periods)
+        if periods == 0:
+            return future_amount
+        result = future_amount / growth
+        if not result.is_finite() or (future_amount > 0 and result == 0):
+            raise ArithmeticError(""present value is unusable"")
+        return result
+
+
+def periodic_rate_from_nominal(
+    nominal_annual_rate: Decimal, *, periods_per_year: int,
+) -> Decimal:
+    """"""Return j/m for a nominal annual rate convertible m times yearly.
+
+    Require finite Decimal j and integer frequency 1..366 excluding bool.
+    The implied effective periodic rate must exceed -1. This does not
+    convert effective annual rates, include fees, or interpret APR rules.
+    Apply the module policy and reject unusable computed periodic rates.
+    """"""
+    _finite_decimal(nominal_annual_rate, ""nominal_annual_rate"")
+    _count(periods_per_year, ""periods_per_year"", 1, 366)
+    with localcontext(_policy()):
+        if nominal_annual_rate <= Decimal(-periods_per_year):
+            raise ValueError(""implied periodic rate must be greater than -1"")
+        rate = nominal_annual_rate / Decimal(periods_per_year)
+        if nominal_annual_rate != 0 and rate == 0:
+            raise ArithmeticError(""conversion lost the nonzero nominal rate"")
+        if not rate.is_finite() or rate <= Decimal(""-1""):
+            raise ArithmeticError(""computed periodic rate is unusable"")
+        return rate
+
+
+def effective_annual_rate(
+    periodic_rate: Decimal, *, periods_per_year: int,
+) -> Decimal:
+    """"""Return (1+r)**m - 1 for equal periodic compounding.
+
+    Require the module's effective-rate domain and frequency 1..366.
+    Return a fractional Decimal annual rate, not percentage display text.
+    At m=1 apply the policy directly to r to avoid cancellation.
+    Reject a lost nonzero rate, non-finite output or output <= -1.
+    """"""
+    _count(periods_per_year, ""periods_per_year"", 1, 366)
+    with localcontext(_policy()):
+        if periods_per_year == 1:
+            _finite_decimal(periodic_rate, ""periodic_rate"")
+            if periodic_rate <= Decimal(""-1""):
+                raise ValueError(""periodic_rate must be greater than -1"")
+            rate = +periodic_rate
+        else:
+            rate = _growth(periodic_rate, periods_per_year) - Decimal(""1"")
+        if periodic_rate != 0 and rate == 0:
+            raise ArithmeticError(""annualization lost the nonzero rate"")
+        if not rate.is_finite() or rate <= Decimal(""-1""):
+            raise ArithmeticError(""effective annual rate is unusable"")
+        return rate
+
+
+def present_value_from_nominal(
+    future_amount: Decimal, *,
+    nominal_annual_rate: Decimal,
+    periods_per_year: int,
+    periods: int,
+) -> Decimal:
+    """"""Convert a nominal annual quotation and discount one future amount.
+
+    periods counts the quotation's matching compounding periods, not
+    necessarily years. Validate the amount before rate conversion.
+    Convert j/m under the fixed policy, then pass that returned rate
+    into present_value under the same policy. Preserve the input currency.
+    Inherit the component domains, exclusions, and failure behavior.
+    """"""
+    _amount(future_amount)
+    rate = periodic_rate_from_nominal(
+        nominal_annual_rate, periods_per_year=periods_per_year
+    )
+    return present_value(
+        future_amount, periodic_rate=rate, periods=periods
+    )","""""""Single-amount financial helpers with a fixed Decimal policy.
+
+Amounts are finite nonnegative Decimal values in one currency.
+Effective periodic rates are finite Decimal values greater than -1.
+Use an int from 0 through 1000 for periods and 1 through 366 for frequency.
+All arguments require the exact types shown. Subclasses are excluded.
+No rate/currency conversion occurs except in explicitly named helpers.
+No intermediate cash flows, taxes, fees, or inflation are modeled.
+
+Arithmetic in public calculations uses a fresh precision-40, half-even context
+with exponent limits +/-999999, clamp 0, capitals 1, clear flags, and
+traps for InvalidOperation, DivisionByZero, and Overflow. No explicit
+currency quantization is applied. Inputs and caller context are preserved.
+
+Unsupported types raise TypeError. Invalid values raise ValueError.
+Trapped decimal signals propagate. Unusable results raise ArithmeticError.
+Reject a lost nonzero rate, positive amount rounded to zero, or a factor
+rounded to one for nonzero rates over positive horizons. Other finite
+rounding, cancellation, and underflow remain possible.
+""""""
+
+from decimal import (
+    Context, Decimal, DivisionByZero, InvalidOperation, Overflow,
+    ROUND_HALF_EVEN, localcontext,
+)
+
+
+def _policy() -> Context:
+    """"""Create the module's complete arithmetic policy without shared state.""""""
+    return Context(
+        prec=40, rounding=ROUND_HALF_EVEN,
+        Emin=-999999, Emax=999999, capitals=1, clamp=0,
+        flags=[], traps=[InvalidOperation, DivisionByZero, Overflow],
+    )
+
+
+def _finite_decimal(value: Decimal, name: str) -> None:
+    """"""Reject an unsupported representation or a non-finite value.""""""
+    if type(value) is not Decimal:
+        raise TypeError(f""{name} must be Decimal"")
+    if not value.is_finite():
+        raise ValueError(f""{name} must be finite"")
+
+
+def _amount(value: Decimal) -> None:
+    """"""Require a finite nonnegative Decimal amount.""""""
+    _finite_decimal(value, ""amount"")
+    if value < 0:
+        raise ValueError(""amount must be nonnegative"")
+
+
+def _count(value: int, name: str, lower: int, upper: int) -> None:
+    """"""Require an integer in the specified inclusive range, excluding bool.""""""
+    if type(value) is not int:
+        raise TypeError(f""{name} must be an integer excluding bool"")
+    if not lower <= value <= upper:
+        raise ValueError(f""{name} must be between {lower} and {upper}"")
+
+
+def _positive(value: Decimal, name: str) -> Decimal:
+    """"""Reject a computed factor that is non-finite or nonpositive.""""""
+    if not value.is_finite() or value <= 0:
+        raise ArithmeticError(f""{name} must be finite and positive"")
+    return value
+
+
+def _growth(periodic_rate: Decimal, periods: int) -> Decimal:
+    """"""Validate and calculate growth within an already active policy.""""""
+    _finite_decimal(periodic_rate, ""periodic_rate"")
+    if periodic_rate <= Decimal(""-1""):
+        raise ValueError(""periodic_rate must be greater than -1"")
+    _count(periods, ""periods"", 0, 1000)
+    if periods == 0:
+        return Decimal(""1"")
+    growth = _positive(
+        (Decimal(""1"") + periodic_rate) ** periods,
+        ""growth factor"",
+    )
+    if periodic_rate != 0 and growth == 1:
+        raise ArithmeticError(""growth lost the nonzero periodic rate"")
+    return growth
+
+
+def accumulation_factor(periodic_rate: Decimal, *, periods: int) -> Decimal:
+    """"""Return (1+r)**n from period 0 to n under the module policy.
+
+    r is an effective rate per matching period. Validate even at n=0.
+    Return a positive dimensionless factor under the module policy.
+    """"""
+    with localcontext(_policy()):
+        return _growth(periodic_rate, periods)
+
+
+def discount_factor(periodic_rate: Decimal, *, periods: int) -> Decimal:
+    """"""Return 1/(1+r)**n from period n to 0 under the module policy.
+
+    Use the same inputs as accumulation_factor. Raise ArithmeticError if
+    rounding gives a factor of one for a nonzero rate and positive term.
+    """"""
+    with localcontext(_policy()):
+        discount = _positive(
+            Decimal(""1"") / _growth(periodic_rate, periods),
+            ""discount factor"",
+        )
+        if periods > 0 and periodic_rate != 0 and discount == 1:
+            raise ArithmeticError(""discount lost the nonzero periodic rate"")
+        return discount
+
+
+def future_value(
+    principal: Decimal, *, periodic_rate: Decimal, periods: int,
+) -> Decimal:
+    """"""Accumulate the starting principal through the end of period n.
+
+    Require the module's amount, effective-rate, and horizon domains.
+    Return the same currency without sign reversal or quantization.
+    Validate all inputs, including for zero amount or horizon.
+    Inherit module assumptions, numerical policy, and failure rules.
+    """"""
+    _amount(principal)
+    with localcontext(_policy()):
+        growth = _growth(periodic_rate, periods)
+        if periods == 0:
+            return principal
+        result = principal * growth
+        if not result.is_finite() or (principal > 0 and result == 0):
+            raise ArithmeticError(""future value is unusable"")
+        return result
+
+
+def present_value(
+    future_amount: Decimal, *, periodic_rate: Decimal, periods: int,
+) -> Decimal:
+    """"""Discount the amount due at the end of period n to period 0.
+
+    Require the module's amount, effective-rate, and horizon domains.
+    Divide directly by the growth factor. Return the original currency
+    without sign reversal or quantization. Validate even at zero horizon.
+    Inherit module assumptions, numerical policy, and failure rules.
+    """"""
+    _amount(future_amount)
+    with localcontext(_policy()):
+        growth = _growth(periodic_rate, periods)
+        if periods == 0:
+            return future_amount
+        result = future_amount / growth
+        if not result.is_finite() or (future_amount > 0 and result == 0):
+            raise ArithmeticError(""present value is unusable"")
+        return result
+
+
+def periodic_rate_from_nominal(
+    nominal_annual_rate: Decimal, *, periods_per_year: int,
+) -> Decimal:
+    """"""Return j/m for a nominal annual rate convertible m times yearly.
+
+    Supply a finite Decimal rate and an int frequency from 1 through 366.
+    The implied effective periodic rate must exceed -1. This does not
+    convert effective annual rates, include fees, or interpret APR rules.
+    Apply the module policy and reject unusable computed periodic rates.
+    """"""
+    _finite_decimal(nominal_annual_rate, ""nominal_annual_rate"")
+    _count(periods_per_year, ""periods_per_year"", 1, 366)
+    with localcontext(_policy()):
+        if nominal_annual_rate <= Decimal(-periods_per_year):
+            raise ValueError(""implied periodic rate must be greater than -1"")
+        rate = nominal_annual_rate / Decimal(periods_per_year)
+        if nominal_annual_rate != 0 and rate == 0:
+            raise ArithmeticError(""conversion lost the nonzero nominal rate"")
+        if not rate.is_finite() or rate <= Decimal(""-1""):
+            raise ArithmeticError(""computed periodic rate is unusable"")
+        return rate
+
+
+def effective_annual_rate(
+    periodic_rate: Decimal, *, periods_per_year: int,
+) -> Decimal:
+    """"""Return (1+r)**m - 1 for equal periodic compounding.
+
+    Require the module's effective-rate domain and frequency 1..366.
+    Return a fractional Decimal annual rate, not percentage display text.
+    At m=1 apply the policy directly to r to avoid cancellation.
+    Reject a lost nonzero rate, non-finite output or output <= -1.
+    """"""
+    _count(periods_per_year, ""periods_per_year"", 1, 366)
+    with localcontext(_policy()):
+        if periods_per_year == 1:
+            _finite_decimal(periodic_rate, ""periodic_rate"")
+            if periodic_rate <= Decimal(""-1""):
+                raise ValueError(""periodic_rate must be greater than -1"")
+            rate = +periodic_rate
+        else:
+            rate = _growth(periodic_rate, periods_per_year) - Decimal(""1"")
+        if periodic_rate != 0 and rate == 0:
+            raise ArithmeticError(""annualization lost the nonzero rate"")
+        if not rate.is_finite() or rate <= Decimal(""-1""):
+            raise ArithmeticError(""effective annual rate is unusable"")
+        return rate
+
+
+def present_value_from_nominal(
+    future_amount: Decimal, *,
+    nominal_annual_rate: Decimal,
+    periods_per_year: int,
+    periods: int,
+) -> Decimal:
+    """"""Convert a nominal annual quotation and discount one future amount.
+
+    Count compounding periods in the same units as the rate.
+    Validate the amount before rate conversion.
+    Convert j/m under the fixed policy, then pass that returned rate
+    into present_value under the same policy. Preserve the input currency.
+    Inherit the component domains, exclusions, and failure behavior.
+    """"""
+    _amount(future_amount)
+    rate = periodic_rate_from_nominal(
+        nominal_annual_rate, periods_per_year=periods_per_year
+    )
+    return present_value(
+        future_amount, periodic_rate=rate, periods=periods
+    )"
+chapter-03/3.14-chapter-project-financial-mathematics-function-library.html,2,"""""""Acceptance tests for the Chapter 3 function-library project.""""""
+
+from decimal import (
+    Context, Decimal, DivisionByZero, Inexact, InvalidOperation, Overflow,
+    ROUND_DOWN, ROUND_HALF_EVEN, localcontext,
+)
+import unittest
+
+import financial_functions as finance
+
+
+class TestFunctionLibrary(unittest.TestCase):
+    """"""Verify public financial contracts and numerical isolation.""""""
+
+    def test_known_valuations(self) -> None:
+        self.assertEqual(
+            finance.future_value(
+                Decimal(""1000""), periodic_rate=Decimal(""0.05""), periods=2
+            ), Decimal(""1102.50""),
+        )
+        self.assertEqual(
+            finance.present_value(
+                Decimal(""121""), periodic_rate=Decimal(""0.10""), periods=2
+            ), Decimal(""100""),
+        )
+
+    def test_factors(self) -> None:
+        self.assertEqual(
+            finance.accumulation_factor(Decimal(""0.05""), periods=2),
+            Decimal(""1.1025""),
+        )
+        self.assertEqual(
+            finance.discount_factor(Decimal(""0.25""), periods=1),
+            Decimal(""0.8""),
+        )
+
+    def test_rate_conversions(self) -> None:
+        monthly = finance.periodic_rate_from_nominal(
+            Decimal(""0.12""), periods_per_year=12
+        )
+        self.assertEqual(monthly, Decimal(""0.01""))
+        self.assertEqual(
+            finance.effective_annual_rate(monthly, periods_per_year=12),
+            Decimal(""0.126825030131969720661201""),
+        )
+
+        for tiny in (Decimal(""1e-45""), Decimal(""-1e-45"")):
+            with self.subTest(tiny=tiny):
+                self.assertEqual(
+                    finance.effective_annual_rate(tiny, periods_per_year=1), tiny
+                )
+                with self.assertRaises(ArithmeticError):
+                    finance.effective_annual_rate(tiny, periods_per_year=12)
+        with self.assertRaises(ArithmeticError):
+            finance.periodic_rate_from_nominal(
+                Decimal(""1e-1000038""), periods_per_year=12
+            )
+
+    def test_composed_nominal_valuation(self) -> None:
+        result = finance.present_value_from_nominal(
+            Decimal(""101""), nominal_annual_rate=Decimal(""0.12""),
+            periods_per_year=12, periods=1,
+        )
+        self.assertEqual(result, Decimal(""100""))
+
+    def test_zero_boundaries(self) -> None:
+        for valuation in (finance.present_value, finance.future_value):
+            with self.subTest(function=valuation.__name__):
+                self.assertEqual(
+                    valuation(
+                        Decimal(""100""), periodic_rate=Decimal(""0.05""), periods=0
+                    ), Decimal(""100""),
+                )
+                self.assertEqual(
+                    valuation(
+                        Decimal(""0""), periodic_rate=Decimal(""0.05""), periods=2
+                    ), Decimal(""0""),
+                )
+                self.assertEqual(
+                    valuation(
+                        Decimal(""100""), periodic_rate=Decimal(""0""), periods=1000
+                    ), Decimal(""100""),
+                )
+
+        smallest = Decimal(""1e-1000038"")
+        with self.assertRaises(ArithmeticError):
+            finance.present_value(smallest, periodic_rate=Decimal(""9""), periods=1)
+        with self.assertRaises(ArithmeticError):
+            finance.future_value(smallest, periodic_rate=Decimal(""-0.9""), periods=1)
+
+    def test_negative_rate(self) -> None:
+        self.assertEqual(
+            finance.future_value(
+                Decimal(""1000""), periodic_rate=Decimal(""-0.10""), periods=1
+            ), Decimal(""900""),
+        )
+        self.assertEqual(
+            finance.present_value(
+                Decimal(""900""), periodic_rate=Decimal(""-0.10""), periods=1
+            ), Decimal(""1000""),
+        )
+        self.assertGreater(
+            finance.discount_factor(Decimal(""-0.10""), periods=1), Decimal(""1"")
+        )
+
+    def test_invalid_monetary_domain(self) -> None:
+        for amount in (""-1"", ""NaN"", ""Infinity""):
+            with self.subTest(amount=amount):
+                for valuation in (finance.present_value, finance.future_value):
+                    with self.assertRaises(ValueError):
+                        valuation(
+                            Decimal(amount),
+                            periodic_rate=Decimal(""0.05""), periods=2,
+                        )
+
+    def test_invalid_rate_and_counts(self) -> None:
+        for factor in (finance.accumulation_factor, finance.discount_factor):
+            with self.subTest(function=factor.__name__):
+                with self.assertRaises(ValueError):
+                    factor(Decimal(""-1""), periods=0)
+                with self.assertRaises(ValueError):
+                    factor(Decimal(""NaN""), periods=0)
+                with self.assertRaises(TypeError):
+                    factor(Decimal(""0.05""), periods=True)
+                with self.assertRaises(ValueError):
+                    factor(Decimal(""0.05""), periods=1001)
+        with self.assertRaises(ValueError):
+            finance.periodic_rate_from_nominal(
+                Decimal(""0.12""), periods_per_year=0
+            )
+        with self.assertRaises(ValueError):
+            finance.effective_annual_rate(
+                Decimal(""0.01""), periods_per_year=367
+            )
+        with self.assertRaises(ValueError):
+            finance.periodic_rate_from_nominal(
+                Decimal(""-12""), periods_per_year=12
+            )
+
+    def test_wrong_representations(self) -> None:
+        with self.assertRaises(TypeError):
+            finance.present_value(
+                ""100"", periodic_rate=Decimal(""0.05""), periods=2  # type: ignore[arg-type]
+            )
+        with self.assertRaises(TypeError):
+            finance.periodic_rate_from_nominal(
+                0.12, periods_per_year=12  # type: ignore[arg-type]
+            )
+        with self.assertRaises(TypeError):
+            finance.discount_factor(
+                Decimal(""0.05""), periods=2.5  # type: ignore[arg-type]
+            )
+
+    def test_direction_and_round_trip(self) -> None:
+        low = finance.present_value(
+            Decimal(""1000""), periodic_rate=Decimal(""0.03""), periods=2
+        )
+        high = finance.present_value(
+            Decimal(""1000""), periodic_rate=Decimal(""0.07""), periods=2
+        )
+        self.assertLess(high, low)
+        future = finance.future_value(
+            Decimal(""1234.56""), periodic_rate=Decimal(""0.037""), periods=17
+        )
+        recovered = finance.present_value(
+            future, periodic_rate=Decimal(""0.037""), periods=17
+        )
+        reference_policy = Context(
+            prec=60, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999,
+            capitals=1, clamp=0, flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+        with localcontext(reference_policy):
+            self.assertLessEqual(
+                abs(recovered - Decimal(""1234.56"")), Decimal(""1e-30"")
+            )
+
+    def test_caller_context_preservation(self) -> None:
+        with localcontext() as outer:
+            outer.prec = 6
+            outer.rounding = ROUND_DOWN
+            outer.Emin = -9
+            outer.Emax = 9
+            outer.traps[Inexact] = True
+            outer.flags[Inexact] = True
+            flags_before = dict(outer.flags)
+            traps_before = dict(outer.traps)
+            settings_before = (
+                outer.prec, outer.rounding, outer.Emin, outer.Emax,
+                outer.capitals, outer.clamp,
+            )
+            finance.accumulation_factor(Decimal(""0.037""), periods=17)
+            finance.discount_factor(Decimal(""0.037""), periods=17)
+            finance.future_value(
+                Decimal(""100""), periodic_rate=Decimal(""0.037""), periods=17
+            )
+            finance.present_value(
+                Decimal(""100""), periodic_rate=Decimal(""0.037""), periods=17
+            )
+            finance.periodic_rate_from_nominal(
+                Decimal(""0.10""), periods_per_year=12
+            )
+            finance.effective_annual_rate(
+                Decimal(""0.01""), periods_per_year=12
+            )
+            finance.present_value_from_nominal(
+                Decimal(""100""), nominal_annual_rate=Decimal(""0.10""),
+                periods_per_year=12, periods=17,
+            )
+            self.assertEqual(dict(outer.flags), flags_before)
+            self.assertEqual(dict(outer.traps), traps_before)
+            self.assertEqual(
+                (
+                    outer.prec, outer.rounding, outer.Emin, outer.Emax,
+                    outer.capitals, outer.clamp,
+                ), settings_before,
+            )
+
+    def test_context_after_overflow(self) -> None:
+        with localcontext() as outer:
+            flags_before = dict(outer.flags)
+            with self.assertRaises(Overflow):
+                finance.accumulation_factor(Decimal(""1e999999""), periods=2)
+            self.assertEqual(dict(outer.flags), flags_before)
+
+
+if __name__ == ""__main__"":
+    unittest.main()","""""""Acceptance tests for the Chapter 3 function-library project.""""""
+
+from decimal import (
+    Context, Decimal, DivisionByZero, Inexact, InvalidOperation, Overflow,
+    ROUND_DOWN, ROUND_HALF_EVEN, getcontext, localcontext,
+)
+import unittest
+
+import financial_functions as finance
+
+
+class TestFunctionLibrary(unittest.TestCase):
+    """"""Verify public financial contracts and numerical isolation.""""""
+
+    def test_known_valuations(self) -> None:
+        self.assertEqual(
+            finance.future_value(
+                Decimal(""1000""), periodic_rate=Decimal(""0.05""), periods=2
+            ), Decimal(""1102.50""),
+        )
+        self.assertEqual(
+            finance.present_value(
+                Decimal(""121""), periodic_rate=Decimal(""0.10""), periods=2
+            ), Decimal(""100""),
+        )
+
+    def test_factors(self) -> None:
+        self.assertEqual(
+            finance.accumulation_factor(Decimal(""0.05""), periods=2),
+            Decimal(""1.1025""),
+        )
+        self.assertEqual(
+            finance.discount_factor(Decimal(""0.25""), periods=1),
+            Decimal(""0.8""),
+        )
+
+        # Growth can differ from one even if its reciprocal rounds to one.
+        tiny = Decimal(""-1e-40"")
+        self.assertLess(finance.accumulation_factor(tiny, periods=1), 1)
+        with self.assertRaisesRegex(ArithmeticError, ""discount lost""):
+            finance.discount_factor(tiny, periods=1)
+        self.assertEqual(finance.discount_factor(tiny, periods=0), 1)
+        self.assertGreater(finance.discount_factor(Decimal(""-1e-39""), periods=1), 1)
+
+    def test_rate_conversions(self) -> None:
+        monthly = finance.periodic_rate_from_nominal(
+            Decimal(""0.12""), periods_per_year=12
+        )
+        self.assertEqual(monthly, Decimal(""0.01""))
+        self.assertEqual(
+            finance.effective_annual_rate(monthly, periods_per_year=12),
+            Decimal(""0.126825030131969720661201""),
+        )
+
+        self.assertEqual(
+            finance.periodic_rate_from_nominal(Decimal(""0.366""), periods_per_year=366),
+            Decimal(""0.001""),
+        )
+        self.assertEqual(
+            finance.future_value(Decimal(""100""), periodic_rate=monthly, periods=12),
+            finance.future_value(
+                Decimal(""100""),
+                periodic_rate=finance.effective_annual_rate(monthly, periods_per_year=12),
+                periods=1,
+            ),
+        )
+        for tiny in (Decimal(""1e-45""), Decimal(""-1e-45"")):
+            with self.subTest(tiny=tiny):
+                self.assertEqual(
+                    finance.effective_annual_rate(tiny, periods_per_year=1), tiny
+                )
+                with self.assertRaises(ArithmeticError):
+                    finance.effective_annual_rate(tiny, periods_per_year=12)
+        with self.assertRaises(ArithmeticError):
+            finance.periodic_rate_from_nominal(
+                Decimal(""1e-1000038""), periods_per_year=12
+            )
+
+    def test_composed_nominal_valuation(self) -> None:
+        result = finance.present_value_from_nominal(
+            Decimal(""101""), nominal_annual_rate=Decimal(""0.12""),
+            periods_per_year=12, periods=1,
+        )
+        self.assertEqual(result, Decimal(""100""))
+
+    def test_zero_boundaries(self) -> None:
+        due_now = Decimal(""12345678901234567890123456789012345678901"")
+        for valuation in (finance.present_value, finance.future_value):
+            with self.subTest(function=valuation.__name__):
+                self.assertIs(
+                    valuation(due_now, periodic_rate=Decimal(""0.05""), periods=0),
+                    due_now,
+                )
+                self.assertEqual(
+                    valuation(
+                        Decimal(""100""), periodic_rate=Decimal(""0.05""), periods=0
+                    ), Decimal(""100""),
+                )
+                self.assertEqual(
+                    valuation(
+                        Decimal(""0""), periodic_rate=Decimal(""0.05""), periods=2
+                    ), Decimal(""0""),
+                )
+                self.assertEqual(
+                    valuation(
+                        Decimal(""100""), periodic_rate=Decimal(""0""), periods=1000
+                    ), Decimal(""100""),
+                )
+
+        smallest = Decimal(""1e-1000038"")
+        with self.assertRaises(ArithmeticError):
+            finance.present_value(smallest, periodic_rate=Decimal(""9""), periods=1)
+        with self.assertRaises(ArithmeticError):
+            finance.future_value(smallest, periodic_rate=Decimal(""-0.9""), periods=1)
+
+    def test_negative_rate(self) -> None:
+        self.assertEqual(
+            finance.future_value(
+                Decimal(""1000""), periodic_rate=Decimal(""-0.10""), periods=1
+            ), Decimal(""900""),
+        )
+        self.assertEqual(
+            finance.present_value(
+                Decimal(""900""), periodic_rate=Decimal(""-0.10""), periods=1
+            ), Decimal(""1000""),
+        )
+        self.assertGreater(
+            finance.discount_factor(Decimal(""-0.10""), periods=1), Decimal(""1"")
+        )
+
+    def test_invalid_monetary_domain(self) -> None:
+        for amount in (""-1"", ""NaN"", ""Infinity""):
+            with self.subTest(amount=amount):
+                for valuation in (finance.present_value, finance.future_value):
+                    with self.assertRaises(ValueError):
+                        valuation(
+                            Decimal(amount),
+                            periodic_rate=Decimal(""0.05""), periods=2,
+                        )
+
+    def test_invalid_rate_and_counts(self) -> None:
+        for factor in (finance.accumulation_factor, finance.discount_factor):
+            with self.subTest(function=factor.__name__):
+                with self.assertRaises(ValueError):
+                    factor(Decimal(""-1""), periods=0)
+                with self.assertRaises(ValueError):
+                    factor(Decimal(""NaN""), periods=0)
+                with self.assertRaises(TypeError):
+                    factor(Decimal(""0.05""), periods=True)
+                with self.assertRaises(ValueError):
+                    factor(Decimal(""0.05""), periods=1001)
+        with self.assertRaises(ValueError):
+            finance.periodic_rate_from_nominal(
+                Decimal(""0.12""), periods_per_year=0
+            )
+        with self.assertRaises(ValueError):
+            finance.effective_annual_rate(
+                Decimal(""0.01""), periods_per_year=367
+            )
+        with self.assertRaises(ValueError):
+            finance.periodic_rate_from_nominal(
+                Decimal(""-12""), periods_per_year=12
+            )
+
+    def test_wrong_representations(self) -> None:
+        with self.assertRaises(TypeError):
+            finance.present_value(
+                ""100"", periodic_rate=Decimal(""0.05""), periods=2  # type: ignore[arg-type]
+            )
+        with self.assertRaises(TypeError):
+            finance.periodic_rate_from_nominal(
+                0.12, periods_per_year=12  # type: ignore[arg-type]
+            )
+        with self.assertRaises(TypeError):
+            finance.discount_factor(
+                Decimal(""0.05""), periods=2.5  # type: ignore[arg-type]
+            )
+
+    def test_direction_and_round_trip(self) -> None:
+        low = finance.present_value(
+            Decimal(""1000""), periodic_rate=Decimal(""0.03""), periods=2
+        )
+        high = finance.present_value(
+            Decimal(""1000""), periodic_rate=Decimal(""0.07""), periods=2
+        )
+        self.assertLess(high, low)
+        future = finance.future_value(
+            Decimal(""1234.56""), periodic_rate=Decimal(""0.037""), periods=17
+        )
+        recovered = finance.present_value(
+            future, periodic_rate=Decimal(""0.037""), periods=17
+        )
+        reference_policy = Context(
+            prec=60, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999,
+            capitals=1, clamp=0, flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow],
+        )
+        with localcontext(reference_policy):
+            self.assertLessEqual(
+                abs(recovered - Decimal(""1234.56"")), Decimal(""1e-30"")
+            )
+
+    def test_caller_context_preservation(self) -> None:
+        with localcontext() as outer:
+            outer.prec = 6
+            outer.rounding = ROUND_DOWN
+            outer.Emin = -9
+            outer.Emax = 9
+            outer.traps[Inexact] = True
+            outer.clear_flags()
+            outer.flags[DivisionByZero] = True
+            flags_before = dict(outer.flags)
+            traps_before = dict(outer.traps)
+            settings_before = (
+                outer.prec, outer.rounding, outer.Emin, outer.Emax,
+                outer.capitals, outer.clamp,
+            )
+            finance.accumulation_factor(Decimal(""0.037""), periods=17)
+            finance.discount_factor(Decimal(""0.037""), periods=17)
+            finance.future_value(
+                Decimal(""100""), periodic_rate=Decimal(""0.037""), periods=17
+            )
+            finance.present_value(
+                Decimal(""100""), periodic_rate=Decimal(""0.037""), periods=17
+            )
+            finance.periodic_rate_from_nominal(
+                Decimal(""0.10""), periods_per_year=12
+            )
+            finance.effective_annual_rate(
+                Decimal(""0.01""), periods_per_year=12
+            )
+            finance.present_value_from_nominal(
+                Decimal(""100""), nominal_annual_rate=Decimal(""0.10""),
+                periods_per_year=12, periods=17,
+            )
+            self.assertIs(getcontext(), outer)
+            self.assertEqual(dict(outer.flags), flags_before)
+            self.assertEqual(dict(outer.traps), traps_before)
+            self.assertEqual(
+                (
+                    outer.prec, outer.rounding, outer.Emin, outer.Emax,
+                    outer.capitals, outer.clamp,
+                ), settings_before,
+            )
+
+    def test_context_after_overflow(self) -> None:
+        with localcontext() as outer:
+            outer.traps[Overflow] = False
+            outer.clear_flags()
+            outer.flags[DivisionByZero] = True
+            traps_before = dict(outer.traps)
+            flags_before = dict(outer.flags)
+            with self.assertRaises(Overflow):
+                finance.accumulation_factor(Decimal(""1e999999""), periods=2)
+            self.assertIs(getcontext(), outer)
+            self.assertEqual(dict(outer.flags), flags_before)
+            self.assertEqual(dict(outer.traps), traps_before)
+
+
+if __name__ == ""__main__"":
+    unittest.main()"
+book-2/chapter-04/4.03-logarithm-rules-and-their-domains.html,1,"import math
+from section_4_03 import cumulative_log_return, simple_return_from_log
+
+change = cumulative_log_return([100, 110, 105])
+assert math.isclose(change, math.log(1.05), rel_tol=1e-12)
+assert math.isclose(simple_return_from_log(change), 0.05, rel_tol=1e-12)
+assert 1.0 + 1e-20 == 1.0
+assert math.log1p(1e-20) > 0","import math
+from section_4_03 import (
+    cumulative_log_return, log_quotient, log_return, simple_return_from_log,
+)
+
+prices = [100, 110, 105]
+first = log_return(100, 110)
+second = log_return(110, 105)
+change = cumulative_log_return(prices)
+assert math.isclose(math.fsum([first, second]), change, rel_tol=1e-12)
+assert math.isclose(change, math.log(1.05), rel_tol=1e-12)
+assert math.isclose(simple_return_from_log(change), 0.05, rel_tol=1e-12)
+
+# At x = -3 the ratio is positive, but both parts are negative.
+x = -3
+ratio = (x - 5) / (x + 2)
+assert math.log(ratio) == math.log(8)
+try:
+    log_quotient(x - 5, x + 2)
+except ValueError:
+    pass
+else:
+    raise AssertionError(""The expanded rule requires two positive inputs"")
+
+u = 1e-12
+assert math.isclose(math.expm1(math.log1p(u)), u, rel_tol=1e-12)
+assert 1.0 + 1e-20 == 1.0
+assert math.log1p(1e-20) > 0"
