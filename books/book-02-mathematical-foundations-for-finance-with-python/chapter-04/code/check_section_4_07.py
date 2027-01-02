@@ -47,6 +47,13 @@ def run() -> None:
         assert Decimal("0.1") * 3 == Decimal("0.3")
         assert Decimal.from_float(.1) != Decimal("0.1")
         assert Fraction(1, 10) * 3 == Fraction(3, 10)
+    # Opposite returns compound to -x**2, even if the float product vanishes.
+    for tiny in (1e-162, 1e-210, math.ulp(0.0)):
+        for pair in ((tiny, -tiny), (-tiny, tiny)):
+            rejects(OverflowError, cumulative_log_change, pair)
+            rejects(OverflowError, cumulative_simple_change, pair)
+    close(cumulative_simple_change((1e-160, -1e-160)), -1e-320)
+    close(cumulative_simple_change((3.0, -0.5, -0.5)), 0)
     assert math.ulp(1.) == 2**-52
     rounded = 1. + 1e-16
     assert log_change(rounded - 1.) == 0
