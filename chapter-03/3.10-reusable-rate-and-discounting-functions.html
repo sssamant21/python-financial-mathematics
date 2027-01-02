@@ -6,18 +6,18 @@
 <strong>Chapter:</strong> Chapter 3 — Functions and Reusable Financial Models</p></details>
 <hr>
 <h2 id="3101-purpose">3.10.1 Purpose</h2>
-<p>Section 3.9 implemented single-amount present and future values. This section separates the supporting rate conventions and dimensionless factors into reusable functions.</p>
-<p>Reusability depends on clear meaning. A nominal annual rate is not an effective annual rate, and an annual effective rate is not automatically a monthly effective rate. A discount factor is a multiplier, not a monetary amount or a quoted rate.</p>
-<p>This section implements nominal annual to effective periodic conversion, periodic to effective annual conversion, accumulation factors, and discount factors. General function composition follows in Section 3.11.</p>
+<p>A rate is quoted as “12% per year.” Can you divide it by 12 to get a monthly rate? The answer depends on how the annual rate is defined.</p>
+<p>A nominal annual rate of 12% compounded monthly gives a monthly rate of 1%. An effective annual rate of 12% gives an equivalent monthly rate of about 0.948879%. Using 1% each month in the second case would overstate the annual growth.</p>
+<p>Section 3.9 calculated present and future values for a single amount. Here you’ll separate the rate conversions and multipliers from the money calculations. Section 3.11 shows how to combine functions.</p>
 <h2 id="3102-learning-objectives">3.10.2 Learning Objectives</h2>
-<p>You should be able to:</p>
+<p>By the end of this section, you should be able to do the following.</p>
 <ol type="1">
 <li>Distinguish a quoted rate, a growth factor, and a discount factor.</li>
 <li>Convert a nominal annual rate to its effective rate per compounding period.</li>
-<li>Calculate an effective annual rate from equal periodic rates.</li>
-<li>Build reusable factor functions with explicit domains.</li>
-<li>Validate known values and factor relationships.</li>
-<li>Explain numerical and convention limits before reusing a helper.</li>
+<li>Calculate the effective annual rate when the same rate applies in every compounding period.</li>
+<li>Define which rates and period counts each function accepts.</li>
+<li>Check the factors against known values and verify that they are reciprocals in exact arithmetic.</li>
+<li>Explain how a rate convention or a rounding decision can change a valuation.</li>
 </ol>
 <h2 id="3103-rates-and-factors-have-different-meanings">3.10.3 Rates and Factors Have Different Meanings</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 3.10 — Reusable Rate and Discounting Functions · 3.10.3 Rates and Factors Have Different Meanings</caption>
@@ -37,7 +37,7 @@
 <tr class="even">
 <td>One-period growth factor</td>
 <td>1 + r</td>
-<td>Multiplier from beginning to end</td>
+<td>Multiplier from the start of a period to its end</td>
 </tr>
 <tr class="odd">
 <td>n-period accumulation factor</td>
@@ -51,45 +51,45 @@
 </tr>
 </tbody>
 </table>
-</div><p>Factors are dimensionless. Multiplying an amount by a factor preserves its currency and amount scale.</p>
-<p>For 5% per period and two periods, the accumulation factor is 1.1025. The discount factor is approximately 0.90702948. The periodic rate itself is 0.05.</p>
+</div><p>A factor has no units. If you multiply an amount stated in thousands of dollars by a factor, the result is still in thousands of dollars. In the formulas, <code>^</code> means exponentiation. In Python, use <code>**</code>.</p>
+<p>At 5% per period, the rate is 0.05 and the one-period growth factor is 1.05. Over two periods, the accumulation factor is 1.05² = 1.1025. Its reciprocal, about 0.90702948, is the two-period discount factor.</p>
 <h2 id="3104-nominal-annual-rate-to-periodic-rate">3.10.4 Nominal Annual Rate to Periodic Rate</h2>
-<p>Let j be a nominal annual rate convertible m times per year. Under that quotation convention:</p>
-<p>periodic_rate = j / m.</p>
-<p>For a nominal annual rate of 12% compounded monthly, m = 12 and the monthly effective rate is 1%.</p>
-<p>This division is justified by the definition of that nominal quotation. Dividing an effective annual rate by 12 does not produce its exact equivalent effective monthly rate.</p>
+<p>Let j be the nominal annual rate and m the number of equal compounding periods per year. By definition, j is m times the effective periodic rate r. Dividing by m gives</p>
+<p>r = j / m.</p>
+<p>For a nominal annual rate of 12% compounded monthly, j = 0.12 and m = 12. The monthly rate is 0.12 / 12 = 0.01, or 1%.</p>
+<p>This division works because of the way the nominal rate is defined. An effective annual rate already includes the effect of compounding.</p>
 <h2 id="3105-periodic-rate-to-effective-annual-rate">3.10.5 Periodic Rate to Effective Annual Rate</h2>
-<p>If the same effective rate r applies over m equal compounding periods per year:</p>
-<p>effective_annual_rate = (1 + r)^m - 1.</p>
-<p>A monthly rate of 1% therefore produces an effective annual rate of:</p>
-<p>1.01^12 - 1 = 0.126825030131969720661201.</p>
-<p>That is approximately 12.682503%, rather than 12%.</p>
-<p>The relationship follows by applying the one-period growth factor m times, then subtracting the original unit amount.</p>
+<p>Suppose you start with one unit of currency. If the same effective rate r applies in each of m equal periods, you end the year with (1 + r)^m units. Subtract the original unit to find the effective annual rate R.</p>
+<p>R = (1 + r)^m − 1.</p>
+<p>For a monthly rate of 1%, substitute r = 0.01 and m = 12.</p>
+<p>R = 1.01^12 − 1 = 0.126825030131969720661201.</p>
+<p>The effective annual rate is approximately 12.682503%. The nominal annual rate is 12%.</p>
+<p>The difference arises because each month’s interest earns interest in subsequent months.</p>
 <h2 id="3106-what-is-deliberately-outside-this-interface">3.10.6 What Is Deliberately Outside This Interface?</h2>
-<p>Converting an effective annual rate R to an equivalent periodic rate requires solving (1 + r)^m = 1 + R, giving r = (1 + R)^(1/m) - 1. A fractional-power implementation needs a deliberate numerical policy and is not included in this lab.</p>
-<p>Continuous compounding, day-count fractions, irregular periods, APR disclosures, fees, and jurisdiction-specific quotation rules also require additional contracts.</p>
-<p>These helpers encode the exact conventions named in their interfaces. They are not general rate-conversion or borrowing-cost engines.</p>
+<p>To find the periodic rate from an effective annual rate R greater than −1, solve (1 + r)^m = 1 + R for r. Taking the positive mth root gives r = (1 + R)^(1/m) − 1. For R = 0.12 and m = 12, this gives the monthly rate of about 0.948879% in the opening example. The lab leaves this conversion out because fractional powers require a separate precision and rounding policy.</p>
+<p>The helpers assume equal periods and discrete compounding. They omit day-count conventions, fees, continuous compounding, and rules for disclosing an annual percentage rate (APR).</p>
+<p>Before using a quoted rate, check its definition and compounding frequency against the function’s assumptions.</p>
 <h2 id="3107-discount-factors-and-negative-rates">3.10.7 Discount Factors and Negative Rates</h2>
-<p>A discount factor converts a future amount into its period-0 equivalent under the supplied constant effective periodic rate.</p>
-<p>In exact arithmetic, for zero periods or zero rate the discount factor is one. At positive horizons it lies below one for positive rates and above one for supported negative rates. Finite precision may round a rate-dependent factor to one or cause an unusable factor to be rejected.</p>
-<p>For example, at -10% for one period, a future amount of 900 discounts to 1000 because the discount factor is 1/0.9.</p>
-<p>No sign reversal is performed. These factors can mathematically multiply signed amounts, but any public monetary interface must still define its sign and domain policy.</p>
+<p>Multiply the amount due at the end of period n by the discount factor to find its equivalent at period 0.</p>
+<p>In exact arithmetic, the discount factor equals one when the rate or period count is zero. For a positive number of periods, the factor is below one when r &gt; 0 and above one when −1 &lt; r &lt; 0. At finite precision, a factor close to one may round to one.</p>
+<p>At −10% for one period, the growth factor is 0.9. A receipt of 900 one period from now has a present value of 900 / 0.9 = 1000.</p>
+<p>A positive factor preserves the sign of a signed amount. The calling function decides whether it accepts negative amounts and what those signs mean.</p>
 <h2 id="3108-supported-domain-and-numerical-policy">3.10.8 Supported Domain and Numerical Policy</h2>
-<p>The lab uses:</p>
+<p>The lab applies the following rules.</p>
 <ul>
-<li>Exact Decimal rate inputs, finite and consistent with the named convention.</li>
-<li>Effective periodic rates greater than -1.</li>
-<li>Exact int compounding frequencies from 1 through 366, excluding bool and int subclasses.</li>
-<li>Exact int valuation horizons from 0 through 1000, excluding bool and int subclasses.</li>
-<li>The active Decimal context, without explicit currency quantization.</li>
+<li>Pass a finite <code>Decimal</code> rate. For example, use <code>Decimal("0.05")</code> for 5%.</li>
+<li>The effective rate per period must be greater than −1.</li>
+<li>Set <code>periods_per_year</code> to an <code>int</code> from 1 through 366.</li>
+<li>Set <code>periods</code> to an <code>int</code> from 0 through 1000. These checks require the exact types shown and exclude subclasses such as <code>bool</code>.</li>
+<li>The calculations use the active <code>Decimal</code> context. The functions return rates or factors, so they apply no currency rounding.</li>
 </ul>
-<p>The frequency and horizon caps are teaching-model operating limits.</p>
-<p>For nominal rates, the implied periodic rate must exceed -1. Consequently, a nominal annual rate below -100% is not automatically rejected when its per-period rate still satisfies this domain. Whether such a quotation is meaningful for a particular product is a separate suitability question.</p>
-<p>Checks reject nonfinite or nonpositive factors if arithmetic returns them without trapping. Decimal arithmetic exceptions can propagate. Positive finite results can still be inaccurate under insufficient precision; underflow, cancellation, and rounding need a context policy.</p>
-<p>In particular, a tiny nonzero nominal rate may round to zero during division, and subtracting one from a rounded annual growth factor can lose a tiny effective rate. Finiteness checks cannot establish sufficient accuracy.</p>
+<p>The upper limits on frequency and period count are choices for this lab.</p>
+<p>The nominal rate must satisfy j / m &gt; −1, or equivalently j &gt; −m. For example, a nominal annual rate of −120% compounded monthly gives −1.20 / 12 = −0.10 per month. This extreme example illustrates the mathematical boundary. It makes no claim about available financial products.</p>
+<p>If the context traps a decimal signal, the exception reaches the caller. Otherwise, the functions raise <code>ArithmeticError</code> if a computed factor is nonfinite or nonpositive, or if a computed rate is nonfinite or at most −1.</p>
+<p>A finite result can still be inaccurate. A tiny nominal rate may round to zero during division. If the annual growth factor rounds to one, subtracting one also gives zero and loses the effect of a small periodic rate.</p>
 <h2 id="3109-hands-on-lab--rate-and-factor-helpers">3.10.9 Hands-On Lab — Rate and Factor Helpers</h2>
-<p>Save this complete module as rate_discounting_lab.py. It requires Python 3.10 or later and the standard library.</p>
-<p>The guarded functions require exact <code>Decimal</code> rates and exact <code>int</code> counts. At zero horizon, after validation, growth and discount factors are one. The nominal domain comparison constructs the negative integer cutoff exactly; subsequent division still follows the active Decimal context.</p>
+<p>Save the following module as <code>rate_discounting_lab.py</code>. It uses only the standard library and requires Python 3.10 or later.</p>
+<p>Notice the order of the checks. The nominal conversion compares the input with <code>Decimal(-periods_per_year)</code> before dividing. Constructing that integer cutoff is exact, even at low precision. The subsequent division can round. Both factor functions validate the rate even when the period count is zero.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>"""Explicit nominal-rate conversion and constant-rate factor helpers."""
 
 from decimal import Decimal, localcontext
@@ -119,9 +119,9 @@ def periodic_rate_from_nominal(
 ) -&gt; Decimal:
     """Return j/m for a nominal annual rate convertible m times yearly.
 
-    Require a finite Decimal quotation and integer frequency 1..366,
-    excluding bool. The implied effective periodic rate must exceed -1.
-    Use the active Decimal context; perform no fee or APR adjustment.
+    Supply a finite Decimal rate and an int frequency from 1 through 366.
+    Subclasses are excluded. The implied effective periodic rate must exceed -1.
+    Use the active Decimal context. Exclude fees and APR adjustments.
     Raise TypeError for representation errors, ValueError for domain
     errors, and ArithmeticError for an unusable computed rate.
     Decimal arithmetic exceptions may also propagate.
@@ -146,10 +146,11 @@ def accumulation_factor(
 ) -&gt; Decimal:
     """Return (1+r)**n for a constant effective periodic rate.
 
-    Require finite Decimal r &gt; -1 and integer n in 0..1000, not bool.
+    Supply a finite Decimal rate above -1 and an int period count
+    from 0 through 1000. Subclasses are excluded.
     Return a dimensionless finite positive Decimal. Validate even
     when n is zero. Use the active context with no quantization.
-    Raise TypeError or ValueError for unsupported inputs; propagate
+    Raise TypeError or ValueError for unsupported inputs. Propagate
     Decimal arithmetic exceptions and reject unusable computed factors.
 
     &gt;&gt;&gt; accumulation_factor(Decimal("0.05"), periods=2) == Decimal("1.1025")
@@ -202,9 +203,10 @@ def effective_annual_rate(
 ) -&gt; Decimal:
     """Return (1+r)**m - 1 for m equal compounding periods per year.
 
-    Require finite Decimal r &gt; -1 and integer frequency 1..366, not bool.
+    Supply a finite Decimal rate above -1 and an int frequency from 1
+    through 366. Subclasses are excluded.
     Return a Decimal effective annual rate, not a percentage display.
-    Apply the active context; inherit validation and arithmetic failures.
+    Use the active context and propagate validation and arithmetic errors.
     Reject a non-finite annual rate or a rounded rate at or below -1.
 
     &gt;&gt;&gt; effective_annual_rate(Decimal("0.01"), periods_per_year=12) == Decimal("0.126825030131969720661201")
@@ -220,6 +222,8 @@ def effective_annual_rate(
 
 def run_checks() -&gt; None:
     """Verify independent known values, boundaries, and factor identities."""
+    if not __debug__:
+        raise RuntimeError("Run without -O or -OO to enable assertions.")
     monthly = periodic_rate_from_nominal(
         Decimal("0.12"), periods_per_year=12
     )
@@ -237,9 +241,17 @@ def run_checks() -&gt; None:
         Decimal("0.25"), periods=1
     ) == Decimal("100")
 
+    assert periodic_rate_from_nominal(Decimal("-1.20"), periods_per_year=12) == Decimal("-0.10")
+    assert periodic_rate_from_nominal(Decimal("0.366"), periods_per_year=366) == Decimal("0.001")
+    assert effective_annual_rate(Decimal("0"), periods_per_year=366) == 0
+    assert discount_factor(Decimal("0.06"), periods=2) &lt; discount_factor(
+        Decimal("0.05"), periods=2
+    )
+
     for factor_function in (accumulation_factor, discount_factor):
         assert factor_function(Decimal("0.05"), periods=0) == Decimal("1")
         assert factor_function(Decimal("0"), periods=10) == Decimal("1")
+        assert factor_function(Decimal("0"), periods=1000) == 1
         try:
             factor_function(Decimal("-1"), periods=0)
         except ValueError:
@@ -294,7 +306,11 @@ def run_checks() -&gt; None:
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run without -O or -OO to enable checks.")
     results = doctest.testmod()
+    if results.attempted == 0:
+        raise SystemExit("No doctests found.")
     if results.failed:
         raise SystemExit(1)
     run_checks()
@@ -307,21 +323,21 @@ if __name__ == "__main__":
     print(f"Effective annual rate: {annual:.6%}")
     print(f"Two-period discount factor: {discount:.8f}")
     print(f"PASS: {results.attempted} doctests and rate/factor checks")</code></pre>
-<p>Run on Windows:</p>
+<p>On Windows, run the following commands.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="powershell"><code>py rate_discounting_lab.py
 py -m doctest -v rate_discounting_lab.py</code></pre>
-<p>Run on macOS or Linux:</p>
+<p>On macOS or Linux, run the following commands.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 3" class="bash"><code>python3 rate_discounting_lab.py
 python3 -m doctest -v rate_discounting_lab.py</code></pre>
-<p>Expected direct-script output:</p>
+<p>The first command prints the following output. The second lists each doctest.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 4" class="text"><code>Monthly effective rate: 1.00%
 Effective annual rate: 12.682503%
 Two-period discount factor: 0.90702948
 PASS: 6 doctests and rate/factor checks</code></pre>
-<p>Run without -O so assertions execute. Runtime validation uses exceptions. The entry-point guard prevents checks from running during import.</p>
+<p>Run both commands without <code>-O</code> or <code>-OO</code>. Both options disable assertions, and <code>-OO</code> also removes docstrings. The lab script stops in either mode. Importing the module does not run the demonstration. The functions validate inputs with explicit exceptions.</p>
 <h2 id="31010-reusing-factors-in-valuation">3.10.10 Reusing Factors in Valuation</h2>
-<p>After saving the lab in the same directory, a caller can use:</p>
-<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>from decimal import Decimal
+<p>Save this example beside <code>rate_discounting_lab.py</code> and run it with assertions enabled. The first calculation uses the default context. The second reduces precision to three significant digits to make the effect of rounding visible.</p>
+<pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>from decimal import Decimal, ROUND_HALF_EVEN, localcontext
 from rate_discounting_lab import accumulation_factor, discount_factor
 
 growth = accumulation_factor(Decimal("0.05"), periods=2)
@@ -331,35 +347,47 @@ future_amount = Decimal("1000") * growth
 present_amount = Decimal("1102.50") * discount
 
 assert future_amount == Decimal("1102.50")
-assert abs(present_amount - Decimal("1000")) &lt;= Decimal("1e-20")</code></pre>
-<p>The tolerance acknowledges that the separately computed reciprocal may round. Dividing directly by the growth factor and multiplying by an already rounded reciprocal can differ at finite precision. For example, in a local three-digit, half-even context, at 3% over two periods the computed growth factor is 1.06. Discounting 8 by direct division gives 7.55; using the computed reciprocal 0.943 gives 7.54. The exact rational value is 80000/10609, approximately 7.5408. Neither path promises correct rounding of the exact rational result for all inputs.</p>
-<p>This short example assumes valid monetary amounts and does not provide the full amount validation of Section 3.9. Keep such validation in public monetary functions.</p>
+assert abs(present_amount - Decimal("1000")) &lt;= Decimal("1e-20")
+
+
+with localcontext() as context:
+    context.prec = 3
+    context.rounding = ROUND_HALF_EVEN
+    rate = Decimal("0.03")
+    rounded_growth = accumulation_factor(rate, periods=2)
+    rounded_discount = discount_factor(rate, periods=2)
+    assert rounded_growth == Decimal("1.06")
+    assert rounded_discount == Decimal("0.943")
+    assert Decimal("8") / rounded_growth == Decimal("7.55")
+    assert Decimal("8") * rounded_discount == Decimal("7.54")</code></pre>
+<p>The check on the recovered present value allows an absolute difference of <code>1e-20</code> because the reciprocal may round. In the second example, the exact growth factor is 1.03² = 1.0609. At three significant digits, it rounds to 1.06. Direct division gives 8 / 1.06 ≈ 7.55. Computing the reciprocal first gives 0.943, so multiplication gives 8 × 0.943 ≈ 7.54.</p><p>Using the unrounded factor gives 80000 / 10609 ≈ 7.5408. Multiplication happens to give the closer answer here. Either method can lose accuracy when intermediate results round.</p>
+<p>This example assumes the monetary amounts are valid. If you expose a valuation function to callers, check the amounts as in Section 3.9.</p>
 <h2 id="31011-avoid-convention-ambiguous-helpers">3.10.11 Avoid Convention-Ambiguous Helpers</h2>
-<p>Names such as convert_rate(rate) and annualize(rate) hide necessary choices.</p>
-<p>Prefer names and parameters that identify the quotation, compounding frequency, and target convention. Do not overload a helper so that an omitted flag changes a nominal quotation into an effective rate.</p>
-<p>Rates from a dataset should be accompanied by metadata describing units and conventions before conversion. Neither a Decimal object nor a 0.12 value establishes that metadata.</p>
+<p>A name such as <code>convert_rate(rate)</code> leaves the caller guessing which rate to supply and which rate to expect.</p>
+<p>The name <code>periodic_rate_from_nominal</code> identifies the input and output conventions. The required keyword <code>periods_per_year</code> makes the frequency visible at the call site.</p>
+<p>When importing rates, record whether the source uses percentages or decimal fractions, which time period each rate covers, and how often interest compounds. The number <code>Decimal("0.12")</code> alone supplies none of that information.</p>
 <h2 id="31012-validation-beyond-reciprocal-checks">3.10.12 Validation Beyond Reciprocal Checks</h2>
-<p>An accumulation factor multiplied by its reciprocal should be approximately one within a suitable tolerance. That relationship alone cannot prove the rate convention is correct.</p>
-<p>The lab also checks independently calculable values: a nominal 12% rate produces a 1% monthly rate, and a one-period 25% rate produces a discount factor of 0.8.</p>
-<p>In exact arithmetic, increasing the rate strictly reduces the discount factor at a fixed positive horizon. Verify such directional expectations with well-separated rates and sufficient precision alongside numeric examples; near-equal rates can produce identical rounded factors.</p>
-<p>A static type check can support interface review, but it cannot determine whether a rate quote was interpreted correctly.</p>
+<p>The product of an accumulation factor and its reciprocal should be close to one. If you mistakenly treat an annual rate as a monthly rate in both calculations, this check can still pass.</p>
+<p>Check values you can derive independently. A nominal annual rate of 12% compounded monthly gives 1% per month. At 25% for one period, the discount factor is 1 / 1.25 = 0.8.</p>
+<p>At a fixed positive period count, increasing the rate strictly decreases the discount factor in exact arithmetic. Use rates far enough apart to see the difference at the chosen precision. Two nearby rates can give the same rounded factor.</p>
+<p>A type checker can flag an incompatible argument. It cannot tell whether a <code>Decimal</code> represents a monthly or an annual rate.</p>
 <h2 id="31013-scope-and-reproducibility">3.10.13 Scope and Reproducibility</h2>
-<p>The helpers do not read a global market rate, clock, file, or currency. Inputs make rate and period choices explicit.</p>
-<p>They use the active Decimal context and may set its signal flags. They do not change its precision or trap settings. Use localcontext for controlled experiments and record the chosen precision and acceptance tolerance where required.</p>
-<p>Avoid describing these helpers as independent of all external state: the numerical context remains an observable dependency.</p>
+<p>Callers supply the rate and the period count or frequency. The helpers read no market data, files, or system clock.</p>
+<p>The active <code>Decimal</code> context also affects the result. Calculations can set signal flags, but the helpers leave the precision and traps unchanged.</p>
+<p>For a reproducible experiment, use <code>localcontext()</code> and record the precision, rounding mode, exponent limits, traps, and tolerance. Leaving the block restores the surrounding context.</p>
 <h2 id="31014-exercises-and-applied-problems">3.10.14 Exercises and Applied Problems</h2>
 <ol type="1">
 <li>Convert a nominal annual rate of 8% compounded quarterly to its effective quarterly rate.</li>
 <li>Derive the effective annual rate from that quarterly rate and verify it independently.</li>
 <li>Calculate the one-period discount factor at a 25% rate without Python.</li>
-<li>Show that a supported negative periodic rate produces a discount factor greater than one.</li>
-<li>Add tests for bool horizons, fractional frequencies, and infinite rates.</li>
-<li>Explain why dividing an effective annual rate by 12 is not the nominal conversion implemented here.</li>
-<li>Compare direct division with multiplication by a precomputed discount factor at low precision.</li>
-<li>Document an equivalent-effective-periodic conversion before implementing its fractional power.</li>
-<li>Use a restrictive local Decimal context to investigate guard behavior, restoring the context afterward.</li>
+<li>For a positive period count, prove that any effective periodic rate between −1 and 0 gives a discount factor greater than one. What changes when the period count is zero?</li>
+<li>Test a Boolean period count, a fractional compounding frequency, and an infinite rate. Which calls raise <code>TypeError</code> and which raise <code>ValueError</code>?</li>
+<li>Compare the monthly rates implied by a 12% nominal annual rate compounded monthly and a 12% effective annual rate.</li>
+<li>Repeat the three-digit example at six significant digits. Compare both results with the exact fraction.</li>
+<li>Write a specification for converting an effective annual rate to an equivalent periodic rate. Include the domain, the root calculation, and a rounding policy.</li>
+<li>Lower the exponent limit inside <code>localcontext()</code>. Compare what happens when the overflow trap is enabled and disabled. Check that the original settings return after the block.</li>
 </ol>
-<p>Chapter-wide exercises and companion solutions remain scheduled for Section 3.15.</p>
+<p>See <a href="3.15-exercises-and-applied-problems.html">Section 3.15</a> for chapter exercises and companion solutions.</p>
 <h2 id="31015-troubleshooting-guide">3.10.15 Troubleshooting Guide</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 2"><table><caption>Table 2 — 3.10 — Reusable Rate and Discounting Functions · 3.10.15 Troubleshooting Guide</caption>
 <thead>
@@ -381,14 +409,14 @@ assert abs(present_amount - Decimal("1000")) &lt;= Decimal("1e-20")</code></pre>
 <td>Convert the specific quotation correctly</td>
 </tr>
 <tr class="odd">
-<td>Discounted amount grows with a positive rate</td>
-<td>Accumulation used instead of discounting</td>
-<td>Apply the reciprocal factor</td>
+<td>A positive future receipt has a larger present value at a positive rate over a positive term</td>
+<td>The calculation used the accumulation factor</td>
+<td>Multiply by the discount factor</td>
 </tr>
 <tr class="even">
-<td>Frequency zero causes division problems</td>
-<td>Validation omitted</td>
-<td>Require a supported positive integer</td>
+<td>A frequency of zero raises <code>ValueError</code></td>
+<td>There are no compounding periods in the year</td>
+<td>Supply the actual frequency from 1 through 366</td>
 </tr>
 <tr class="odd">
 <td>Invalid rate passes at zero horizon</td>
@@ -413,15 +441,15 @@ assert abs(present_amount - Decimal("1000")) &lt;= Decimal("1e-20")</code></pre>
 </tbody>
 </table>
 </div><h2 id="31016-key-takeaways">3.10.16 Key Takeaways</h2>
-<p>Reusable rate functions should name their conventions. Reusable factors should state their direction and timeline.</p>
-<p>Keep validation, numerical policy, and monetary interfaces explicit. Verify known values as well as reciprocal relationships, and record rate metadata before applying a conversion.</p>
+<p>Name the rate convention and the compounding frequency. State which date each factor starts from and which date it moves the amount to.</p>
+<p>Check known values alongside reciprocal relationships. Record the arithmetic settings and keep checks on monetary amounts in the valuation functions.</p>
 <h2 id="references-and-derivation">References and Derivation</h2>
 <ol type="1">
 <li><p>Python Software Foundation. <a href="https://docs.python.org/3.12/library/decimal.html">Decimal arithmetic</a>, rechecked on 2026-12-22. Supports context-dependent arithmetic, finiteness checks, localcontext, and signals.</p></li>
 <li><p>Python Software Foundation. <a href="https://docs.python.org/3.12/library/doctest.html">doctest</a>, rechecked on 2026-12-22. Supports executable documentation and verification commands.</p></li>
 <li><p>OpenStax, <em>Principles of Finance</em>, <a href="https://openstax.org/books/principles-finance/pages/8-4-stated-versus-effective-rates">8.4 Stated versus Effective Rates</a>, checked 2026-12-22. Supports the equal-period compounding relationship; the present lab does not model borrowing disclosure rules.</p></li>
 </ol>
-<p>The nominal rate conversion follows the explicitly stated definition j = m*r. The effective annual formula follows by applying m equal one-period growth factors. The discount factor follows by solving the accumulation relationship for the starting amount. These derivations assume the named constant-rate conventions and do not interpret regulatory APR disclosures or real product quotations.</p>
+<p>The nominal conversion follows from j = m × r. Compounding over m equal periods gives the effective annual rate. Solving the accumulation equation for the starting amount gives the discount factor. The examples use a constant periodic rate.</p>
 <p>The manuscript records independently developed examples and explanations; no external code, data, figures or quoted passages are intentionally included. The scoped source and expression checks below do not establish authorship, originality or rights clearance.</p>
 <h2 id="historical-editorial-and-validation-record">Historical Editorial and Validation Record</h2>
 <ul>
@@ -434,6 +462,6 @@ assert abs(present_amount - Decimal("1000")) &lt;= Decimal("1e-20")</code></pre>
 <p><strong>Earlier scoped evidence (2026-12-22):</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch03-09-10/README.md">Valuation, rate and exercise review</a>. Exact-source runtime passed in the recorded environment. Platform and independent acceptance remain pending.</p>
 <hr>
 <p><strong>Previous:</strong> <a href="3.09-designing-present-and-future-value-functions.html">3.9 — Designing Present- and Future-Value Functions</a><br>
-<strong>Next:</strong> 3.11 — Function Composition</p>
+<strong>Next:</strong> <a href="3.11-function-composition.html">3.11 — Function Composition</a></p>
 <p><strong>3.10 — Reusable Rate and Discounting Functions → DETAILED SCOPED REVIEW RECORDED.</strong></p>
 <nav class="reading" aria-label="Section navigation"><a href="3.09-designing-present-and-future-value-functions.html">Previous · 3.9 — Designing Present- and Future-Value Functions</a><a href="3.11-function-composition.html">Next · 3.11 — Function Composition</a></nav></main><footer>© 2026 Surendra Samant · Free educational edition. Review labels describe the manuscript’s editorial history. Use Tab and the arrow keys to navigate wide examples.<div class="reader-links"><a href="../index.html#copyright">Copyright and Disclaimer</a><a href="../copyright-and-corrections.html">Copyright Concerns and Corrections</a></div></footer></body></html>
