@@ -1,0 +1,469 @@
+page,block,before,after
+chapter-04/4.04-dictionaries.html,1,"from decimal import Decimal
+
+payment = {
+    ""payment_id"": ""P001"",
+    ""amount"": Decimal(""100""),
+    ""currency"": ""USD"",
+}
+
+assert payment[""amount""] == Decimal(""100"")
+assert ""currency"" in payment
+assert ""USD"" not in payment
+assert ""USD"" in payment.values()","from decimal import Decimal
+
+payment: dict[str, object] = {
+    ""payment_id"": ""P001"",
+    ""amount"": Decimal(""100""),
+    ""currency"": ""USD"",
+}
+
+assert payment[""amount""] == Decimal(""100"")
+assert ""currency"" in payment
+assert ""USD"" not in payment
+assert ""USD"" in payment.values()"
+chapter-04/4.04-dictionaries.html,2,"assert payment.get(""reference"") is None
+assert payment.get(""reference"", ""unprovided"") == ""unprovided""
+
+try:
+    payment[""reference""]
+except KeyError:
+    pass
+else:
+    raise AssertionError(""Expected required-field lookup failure"")","assert payment.get(""reference"") is None
+assert payment.get(""reference"", ""unprovided"") == ""unprovided""
+
+try:
+    payment[""reference""]
+except KeyError:
+    pass
+else:
+    raise AssertionError(""Expected required-field lookup failure"")
+
+with_reference = payment.copy()
+with_reference[""reference""] = None
+assert with_reference.get(""reference"") is None
+assert ""reference"" in with_reference
+assert ""reference"" not in payment"
+chapter-04/4.04-dictionaries.html,3,"revised = payment.copy()
+revised[""reference""] = ""invoice-01""
+revised[""amount""] = Decimal(""125"")
+revised.update({""currency"": ""EUR""})
+
+assert revised[""amount""] == Decimal(""125"")
+assert payment[""amount""] == Decimal(""100"")","revised = payment.copy()
+revised[""reference""] = ""invoice-01""
+revised[""amount""] = Decimal(""125"")
+assert revised[""amount""] == Decimal(""125"")
+# Change the label only. This does not convert the amount.
+revised.update({""currency"": ""EUR""})
+
+assert revised[""amount""] == Decimal(""125"")
+assert revised[""currency""] == ""EUR""
+assert payment[""currency""] == ""USD""
+assert payment[""amount""] == Decimal(""100"")"
+chapter-04/4.04-dictionaries.html,5,"field_names = []
+for field_name, value in payment.items():
+    field_names.append(field_name)
+
+assert field_names == [""payment_id"", ""amount"", ""currency""]","field_names = []
+for field_name, value in payment.items():
+    field_names.append(field_name)
+
+assert field_names == [""payment_id"", ""amount"", ""currency""]
+
+example = payment.copy()
+live_keys = example.keys()
+saved_keys = list(live_keys)
+example[""reference""] = ""invoice-01""
+assert ""reference"" in live_keys
+assert ""reference"" not in saved_keys"
+chapter-04/4.04-dictionaries.html,6,"""""""Build a validated payment index without silent identifier replacement.""""""
+
+from decimal import Decimal
+import unittest
+
+
+def index_payments(records: object) -> dict[str, dict[str, object]]:
+    """"""Return a fresh ID-to-record index from an exact list of exact dicts.
+
+    Require exact str keys payment_id, amount, currency. ID is nonblank
+    exact str, amount exact finite Decimal, currency USD/EUR. Preserve source
+    insertion order and signed/zero amounts; do not aggregate currencies.
+    Reject duplicate IDs. Do not normalize or mutate source records.
+    Return new outer and inner dictionaries containing immutable values.
+    Raise TypeError for representations and ValueError for schema/domain.
+    """"""
+    if type(records) is not list:
+        raise TypeError(""records must be an exact list"")
+    result: dict[str, dict[str, object]] = {}
+    for record in records:
+        if type(record) is not dict:
+            raise TypeError(""each record must be an exact dict"")
+        if any(type(key) is not str for key in record):
+            raise TypeError(""field names must be exact str"")
+        if set(record) != {""payment_id"", ""amount"", ""currency""}:
+            raise ValueError(""record fields do not match the schema"")
+
+        identifier = record[""payment_id""]
+        amount = record[""amount""]
+        currency = record[""currency""]
+
+        if type(identifier) is not str:
+            raise TypeError(""payment_id must be text"")
+        if not identifier.strip():
+            raise ValueError(""payment_id must be nonblank"")
+        if type(amount) is not Decimal:
+            raise TypeError(""amount must be Decimal"")
+        if not amount.is_finite():
+            raise ValueError(""amount must be finite"")
+        if type(currency) is not str:
+            raise TypeError(""currency must be text"")
+        if currency not in (""USD"", ""EUR""):
+            raise ValueError(""unsupported currency"")
+        if identifier in result:
+            raise ValueError(""duplicate payment_id"")
+
+        result[identifier] = {
+            ""payment_id"": identifier,
+            ""amount"": amount,
+            ""currency"": currency,
+        }
+    return result
+
+
+def sample_payment() -> dict[str, object]:
+    """"""Return a fresh invented compact payment.""""""
+    return {
+        ""payment_id"": ""P001"",
+        ""amount"": Decimal(""100""),
+        ""currency"": ""USD"",
+    }
+
+
+class TestPaymentIndex(unittest.TestCase):
+    """"""Check indexing, validation, identity, and ownership.""""""
+
+    def test_index_and_order(self) -> None:
+        first = sample_payment()
+        second = {
+            ""payment_id"": ""P002"",
+            ""amount"": Decimal(""-25""),
+            ""currency"": ""EUR"",
+        }
+        result = index_payments([first, second])
+        self.assertEqual(list(result), [""P001"", ""P002""])
+        self.assertEqual(result[""P002""][""amount""], Decimal(""-25""))
+        case_distinct = sample_payment()
+        case_distinct[""payment_id""] = ""p001""
+        self.assertEqual(
+            list(index_payments([first, case_distinct])), [""P001"", ""p001""]
+        )
+
+    def test_duplicate_rejected(self) -> None:
+        first = sample_payment()
+        duplicate = sample_payment()
+        with self.assertRaisesRegex(ValueError, ""duplicate""):
+            index_payments([first, duplicate])
+        self.assertEqual(first[""amount""], Decimal(""100""))
+        duplicate[""amount""] = Decimal(""200"")
+        with self.assertRaisesRegex(ValueError, ""duplicate""):
+            index_payments([first, duplicate])
+
+    def test_copy_isolation(self) -> None:
+        source = sample_payment()
+        result = index_payments([source])
+        self.assertIsNot(result[""P001""], source)
+        result[""P001""][""amount""] = Decimal(""200"")
+        self.assertEqual(source[""amount""], Decimal(""100""))
+
+    def test_empty_and_zero(self) -> None:
+        self.assertEqual(index_payments([]), {})
+        source = sample_payment()
+        source[""amount""] = Decimal(""0"")
+        self.assertEqual(index_payments([source])[""P001""][""amount""], Decimal(""0""))
+        negative_zero = Decimal(""-0.000"")
+        source[""amount""] = negative_zero
+        self.assertIs(index_payments([source])[""P001""][""amount""], negative_zero)
+
+    def test_schema_and_representations(self) -> None:
+        with self.assertRaises(TypeError):
+            index_payments({})
+        with self.assertRaises(TypeError):
+            index_payments([""P001""])
+        source = sample_payment()
+        del source[""amount""]
+        with self.assertRaises(ValueError):
+            index_payments([source])
+        source = sample_payment()
+        source[""ammount""] = Decimal(""100"")
+        with self.assertRaises(ValueError):
+            index_payments([source])
+        class ListSubclass(list[dict[str, object]]):
+            pass
+
+        class DictSubclass(dict[str, object]):
+            pass
+
+        class FieldName(str):
+            pass
+
+        class DecimalSubclass(Decimal):
+            pass
+
+        with self.assertRaises(TypeError):
+            index_payments(ListSubclass([sample_payment()]))
+        with self.assertRaises(TypeError):
+            index_payments([DictSubclass(sample_payment())])
+        invalid_key: dict[object, object] = {1: ""wrong""}
+        for key, field_value in sample_payment().items():
+            invalid_key[key] = field_value
+        with self.assertRaises(TypeError):
+            index_payments([invalid_key])
+        subclass_key = {
+            FieldName(key) if key == ""amount"" else key: value
+            for key, value in sample_payment().items()
+        }
+        with self.assertRaises(TypeError):
+            index_payments([subclass_key])
+
+        for field, value in (
+            (""payment_id"", 1), (""payment_id"", FieldName(""P001"")),
+            (""amount"", ""100""), (""amount"", DecimalSubclass(""100"")),
+            (""currency"", None), (""currency"", FieldName(""USD"")),
+        ):
+            with self.subTest(field=field):
+                invalid = sample_payment()
+                invalid[field] = value
+                with self.assertRaises(TypeError):
+                    index_payments([invalid])
+
+    def test_invalid_domain_after_valid_record(self) -> None:
+        for field, value in (
+            (""payment_id"", "" ""),
+            (""amount"", Decimal(""NaN"")),
+            (""amount"", Decimal(""sNaN"")),
+            (""amount"", Decimal(""Infinity"")),
+            (""amount"", Decimal(""-Infinity"")),
+            (""currency"", ""usd""),
+        ):
+            with self.subTest(field=field, value=value):
+                invalid = sample_payment()
+                invalid[""payment_id""] = ""P002""
+                invalid[field] = value
+                with self.assertRaises(ValueError):
+                    index_payments([sample_payment(), invalid])
+
+
+if __name__ == ""__main__"":
+    unittest.main()","""""""Build a validated payment index without silent identifier replacement.""""""
+
+from decimal import Decimal
+import unittest
+
+
+def index_payments(records: object) -> dict[str, dict[str, object]]:
+    """"""Build a new index of payments by ID from a list of dictionaries.
+
+    Require exactly three string keys per record. Use a nonblank string
+    for payment_id, a finite Decimal for amount, and USD or EUR for currency.
+    Reject subclasses of list, dict, str, and Decimal. Keep the input order,
+    original identifiers, and signed amounts. Reject duplicate IDs.
+    Build new record dictionaries without changing the source records.
+    Raise TypeError for unsupported types and ValueError for invalid data.
+    """"""
+    if type(records) is not list:
+        raise TypeError(""records must be an exact list"")
+    result: dict[str, dict[str, object]] = {}
+    for record in records:
+        if type(record) is not dict:
+            raise TypeError(""each record must be an exact dict"")
+        if any(type(key) is not str for key in record):
+            raise TypeError(""field names must be exact str"")
+        if set(record) != {""payment_id"", ""amount"", ""currency""}:
+            raise ValueError(""record fields do not match the schema"")
+
+        identifier = record[""payment_id""]
+        amount = record[""amount""]
+        currency = record[""currency""]
+
+        if type(identifier) is not str:
+            raise TypeError(""payment_id must be text"")
+        if not identifier.strip():
+            raise ValueError(""payment_id must be nonblank"")
+        if type(amount) is not Decimal:
+            raise TypeError(""amount must be Decimal"")
+        if not amount.is_finite():
+            raise ValueError(""amount must be finite"")
+        if type(currency) is not str:
+            raise TypeError(""currency must be text"")
+        if currency not in (""USD"", ""EUR""):
+            raise ValueError(""unsupported currency"")
+        if identifier in result:
+            raise ValueError(""duplicate payment_id"")
+
+        result[identifier] = {
+            ""payment_id"": identifier,
+            ""amount"": amount,
+            ""currency"": currency,
+        }
+    return result
+
+
+def sample_payment() -> dict[str, object]:
+    """"""Return a fresh invented compact payment.""""""
+    return {
+        ""payment_id"": ""P001"",
+        ""amount"": Decimal(""100""),
+        ""currency"": ""USD"",
+    }
+
+
+class TestPaymentIndex(unittest.TestCase):
+    """"""Check indexing, validation, identity, and ownership.""""""
+
+    def test_index_and_order(self) -> None:
+        first = sample_payment()
+        second = {
+            ""payment_id"": ""P002"",
+            ""amount"": Decimal(""-25""),
+            ""currency"": ""EUR"",
+        }
+        result = index_payments([first, second])
+        self.assertEqual(list(result), [""P001"", ""P002""])
+        self.assertEqual(result[""P002""][""amount""], Decimal(""-25""))
+        case_distinct = sample_payment()
+        case_distinct[""payment_id""] = ""p001""
+        self.assertEqual(
+            list(index_payments([first, case_distinct])), [""P001"", ""p001""]
+        )
+
+    def test_duplicate_rejected(self) -> None:
+        first = sample_payment()
+        duplicate = sample_payment()
+        with self.assertRaisesRegex(ValueError, ""duplicate""):
+            index_payments([first, duplicate])
+        self.assertEqual(first[""amount""], Decimal(""100""))
+        duplicate[""amount""] = Decimal(""200"")
+        with self.assertRaisesRegex(ValueError, ""duplicate""):
+            index_payments([first, duplicate])
+
+    def test_copy_isolation(self) -> None:
+        source = sample_payment()
+        result = index_payments([source])
+        self.assertIsNot(result[""P001""], source)
+        result[""P001""][""amount""] = Decimal(""200"")
+        self.assertEqual(source[""amount""], Decimal(""100""))
+        source[""amount""] = Decimal(""300"")
+        self.assertEqual(result[""P001""][""amount""], Decimal(""200""))
+
+    def test_empty_and_zero(self) -> None:
+        self.assertEqual(index_payments([]), {})
+        source = sample_payment()
+        source[""amount""] = Decimal(""0"")
+        self.assertEqual(index_payments([source])[""P001""][""amount""], Decimal(""0""))
+        negative_zero = Decimal(""-0.000"")
+        source[""amount""] = negative_zero
+        self.assertIs(index_payments([source])[""P001""][""amount""], negative_zero)
+
+    def test_schema_and_representations(self) -> None:
+        with self.assertRaises(TypeError):
+            index_payments({})
+        with self.assertRaises(TypeError):
+            index_payments([""P001""])
+        source = sample_payment()
+        del source[""amount""]
+        with self.assertRaises(ValueError):
+            index_payments([source])
+        source = sample_payment()
+        source[""ammount""] = Decimal(""100"")
+        with self.assertRaises(ValueError):
+            index_payments([source])
+
+        class ListSubclass(list[dict[str, object]]):
+            pass
+
+        class DictSubclass(dict[str, object]):
+            pass
+
+        class FieldName(str):
+            pass
+
+        class DecimalSubclass(Decimal):
+            pass
+
+        with self.assertRaises(TypeError):
+            index_payments(ListSubclass([sample_payment()]))
+        with self.assertRaises(TypeError):
+            index_payments([DictSubclass(sample_payment())])
+        invalid_key: dict[object, object] = {1: ""wrong""}
+        for key, field_value in sample_payment().items():
+            invalid_key[key] = field_value
+        with self.assertRaises(TypeError):
+            index_payments([invalid_key])
+        subclass_key = {
+            FieldName(key) if key == ""amount"" else key: value
+            for key, value in sample_payment().items()
+        }
+        with self.assertRaises(TypeError):
+            index_payments([subclass_key])
+
+        for field, value in (
+            (""payment_id"", 1), (""payment_id"", FieldName(""P001"")),
+            (""amount"", ""100""), (""amount"", DecimalSubclass(""100"")),
+            (""currency"", None), (""currency"", FieldName(""USD"")),
+        ):
+            with self.subTest(field=field):
+                invalid = sample_payment()
+                invalid[field] = value
+                with self.assertRaises(TypeError):
+                    index_payments([invalid])
+
+    def test_invalid_domain_after_valid_record(self) -> None:
+        for field, value in (
+            (""payment_id"", """"),
+            (""payment_id"", "" ""),
+            (""amount"", Decimal(""NaN"")),
+            (""amount"", Decimal(""sNaN"")),
+            (""amount"", Decimal(""Infinity"")),
+            (""amount"", Decimal(""-Infinity"")),
+            (""currency"", ""usd""),
+        ):
+            with self.subTest(field=field, value=value):
+                invalid = sample_payment()
+                invalid[""payment_id""] = ""P002""
+                invalid[field] = value
+                with self.assertRaises(ValueError):
+                    index_payments([sample_payment(), invalid])
+
+
+if __name__ == ""__main__"":
+    unittest.main()"
+book-2/chapter-04/4.08-numerical-conditioning-and-model-limits.html,1,"from section_4_08 import continuous_future_value
+
+base = continuous_future_value(1000, .05, 30)
+for rate, expected in [(.049, -2.9554), (.051, 3.0455)]:
+    change = continuous_future_value(1000, rate, 30) / base - 1
+    assert round(100 * change, 4) == expected","import math
+from section_4_08 import continuous_future_value
+
+base = continuous_future_value(1000, 0.05, 30)
+for rate, expected in [(0.049, -2.9554), (0.051, 3.0455)]:
+    change = continuous_future_value(1000, rate, 30) / base - 1
+    assert math.isclose(change, math.expm1(30 * (rate - 0.05)), rel_tol=1e-12)
+    assert round(100 * change, 4) == expected
+
+
+def two_year_balance(first: float, second: float, withdrawal: float) -> float:
+    """"""Withdraw once, after the first year of continuous growth.""""""
+    balance = continuous_future_value(100, first, 1)
+    return continuous_future_value(balance - withdrawal, second, 1)
+
+
+assert math.isclose(
+    two_year_balance(0.02, 0.08, 0),
+    two_year_balance(0.05, 0.05, 0),
+    rel_tol=1e-12,
+)
+assert round(two_year_balance(0.02, 0.08, 10), 2) == 99.68
+assert round(two_year_balance(0.05, 0.05, 10), 2) == 100.00"
