@@ -125,22 +125,36 @@ def convert_result(effective_annual_rate: object, frequency: object) -> Conversi
     }
 
 
+def report_number(text: str) -> float:
+    """Reject a nonzero decimal input that float conversion would erase."""
+    value = float(text)
+    if not math.isfinite(value):
+        raise argparse.ArgumentTypeError("enter a finite number")
+    if value == 0:
+        # Only the digits before the exponent distinguish zero from underflow.
+        coefficient = text.lower().partition("e")[0]
+        if any(ch.isdecimal() and int(ch) != 0 for ch in coefficient):
+            raise argparse.ArgumentTypeError("nonzero input rounds to zero as a float")
+    return value
+
+
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Growth and Rate Conversion Explorer. Rates are annual decimal fractions, time in years, amounts in currency units.")
     sub = p.add_subparsers(dest="mode", required=True)
     periodic = sub.add_parser("periodic")
-    periodic.add_argument("--principal", type=float, required=True)
-    periodic.add_argument("--nominal-rate", type=float, required=True)
+    periodic.add_argument("--principal", type=report_number, required=True)
+    periodic.add_argument("--nominal-rate", type=report_number, required=True)
     periodic.add_argument("--frequency", type=int, required=True)
     periodic.add_argument("--periods", type=int, required=True)
     continuous = sub.add_parser("continuous")
-    continuous.add_argument("--principal", type=float, required=True)
-    continuous.add_argument("--continuous-rate", type=float, required=True)
-    continuous.add_argument("--years", type=float, required=True)
+    continuous.add_argument("--principal", type=report_number, required=True)
+    continuous.add_argument("--continuous-rate", type=report_number, required=True)
+    continuous.add_argument("--years", type=report_number, required=True)
     convert = sub.add_parser("convert")
-    convert.add_argument("--ear", type=float, required=True)
+    convert.add_argument("--ear", type=report_number, required=True)
     convert.add_argument("--frequency", type=int, required=True)
     return p
+
 
 def main(argv: list[str] | None = None) -> int:
     p = parser()

@@ -93,6 +93,21 @@ def run() -> None:
         job = launch(args.split())
         assert job.returncode == 2 and not job.stdout
         assert "error:" in job.stderr and "Traceback" not in job.stderr
+    for command in (
+        "convert --ear=1e-999 --frequency 12",
+        "continuous --principal=-1e-999 --continuous-rate .06 --years 3",
+        "continuous --principal 1 --continuous-rate .06 --years=-1e-999",
+        "continuous --principal 1 --continuous-rate=1e-999 --years 3",
+        "periodic --principal 1 --nominal-rate=-1e-999 --frequency 12 --periods 1",
+        "periodic --principal=1e-999 --nominal-rate .06 --frequency 12 --periods 1",
+    ):
+        job = launch(command.split())
+        assert job.returncode == 2 and not job.stdout
+        assert "nonzero input rounds to zero" in job.stderr
+    exact_zero = run_cli("convert --ear=-0.000e-999 --frequency 12".split())
+    assert exact_zero["effective_annual_rate"] == 0.0
+    small = run_cli("convert --ear=-1e-16 --frequency 12".split())
+    assert small["effective_annual_rate"] == -1e-16
     zero = run_cli("continuous --principal 0 --continuous-rate .06 --years 3".split())
     assert zero["relative_fv_sensitivity_to_10bp"] is None
     assert zero["exact_relative_fv_change_for_10bp"] is None
