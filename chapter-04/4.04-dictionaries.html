@@ -6,24 +6,24 @@
 <strong>Chapter:</strong> Chapter 4 — Python Data Structures for Financial Information</p></details>
 <hr>
 <h2 id="441-purpose">4.4.1 Purpose</h2>
-<p>A dictionary maps unique keys to values. It can represent a financial record with named fields or an index from a financial identifier to an observation.</p>
-<p>Those roles have different contracts. A payment record might contain amount and currency fields; an identifier index might map payment IDs to records. Neither structure automatically enforces financial validity or prevents silent replacement of an existing value.</p>
-<p>This section develops dictionary operations and an index-building lab that rejects duplicate identifiers instead of overwriting them.</p>
+<p>A dictionary maps each key to a value. You can use one dictionary to describe a payment and another to look up payments by their identifiers.</p>
+<p>In a payment record, the key <code>"amount"</code> selects a field. In an index, the key <code>"P001"</code> selects an entire payment record. In either dictionary, assigning a value to an existing key replaces the previous value without warning.</p>
+<p>You will practice dictionary operations and build an index that checks each payment and rejects duplicate identifiers before they overwrite earlier records.</p>
 <h2 id="442-learning-objectives">4.4.2 Learning Objectives</h2>
-<p>You should be able to:</p>
+<p>By the end of this section, you should be able to do the following.</p>
 <ol type="1">
 <li>Create, access, update, and remove dictionary entries.</li>
-<li>Distinguish required lookup from optional lookup.</li>
-<li>Iterate over keys, values, and key/value pairs.</li>
+<li>Choose how to look up required and optional fields.</li>
+<li>Iterate over keys, values, and key–value pairs.</li>
 <li>Explain insertion order, key uniqueness, and shallow-copy behavior.</li>
 <li>Reject duplicate identifiers before information is overwritten.</li>
-<li>Define a clear dictionary ownership and validation contract.</li>
+<li>Specify which input records are valid and which objects a caller can change independently.</li>
 </ol>
-<p>Run the five introductory Python examples in order in the same session; later examples reuse payment, revised and the Decimal import. The standalone lab is a separate module.</p>
+<p>Run the five introductory examples in order in the same Python session. Later examples reuse <code>payment</code>, <code>revised</code>, and <code>Decimal</code>. Save the lab in Section 4.4.11 as a separate module.</p>
 <h2 id="443-named-financial-fields">4.4.3 Named Financial Fields</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import Decimal
 
-payment = {
+payment: dict[str, object] = {
     "payment_id": "P001",
     "amount": Decimal("100"),
     "currency": "USD",
@@ -33,9 +33,9 @@ assert payment["amount"] == Decimal("100")
 assert "currency" in payment
 assert "USD" not in payment
 assert "USD" in payment.values()</code></pre>
-<p>Membership in a dictionary tests keys. Use values when the question concerns stored values.</p>
-<p>The example is a compact record, not the full five-field schema from Section 4.1. Its contract assumes one signed investor-perspective amount: positive receipt, negative payment, and zero allowed.</p>
-<p>A dictionary permits arbitrary supported values; field names alone do not validate them.</p>
+<p>The expression <code>"currency" in payment</code> tests whether the dictionary contains that key. To check whether it stores the value <code>"USD"</code>, use <code>"USD" in payment.values()</code>.</p>
+<p>This compact record keeps three of the five fields from Section 4.1. It omits the date and assumes the investor’s perspective. Positive amounts are receipts, negative amounts are payments, and zero is allowed.</p>
+<p>Python accepts a string such as <code>"100"</code> under the key <code>"amount"</code> just as readily as a <code>Decimal</code>. The lab checks the type before using the value.</p>
 <h2 id="444-required-and-optional-lookup">4.4.4 Required and Optional Lookup</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>assert payment.get("reference") is None
 assert payment.get("reference", "unprovided") == "unprovided"
@@ -45,55 +45,72 @@ try:
 except KeyError:
     pass
 else:
-    raise AssertionError("Expected required-field lookup failure")</code></pre>
-<p>Index lookup raises KeyError when a key is absent. get returns its default, which is None unless specified.</p>
-<p>If None is itself a valid stored value, get without a distinct sentinel cannot distinguish absence from an explicit None. Use membership when that distinction matters.</p>
-<p>Do not use record.get("amount", Decimal("0")) to silently replace a missing required financial amount. Zero and unknown are different meanings.</p>
+    raise AssertionError("Expected required-field lookup failure")
+
+with_reference = payment.copy()
+with_reference["reference"] = None
+assert with_reference.get("reference") is None
+assert "reference" in with_reference
+assert "reference" not in payment</code></pre>
+<p>For a required field, use square brackets. If the key is missing, Python raises <code>KeyError</code>. For an optional field, <code>get</code> returns the stored value when the key exists and a default when it is absent. The default is <code>None</code> unless you supply another value.</p>
+<p>Suppose a payment can have a reference whose value is <code>None</code>. In that case, <code>payment.get("reference")</code> alone cannot tell you whether the key exists. Test <code>"reference" in payment</code> to distinguish the two cases.</p>
+<p>Avoid <code>payment.get("amount", Decimal("0"))</code> for a required amount. It would report an unknown payment as a known payment of zero.</p>
 <h2 id="445-inserting-and-replacing-entries">4.4.5 Inserting and Replacing Entries</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>revised = payment.copy()
 revised["reference"] = "invoice-01"
 revised["amount"] = Decimal("125")
+assert revised["amount"] == Decimal("125")
+# Change the label only. This does not convert the amount.
 revised.update({"currency": "EUR"})
 
 assert revised["amount"] == Decimal("125")
+assert revised["currency"] == "EUR"
+assert payment["currency"] == "USD"
 assert payment["amount"] == Decimal("100")</code></pre>
-<p>Assigning to a new key inserts it; assigning to an existing key replaces its value. update can replace multiple entries and returns None.</p>
-<p>The currency update above demonstrates Python behavior only; the changed compact record is not evidence of a converted payment. Changing a currency label leaves the numeric amount unchanged unless an explicit conversion is applied. A real currency conversion requires a rate, source/as-of time, quote direction, units, and rounding/valuation convention.</p>
-<p>A dictionary literal or constructor with repeated equal keys retains one resulting entry with the last supplied value. Detect duplicates in the original source fields before construction when retaining observations matters: a validator cannot recover an overwritten entry from the resulting dictionary.</p>
+<p>Assigning to <code>"reference"</code> adds a key. Assigning to <code>"amount"</code> replaces the original value in the copy. The <code>update</code> method can insert or replace several entries in one call. It changes the dictionary in place and returns <code>None</code>.</p>
+<p>The example changes the amount to 125 before updating the currency label. The label change leaves the amount at 125. To convert money between currencies, specify the exchange rate, its source and effective time, the direction of the quote, the units, and the rounding rule.</p>
+<p>When a dictionary literal or a sequence of key–value pairs repeats a key, the last value wins. If you need to detect duplicate fields, inspect the source pairs before building the dictionary. Once a value has been replaced, the dictionary alone cannot recover it.</p>
 <h2 id="446-removing-entries">4.4.6 Removing Entries</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>removed_reference = revised.pop("reference")
 assert removed_reference == "invoice-01"
 
 del revised["currency"]
 assert "currency" not in revised</code></pre>
-<p>pop returns the removed value; a default can be supplied for an absent key. del removes the specified key and raises KeyError if it is absent. clear removes all entries.</p>
-<p>Removing a required field can make a formerly valid record invalid. Revalidate a revised record before calculation or storage.</p>
+<p><code>pop</code> removes a key and returns its value. If the key is absent, <code>pop</code> returns the supplied default or raises <code>KeyError</code> if you omit the default. The statement <code>del revised["currency"]</code> also raises <code>KeyError</code> if the key is absent. Use <code>clear()</code> to remove every entry.</p>
+<p>After you delete <code>"currency"</code>, the revised payment no longer meets the lab’s three-field schema. Validate the record again before storing it or using it in a calculation.</p>
 <h2 id="447-iteration-and-views">4.4.7 Iteration and Views</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>field_names = []
 for field_name, value in payment.items():
     field_names.append(field_name)
 
-assert field_names == ["payment_id", "amount", "currency"]</code></pre>
-<p>A plain loop over a dictionary iterates keys. keys, values, and items return views associated with the dictionary; those views reflect later dictionary changes.</p>
-<p>Use list(mapping.items()) when an independent outer sequence snapshot is needed. That does not deep-copy mutable values.</p>
-<p>Avoid adding or deleting keys while iterating over the same dictionary. Such changes can raise RuntimeError or disrupt traversal. Build a separate result or iterate an appropriate snapshot.</p>
+assert field_names == ["payment_id", "amount", "currency"]
+
+example = payment.copy()
+live_keys = example.keys()
+saved_keys = list(live_keys)
+example["reference"] = "invoice-01"
+assert "reference" in live_keys
+assert "reference" not in saved_keys</code></pre>
+<p>A loop over <code>payment</code> visits its keys. The methods <code>keys()</code>, <code>values()</code>, and <code>items()</code> return views that reflect subsequent changes to the dictionary. Each item in <code>payment.items()</code> is a key–value pair.</p>
+<p>Compare <code>live_keys</code> with <code>saved_keys</code> in the example. Only the view includes the new key. Similarly, <code>list(payment.items())</code> captures the current pairs in a separate list. If a value is mutable, the list still refers to that same object.</p>
+<p>Adding or deleting keys while looping over a dictionary can raise <code>RuntimeError</code> or cause the loop to miss entries. Build a separate result or iterate over a list of the original keys.</p>
 <h2 id="448-order-and-identity">4.4.8 Order and Identity</h2>
-<p>Python dictionaries preserve insertion order. Replacing an existing value does not move its key to a new insertion position; deleting and reinserting a key places it at the end.</p>
-<p>Insertion order is not proof of chronological order, price priority, or financial identity. Store dates and identifiers explicitly.</p>
-<p>Dictionary equality compares entries rather than using insertion order as a financial sequence. Use an ordered observation collection when positional order itself is part of the model.</p>
+<p>Python dictionaries preserve insertion order. Replacing a value leaves its key in place. Deleting a key and inserting it again moves it to the end.</p>
+<p>Payments can arrive out of order. Store dates and identifiers explicitly, and sort by the appropriate date when you need a chronological report.</p>
+<p>Two dictionaries with the same key–value pairs compare equal even if you inserted the keys in different orders. If the sequence itself matters, keep the observations in a list.</p>
 <h2 id="449-keys-and-hashability">4.4.9 Keys and Hashability</h2>
-<p>Keys must be hashable. Strings are useful for identifiers. A tuple can form a compound key when its elements are hashable.</p>
-<p>A list cannot be a key. Equal keys such as 1, True, and 1.0 can refer to the same dictionary entry. This is one reason the lab requires nonblank string identifiers.</p>
-<p>An account/instrument pair may be a suitable compound key only if it matches the dataset's identity scope. A symbol alone may not identify an instrument across venues or historical changes.</p>
+<p>A dictionary key must be hashable. Strings work well for payment identifiers. A tuple can serve as a compound key if every item in it is hashable.</p>
+<p>A list cannot serve as a key. The keys <code>1</code>, <code>True</code>, and <code>1.0</code> compare equal and refer to the same dictionary entry. The lab avoids this ambiguity by requiring nonblank string identifiers.</p>
+<p>Suppose two systems both issue payment ID <code>"P001"</code>. If IDs are unique within each system, use a pair such as <code>("SYSTEM-A", "P001")</code> to distinguish payments from different sources.</p>
 <h2 id="4410-copying-and-ownership">4.4.10 Copying and Ownership</h2>
-<p>Assignment aliases a dictionary. copy makes a new outer dictionary but shares referenced values.</p>
-<p>The lab constructs new inner records containing only strings and Decimal values, which are immutable. It therefore isolates record-key replacement from the source without needing a deep copy.</p>
-<p>Adding nested mutable fields later would require revisiting that guarantee. A shallow copy is not automatically an immutable audit snapshot.</p>
+<p>After <code>alias = payment</code>, both names refer to the same dictionary. After <code>revised = payment.copy()</code>, replacing a field in <code>revised</code> leaves <code>payment</code> unchanged. The two dictionaries initially share their values.</p>
+<p>The lab builds a new dictionary for each indexed payment. Its values are strings and <code>Decimal</code> objects, all immutable. Replacing an amount in the index therefore leaves the source payment unchanged.</p>
+<p>If you add a mutable list of notes, a shallow copy will share that list. Decide whether changes to the notes should be visible in both records before choosing how to copy them.</p>
 <h2 id="4411-hands-on-lab--build-an-identifier-index-safely">4.4.11 Hands-On Lab — Build an Identifier Index Safely</h2>
-<p>Save as dictionaries_lab.py. It requires Python 3.10 or later and only the standard library.</p>
-<p>Input is an exact built-in list of exact built-in dictionaries whose keys are exact str objects, with exactly payment_id, amount, and currency. Currency is USD or EUR for this teaching allowlist. Amounts are finite Decimal values and may be signed or zero.</p>
-<p>Identifiers are exact nonblank strings compared case-sensitively. Leading/trailing whitespace is retained if the identifier is not entirely whitespace; use an explicit, separately documented normalization policy if required. Duplicate identifiers are rejected even when all other fields match. Production corrections or versioned events need a separate policy.</p>
-<p>The lab rejects list and dict subclasses before reading their contents and checks exact str keys before comparing the field-name set or looking up values. Subclass overrides could hide or alter records, and equivalent non-string keys could impersonate fields. Exact str and Decimal values are required before domain checks. The caller must keep records stable during processing. These rules are a representation and ownership contract, not a sandbox or a concurrency guarantee.</p>
+<p>Save the module below as <code>dictionaries_lab.py</code>. It requires Python 3.10 or later and uses only the standard library.</p>
+<p>Pass a list of payment dictionaries to <code>index_payments</code>. Each record must contain exactly three fields. The <code>payment_id</code> must be a nonblank string. The <code>amount</code> must be a finite <code>Decimal</code> and may be positive, negative, or zero. For this lab, <code>currency</code> must be <code>"USD"</code> or <code>"EUR"</code>.</p>
+<p>The lab compares identifiers exactly as supplied. It treats <code>"P001"</code>, <code>"p001"</code>, and <code>" P001 "</code> as three distinct keys. The call to <code>strip()</code> checks for blank text without changing the stored ID. If your application ignores case or surrounding spaces, normalize IDs before checking for duplicates.</p><p>The lab rejects a repeated ID even when the other fields agree. Section 4.4.12 discusses how to handle corrections.</p>
+<p>The function requires the exact types <code>list</code>, <code>dict</code>, <code>str</code>, and <code>Decimal</code>. A subclass could change how iteration or lookup works. The function checks that every key is a string of the required type before comparing field names, since a different type can compare equal to a string. Keep the list and its records unchanged while the function runs.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>"""Build a validated payment index without silent identifier replacement."""
 
 from decimal import Decimal
@@ -101,14 +118,14 @@ import unittest
 
 
 def index_payments(records: object) -&gt; dict[str, dict[str, object]]:
-    """Return a fresh ID-to-record index from an exact list of exact dicts.
+    """Build a new index of payments by ID from a list of dictionaries.
 
-    Require exact str keys payment_id, amount, currency. ID is nonblank
-    exact str, amount exact finite Decimal, currency USD/EUR. Preserve source
-    insertion order and signed/zero amounts; do not aggregate currencies.
-    Reject duplicate IDs. Do not normalize or mutate source records.
-    Return new outer and inner dictionaries containing immutable values.
-    Raise TypeError for representations and ValueError for schema/domain.
+    Require exactly three string keys per record. Use a nonblank string
+    for payment_id, a finite Decimal for amount, and USD or EUR for currency.
+    Reject subclasses of list, dict, str, and Decimal. Keep the input order,
+    original identifiers, and signed amounts. Reject duplicate IDs.
+    Build new record dictionaries without changing the source records.
+    Raise TypeError for unsupported types and ValueError for invalid data.
     """
     if type(records) is not list:
         raise TypeError("records must be an exact list")
@@ -192,6 +209,8 @@ class TestPaymentIndex(unittest.TestCase):
         self.assertIsNot(result["P001"], source)
         result["P001"]["amount"] = Decimal("200")
         self.assertEqual(source["amount"], Decimal("100"))
+        source["amount"] = Decimal("300")
+        self.assertEqual(result["P001"]["amount"], Decimal("200"))
 
     def test_empty_and_zero(self) -&gt; None:
         self.assertEqual(index_payments([]), {})
@@ -215,6 +234,7 @@ class TestPaymentIndex(unittest.TestCase):
         source["ammount"] = Decimal("100")
         with self.assertRaises(ValueError):
             index_payments([source])
+
         class ListSubclass(list[dict[str, object]]):
             pass
 
@@ -256,6 +276,7 @@ class TestPaymentIndex(unittest.TestCase):
 
     def test_invalid_domain_after_valid_record(self) -&gt; None:
         for field, value in (
+            ("payment_id", ""),
             ("payment_id", " "),
             ("amount", Decimal("NaN")),
             ("amount", Decimal("sNaN")),
@@ -277,30 +298,30 @@ if __name__ == "__main__":
 <pre tabindex="0" role="group" aria-label="Code or output 7" class="powershell"><code>py -m unittest -v dictionaries_lab</code></pre>
 <p>Run on macOS or Linux:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 8" class="bash"><code>python3 -m unittest -v dictionaries_lab</code></pre>
-<p>Expected summary: <strong>6 tests, OK</strong>. Subtests cover additional invalid cases.</p>
-<p>No partial index is returned if a later record fails. Source records remain unchanged. This in-memory behavior is not a database transaction or a concurrency guarantee.</p>
-<p>The helper performs no monetary arithmetic or quantization. It preserves exact finite Decimal objects, including signed zero, without aggregating different currencies. Downstream valuations must still enforce currency, timing, sign, and numerical contracts.</p>
+<p>Expect <code>Ran 6 tests</code> followed by <code>OK</code>. Several methods use subtests to check additional cases.</p>
+<p>If a later record fails validation, the function raises an exception without returning a partial index. The source records remain unchanged. This in-memory check provides no database transaction or protection against concurrent updates.</p>
+<p>The function preserves each <code>Decimal</code> object, including the sign and decimal places of <code>Decimal("-0.000")</code>. It performs no arithmetic and keeps payments in their original currencies. Before valuing them, check the currency, dates, sign convention, and rounding rules.</p>
 <h2 id="4412-updating-an-index-is-a-business-decision">4.4.12 Updating an Index Is a Business Decision</h2>
-<p>The lab rejects duplicate identifiers because ordinary assignment would otherwise replace a prior observation.</p>
-<p>A correction workflow might instead require a revision number, effective timestamp, or explicit replacement operation. An append-only event history might need a different key or a list of revisions.</p>
-<p>Do not substitute “last value wins” for an unresolved identity policy. A valid dictionary cannot recover an observation already discarded during construction.</p>
+<p>What should happen if a second record for <code>"P001"</code> changes the amount from 100 to 200? The lab rejects the second record because an ID alone cannot tell us whether the new amount is a correction or an error.</p>
+<p>A system that accepts corrections could require a revision number and effective date. If you need the full history, store each revision under a key such as <code>(payment_id, revision)</code> or keep a list of revisions for each payment.</p>
+<p>Decide how to identify the current revision before building the index. A late arrival might be an older version of the payment.</p>
 <h2 id="4413-dictionaries-and-structured-types">4.4.13 Dictionaries and Structured Types</h2>
-<p>dict[str, object] documents string keys with varied value representations. It does not tell a static checker which exact keys exist or which type each field holds.</p>
-<p>TypedDict or other structured record types can strengthen static documentation when introduced deliberately. Runtime validation and financial meaning remain separate responsibilities.</p>
-<p>The lab uses ordinary dictionaries so named fields, duplicate handling, and ownership stay visible before adding more type machinery.</p>
+<p>The annotation <code>dict[str, object]</code> tells a type checker that the keys are strings and the values can have different types. It leaves the required field names and their individual types unspecified.</p>
+<p>With <code>TypedDict</code>, you can describe the expected type of each named field to a type checker. You still need runtime checks for incoming records and financial rules such as the list of allowed currencies.</p>
+<p>This lab uses ordinary dictionaries so you can follow each validation step and see when the function copies a record.</p>
 <h2 id="4414-exercises-and-applied-problems">4.4.14 Exercises and Applied Problems</h2>
 <ol type="1">
-<li>Demonstrate key membership separately from value membership.</li>
-<li>Compare required lookup with get for a missing mandatory amount.</li>
-<li>Explain why changing currency metadata is not currency conversion.</li>
-<li>Show why two identical IDs must be checked before dictionary assignment.</li>
-<li>Add a test accepting case-distinct identifiers and document the policy.</li>
-<li>Propose a compound key for payments from multiple source systems.</li>
-<li>Explain how adding mutable notes would change copy isolation.</li>
-<li>Demonstrate deletion and reinsertion order.</li>
-<li>Describe an explicit correction policy without changing the lab's duplicate-rejection contract.</li>
+<li>Use <code>payment</code> to show how checking for the key <code>"currency"</code> differs from checking for the value <code>"USD"</code>.</li>
+<li>Remove <code>"amount"</code> from a copy of <code>payment</code>. Compare a lookup with square brackets and a call to <code>get</code>. Which behavior would you choose for a required amount?</li>
+<li>Explain why replacing <code>"USD"</code> with <code>"EUR"</code> leaves the amount unchanged. What information would you need to convert the payment?</li>
+<li>Assign two different amounts to the same payment ID in a temporary dictionary. Which value remains? Explain where a duplicate check belongs.</li>
+<li>Extend the case-sensitive ID test with <code>" P001 "</code>. Predict the number of keys before and after stripping surrounding spaces. Which IDs would collide if the comparison also ignored case?</li>
+<li>Propose a compound key for payments from multiple source systems. State where each part of the key must be unique.</li>
+<li>Add a list of notes to a sample record outside the lab. Make a shallow copy and append a note through the copy. What changes in the original record?</li>
+<li>Delete the first key from a copy of <code>payment</code> and reinsert it with its original value. Compare the key order and the equality of the two dictionaries.</li>
+<li>Propose a rule for accepting corrections in a separate application. Keep the lab’s duplicate check intact.</li>
 </ol>
-<p>Chapter-wide exercises and companion solutions are available in Section 4.14. The scoped evidence below includes notes for all nine short prompts.</p>
+<p>See <a href="4.14-exercises-and-applied-problems.html">Section 4.14</a> for chapter exercises and <a href="solutions/4.14-solutions-and-reference-implementations.html">companion solutions</a>. The earlier review linked below covers the original nine prompts.</p>
 <h2 id="4415-troubleshooting-guide">4.4.15 Troubleshooting Guide</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 4.4 — Dictionaries · 4.4.15 Troubleshooting Guide</caption>
 <thead>
@@ -318,13 +339,13 @@ if __name__ == "__main__":
 </tr>
 <tr class="even">
 <td>Missing amount becomes zero</td>
-<td>Unsafe default in get</td>
-<td>Validate required fields</td>
+<td><code>get</code> supplied a default of zero</td>
+<td>Check that the required key exists</td>
 </tr>
 <tr class="odd">
-<td>Membership unexpectedly false</td>
-<td>Tested a value against keys</td>
-<td>Use the intended view</td>
+<td>Membership test returns <code>False</code></td>
+<td>A value was compared with the keys</td>
+<td>Look for the value in <code>payment.values()</code></td>
 </tr>
 <tr class="even">
 <td>Currency label changes without economic conversion</td>
@@ -332,14 +353,14 @@ if __name__ == "__main__":
 <td>Apply a documented conversion process</td>
 </tr>
 <tr class="odd">
-<td>Source record changes after copy</td>
-<td>Shared nested values</td>
-<td>Review ownership</td>
+<td>Editing a copy changes the source</td>
+<td>Both records share a mutable value</td>
+<td>Copy the nested value if it must change independently</td>
 </tr>
 <tr class="even">
-<td>RuntimeError during traversal</td>
-<td>Dictionary size changed</td>
-<td>Build a new result or iterate a snapshot</td>
+<td><code>RuntimeError</code> during a loop</td>
+<td>Keys were added or deleted during iteration</td>
+<td>Iterate over a list of keys or build a new result</td>
 </tr>
 <tr class="odd">
 <td>Chronology assumed from dictionary order</td>
@@ -348,14 +369,14 @@ if __name__ == "__main__":
 </tr>
 <tr class="even">
 <td>Numeric and Boolean IDs collide</td>
-<td>Equal heterogeneous keys</td>
-<td>Enforce a consistent identifier representation</td>
+<td><code>1</code> and <code>True</code> compare equal</td>
+<td>Require one identifier type</td>
 </tr>
 </tbody>
 </table>
 </div><h2 id="4416-key-takeaways">4.4.16 Key Takeaways</h2>
-<p>Dictionaries provide named access and keyed lookup. They do not enforce schemas, identity, or correction rules automatically.</p>
-<p>Validate required fields, distinguish absence from zero, reject unintended replacement, and make copy ownership explicit.</p>
+<p>A dictionary can hold the fields of one payment or index many payments by ID. The application defines which fields are required, what identifies a payment, and how to handle revisions.</p>
+<p>Check for missing values and duplicate IDs before assigning entries. Decide which nested values, if any, the original record and its copy should share.</p>
 <h2 id="references">References</h2>
 <p>Official sources rechecked for relevance on 2026-12-22 (Python 3.12):</p>
 <ol type="1">
@@ -368,7 +389,7 @@ if __name__ == "__main__":
 <li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/typing.html#typing.TypedDict">TypedDict</a>. Supports static field typing without automatic runtime validation.</li>
 </ol>
 <p>Synthetic records, identity examples and exercises are presented as instructional synthesis without external transactions or figures. Authorship, originality and distribution rights remain subject to review.</p>
-<p><strong>Current scoped review:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch04-04/README.md">Section 4.4 evidence</a> records exact-source checks, container and field-key corrections, exercise notes and current strict-check limitations.</p>
+<p><strong>Earlier review:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch04-04/README.md">Section 4.4 evidence</a> records the original checks, corrections to container and field validation, exercise notes, and limits of type checking during that review.</p>
 <h2 id="historical-editorial-and-validation-record">Historical Editorial and Validation Record</h2>
 <ul>
 <li><strong>Draft:</strong> Developed dictionary concepts, original examples, identity policy, lab, and references together.</li>
