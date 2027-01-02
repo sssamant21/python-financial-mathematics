@@ -6,20 +6,20 @@
 <strong>Chapter:</strong> Chapter 4 — Python Data Structures for Financial Information</p></details>
 <hr>
 <h2 id="421-purpose">4.2.1 Purpose</h2>
-<p>A list stores an ordered, mutable sequence of objects. Financial examples include payment amounts, observed returns, scenario results, and identifiers.</p>
-<p>Order and duplicates are preserved, but their financial meaning must be supplied by the model. Index 0 might represent period 0 or the first future payment; Python cannot decide which.</p>
+<p>A Python list is an ordered sequence that you can change after creating it. You might use a list to store payment amounts, observed returns, scenario results, or transaction identifiers.</p>
+<p>A list keeps items in the order you supply and allows repeated values. You decide what each position means. For example, index 0 might represent an investment today or the first payment a year from now.</p>
 <p>This section covers creation, indexing, slicing, updates, iteration, copying, and common list errors. Comprehensions, sorting financial records, and detailed cash-flow schedules follow later in this chapter.</p>
 <h2 id="422-learning-objectives">4.2.2 Learning Objectives</h2>
-<p>You should be able to:</p>
+<p>By the end of this section, you should be able to do the following.</p>
 <ol type="1">
 <li>Create lists and inspect their size and contents.</li>
-<li>Use positive and negative indexes and half-open slices.</li>
-<li>Distinguish append, extend, insert, remove, and pop.</li>
-<li>Iterate while preserving period meaning.</li>
+<li>Use indexes that count from either end of a list and slices that exclude the stop position.</li>
+<li>Choose among <code>append</code>, <code>extend</code>, <code>insert</code>, <code>remove</code>, and <code>pop</code>.</li>
+<li>Match each cash flow to its period as you loop through a list.</li>
 <li>Explain aliasing and shallow copies.</li>
-<li>Validate a list of amounts and filter into a new list without changing its input.</li>
+<li>Validate a list of amounts and select receipts without changing the original list.</li>
 </ol>
-<p>Run the seven introductory Python examples in order in the same session; later examples reuse earlier variables and the Decimal import. The test lab is a separate, self-contained module.</p>
+<p>Run the seven introductory examples in order in the same Python session. Later examples reuse variables and the <code>Decimal</code> import. Save the lab in Section 4.2.12 as a separate file.</p>
 <h2 id="423-creating-a-financial-list">4.2.3 Creating a Financial List</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 1" class="python"><code>from decimal import Decimal
 
@@ -32,9 +32,9 @@ cash_flows = [
 
 assert len(cash_flows) == 4
 assert cash_flows.count(Decimal("400")) == 3</code></pre>
-<p>For this example only, index 0 is a period-0 investment outflow. Indexes 1–3 are receipts at the ends of three successive equal periods. All amounts share a currency.</p>
-<p>A list permits repeated values. Three equal receipts are not automatically duplicates to remove.</p>
-<p>An empty list is written []. A list can hold mixed types, but a financial amount collection should normally enforce the intended representation rather than rely on that flexibility.</p>
+<p>At period 0, the investor pays 1,000. At the end of each of the next three equal periods, the investor receives 400. All amounts use the same currency. In this example, each index equals the period number.</p>
+<p>The three receipts have the same amount but occur on different dates. Removing repeated values would discard two payments.</p>
+<p>Use <code>[]</code> to create an empty list. Python allows different types in one list. For this example, use <code>Decimal</code> for every amount so the representation is consistent.</p>
 <h2 id="424-indexing-and-boundaries">4.2.4 Indexing and Boundaries</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 2" class="python"><code>assert cash_flows[0] == Decimal("-1000")
 assert cash_flows[1] == Decimal("400")
@@ -46,16 +46,16 @@ except IndexError:
     pass
 else:
     raise AssertionError("Expected out-of-range access")</code></pre>
-<p>Indexes begin at zero. A negative index counts from the end. Index -1 refers to the final item only when the list is nonempty.</p>
-<p>Indexing an empty list raises IndexError. Check whether the list has the required observation before retrieving it. Do not invent a zero payment to conceal missing data.</p>
+<p>The four valid nonnegative indexes are <code>0</code> through <code>3</code>. Index <code>4</code> asks for a fifth item and raises <code>IndexError</code>. Negative indexes count from the end, so <code>-1</code> retrieves the last item.</p>
+<p>An empty list has no valid item index, even <code>-1</code>. Check that the observation exists before using it. Substituting zero for a missing payment changes the meaning of the data.</p>
 <h2 id="425-slices-are-half-open">4.2.5 Slices Are Half-Open</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 3" class="python"><code>future_receipts = cash_flows[1:4]
 assert future_receipts == [Decimal("400"), Decimal("400"), Decimal("400")]
 assert cash_flows[:1] == [Decimal("-1000")]
 assert cash_flows[99:] == []
 assert cash_flows[::-1][0] == cash_flows[-1]</code></pre>
-<p>For an ordinary forward slice, the start is included and the stop is excluded. Omitted bounds depend on the step direction (the reversing example uses a step of −1). Bounds are clipped to the valid slicing range, unlike individual indexing. A zero step raises ValueError.</p>
-<p>A slice creates a new outer list. Its elements still reference the same objects as the source. Reversing order changes the implied timeline if positions encode dates or periods.</p>
+<p>The slice <code>cash_flows[1:4]</code> includes indexes 1, 2, and 3. The stop index, 4, is excluded. Python clips slice bounds to the available range, so <code>cash_flows[99:]</code> returns an empty list.</p><p>In <code>cash_flows[::-1]</code>, the step of −1 tells Python to start at the end and work backward. A step of zero raises <code>ValueError</code>.</p>
+<p>A slice creates a new list that refers to the same items. In <code>future_receipts</code>, index 0 now refers to the receipt at the end of period 1. Keep track of that change whenever you slice or reverse a timeline.</p>
 <h2 id="426-adding-items">4.2.6 Adding Items</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 4" class="python"><code>receipts = [Decimal("100")]
 receipts.append(Decimal("200"))
@@ -66,9 +66,9 @@ assert receipts == [
     Decimal("50"), Decimal("100"), Decimal("200"),
     Decimal("300"), Decimal("400"),
 ]</code></pre>
-<p>append adds one object, extend adds each item from an iterable, and insert places an object before the specified position.</p>
-<p>Appending a list creates a nested list; extending by that list adds its individual members. Be deliberate about the required shape.</p>
-<p>These operations mutate the list and return None. Do not assign the result of append back to the list variable.</p>
+<p><code>append</code> adds one object. <code>extend</code> adds each item from an iterable. <code>insert</code> places an object before the specified position, so inserting at index 0 moves every existing item one place to the right.</p>
+<p>Starting with an empty list, <code>append([100, 200])</code> produces <code>[[100, 200]]</code>, a list containing one list. With another empty list, <code>extend([100, 200])</code> produces <code>[100, 200]</code>, a list containing two numbers.</p>
+<p>All three methods change the list in place and return <code>None</code>. Call <code>receipts.append(amount)</code> on its own. Assigning the result back to <code>receipts</code> would replace your reference to the list with <code>None</code>.</p>
 <h2 id="427-replacing-and-removing-items">4.2.7 Replacing and Removing Items</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 5" class="python"><code>revised = receipts.copy()
 revised[0] = Decimal("75")
@@ -79,21 +79,25 @@ revised.remove(Decimal("200"))
 del revised[0]
 assert revised == [Decimal("100"), Decimal("300")]
 assert len(receipts) == 5</code></pre>
-<p>Assignment replaces an item at a position. pop removes and returns an item, using the final position by default. remove deletes the first equal value and raises ValueError when none exists. del deletes by position or slice. clear empties a list.</p>
-<p>Removing an amount by value may select the wrong transaction when equal amounts occur repeatedly. Use a record's identifier when the business operation targets a specific transaction.</p>
+<p>Assignment replaces an item at a given index. <code>pop()</code> removes and returns the last item by default. Pass an index to remove a different item. An invalid index raises <code>IndexError</code>.</p><p>The method <code>remove</code> deletes the first matching value and raises <code>ValueError</code> if there is no match. Use <code>del</code> to delete an item or slice and <code>clear()</code> to empty the list.</p>
+<p>If several payments have the same amount, removing the first match could delete the wrong payment. Use a transaction identifier to locate a specific payment.</p>
 <h2 id="428-membership-and-search">4.2.8 Membership and Search</h2>
-<p>The expression value in values tests membership; it does not return the matching position. index returns the first matching index and raises ValueError when absent.</p>
-<p>An index of zero is a valid position. Avoid treating it as missing through a truthiness check.</p>
-<p>Equality of amounts does not establish payment identity. A list of named records can preserve additional fields when amount-only lists are insufficient.</p>
+<p>Use <code>value in values</code> to ask whether a value occurs in a list. Use <code>values.index(value)</code> to find its first position. If the value is absent, the membership test returns <code>False</code> and <code>index</code> raises <code>ValueError</code>.</p>
+<p>The first item has index 0, which evaluates to false in a condition. A test such as <code>if position:</code> would therefore skip a valid match at the start of the list.</p>
+<p>For example, <code>cash_flows.index(Decimal("400"))</code> returns 1 even though 400 occurs three times. Store a date or identifier alongside each amount when you need to distinguish those receipts.</p>
 <h2 id="429-iteration-and-period-meaning">4.2.9 Iteration and Period Meaning</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 6" class="python"><code>observed_periods = []
 for period, amount in enumerate(cash_flows):
     observed_periods.append(period)
 
-assert observed_periods == [0, 1, 2, 3]</code></pre>
-<p>enumerate supplies positions with values. Its default start is zero. Use start=1 only when the first element actually represents period 1.</p>
-<p>A list containing period-1 receipts should not be interpreted as beginning at period 0 merely because its first index is zero. Document the mapping.</p>
-<p>Avoid adding or deleting items from the same list while iterating over it. A new result list is clearer for selection; the lab demonstrates that approach.</p>
+assert observed_periods == [0, 1, 2, 3]
+
+assert list(enumerate(future_receipts, start=1)) == [
+    (1, Decimal("400")), (2, Decimal("400")), (3, Decimal("400"))
+]</code></pre>
+<p><code>enumerate</code> pairs each item with a counter that starts at zero by default. The counter matches the period number in <code>cash_flows</code>.</p>
+<p>For <code>future_receipts</code>, use <code>enumerate(future_receipts, start=1)</code> because the first payment occurs in period 1. Changing the counter leaves the list indexes unchanged.</p>
+<p>Removing items from a list while looping over it can cause the loop to skip an item. Build a separate list of selected values, as the lab does below.</p>
 <h2 id="4210-aliasing-versus-copying">4.2.10 Aliasing Versus Copying</h2>
 <pre tabindex="0" role="group" aria-label="Code or output 7" class="python"><code>source = [Decimal("100"), Decimal("200")]
 alias = source
@@ -104,18 +108,18 @@ assert len(source) == 3
 assert len(copied) == 2
 assert alias is source
 assert copied is not source</code></pre>
-<p>Assignment does not copy a list. list.copy, slicing, and list(source) create shallow copies.</p>
-<p>For a list of immutable Decimal amounts, replacing or appending an outer item in a copied list does not change the source list. If elements are mutable records or lists, those nested objects remain shared.</p>
-<p>The repetition expression [record] * 3 repeats references to the same record. It does not create three independent mutable records. Section 4.6 explores nested structures further.</p>
+<p>After <code>alias = source</code>, both names refer to the same list. Appending through <code>alias</code> changes what you see through <code>source</code>. Each of <code>source.copy()</code>, <code>source[:]</code>, and <code>list(source)</code> creates a separate, shallow copy.</p>
+<p>Appending to the copy or replacing one of its items leaves the original list unchanged. The two lists still share the objects they contain. A <code>Decimal</code> is immutable, but a change to a shared dictionary is visible through both lists.</p>
+<p>Similarly, <code>[record] * 3</code> creates three references to one record. If you edit that dictionary through one position, the change appears at all three positions. Section 4.6 explores nested structures.</p>
 <h2 id="4211-common-financial-mistakes">4.2.11 Common Financial Mistakes</h2>
 <p>A list does not enforce currency, chronological ordering, unique identifiers, or consistent period spacing.</p>
-<p>Sorting an amount-only cash-flow list can destroy the original period mapping when elements move; preserve the timing metadata before reordering. Removing repeated payments may discard real observations. Parallel lists of dates and amounts can become misaligned after an update.</p>
-<p>For this introductory lab, amounts are assumed to share one currency and the investor sign perspective (positive receipts, negative payments). Dates, discounting, and portfolio valuation are deliberately excluded.</p>
+<p>Sorting amounts alone can separate each payment from its original period. Removing repeated amounts can erase real payments. Keeping dates and amounts in separate lists also creates a risk of updating one without the other. Store each date and amount together when their relationship matters.</p>
+<p>The lab assumes one currency and uses the investor's perspective. Positive amounts are receipts and negative amounts are payments. The function selects amounts without assigning dates, discounting cash flows, or valuing a portfolio.</p>
 <h2 id="4212-hands-on-lab--validate-and-select-cash-flows">4.2.12 Hands-On Lab — Validate and Select Cash Flows</h2>
-<p>Save as lists_lab.py. It requires Python 3.10 or later and only the standard library.</p>
-<p>The helper requires an exact built-in list containing exact finite Decimal amounts. Signed and zero amounts are accepted. It returns a new list containing strictly positive amounts in original order, preserving duplicate receipts. Both Decimal("0") and Decimal("-0") compare equal to zero and are excluded; no rounding or currency-scale quantization is performed.</p>
-<p>Selection performs no monetary arithmetic. It neither changes the input nor sets a Decimal numerical policy. It does not turn the selected amounts into a complete cash-flow schedule: their original periods would need to be retained for valuation.</p>
-<p>The lab rejects list subclasses before iteration with TypeError: a subclass can override iteration, hide entries, or mutate its own contents. Decimal subclasses are likewise rejected before comparison and finiteness checks. The caller must provide a stable list for the duration of the operation. This explicit representation and ownership policy is not a sandbox or concurrent-mutation guarantee.</p>
+<p>Save the following module as <code>lists_lab.py</code>. It requires Python 3.10 or later and uses only the standard library.</p>
+<p>The function <code>positive_cash_flows</code> accepts a built-in <code>list</code> of finite <code>Decimal</code> amounts. It returns a new list of strictly positive amounts in their original order, including repeated receipts. Both <code>Decimal("0")</code> and <code>Decimal("-0")</code> compare equal to zero, so neither appears in the result.</p>
+<p>The function leaves the source list unchanged and preserves the precision of each amount. It discards the original indexes. For example, the test below selects receipts from positions 1, 3, and 4. Renumbering them as periods 0, 1, and 2 would move every payment to the wrong date.</p>
+<p>The function checks exact types. A <code>list</code> subclass could change how iteration works, so the function rejects it with <code>TypeError</code> before the loop begins. It also rejects <code>Decimal</code> subclasses before checking finiteness or comparing values. Keep the input list unchanged while the function runs.</p>
 <pre tabindex="0" role="group" aria-label="Code or output 8" class="python"><code>"""List selection with explicit representation and ownership rules."""
 
 from decimal import Decimal
@@ -123,13 +127,13 @@ import unittest
 
 
 def positive_cash_flows(values: object) -&gt; list[Decimal]:
-    """Return positive flows from an exact list of exact finite Decimals.
+    """Select positive amounts from a built-in list of finite Decimal values.
 
-    Preserve order and duplicates; accept signed and zero source values.
+    Preserve order and duplicates. Accept negative, positive, and zero amounts.
     Assume one currency and perspective already established by the caller.
     Return a fresh list, including for empty input. Do not mutate input.
-    Raise TypeError for list/element representations and ValueError for
-    non-finite amounts. Validate all entries before returning a result.
+    Raise TypeError for unsupported types and ValueError for
+    nonfinite amounts. Validate all entries before returning a result.
     """
     if type(values) is not list:
         raise TypeError("values must be an exact list")
@@ -159,6 +163,8 @@ class TestFinancialLists(unittest.TestCase):
         )
         self.assertEqual(source, before)
         self.assertIsNot(selected, source)
+        for receipt, position in zip(selected, (1, 3, 4), strict=True):
+            self.assertIs(receipt, source[position])
 
     def test_empty_and_no_receipts(self) -&gt; None:
         empty: list[Decimal] = []
@@ -166,7 +172,7 @@ class TestFinancialLists(unittest.TestCase):
         self.assertEqual(result, [])
         self.assertIsNot(result, empty)
         self.assertEqual(
-            positive_cash_flows([Decimal("-10"), Decimal("0")]), []
+            positive_cash_flows([Decimal("-10"), Decimal("0"), Decimal("-0")]), []
         )
 
     def test_invalid_values(self) -&gt; None:
@@ -174,6 +180,7 @@ class TestFinancialLists(unittest.TestCase):
             with self.subTest(value=value):
                 with self.assertRaises(TypeError):
                     positive_cash_flows(value)
+
         class ListSubclass(list[Decimal]):
             pass
 
@@ -229,25 +236,25 @@ if __name__ == "__main__":
 <pre tabindex="0" role="group" aria-label="Code or output 9" class="powershell"><code>py -m unittest -v lists_lab</code></pre>
 <p>Run on macOS or Linux:</p>
 <pre tabindex="0" role="group" aria-label="Code or output 10" class="bash"><code>python3 -m unittest -v lists_lab</code></pre>
-<p>Expected summary: <strong>6 tests, OK</strong>. Subtests exercise additional invalid cases.</p>
-<p>The helper validates every entry before returning. A valid positive first item does not hide an invalid later item. Intermediate selection stays local when an exception occurs.</p>
+<p>Expect <code>Ran 6 tests</code> followed by <code>OK</code>. Several methods use subtests to check additional cases.</p>
+<p>The function returns a list only after every entry passes validation. If the first value is positive and a later value is invalid, the function raises an exception and the caller receives no partial result.</p>
 <h2 id="4213-operational-boundaries">4.2.13 Operational Boundaries</h2>
-<p>Lists are convenient for sequential processing and moderate in-memory collections. Repeated insertions or removals near the front can require shifting elements; a queue-oriented structure may fit a queue workload better.</p>
+<p>Lists work well for processing items in sequence. Adding or removing items near the front can shift many other items. If you often add to one end and remove from the other, consider <code>collections.deque</code>.</p>
 <p>Do not infer performance requirements from this small lab. Large numerical datasets later use NumPy and pandas where appropriate.</p>
-<p>The return annotation list[Decimal] describes the result type for static tooling; it does not enforce types at runtime. The input is annotated object because this helper checks the exact representation at an external boundary.</p>
+<p>The annotation <code>list[Decimal]</code> tells a type checker what the function returns. The input annotation <code>object</code> allows callers to supply any object for validation. The checks in the function body enforce the rules at runtime.</p>
 <h2 id="4214-exercises-and-applied-problems">4.2.14 Exercises and Applied Problems</h2>
 <ol type="1">
-<li>Create a list with a period-0 outflow and four later receipts. Explain its index-to-period mapping.</li>
-<li>Retrieve the first two future receipts with a slice and state which stop boundary is excluded.</li>
-<li>Demonstrate the shape difference between append([x, y]) and extend([x, y]).</li>
-<li>Explain why remove(Decimal("100")) cannot identify a particular payment among equal amounts.</li>
-<li>Add a test for pop on an empty list.</li>
+<li>Create a list with an initial outflow at period 0 and four subsequent receipts. Explain how each index maps to a period.</li>
+<li>Use a slice to retrieve the first two receipts from Exercise 1. Which index is the excluded stop position?</li>
+<li>Start with two empty lists. Call <code>append([x, y])</code> on one and <code>extend([x, y])</code> on the other. Compare their lengths and contents.</li>
+<li>Explain why <code>remove(Decimal("100"))</code> may delete the wrong payment when several payments have the same amount.</li>
+<li>Find the test for <code>pop()</code> on an empty list. Extend it to check that passing an out-of-range index to <code>pop</code> on a nonempty list raises <code>IndexError</code> and leaves the list unchanged.</li>
 <li>Show that aliasing and a shallow copy behave differently when an item is appended.</li>
 <li>Explain why a shallow copy of records still shares nested dictionaries.</li>
-<li>Write a selection function that returns original index/amount pairs so period information is preserved.</li>
-<li>Explain why filtering positive amounts and renumbering them from zero would misrepresent a valuation timeline.</li>
+<li>Write a function that returns each positive amount paired with its original index as <code>(index, amount)</code>. Verify that two equal receipts from different periods keep their separate indexes.</li>
+<li>Use the test data in <code>test_order_and_duplicates</code> to explain how renumbering selected receipts from zero would change their valuation dates.</li>
 </ol>
-<p>Chapter-wide exercises and companion solutions are available in Section 4.14. The scoped evidence below includes reference notes and an executable supplemental index-preserving selection for Exercise 8.</p>
+<p>See <a href="4.14-exercises-and-applied-problems.html">Section 4.14</a> for chapter exercises and <a href="solutions/4.14-solutions-and-reference-implementations.html">companion solutions</a>. The earlier review linked below includes notes on the original prompts and a working example for Exercise 8.</p>
 <h2 id="4215-troubleshooting-guide">4.2.15 Troubleshooting Guide</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 1"><table><caption>Table 1 — 4.2 — Lists · 4.2.15 Troubleshooting Guide</caption>
 <thead>
@@ -259,19 +266,19 @@ if __name__ == "__main__":
 </thead>
 <tbody>
 <tr class="odd">
-<td>List variable becomes None</td>
-<td>Assigned a mutating method's result</td>
-<td>Call the method without rebinding</td>
+<td>List variable becomes <code>None</code></td>
+<td>Assigned the result of <code>append</code>, <code>extend</code>, or <code>insert</code></td>
+<td>Call the method without assigning its result</td>
 </tr>
 <tr class="even">
-<td>IndexError</td>
-<td>Missing observation or invalid position</td>
-<td>Check the required boundary</td>
+<td><code>IndexError</code></td>
+<td>The position is outside the list</td>
+<td>Check the list length and index</td>
 </tr>
 <tr class="odd">
-<td>ValueError from remove or index</td>
-<td>Requested value absent</td>
-<td>Handle absence deliberately</td>
+<td><code>ValueError</code> from <code>remove</code> or <code>index</code></td>
+<td>The value is absent</td>
+<td>Check membership or handle the exception</td>
 </tr>
 <tr class="even">
 <td>Repeated payment disappears</td>
@@ -280,13 +287,13 @@ if __name__ == "__main__":
 </tr>
 <tr class="odd">
 <td>Source list changes unexpectedly</td>
-<td>Aliased list</td>
-<td>Apply the ownership contract</td>
+<td>Two names refer to one list</td>
+<td>Copy the list before changing its contents</td>
 </tr>
 <tr class="even">
-<td>Copied record changes the original</td>
-<td>Shared nested object</td>
-<td>Review shallow-copy limits</td>
+<td>Editing a copied record changes the original</td>
+<td>Both lists share a nested object</td>
+<td>Copy the record too if it must change independently</td>
 </tr>
 <tr class="odd">
 <td>Valuation timeline shifts after filtering</td>
@@ -302,7 +309,7 @@ if __name__ == "__main__":
 </table>
 </div><h2 id="4216-key-takeaways">4.2.16 Key Takeaways</h2>
 <p>Lists preserve order and duplicates and allow in-place updates. Their positions need a documented financial interpretation.</p>
-<p>Keep mutation, copying, validation, and identity explicit. Preserve period metadata when selecting or reorganizing cash flows.</p>
+<p>Decide which objects callers may change and validate amounts before using them. Preserve dates or period numbers whenever you filter or reorder cash flows.</p>
 <h2 id="references">References</h2>
 <p>Official sources rechecked for relevance on 2026-12-22 (Python 3.12):</p>
 <ol type="1">
@@ -316,7 +323,7 @@ if __name__ == "__main__":
 <li>Python Software Foundation. <a href="https://docs.python.org/3.12/library/functions.html#type">type</a> and <a href="https://docs.python.org/3.12/library/functions.html#isinstance">isinstance</a>. Support the difference between exact type and subclass-inclusive classification.</li>
 </ol>
 <p>The examples, synthetic cash flows, exercises and tables are presented as instructional synthesis, without external transactions or figures. Authorship, originality and distribution rights remain subject to review.</p>
-<p><strong>Current scoped review:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch04-02/README.md">Section 4.2 evidence</a> records the exact-source checks, list subclass correction, short-prompt notes and current strict-check limitation.</p>
+<p><strong>Earlier review:</strong> <a href="https://github.com/sssamant21/python-financial-mathematics/blob/25f71395cde0e0336af90ae1bdc0ed2346e6ecce/books/book-01-python-foundations-for-financial-mathematics/qa/authenticity-ch04-02/README.md">Section 4.2 evidence</a> records the original checks, the correction for list subclasses, exercise notes, and the limits of type checking during that review.</p>
 <h2 id="historical-editorial-and-validation-record">Historical Editorial and Validation Record</h2>
 <ul>
 <li><strong>Draft:</strong> Developed list semantics, financial examples, ownership contracts, lab, and references together.</li>
