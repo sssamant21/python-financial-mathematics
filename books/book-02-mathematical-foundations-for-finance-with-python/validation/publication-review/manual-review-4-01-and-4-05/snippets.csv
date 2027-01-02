@@ -1,0 +1,363 @@
+page,block,before,after
+chapter-04/4.01-financial-data-as-structured-information.html,2,"payments = [
+    payment,
+    {
+        ""payment_id"": ""P002"",
+        ""amount"": Decimal(""-250.00""),
+        ""currency"": ""USD"",
+        ""payment_date"": date(2027, 2, 15),
+        ""perspective"": ""investor"",
+    },
+]
+
+assert len(payments) == 2","payments = [
+    payment,
+    {
+        ""payment_id"": ""P002"",
+        ""amount"": Decimal(""-250.00""),
+        ""currency"": ""USD"",
+        ""payment_date"": date(2027, 2, 15),
+        ""perspective"": ""investor"",
+    },
+]
+
+assert len(payments) == 2
+assert payments[0] is payment"
+chapter-04/4.01-financial-data-as-structured-information.html,3,"""""""Validate a small date-only investor payment schema.""""""
+
+from datetime import date
+from decimal import Decimal
+import unittest
+
+
+def validate_payment(record: object) -> dict[str, object]:
+    """"""Validate a payment and return a new record dictionary.
+
+    Require exact dict and str keys: payment_id, amount, currency,
+    payment_date, perspective.
+    ID is nonblank text; amount is finite Decimal and may be signed or zero.
+    Currency is USD or EUR; payment_date is exactly datetime.date.
+    Perspective is investor: positive receipt, negative payment.
+
+    Do not parse, normalize, convert currencies, calculate a valuation,
+    enforce collection-wide identity, or mutate the input.
+    Raise TypeError for representations and ValueError for schema/domains.
+    """"""
+    if type(record) is not dict:
+        raise TypeError(""record must be an exact dict"")
+    if any(type(key) is not str for key in record):
+        raise TypeError(""field names must be exact str"")
+    required = {
+        ""payment_id"", ""amount"", ""currency"", ""payment_date"", ""perspective""
+    }
+    if set(record) != required:
+        raise ValueError(""record must contain exactly the required fields"")
+
+    identifier = record[""payment_id""]
+    if type(identifier) is not str:
+        raise TypeError(""payment_id must be text"")
+    if not identifier.strip():
+        raise ValueError(""payment_id must be nonblank"")
+
+    amount = record[""amount""]
+    if type(amount) is not Decimal:
+        raise TypeError(""amount must be Decimal"")
+    if not amount.is_finite():
+        raise ValueError(""amount must be finite"")
+
+    currency = record[""currency""]
+    if type(currency) is not str:
+        raise TypeError(""currency must be text"")
+    if currency not in (""USD"", ""EUR""):
+        raise ValueError(""currency must be USD or EUR"")
+
+    payment_date = record[""payment_date""]
+    if type(payment_date) is not date:
+        raise TypeError(""payment_date must be a date-only object"")
+
+    perspective = record[""perspective""]
+    if type(perspective) is not str:
+        raise TypeError(""perspective must be text"")
+    if perspective != ""investor"":
+        raise ValueError(""perspective must be investor"")
+
+    return {
+        ""payment_id"": identifier,
+        ""amount"": amount,
+        ""currency"": currency,
+        ""payment_date"": payment_date,
+        ""perspective"": perspective,
+    }
+
+
+def sample_payment() -> dict[str, object]:
+    """"""Return a fresh invented payment record for the demonstration.""""""
+    return {
+        ""payment_id"": ""P001"",
+        ""amount"": Decimal(""1000.00""),
+        ""currency"": ""USD"",
+        ""payment_date"": date(2027, 1, 15),
+        ""perspective"": ""investor"",
+    }
+
+
+class TestPaymentSchema(unittest.TestCase):
+    """"""Check selected structural and financial schema boundaries.""""""
+
+    def test_valid_copy(self) -> None:
+        source = sample_payment()
+        result = validate_payment(source)
+        self.assertEqual(result, source)
+        self.assertIsNot(result, source)
+        result[""currency""] = ""EUR""
+        self.assertEqual(source[""currency""], ""USD"")
+
+    def test_zero_and_signed_amounts(self) -> None:
+        for amount in (""0"", ""-250"", ""1000""):
+            with self.subTest(amount=amount):
+                source = sample_payment()
+                source[""amount""] = Decimal(amount)
+                self.assertEqual(validate_payment(source)[""amount""], Decimal(amount))
+
+    def test_missing_and_extra_fields(self) -> None:
+        missing = sample_payment()
+        del missing[""amount""]
+        with self.assertRaises(ValueError):
+            validate_payment(missing)
+        extra = sample_payment()
+        extra[""ammount""] = Decimal(""10"")
+        with self.assertRaises(ValueError):
+            validate_payment(extra)
+
+        class DictSubclass(dict[str, object]):
+            pass
+
+        class FieldName(str):
+            pass
+
+        with self.assertRaises(TypeError):
+            validate_payment(DictSubclass(sample_payment()))
+        invalid_key: dict[object, object] = {1: ""wrong""}
+        for key, field_value in sample_payment().items():
+            invalid_key[key] = field_value
+        with self.assertRaises(TypeError):
+            validate_payment(invalid_key)
+        subclass_key = {
+            FieldName(key) if key == ""amount"" else key: value
+            for key, value in sample_payment().items()
+        }
+        with self.assertRaises(TypeError):
+            validate_payment(subclass_key)
+
+    def test_invalid_amounts(self) -> None:
+        for value in (None, ""1000"", 1000.0):
+            source = sample_payment()
+            source[""amount""] = value
+            with self.assertRaises(TypeError):
+                validate_payment(source)
+        for value in (""NaN"", ""sNaN"", ""Infinity"", ""-Infinity""):
+            with self.subTest(nonfinite=value):
+                source = sample_payment()
+                source[""amount""] = Decimal(value)
+                with self.assertRaises(ValueError):
+                    validate_payment(source)
+
+    def test_metadata_domains(self) -> None:
+        cases = [
+            (""payment_id"", """"),
+            (""currency"", ""usd""),
+            (""perspective"", ""borrower""),
+        ]
+        for field, value in cases:
+            with self.subTest(field=field):
+                source = sample_payment()
+                source[field] = value
+                with self.assertRaises(ValueError):
+                    validate_payment(source)
+
+    def test_date_representation(self) -> None:
+        from datetime import datetime
+
+        for value in (""2027-01-15"", datetime(2027, 1, 15)):
+            source = sample_payment()
+            source[""payment_date""] = value
+            with self.assertRaises(TypeError):
+                validate_payment(source)
+
+
+if __name__ == ""__main__"":
+    unittest.main()","""""""Validate a small date-only investor payment schema.""""""
+
+from datetime import date
+from decimal import Decimal
+import unittest
+
+
+def validate_payment(record: object) -> dict[str, object]:
+    """"""Validate a payment and return a new record dictionary.
+
+    Require a built-in dict with five str keys: payment_id, amount, currency,
+    payment_date, perspective.
+    Require a nonblank ID and a finite Decimal amount of either sign or zero.
+    Accept USD or EUR and require a date without a time component.
+    Use the investor perspective. Receipts are positive and payments negative.
+
+    Do not parse, normalize, convert currencies, calculate a valuation,
+    enforce collection-wide identity, or mutate the input.
+    Raise TypeError for wrong types and ValueError for invalid fields or values.
+    """"""
+    if type(record) is not dict:
+        raise TypeError(""record must be an exact dict"")
+    if any(type(key) is not str for key in record):
+        raise TypeError(""field names must be exact str"")
+    required = {
+        ""payment_id"", ""amount"", ""currency"", ""payment_date"", ""perspective""
+    }
+    if set(record) != required:
+        raise ValueError(""record must contain exactly the required fields"")
+
+    identifier = record[""payment_id""]
+    if type(identifier) is not str:
+        raise TypeError(""payment_id must be text"")
+    if not identifier.strip():
+        raise ValueError(""payment_id must be nonblank"")
+
+    amount = record[""amount""]
+    if type(amount) is not Decimal:
+        raise TypeError(""amount must be Decimal"")
+    if not amount.is_finite():
+        raise ValueError(""amount must be finite"")
+
+    currency = record[""currency""]
+    if type(currency) is not str:
+        raise TypeError(""currency must be text"")
+    if currency not in (""USD"", ""EUR""):
+        raise ValueError(""currency must be USD or EUR"")
+
+    payment_date = record[""payment_date""]
+    if type(payment_date) is not date:
+        raise TypeError(""payment_date must be a date-only object"")
+
+    perspective = record[""perspective""]
+    if type(perspective) is not str:
+        raise TypeError(""perspective must be text"")
+    if perspective != ""investor"":
+        raise ValueError(""perspective must be investor"")
+
+    return {
+        ""payment_id"": identifier,
+        ""amount"": amount,
+        ""currency"": currency,
+        ""payment_date"": payment_date,
+        ""perspective"": perspective,
+    }
+
+
+def sample_payment() -> dict[str, object]:
+    """"""Return a fresh invented payment record for the demonstration.""""""
+    return {
+        ""payment_id"": ""P001"",
+        ""amount"": Decimal(""1000.00""),
+        ""currency"": ""USD"",
+        ""payment_date"": date(2027, 1, 15),
+        ""perspective"": ""investor"",
+    }
+
+
+class TestPaymentSchema(unittest.TestCase):
+    """"""Check selected structural and financial schema boundaries.""""""
+
+    def test_valid_copy(self) -> None:
+        source = sample_payment()
+        result = validate_payment(source)
+        self.assertEqual(result, source)
+        self.assertIsNot(result, source)
+        result[""currency""] = ""EUR""  # Test isolation only. No conversion occurs.
+        self.assertEqual(source[""currency""], ""USD"")
+
+    def test_zero_and_signed_amounts(self) -> None:
+        for amount in (""0"", ""-250"", ""1000"", ""1.2340""):
+            with self.subTest(amount=amount):
+                source = sample_payment()
+                source[""amount""] = Decimal(amount)
+                self.assertIs(validate_payment(source)[""amount""], source[""amount""])
+
+    def test_missing_and_extra_fields(self) -> None:
+        missing = sample_payment()
+        del missing[""amount""]
+        with self.assertRaises(ValueError):
+            validate_payment(missing)
+        extra = sample_payment()
+        extra[""ammount""] = Decimal(""10"")
+        with self.assertRaises(ValueError):
+            validate_payment(extra)
+
+        class DictSubclass(dict[str, object]):
+            pass
+
+        class FieldName(str):
+            pass
+
+        with self.assertRaises(TypeError):
+            validate_payment(DictSubclass(sample_payment()))
+        invalid_key: dict[object, object] = {1: ""wrong""}
+        for key, field_value in sample_payment().items():
+            invalid_key[key] = field_value
+        with self.assertRaises(TypeError):
+            validate_payment(invalid_key)
+        subclass_key = {
+            FieldName(key) if key == ""amount"" else key: value
+            for key, value in sample_payment().items()
+        }
+        with self.assertRaises(TypeError):
+            validate_payment(subclass_key)
+
+    def test_invalid_amounts(self) -> None:
+        for value in (None, ""1000"", ""Infinity"", 1000.0):
+            source = sample_payment()
+            source[""amount""] = value
+            with self.assertRaises(TypeError):
+                validate_payment(source)
+        for value in (""NaN"", ""sNaN"", ""Infinity"", ""-Infinity""):
+            with self.subTest(nonfinite=value):
+                source = sample_payment()
+                source[""amount""] = Decimal(value)
+                with self.assertRaises(ValueError):
+                    validate_payment(source)
+
+    def test_metadata_domains(self) -> None:
+        cases = [
+            (""payment_id"", """"),
+            (""payment_id"", ""   ""),
+            (""currency"", ""usd""),
+            (""perspective"", ""borrower""),
+        ]
+        for field, value in cases:
+            with self.subTest(field=field):
+                source = sample_payment()
+                source[field] = value
+                with self.assertRaises(ValueError):
+                    validate_payment(source)
+
+    def test_date_representation(self) -> None:
+        from datetime import datetime
+
+        for value in (""2027-01-15"", datetime(2027, 1, 15)):
+            source = sample_payment()
+            source[""payment_date""] = value
+            with self.assertRaises(TypeError):
+                validate_payment(source)
+
+
+if __name__ == ""__main__"":
+    unittest.main()"
+book-2/chapter-04/4.05-solving-for-time-and-growth-rate.html,1,"from section_4_05 import periods_to_target, first_period_at_least
+
+assert round(periods_to_target(1000, 2000, .05), 4) == 14.2067
+assert first_period_at_least(1000, 2000, .05) == 15
+assert first_period_at_least(10000, 10609, .03) == 2","from section_4_05 import periods_to_target, first_period_at_least
+
+assert round(periods_to_target(1000, 2000, .05), 4) == 14.2067
+assert first_period_at_least(1000, 2000, .05) == 15
+assert first_period_at_least(10000, 10609, .03) == 2
+assert first_period_at_least(10000, 10609.01, .03) == 3"
