@@ -1,0 +1,475 @@
+page,block,before,after
+chapter-03/3.12-pure-functions-and-reproducibility.html,1,"from decimal import (
+    Context, Decimal, DivisionByZero, InvalidOperation, Overflow,
+    ROUND_HALF_EVEN, localcontext,
+)
+
+
+def ambient_present_value(amount: Decimal) -> Decimal:
+    """"""Illustrate a calculation that uses ambient arithmetic precision.""""""
+    return amount / Decimal(""3"")
+
+
+# Use a controlled starting policy so only the precision changes.
+baseline = Context(
+    prec=28, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999,
+    capitals=1, clamp=0, flags=[],
+    traps=[InvalidOperation, DivisionByZero, Overflow],
+)
+with localcontext(baseline) as context:
+    context.prec = 6
+    low_precision = ambient_present_value(Decimal(""100""))
+
+with localcontext(baseline) as context:
+    context.prec = 28
+    high_precision = ambient_present_value(Decimal(""100""))
+
+assert low_precision != high_precision
+assert low_precision == Decimal(""33.3333"")","from decimal import (
+    Context, Decimal, DivisionByZero, Inexact, InvalidOperation, Overflow, Rounded,
+    ROUND_HALF_EVEN, localcontext,
+)
+
+
+def ambient_present_value(amount: Decimal) -> Decimal:
+    """"""Discount by a factor of three using the active decimal context.""""""
+    return amount / Decimal(""3"")
+
+
+# Use a controlled starting policy so only the precision changes.
+baseline = Context(
+    prec=28, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999,
+    capitals=1, clamp=0, flags=[],
+    traps=[InvalidOperation, DivisionByZero, Overflow],
+)
+with localcontext(baseline) as context:
+    context.prec = 6
+    low_precision = ambient_present_value(Decimal(""100""))
+    assert context.flags[Inexact] and context.flags[Rounded]
+
+with localcontext(baseline) as context:
+    context.prec = 28
+    high_precision = ambient_present_value(Decimal(""100""))
+    assert context.flags[Inexact] and context.flags[Rounded]
+
+assert low_precision != high_precision
+assert low_precision == Decimal(""33.3333"")
+assert high_precision == Decimal(""33.33333333333333333333333333"")"
+chapter-03/3.12-pure-functions-and-reproducibility.html,2,"""""""Repeatable single-amount valuation with a fixed local Decimal policy.""""""
+
+from decimal import (
+    Context,
+    Decimal,
+    DivisionByZero,
+    Inexact,
+    InvalidOperation,
+    Overflow,
+    ROUND_DOWN,
+    ROUND_HALF_EVEN,
+    getcontext,
+    localcontext,
+)
+import doctest
+
+
+def fixed_present_value(
+    future_amount: Decimal,
+    *,
+    periodic_rate: Decimal,
+    periods: int,
+) -> Decimal:
+    """"""Discount one amount under the fixed 40-digit policy below.
+
+    Require finite nonnegative Decimal amount, finite Decimal rate > -1,
+    and integer periods 0..1000 excluding bool. Interpret the rate as
+    effective per matching period and return a period-0 Decimal amount
+    in the same currency, without sign reversal or quantization.
+
+    Assume a constant rate and no intermediate cash flows, taxes, fees,
+    inflation adjustment, or currency/rate conversion. Validate all
+    inputs even at zero horizon.
+
+    Use a fresh fully specified context with precision 40, half-even
+    rounding, exponent limits +/-999999, clamp 0, capitals 1, clear
+    flags, and traps for InvalidOperation, DivisionByZero, and Overflow.
+    Do not alter the caller's context or mutate inputs. Other rounding
+    and finite underflow remain possible.
+
+    Raise TypeError or ValueError for unsupported inputs. Propagate
+    trapped Decimal exceptions; raise ArithmeticError for a nonpositive
+    or non-finite growth factor or a non-finite result.
+
+    >>> fixed_present_value(Decimal(""125""), periodic_rate=Decimal(""0.25""), periods=1) == Decimal(""100"")
+    True
+    >>> fixed_present_value(Decimal(""100""), periodic_rate=Decimal(""0.05""), periods=0) == Decimal(""100"")
+    True
+    """"""
+    if type(future_amount) is not Decimal:
+        raise TypeError(""future_amount must be Decimal"")
+    if type(periodic_rate) is not Decimal:
+        raise TypeError(""periodic_rate must be Decimal"")
+    if type(periods) is not int:
+        raise TypeError(""periods must be an integer excluding bool"")
+    if not future_amount.is_finite() or future_amount < 0:
+        raise ValueError(""future_amount must be finite and nonnegative"")
+    if not periodic_rate.is_finite() or periodic_rate <= Decimal(""-1""):
+        raise ValueError(""periodic_rate must be finite and greater than -1"")
+    if not 0 <= periods <= 1000:
+        raise ValueError(""periods must be between 0 and 1000"")
+
+    if periods == 0:
+        return future_amount
+
+    policy = Context(
+        prec=40,
+        rounding=ROUND_HALF_EVEN,
+        Emin=-999999,
+        Emax=999999,
+        capitals=1,
+        clamp=0,
+        flags=[],
+        traps=[InvalidOperation, DivisionByZero, Overflow],
+    )
+    with localcontext(policy):
+        growth = (Decimal(""1"") + periodic_rate) ** periods
+        if not growth.is_finite() or growth <= 0:
+            raise ArithmeticError(""growth factor must be finite and positive"")
+        result = future_amount / growth
+        if not result.is_finite():
+            raise ArithmeticError(""present value must be finite"")
+        return result
+
+
+def run_checks() -> None:
+    """"""Verify repeatability and preservation under different caller contexts.""""""
+    amount = Decimal(""1000"")
+    rate = Decimal(""0.037"")
+
+    expected = fixed_present_value(amount, periodic_rate=rate, periods=17)
+    assert fixed_present_value(amount, periodic_rate=rate, periods=17) == expected
+
+    # Change multiple ambient settings and enable a trap the inner policy
+    # deliberately does not inherit. Preserve an existing signal flag.
+    with localcontext() as outer:
+        outer.prec = 6
+        outer.rounding = ROUND_DOWN
+        outer.Emin = -9
+        outer.Emax = 9
+        outer.traps[Inexact] = True
+        outer.flags[Inexact] = True
+        flags_before = dict(outer.flags)
+        traps_before = dict(outer.traps)
+        settings_before = (
+            outer.prec, outer.rounding, outer.Emin, outer.Emax,
+            outer.capitals, outer.clamp,
+        )
+
+        actual = fixed_present_value(amount, periodic_rate=rate, periods=17)
+        assert actual == expected
+        assert dict(outer.flags) == flags_before
+        assert dict(outer.traps) == traps_before
+        assert (
+            outer.prec, outer.rounding, outer.Emin, outer.Emax,
+            outer.capitals, outer.clamp,
+        ) == settings_before
+        assert getcontext() is outer
+
+    rates = [Decimal(""0.03""), Decimal(""0.07"")]
+    forward = [
+        fixed_present_value(amount, periodic_rate=r, periods=2)
+        for r in rates
+    ]
+    backward = [
+        fixed_present_value(amount, periodic_rate=r, periods=2)
+        for r in reversed(rates)
+    ]
+    assert forward == list(reversed(backward))
+    assert amount == Decimal(""1000"")
+    assert rates == [Decimal(""0.03""), Decimal(""0.07"")]
+
+    assert fixed_present_value(
+        Decimal(""125""), periodic_rate=Decimal(""0.25""), periods=1
+    ) == Decimal(""100"")
+    assert fixed_present_value(
+        amount, periodic_rate=Decimal(""0""), periods=2
+    ) == amount
+    assert fixed_present_value(
+        Decimal(""0""), periodic_rate=rate, periods=2
+    ) == Decimal(""0"")
+    assert fixed_present_value(
+        Decimal(""900""), periodic_rate=Decimal(""-0.10""), periods=1
+    ) == Decimal(""1000"")
+
+    # Preserve context flags even when a valid input causes overflow.
+    with localcontext() as outer:
+        flags_before = dict(outer.flags)
+        try:
+            fixed_present_value(
+                amount, periodic_rate=Decimal(""1e999999""), periods=2
+            )
+        except Overflow:
+            pass
+        else:
+            raise AssertionError(""Expected internal overflow"")
+        assert dict(outer.flags) == flags_before
+        assert getcontext() is outer
+
+    try:
+        fixed_present_value(amount, periodic_rate=rate, periods=True)
+    except TypeError:
+        pass
+    else:
+        raise AssertionError(""Expected bool rejection"")
+
+    try:
+        fixed_present_value(amount, periodic_rate=Decimal(""NaN""), periods=0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(""Expected non-finite rate rejection"")
+
+
+if __name__ == ""__main__"":
+    results = doctest.testmod()
+    if results.failed:
+        raise SystemExit(1)
+    run_checks()
+    value = fixed_present_value(
+        Decimal(""125""), periodic_rate=Decimal(""0.25""), periods=1
+    )
+    print(f""Present value: {value:.2f}"")
+    print(f""PASS: {results.attempted} doctests and reproducibility checks"")","""""""Repeatable single-amount valuation with a fixed local Decimal policy.""""""
+
+from decimal import (
+    Context,
+    Decimal,
+    DivisionByZero,
+    Inexact,
+    InvalidOperation,
+    Overflow,
+    ROUND_DOWN,
+    ROUND_HALF_EVEN,
+    getcontext,
+    localcontext,
+)
+import doctest
+
+
+def fixed_present_value(
+    future_amount: Decimal,
+    *,
+    periodic_rate: Decimal,
+    periods: int,
+) -> Decimal:
+    """"""Discount one amount under the fixed 40-digit policy below.
+
+    Supply a finite, nonnegative Decimal amount and a finite Decimal
+    rate greater than -1 per period. Use an int from 0 through 1000
+    for the count of matching periods. Subclasses are excluded.
+    Return a Decimal in the original currency without quantization.
+
+    Assume a constant rate and no intermediate cash flows, taxes, fees,
+    inflation adjustment, or currency/rate conversion. Validate all
+    inputs even at zero periods, then return the original amount
+    unchanged if the period count is zero.
+
+    Use a fresh fully specified context with precision 40, half-even
+    rounding, exponent limits +/-999999, clamp 0, capitals 1, clear
+    flags, and traps for InvalidOperation, DivisionByZero, and Overflow.
+    Leave the caller's context and inputs unchanged. A tiny positive
+    result can round to zero and is accepted.
+
+    Raise TypeError or ValueError for unsupported inputs. Propagate
+    trapped Decimal exceptions. Raise ArithmeticError for a nonpositive
+    or non-finite growth factor or a non-finite result.
+
+    >>> fixed_present_value(Decimal(""125""), periodic_rate=Decimal(""0.25""), periods=1) == Decimal(""100"")
+    True
+    >>> fixed_present_value(Decimal(""100""), periodic_rate=Decimal(""0.05""), periods=0) == Decimal(""100"")
+    True
+    """"""
+    if type(future_amount) is not Decimal:
+        raise TypeError(""future_amount must be Decimal"")
+    if type(periodic_rate) is not Decimal:
+        raise TypeError(""periodic_rate must be Decimal"")
+    if type(periods) is not int:
+        raise TypeError(""periods must be an integer excluding bool"")
+    if not future_amount.is_finite() or future_amount < 0:
+        raise ValueError(""future_amount must be finite and nonnegative"")
+    if not periodic_rate.is_finite() or periodic_rate <= Decimal(""-1""):
+        raise ValueError(""periodic_rate must be finite and greater than -1"")
+    if not 0 <= periods <= 1000:
+        raise ValueError(""periods must be between 0 and 1000"")
+
+    if periods == 0:
+        return future_amount
+
+    policy = Context(
+        prec=40,
+        rounding=ROUND_HALF_EVEN,
+        Emin=-999999,
+        Emax=999999,
+        capitals=1,
+        clamp=0,
+        flags=[],
+        traps=[InvalidOperation, DivisionByZero, Overflow],
+    )
+    with localcontext(policy):
+        growth = (Decimal(""1"") + periodic_rate) ** periods
+        if not growth.is_finite() or growth <= 0:
+            raise ArithmeticError(""growth factor must be finite and positive"")
+        result = future_amount / growth
+        if not result.is_finite():
+            raise ArithmeticError(""present value must be finite"")
+        return result
+
+
+def context_state(context: Context) -> tuple[object, ...]:
+    """"""Copy the settings, flags, and traps for later comparison.""""""
+    return (
+        context.prec, context.rounding, context.Emin, context.Emax,
+        context.capitals, context.clamp,
+        dict(context.flags), dict(context.traps),
+    )
+
+
+def run_checks() -> None:
+    """"""Verify repeatability and preservation under different caller contexts.""""""
+    if not __debug__:
+        raise RuntimeError(""Run without -O or -OO to enable assertions."")
+    amount = Decimal(""1000"")
+    rate = Decimal(""0.037"")
+
+    expected = fixed_present_value(amount, periodic_rate=rate, periods=17)
+    assert fixed_present_value(amount, periodic_rate=rate, periods=17) == expected
+
+    # Change multiple ambient settings and enable a trap the inner policy
+    # deliberately does not inherit. Preserve an existing signal flag.
+    with localcontext() as outer:
+        outer.prec = 6
+        outer.rounding = ROUND_DOWN
+        outer.Emin = -9
+        outer.Emax = 9
+        outer.traps[Inexact] = True
+        outer.clear_flags()
+        outer.flags[DivisionByZero] = True
+        before = context_state(outer)
+        actual = fixed_present_value(amount, periodic_rate=rate, periods=17)
+        assert actual == expected
+        assert getcontext() is outer and context_state(outer) == before
+
+        try:
+            fixed_present_value(amount, periodic_rate=Decimal(""-1""), periods=0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(""Expected invalid rate rejection"")
+        assert getcontext() is outer and context_state(outer) == before
+
+    # At zero periods, even a long coefficient must survive unchanged.
+    due_now = Decimal(""12345678901234567890123456789012345678901"")
+    assert fixed_present_value(due_now, periodic_rate=rate, periods=0) is due_now
+    assert fixed_present_value(amount, periodic_rate=Decimal(""0""), periods=1000) == amount
+
+    rates = [Decimal(""0.03""), Decimal(""0.07"")]
+    forward = [
+        fixed_present_value(amount, periodic_rate=r, periods=2)
+        for r in rates
+    ]
+    backward = [
+        fixed_present_value(amount, periodic_rate=r, periods=2)
+        for r in reversed(rates)
+    ]
+    assert forward == list(reversed(backward))
+    assert amount == Decimal(""1000"")
+    assert rates == [Decimal(""0.03""), Decimal(""0.07"")]
+
+    assert fixed_present_value(
+        Decimal(""125""), periodic_rate=Decimal(""0.25""), periods=1
+    ) == Decimal(""100"")
+    assert fixed_present_value(
+        amount, periodic_rate=Decimal(""0""), periods=2
+    ) == amount
+    assert fixed_present_value(
+        Decimal(""0""), periodic_rate=rate, periods=2
+    ) == Decimal(""0"")
+    assert fixed_present_value(
+        Decimal(""900""), periodic_rate=Decimal(""-0.10""), periods=1
+    ) == Decimal(""1000"")
+
+    # Preserve context flags even when a valid input causes overflow.
+    with localcontext() as outer:
+        outer.clear_flags()
+        outer.flags[DivisionByZero] = True
+        outer.traps[Overflow] = False
+        before = context_state(outer)
+        try:
+            fixed_present_value(
+                amount, periodic_rate=Decimal(""1e999999""), periods=2
+            )
+        except Overflow:
+            pass
+        else:
+            raise AssertionError(""Expected internal overflow"")
+        assert context_state(outer) == before
+        assert getcontext() is outer
+
+    try:
+        fixed_present_value(amount, periodic_rate=rate, periods=True)
+    except TypeError:
+        pass
+    else:
+        raise AssertionError(""Expected bool rejection"")
+
+    try:
+        fixed_present_value(amount, periodic_rate=Decimal(""NaN""), periods=0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(""Expected non-finite rate rejection"")
+
+
+if __name__ == ""__main__"":
+    if not __debug__:
+        raise SystemExit(""Run without -O or -OO to enable checks."")
+    results = doctest.testmod()
+    if results.attempted == 0:
+        raise SystemExit(""No doctests found."")
+    if results.failed:
+        raise SystemExit(1)
+    run_checks()
+    value = fixed_present_value(
+        Decimal(""125""), periodic_rate=Decimal(""0.25""), periods=1
+    )
+    print(f""Present value: {value:.2f}"")
+    print(f""PASS: {results.attempted} doctests and reproducibility checks"")"
+book-2/chapter-04/4.01-exponential-growth-and-decay.html,1,"from fractions import Fraction
+from section_4_01 import cumulative_change, future_value, implied_rate
+
+annual = cumulative_change(""1/100"", 12)
+assert future_value(100, ""1/100"", 36) == future_value(100, annual, 3)
+assert cumulative_change(""-1/10"", 2) == Fraction(-19, 100)
+result = implied_rate(100, 121, 2)
+assert result[""kind""] == ""exact"" and result[""rate""] == Fraction(1, 10)
+assert implied_rate(100, 200, 2)[""kind""] == ""not_rational""","from fractions import Fraction
+from section_4_01 import cumulative_change, future_value, implied_rate, linear_value
+
+assert linear_value(100, 10, 3) == 130
+assert future_value(100, ""1/10"", 3) == Fraction(""133.1"")
+assert future_value(1000, ""1/20"", 3) == Fraction(""1157.625"")
+assert future_value(500, ""-1/5"", 3) == 256
+assert cumulative_change(""-1/5"", 3) == Fraction(-61, 125)
+
+monthly = Fraction(1, 100)
+annual = cumulative_change(monthly, 12)
+assert future_value(100, monthly, 36) == future_value(100, annual, 3)
+assert cumulative_change(""-1/10"", 2) == Fraction(-19, 100)
+
+result = implied_rate(100, 121, 2)
+assert result[""kind""] == ""exact"" and result[""rate""] == Fraction(1, 10)
+decay = implied_rate(100, 81, 2)
+assert decay[""kind""] == ""exact"" and decay[""rate""] == Fraction(-1, 10)
+
+doubling = implied_rate(100, 200, 2)
+assert doubling[""kind""] == ""not_rational""
+assert doubling[""ratio""] == 2 and doubling[""periods""] == 2"
